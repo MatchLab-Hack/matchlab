@@ -41,6 +41,7 @@ from trialmatch import testsets  # noqa: E402
 from trialmatch.core import (STUDENT_SYSTEM, TEACHER_SYSTEM, parse_output,  # noqa: E402
                              user_message, validate)
 from trialmatch.learned import ExampleBank, build_messages  # noqa: E402
+from trialmatch.specialist import logprob_confidence  # noqa: E402
 
 # $ per 1M tokens: (input, cached input, output). Cached prices are estimates where not published.
 PRICES = {
@@ -148,6 +149,7 @@ async def main():
     ap.add_argument("--thinking", choices=["on", "off", "default"], default="on")
     ap.add_argument("--temperature", type=float, default=0.3)
     ap.add_argument("--max-tokens", type=int, default=6000)
+    ap.add_argument("--logprobs", action="store_true", help="ask the server for label-token logprobs -> row confidence/probs")
     ap.add_argument("--reasoning-effort", default="low", help="OpenAI reasoning models only (api.openai.com)")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--concurrency", type=int, default=24)
@@ -229,7 +231,7 @@ async def main():
             exs = bank.search(note, trial, a.fewshot, exclude_topic=(p["year"], p["topic"])) if bank else []
             messages = build_messages(note, trial, rules, exs)
         temp = a.temperature if attempt == 0 else 0.8
-        key = hashlib.sha256(json.dumps([a.model, a.base_url, messages, temp, extra, a.max_tokens, attempt] + (["hint"] if a.hint else [])).encode()).hexdigest()
+        key = hashlib.sha256(json.dumps([a.model, a.base_url, messages, temp, extra, a.max_tokens, attempt] + (["hint"] if a.hint else []) + (["logprobs"] if a.logprobs else [])).encode()).hexdigest()
         hit = cache.get(key)
         if hit is None:
             if meter.over():
@@ -241,19 +243,30 @@ async def main():
                         model=a.model, max_completion_tokens=a.max_tokens, reasoning_effort=a.reasoning_effort,
                         messages=messages)
                 else:
+                    lp = {"logprobs": True, "top_logprobs": 5} if a.logprobs else {}
                     r = await client.chat.completions.create(
                         model=a.model, temperature=temp, max_tokens=a.max_tokens,
                         messages=messages,
-                        extra_body=extra or None)
+                        extra_body=extra or None, **lp)
                 hit = {"content": r.choices[0].message.content or "", "finish": r.choices[0].finish_reason,
                        "usage": r.usage.model_dump() if r.usage else {}, "latency": time.time() - t}
+                lpc = getattr(r.choices[0], "logprobs", None)
+                if a.logprobs and lpc is not None and lpc.content:
+                    hit["logprobs"] = [{"token": c.token, "logprob": c.logprob,
+                                        "top_logprobs": [{"token": x.token, "logprob": x.logprob} for x in (c.top_logprobs or [])]}
+                                       for c in lpc.content]
             cache.put(key, hit)
             meter.add(hit["usage"])
         else:
             meter.cached_hits += 1
         obj = parse_output(hit["content"])
         ok, why = validate(obj, trial)
-        return {**p, "attempt": attempt, "hinted": a.hint, "valid": ok, "why_invalid": None if ok else why,
+        conf = {}
+        if hit.get("logprobs") and isinstance(obj, dict) and obj.get("label") in ("eligible", "excluded", "not_relevant"):
+            lc = logprob_confidence({"logprobs": {"content": hit["logprobs"]}}, obj["label"], obj.get("relevant"))
+            probs = lc.get("probs")
+            conf = {"probs": probs, "confidence": (probs or {}).get(obj["label"], lc.get("p_label_tokens"))}
+        return {**p, **conf, "attempt": attempt, "hinted": a.hint, "valid": ok, "why_invalid": None if ok else why,
                 "pred": obj.get("label") if isinstance(obj, dict) else None,
                 "match": ok and obj["label"] == p["gold"], "output": obj, "finish": hit["finish"],
                 "latency": hit["latency"], "usage": hit["usage"]}

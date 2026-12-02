@@ -85,10 +85,11 @@ def vllm_command(cfg, port=PORT, fast_boot=FAST_BOOT, fp8=FP8):
     cmd = ["vllm", "serve", cfg["base_model"], "--revision", cfg["revision"], "--served-model-name", "base",
            "--host", "0.0.0.0", "--port", str(port),
            "--max-model-len", str(MAX_MODEL_LEN), "--gpu-memory-utilization", "0.92",
-           "--enable-lora", "--max-lora-rank", str(MAX_LORA_RANK), "--max-loras", "1",
+           "--enable-lora", "--max-lora-rank", str(MAX_LORA_RANK), "--max-loras", str(1 + len(cfg.get("extra_loras") or {})),
            "--max-logprobs", "20", "--enable-prefix-caching", "--uvicorn-log-level", "warning"]
     if cfg.get("adapter_path"):  # no adapter uploaded yet: serve "base" only (LoRA support stays on)
         cmd += ["--lora-modules", f"{cfg['lora_name']}={cfg['adapter_path']}"]
+        cmd += [f"{name}={path}" for name, path in (cfg.get("extra_loras") or {}).items()]  # e.g. A/B two waves
     cmd.append("--enforce-eager" if fast_boot else "--no-enforce-eager")
     if fp8:
         cmd += ["--quantization", "fp8"]
@@ -237,7 +238,7 @@ def set_base(base: str = "nemotron"):
 
 
 @app.local_entrypoint()
-def use_adapter(path: str = "/adapters/modal-wave1", base: str = "qwen", tag: str = "modal-wave1"):
+def use_adapter(path: str = "/adapters/modal-wave1", base: str = "qwen", tag: str = "modal-wave1", extra: str = ""):
     """Serve an adapter that is already on the Volume (e.g. trained on Modal by scripts/modal_train.py) as "trialmatch".
 
     Writes serving.json only; the adapter files stay where they are. Takes effect at the next container start.
@@ -249,6 +250,8 @@ def use_adapter(path: str = "/adapters/modal-wave1", base: str = "qwen", tag: st
         raise SystemExit(f"no adapter_config.json under {path} on volume trialmatch-lora (found {sorted(files)[:8]})")
     cfg = {"base_model": repo, "revision": rev, "lora_name": LORA_NAME, "adapter_path": path, "job_id": tag,
            "trained_on": repo}
+    if extra:  # "name=/adapters/x,name2=/adapters/y": served next to "trialmatch" for side-by-side scoring
+        cfg["extra_loras"] = dict(kv.split("=", 1) for kv in extra.split(","))
     with lora_vol.batch_upload(force=True) as batch:
         batch.put_file(io_bytes(json.dumps(cfg, indent=1)), "/serving.json")
     print("serving.json ->", json.dumps(cfg))
