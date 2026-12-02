@@ -8,7 +8,7 @@
   // DeepSeek = blue, gpt-oss = grey-green, no model = light grey. Open weights = filled dot, closed = hollow dot.
   const COL = { nv: "#76b900", nv2: "#9fcf3a", nv3: "#5a8f00", claude: "#d97757", gpt: "#3b3f46", deepseek: "#4d6bfe", oss: "#8aa38f", none: "#cfd4dd" };
   const EVAL = [
-    { name: "Nemotron Super 120B", f1: 0.729, cost: "$0.0017", c: COL.nv, hero: true },
+    { name: "Nemotron Super 120B", note: "demo", f1: 0.729, cost: "$0.0017", c: COL.nv, hero: true },
     { name: "Claude Opus 5.5", f1: 0.728, cost: "$0.0490", c: COL.claude, closed: true },
     { name: "Nemotron 3 Nano 30B", f1: 0.715, cost: "$0.0007", c: COL.nv2 },
     { name: "Nemotron 3.5 Super VL", f1: 0.705, cost: "$0.0016", c: COL.nv3 },

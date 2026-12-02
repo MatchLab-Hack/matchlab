@@ -292,6 +292,7 @@ h2.kl.white { color: #fff; }
 .ppill .num { font-size: 112px; font-weight: 500; letter-spacing: -.03em; }
 .ppill .lbl { font-size: 28px; line-height: 1.3; white-space: nowrap; }
 .ppill .lbl b { font-weight: 600; }
+.ppill .lbl small { font-size: 22px; opacity: .85; }
 .prow { display: flex; gap: 22px; }
 .spill { flex: 1; height: 130px; border-radius: 65px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff;
   background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 2px rgba(255,255,255,.7), 0 20px 50px rgba(20,40,120,.2); }
@@ -304,7 +305,7 @@ h2.kl.white { color: #fff; }
 .calib b { font-weight: 600; }
 .board { flex: 1; border-radius: 34px; padding: 30px 40px 26px; background: linear-gradient(160deg, rgba(255,255,255,.93), rgba(255,255,255,.8)); }
 .bh { display: flex; justify-content: space-between; font-size: 19px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); margin-bottom: 14px; }
-.brow { display: grid; grid-template-columns: 330px 1fr 100px; align-items: center; gap: 16px; height: 44px; }
+.brow { display: grid; grid-template-columns: 370px 1fr 96px; align-items: center; gap: 16px; height: 44px; }
 .brow .bn { font-size: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 12px; }
 .brow .dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; background: var(--c); }
 .brow.closed .dot { background: transparent; box-shadow: inset 0 0 0 2.5px var(--c); }
