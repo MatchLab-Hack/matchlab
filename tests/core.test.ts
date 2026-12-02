@@ -151,3 +151,15 @@ describe("pii dates of birth", () => {
     }
   });
 });
+
+import { conflict } from "@/engine";
+describe("hybrid conflict rule", () => {
+  const c = (s: string[]) => s.map((status) => ({ status }));
+  it("flags eligible verdict with a red flag, and not-eligible verdict with all criteria met", () => {
+    expect(conflict(2, { criteria: c(["met", "violated"]), redFlags: [1] })).toBe(true);
+    expect(conflict(2, { criteria: c(["met", "unclear"]), redFlags: [] })).toBe(false);
+    expect(conflict(0, { criteria: c(["met", "met"]), redFlags: [] })).toBe(true);
+    expect(conflict(1, { criteria: c(["met", "unclear"]), redFlags: [] })).toBe(false);
+    expect(conflict(0, { criteria: [], redFlags: [] })).toBe(false);
+  });
+});

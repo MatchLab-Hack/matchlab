@@ -61,7 +61,17 @@ export type MatchResult = {
   };
 };
 
-const VERDICT_MODE = (): "pipeline" | "hybrid" => (process.env.MATCHLAB_VERDICT_MODE === "hybrid" ? "hybrid" : "pipeline");
+const VERDICT_MODE = (): "pipeline" | "hybrid" => (process.env.MATCHLAB_VERDICT_MODE === "pipeline" ? "pipeline" : "hybrid");
+/**
+ * A real conflict between the direct verdict and the criterion breakdown (not just a different class):
+ * the verdict says eligible but an exclusion criterion applies, or the verdict says not eligible but every criterion is met.
+ */
+export function conflict(label: number, t: { criteria: { status: string }[]; redFlags: unknown[] }): boolean {
+  if (!t.criteria.length) return false;
+  if (label === 2) return t.redFlags.length > 0;
+  return t.criteria.every((c) => c.status === "met");
+}
+
 const VERDICT: Verdict[] = ["not_relevant", "excluded", "eligible"];
 
 export async function matchPatient(note: string, opts: { maxTrials?: number; fewShot?: boolean; prefilter?: boolean; verdictMode?: "pipeline" | "hybrid" } = {}): Promise<MatchResult> {
@@ -92,7 +102,7 @@ export async function matchPatient(note: string, opts: { maxTrials?: number; few
         criteria: t.criteria.map((c) => ({ text: c.text, kind: c.type, status: c.status, evidence: c.evidence || undefined, question: c.question || undefined, reason: c.reason })),
         screen: r.models.prefilter ? t.screen : undefined,
         redFlags: t.redFlags.length,
-        ...(mode === "hybrid" && v ? { check: (v.label === t.label ? "agree" : "disagree") as "agree" | "disagree", verdictReason: v.reason } : {}),
+        ...(mode === "hybrid" && v ? { check: conflict(v.label, t) ? ("disagree" as const) : ("agree" as const), verdictReason: v.reason } : {}),
       };
     }).sort((a, b) => b.score - a.score),
     costUsd: r.stats.costUsd + cand.embedCostUsd + verdictCost,
