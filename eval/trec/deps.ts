@@ -13,6 +13,7 @@ export const SUPER_MODEL = CRITERIA_MODEL; // nvidia/nemotron-3-super-120b-a12b
 // Live Token Factory catalog prices (USD per 1M tokens, /v1/models?verbose=true on 2026-12-02), applied to this process only.
 import { MODELS } from "../../engine/models";
 export const TEACHER_ULTRA = "nvidia/Nemotron-3-Ultra-550b-a55b";
+export const SUPER_VL = "nvidia/Nemotron-3.5-Super-VL";
 export const TEACHER_DEEPSEEK = "deepseek-ai/DeepSeek-V4.1-Flash-1017";
 const LIVE: Record<string, [number, number]> = {
   "nvidia/Nemotron-3_5-Lightning": [0.06, 0.24],
@@ -22,9 +23,10 @@ const LIVE: Record<string, [number, number]> = {
   "openai/gpt-oss-120b": [0.15, 0.6],
   "Qwen/Qwen3-Embedding-8B": [0.01, 0],
   [TEACHER_DEEPSEEK]: [0.3, 1.2],
+  [SUPER_VL]: [0.3, 0.9],
 };
 for (const [id, [i, o]] of Object.entries(LIVE)) {
   const m = MODELS.find((x) => x.id === id);
   if (m) { m.inputPer1M = i; m.outputPer1M = o; m.priceIsPlaceholder = false; }
-  else MODELS.push({ id, label: "DeepSeek V4.1 Flash", provider: "nebius", open: true, role: ["comparison"], modality: "text", inputPer1M: i, outputPer1M: o, priceIsPlaceholder: false, notes: "Teacher T4 (eval only)." } as (typeof MODELS)[number]);
+  else MODELS.push({ id, label: id, provider: "nebius", open: true, role: ["comparison"], modality: "text", inputPer1M: i, outputPer1M: o, priceIsPlaceholder: false, notes: "Teacher T4 (eval only)." } as (typeof MODELS)[number]);
 }

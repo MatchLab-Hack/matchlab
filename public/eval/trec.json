@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T10:31:30.075Z",
+  "generatedAt": "2026-12-02T11:06:55.446Z",
   "stub": false,
   "dataset": {
     "test": "TREC CT 2022",
@@ -16,9 +16,9 @@
     "temperature": 0,
     "seed": 0,
     "output": "json_schema (zod), one retry",
-    "concurrency": 5,
+    "concurrency": 6,
     "cache": "results cached by (stage, model, pair, prompt hash, stub flag)",
-    "latencyNote": "Latency = sum of API call times per pair (retries included), measured with up to 5 pairs in flight."
+    "latencyNote": "Latency = sum of API call times per pair (retries included), measured with up to 6 pairs in flight."
   },
   "calibration": {
     "split": "TREC CT 2021",
@@ -139,7 +139,7 @@
       }
     ]
   },
-  "bestProduct": "super-fewshot",
+  "bestProduct": "super-nothink",
   "configs": [
     {
       "id": "bm25",
@@ -236,6 +236,72 @@
       }
     },
     {
+      "id": "super-nothink",
+      "label": "Nemotron Super alone, thinking off",
+      "kind": "open-model",
+      "models": [
+        "nvidia/nemotron-3-super-120b-a12b"
+      ],
+      "note": "Same prompt as Super alone, reasoning disabled (chat_template_kwargs.enable_thinking=false), 1500 token budget.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.74,
+          "lo": 0.6866666666666666,
+          "hi": 0.7933333333333333
+        },
+        "macroF1": {
+          "value": 0.735321648492559,
+          "lo": 0.6803699195796669,
+          "hi": 0.7885495419270905
+        },
+        "eligiblePrecision": 0.7358490566037735,
+        "eligibleRecall": 0.78,
+        "eligibleF1": 0.7572815533980584,
+        "costPerPairUsd": 0.0002706240000000003,
+        "costPerPatientUsd": 0.0016237440000000016,
+        "latencyP50Ms": 843,
+        "latencyP95Ms": 1374,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
+      "id": "cascade-demo",
+      "label": "Demo config: embedding + Lightning (no thinking) + Super criterion check (thinking off)",
+      "kind": "open-cascade",
+      "models": [
+        "Qwen/Qwen3-Embedding-8B",
+        "nvidia/Nemotron-3_5-Lightning",
+        "nvidia/nemotron-3-super-120b-a12b"
+      ],
+      "note": "What the live demo runs: per-criterion check with Super reasoning disabled. Compare with the thinking-on row.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.5566666666666666,
+          "lo": 0.5166666666666667,
+          "hi": 0.6
+        },
+        "macroF1": {
+          "value": 0.5139409972743305,
+          "lo": 0.4616990940520352,
+          "hi": 0.5720719199288457
+        },
+        "eligiblePrecision": 0.75,
+        "eligibleRecall": 0.51,
+        "eligibleF1": 0.6071428571428571,
+        "costPerPairUsd": 0.0003961244666666664,
+        "costPerPatientUsd": 0.0023767467999999984,
+        "latencyP50Ms": 4720,
+        "latencyP95Ms": 15102,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
       "id": "super-fewshot",
       "label": "Nemotron Super alone + dynamic few-shot",
       "kind": "open-model",
@@ -265,6 +331,80 @@
         "latencyP50Ms": 5388,
         "latencyP95Ms": 12266,
         "errors": 0,
+        "stub": false
+      }
+    },
+    {
+      "id": "super-vl",
+      "label": "Nemotron 3.5 Super VL alone (text input)",
+      "kind": "open-model",
+      "models": [
+        "nvidia/Nemotron-3.5-Super-VL"
+      ],
+      "note": "NVIDIA side-challenge model. One call, direct 3-class label, text only, same prompt and schema as Super.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.7033333333333334,
+          "lo": 0.6433333333333333,
+          "hi": 0.7566666666666667
+        },
+        "macroF1": {
+          "value": 0.702853683948555,
+          "lo": 0.6421075837742504,
+          "hi": 0.7559797432644686
+        },
+        "eligiblePrecision": 0.8133333333333334,
+        "eligibleRecall": 0.61,
+        "eligibleF1": 0.6971428571428571,
+        "costPerPairUsd": 0.001441149,
+        "costPerPatientUsd": 0.008646894,
+        "latencyP50Ms": 4697,
+        "latencyP95Ms": 18721,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
+      "id": "cascade-vl",
+      "label": "Calibrated pipeline with Nemotron 3.5 Super VL as criterion check",
+      "kind": "open-cascade",
+      "models": [
+        "Qwen/Qwen3-Embedding-8B",
+        "nvidia/Nemotron-3.5-Super-VL"
+      ],
+      "note": "Same frozen settings as the calibrated pipeline; the per-criterion check runs on Super VL instead of Super. NOTE: costs more per patient than Super alone, so it is not a cost saver.",
+      "extra": {
+        "params": {
+          "embedTau": 0.31779497310272736,
+          "screen": "off",
+          "variant": "base",
+          "minMetFrac": 0,
+          "inclViolatedLabel": 1
+        }
+      },
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.6,
+          "lo": 0.5433333333333333,
+          "hi": 0.6533333333333333
+        },
+        "macroF1": {
+          "value": 0.6094419527718765,
+          "lo": 0.5544366552987242,
+          "hi": 0.6632738187260813
+        },
+        "eligiblePrecision": 0.5929203539823009,
+        "eligibleRecall": 0.67,
+        "eligibleF1": 0.6291079812206573,
+        "costPerPairUsd": 0.005773312800000003,
+        "costPerPatientUsd": 0.03463987680000002,
+        "latencyP50Ms": 21020,
+        "latencyP95Ms": 114802,
+        "errors": 8,
         "stub": false
       }
     },
@@ -553,10 +693,163 @@
     },
     {
       "id": "claude",
-      "label": "Closed model (Claude / GPT)",
-      "kind": "skipped",
-      "models": [],
-      "note": "Skipped: no working API key (Anthropic key invalid, OpenAI key expired)."
+      "label": "Claude Sonnet 5.5: closed, comparison only",
+      "kind": "closed-model",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "note": "Closed model, disclosed, eval runner only (never in the app). Newest closed models reject temperature, so this row is not temperature-0 pinned. Price $3/$15 per 1M tokens.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.7133333333333334,
+          "lo": 0.66,
+          "hi": 0.7633333333333333
+        },
+        "macroF1": {
+          "value": 0.7073381105056192,
+          "lo": 0.649482185501194,
+          "hi": 0.7616529852743766
+        },
+        "eligiblePrecision": 0.8450704225352113,
+        "eligibleRecall": 0.6,
+        "eligibleF1": 0.7017543859649124,
+        "costPerPairUsd": 0.005185810000000004,
+        "costPerPatientUsd": 0.031114860000000025,
+        "latencyP50Ms": 1149,
+        "latencyP95Ms": 2535,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
+      "id": "claude-opus",
+      "label": "Claude Opus 5.5 (upper bound): closed, comparison only",
+      "kind": "closed-model",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "note": "Closed model, disclosed, eval runner only (never in the app). Newest closed models reject temperature, so this row is not temperature-0 pinned. Price assumed $5/$25 per 1M tokens (unverified).",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.7266666666666667,
+          "lo": 0.6766666666666666,
+          "hi": 0.7766666666666666
+        },
+        "macroF1": {
+          "value": 0.725072953443934,
+          "lo": 0.6720579224816357,
+          "hi": 0.774873667141995
+        },
+        "eligiblePrecision": 0.8133333333333334,
+        "eligibleRecall": 0.61,
+        "eligibleF1": 0.6971428571428571,
+        "costPerPairUsd": 0.010207516666666668,
+        "costPerPatientUsd": 0.06124510000000001,
+        "latencyP50Ms": 1787,
+        "latencyP95Ms": 4044,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
+      "id": "gpt-sol",
+      "label": "GPT-6.2 Sol: closed, comparison only",
+      "kind": "closed-model",
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "note": "Closed model, disclosed, eval runner only (never in the app). Newest closed models reject temperature, so this row is not temperature-0 pinned. Price assumed $5/$20 per 1M tokens (unverified).",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.6366666666666667,
+          "lo": 0.5866666666666667,
+          "hi": 0.69
+        },
+        "macroF1": {
+          "value": 0.6204939903021637,
+          "lo": 0.5636274776491731,
+          "hi": 0.6805080600628634
+        },
+        "eligiblePrecision": 0.85,
+        "eligibleRecall": 0.34,
+        "eligibleF1": 0.4857142857142858,
+        "costPerPairUsd": 0.004536866666666666,
+        "costPerPatientUsd": 0.027221199999999994,
+        "latencyP50Ms": 1881,
+        "latencyP95Ms": 3357,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
+      "id": "gpt-sol-healthcare",
+      "label": "GPT-6.2 Sol Healthcare (medically specialised): closed, comparison only",
+      "kind": "closed-model",
+      "models": [
+        "gpt-6.2-sol-healthcare"
+      ],
+      "note": "Closed model, disclosed, eval runner only (never in the app). Newest closed models reject temperature, so this row is not temperature-0 pinned. Price assumed $5/$20 per 1M tokens (unverified).",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.6466666666666666,
+          "lo": 0.6,
+          "hi": 0.6933333333333334
+        },
+        "macroF1": {
+          "value": 0.6251786258111368,
+          "lo": 0.5715234192595865,
+          "hi": 0.680316540615749
+        },
+        "eligiblePrecision": 0.8611111111111112,
+        "eligibleRecall": 0.31,
+        "eligibleF1": 0.4558823529411765,
+        "costPerPairUsd": 0.004596000000000003,
+        "costPerPatientUsd": 0.027576000000000017,
+        "latencyP50Ms": 1879,
+        "latencyP95Ms": 3768,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
+      "id": "gpt-astra",
+      "label": "GPT-6.2 Astra (cheap closed variant): closed, comparison only",
+      "kind": "closed-model",
+      "models": [
+        "gpt-6.2-astra"
+      ],
+      "note": "Closed model, disclosed, eval runner only (never in the app). Newest closed models reject temperature, so this row is not temperature-0 pinned. Price assumed $0.5/$2 per 1M tokens (unverified).",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.6566666666666666,
+          "lo": 0.61,
+          "hi": 0.7033333333333334
+        },
+        "macroF1": {
+          "value": 0.6458516787464156,
+          "lo": 0.5951222866638451,
+          "hi": 0.6958766277742304
+        },
+        "eligiblePrecision": 0.875,
+        "eligibleRecall": 0.42,
+        "eligibleF1": 0.5675675675675675,
+        "costPerPairUsd": 0.0004583333333333334,
+        "costPerPatientUsd": 0.0027500000000000003,
+        "latencyP50Ms": 3181,
+        "latencyP95Ms": 5191,
+        "errors": 0,
+        "stub": false
+      }
     },
     {
       "id": "trialgpt",
