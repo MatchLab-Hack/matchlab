@@ -35,7 +35,7 @@ Dataset rows: `{id, input: {text?, imagePath?}, expected}`. Model `none` runs th
 Writes `eval/results/<timestamp>.csv|.md` (git-ignored) and `public/eval/latest.json`, which `/eval` renders (stable eval-sheet link). In stub mode the report is flagged as not real. Commit `public/eval/latest.json` after a real run, then redeploy.
 
 ## Deploy
-Cloudflare Workers (OpenNext), production: https://eligo.batubln.workers.dev (worker `eligo`, account batubln@gmail.com via `wrangler login`).
+Production: https://eligo-app.pages.dev (Cloudflare Pages proxy `deploy/pages-proxy/`, service-bound to the OpenNext worker `eligo`; deploy the proxy with `npm run deploy:pages`, the worker with `npm run deploy:cf`). Vercel mirror: https://eligo-health.vercel.app.
 ```
 npm run deploy:cf      # opennextjs-cloudflare build + deploy
 npm run preview:cf     # local workerd preview
