@@ -20,10 +20,10 @@ import { ReasoningBlock } from "./ReasoningBlock";
 import type { TraceStep as AgentStep } from "@/engine/orchestrator/types";
 import { ACCEPT, prepareDocument } from "@/app/components/docImage";
 
-import { DEMO_PATIENT_IDS, demoOrder } from "@/app/components/demo";
+import { AGENT_LETTER, DEMO_PATIENT_IDS, demoOrder } from "@/app/components/demo";
 
 /** Fictional example letters, first one listed in public/demo-docs/index.json wins (the clinic letter for patient 12 once it lands there). */
-const EXAMPLE_LETTERS = ["/demo-docs/clinic-letter-patient12.png", "/demo-docs/doctor-letter.png"];
+const EXAMPLE_LETTERS = [AGENT_LETTER.file, "/demo-docs/doctor-letter.png"];
 
 const demoLabel = (id: string) => DEMO_PATIENTS.find((x) => x.id === String(id))?.label ?? `Patient ${id}`;
 

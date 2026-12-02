@@ -9,7 +9,7 @@
  */
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { DEMO_AGENT, DEMO_DOCS, SUGGEST, agentPrepared, demoDocName, demoKey, demoRecorded, type DemoEntry, type DemoFixture, type DemoIndex } from "../app/components/demo";
+import { AGENT_LETTER, DEMO_AGENT, DEMO_DOCS, SUGGEST, agentPrepared, demoDocName, demoKey, demoRecorded, type DemoEntry, type DemoFixture, type DemoIndex } from "../app/components/demo";
 
 type Trial = { nctId: string; title: string; verdict: string; criteria: unknown[]; screen?: { verdict: string } };
 type Match = { trials: Trial[]; meta?: { note?: string } };
@@ -128,7 +128,7 @@ async function main() {
     }
   }
 
-  for (const d of DEMO_DOCS) {
+  for (const d of [...DEMO_DOCS, AGENT_LETTER]) {
     const name = demoDocName(d.file);
     const img = await fetch(`${BASE}${d.file}`).catch(() => null);
     if (!img?.ok || !(img.headers.get("content-type") ?? "").startsWith("image/")) { console.log(`Document ${name}: not on ${BASE}, skipped`); continue; }

@@ -13,6 +13,9 @@ export const DEMO_DOCS = [
   { file: "/demo-docs/medication-plan.png", label: "Medication plan" },
 ] as const;
 
+/** The agent chat's "Try: Doctor's letter" example (fictional clinic letter for patient 12); recorded for safe mode too. */
+export const AGENT_LETTER = { file: "/demo-docs/clinic-letter-patient12.png", label: "Clinic letter (patient 12)" } as const;
+
 /**
  * Stage demo patients, in button order (ids from /api/patients). Empty: the first patients in list order.
  * The Screen example buttons show these first, and demo safe mode records them.
