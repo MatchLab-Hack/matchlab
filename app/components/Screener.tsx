@@ -19,7 +19,7 @@ const HL: Record<Mark, string> = {
 };
 const HL_ON: Record<Mark, string> = {
   focus: "bg-[#d6e2fd] decoration-accent",
-  met: "bg-[#c4ecd6] decoration-met",
+  met: "bg-[#e3e5ea] decoration-met",
   violated: "bg-[#f9cdca] decoration-viol",
   unclear: "bg-[#fbe2a6] decoration-unc",
 };

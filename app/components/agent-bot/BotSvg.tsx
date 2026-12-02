@@ -180,7 +180,7 @@ const LEATHER = "#141519";
  * jacket = the orchestrator's black zip leather jacket over a black shirt, clipped to the body. In idle it also raises
  * one sleeve and waves (class ab-wave; the app animates it, static exports show the raised hand).
  */
-export function BotAccessories({ accessories, detail = 1, state = "idle", shape = "squircle", color = "#76b900" }: { accessories: BotAccessory[]; detail?: number; state?: BotState; shape?: BotShape; color?: string }) {
+export function BotAccessories({ accessories, detail = 1, state = "idle", shape = "squircle", color = "#2a2d33" }: { accessories: BotAccessory[]; detail?: number; state?: BotState; shape?: BotShape; color?: string }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   if (!accessories.length) return null;
   const sw = (SW * (1 + (1 - detail) * 0.5)).toFixed(2); // a touch heavier when small, like the eyes

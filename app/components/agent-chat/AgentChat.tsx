@@ -466,7 +466,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
           <span className="ac-btn-round shrink-0" aria-hidden title="Study nurse"><Icon d={I.user} /></span>
           <span className="ac-pill flex h-[40px] min-w-0 flex-1 items-center justify-center gap-2 px-4 text-[15px] font-medium text-[var(--ac-ink)]" title={session ? session.patientLabel : undefined}>
             <span className="truncate">{session ? session.patientLabel : screening ? screenLabel : "No patient yet"}</span>
-            <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#76b900]" />
+            <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#1d1f22]" />
           </span>
         </div>
       </aside>

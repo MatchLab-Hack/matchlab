@@ -189,7 +189,7 @@ export default function VoiceButton(props: VoiceButtonProps) {
             <span>{busyTool ? "Nemotron is checking..." : "Listening"}</span>
             <span className="tnum font-medium text-white/70">{remaining !== null ? mmss(remaining) : ""}</span>
           </span>
-          <span className="mt-1 block text-white/90">Voice by OpenAI Realtime - reasoning and decisions by <span className="text-[#a3d65c]">NVIDIA Nemotron</span>.</span>
+          <span className="mt-1 block text-white/90">Voice by OpenAI Realtime - reasoning and decisions by <span className="text-[#9db8f2]">NVIDIA Nemotron</span>.</span>
           <span className="mt-0.5 block">Use synthetic patients only.</span>
         </span>
       )}
@@ -204,7 +204,7 @@ export function VoiceLabel({ className = "", note = true, sessionUrl = VOICE_SES
   return (
     <div className={`text-[0.78rem] leading-snug text-muted ${className}`}>
       <p className="font-semibold text-body">
-        Voice: OpenAI Realtime <span className="font-normal text-muted">-</span> Reasoning: <span className="text-[#4d7a00]">NVIDIA Nemotron</span>
+        Voice: OpenAI Realtime <span className="font-normal text-muted">-</span> Reasoning: <span className="text-ink">NVIDIA Nemotron</span>
       </p>
       {note && <p className="mt-0.5">{VOICE_NOTE}</p>}
     </div>

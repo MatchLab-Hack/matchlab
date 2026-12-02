@@ -188,7 +188,7 @@ export function SpecialistCard({ card, name, tint }: { card: Extract<Card, { typ
         Says <span className="font-semibold">{card.says}</span> · current verdict {VERDICT_LABEL[card.current].toLowerCase()}
       </p>
       <p className="mt-1 text-[15px] leading-[1.5] text-[var(--ac-sub)]">{card.reason}</p>
-      <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#fafbf7] px-3 py-1 text-[13px] font-semibold" style={{ color: card.agrees ? "#56703f" : "#8a5a12" }}>
+      <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#fafbf7] px-3 py-1 text-[13px] font-semibold" style={{ color: card.agrees ? "#1d1f22" : "#8a5a12" }}>
         <VerdictDot v={card.agrees ? "eligible" : "unclear"} />
         {card.agrees ? "Agrees with MatchLab" : "Disagrees: unclear, please check"}
       </p>

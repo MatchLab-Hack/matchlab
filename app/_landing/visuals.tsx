@@ -106,7 +106,7 @@ export function HeroStage({ demo }: { demo?: { score: string; metric: string; co
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <span className="ml-chip"><span className="ml-dot-live" />Screening done</span>
-          <span className="ml-chip" style={{ color: "#a9c08a" }}>NVIDIA Nemotron</span>
+          <span className="ml-chip" style={{ color: "#f4f5f8" }}>NVIDIA Nemotron</span>
         </div>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "320px minmax(0, 1fr) 360px", minHeight: 640 }}>
