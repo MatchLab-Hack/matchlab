@@ -1,0 +1,42 @@
+{
+  "id": "doc-04",
+  "kind": "doctor_letter",
+  "language": "de",
+  "capture": "rendered",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 49,
+    "sex": "male",
+    "diagnoses": [
+      "type 2 diabetes",
+      "obesity",
+      "non-alcoholic fatty liver disease"
+    ],
+    "labs": [
+      {
+        "name": "HbA1c",
+        "value": "8.4",
+        "unit": "%"
+      },
+      {
+        "name": "LDL",
+        "value": "142",
+        "unit": "mg/dl"
+      },
+      {
+        "name": "ALT",
+        "value": "68",
+        "unit": "U/l"
+      }
+    ],
+    "medications": [
+      "metformin",
+      "empagliflozin"
+    ],
+    "key_findings": [
+      "BMI 34"
+    ]
+  },
+  "notes": "Clean digital render. German doctor's letter."
+}

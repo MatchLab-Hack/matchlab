@@ -1,0 +1,27 @@
+{
+  "id": "doc-19",
+  "kind": "medication_plan",
+  "language": "en",
+  "capture": "rendered",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 70,
+    "sex": "male",
+    "diagnoses": [
+      "type 2 diabetes",
+      "coronary artery disease",
+      "hyperlipidemia"
+    ],
+    "labs": [],
+    "medications": [
+      "metformin",
+      "insulin glargine",
+      "clopidogrel",
+      "aspirin",
+      "atorvastatin"
+    ],
+    "key_findings": []
+  },
+  "notes": "Clean digital render. Table layout."
+}

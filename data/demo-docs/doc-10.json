@@ -1,0 +1,38 @@
+{
+  "id": "doc-10",
+  "kind": "discharge_letter",
+  "language": "de",
+  "capture": "rendered",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 61,
+    "sex": "male",
+    "diagnoses": [
+      "COPD",
+      "coronary artery disease"
+    ],
+    "labs": [
+      {
+        "name": "CRP",
+        "value": "35",
+        "unit": "mg/l"
+      },
+      {
+        "name": "eosinophils",
+        "value": "300",
+        "unit": "/µl"
+      }
+    ],
+    "medications": [
+      "tiotropium",
+      "prednisolone",
+      "aspirin"
+    ],
+    "key_findings": [
+      "FEV1 42%",
+      "45 pack-years"
+    ]
+  },
+  "notes": "Clean digital render. German doctor's letter."
+}

@@ -1,0 +1,26 @@
+{
+  "id": "doc-17",
+  "kind": "medication_plan",
+  "language": "en",
+  "capture": "scan",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 66,
+    "sex": "male",
+    "diagnoses": [
+      "COPD",
+      "hypertension",
+      "gout"
+    ],
+    "labs": [],
+    "medications": [
+      "tiotropium",
+      "salbutamol",
+      "amlodipine",
+      "allopurinol"
+    ],
+    "key_findings": []
+  },
+  "notes": "Fax quality: rotated, blurred, speckled, JPEG. Table layout."
+}
