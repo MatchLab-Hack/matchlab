@@ -9,8 +9,9 @@ The prompt is built exactly like serving with thinking off (Qwen3 chat template,
 enable_thinking=False), so the adapter matches serve/modal_app.py + the specialist client.
 
 Run (detached, ~25-40 min on 4x H200):
-  modal run --detach scripts/modal_train.py
-Output: Volume "trialmatch-lora" at /adapters/modal-wave1/ (adapter + metrics.json).
+  modal run --detach scripts/modal_train.py                                   # wave 1 (default)
+  WAVE=wave2 modal run --detach scripts/modal_train.py                        # wave 2: data/sft_wave2 -> /adapters/modal-wave2
+Output: Volume "trialmatch-lora" at /adapters/modal-<wave>/ (adapter + metrics.json).
 """
 import json
 import os
@@ -22,7 +23,8 @@ import modal
 N_GPU = 4
 GPU = f"H200:{N_GPU}"
 BASE = "Qwen/Qwen3-32B"
-OUT = "/adapters/modal-wave1"
+WAVE = os.environ.get("WAVE", "wave1")  # read locally at `modal run`; passed to the container explicitly
+OUT = f"/adapters/modal-{WAVE}"
 MINUTES = 60
 
 hf_cache = modal.Volume.from_name("huggingface-cache", create_if_missing=True)
@@ -35,11 +37,11 @@ image = (
     .uv_pip_install("torch==2.8.0", "transformers==4.57.1", "peft==0.17.1", "accelerate==1.10.1",
                     "huggingface-hub[hf_xet]")
     .env({"HF_HUB_OFFLINE": "1", "TOKENIZERS_PARALLELISM": "false", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
-    .add_local_file(ROOT / "data/sft_wave1/train.jsonl", "/data/train.jsonl")
-    .add_local_file(ROOT / "data/sft_wave1/val.jsonl", "/data/val.jsonl")
+    .add_local_file(ROOT / f"data/sft_{WAVE}/train.jsonl", "/data/train.jsonl")
+    .add_local_file(ROOT / f"data/sft_{WAVE}/val.jsonl", "/data/val.jsonl")
     .add_local_file(Path(__file__), "/train/modal_train.py")
 )
-app = modal.App("trialmatch-train", image=image)
+app = modal.App("trialmatch-train" if WAVE == "wave1" else f"trialmatch-train-{WAVE}", image=image)
 
 # ---------------------------------------------------------------- worker (runs under torchrun)
 WORKER = r'''
@@ -107,18 +109,18 @@ if rank == 0:
 
 
 @app.function(gpu=GPU, volumes=VOLUMES, timeout=90 * MINUTES, memory=262144, cpu=16)
-def train():
+def train(out: str = OUT):
     Path("/train/worker.py").write_text(WORKER)
-    env = dict(os.environ, BASE=BASE, OUT=OUT)
+    env = dict(os.environ, BASE=BASE, OUT=out)
     cmd = ["torchrun", f"--nproc_per_node={N_GPU}", "/train/worker.py"]
     rc = subprocess.run(cmd, env=env).returncode
     lora_vol.commit()
     if rc != 0:
         raise RuntimeError(f"torchrun exit {rc}")
-    return json.load(open(f"{OUT}/metrics.json"))
+    return json.load(open(f"{out}/metrics.json"))
 
 
 @app.local_entrypoint()
 def main():
-    m = train.remote()
+    m = train.remote(OUT)
     print({k: v for k, v in m.items() if k != "log_history"})
