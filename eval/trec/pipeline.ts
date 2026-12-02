@@ -4,7 +4,7 @@ import { createHash } from "crypto";
 import { z } from "zod";
 import {
   chatJSON, costUsd, cosine, criteriaSchema, CRITERIA_SYSTEM, embed, EMBED_MODEL, getModel, isStubMode, MAX_CRITERIA, parseCriteria,
-  SCREEN_MODEL, SCREEN_SYSTEM, screenSchema, stubCriteria, stubScreen, tokens, trialToPrompt, type Trial,
+  SCREEN_MODEL, SCREEN_SYSTEM, screenSchema, stubCriteria, stubScreen, tokens, trialToPrompt, selectExamples, formatExamples, fewShotPool, type Example, type Trial,
 } from "./deps";
 import type { Label } from "./metrics";
 
@@ -48,8 +48,18 @@ function stubDirect(model: string, patient: string, t: Trial) {
   return { label, reason: "stub" };
 }
 
-export async function directStage(model: string, patient: string, t: Trial): Promise<Stage<Label>> {
-  const user = `PATIENT:\n${patient}\n\nTRIAL:\n${trialToPrompt(t, 5000)}`;
+const FS_HEAD = (ex: Example[]) => (ex.length ? `SIMILAR LABELLED CASES (TREC CT 2021 expert judgments, use them to calibrate how strict to be; they are different patients):\n${formatExamples(ex)}\n\n` : "");
+
+/** Ids of the k most similar labelled 2021 cases (dynamic few-shot). Cost = one embedding call. */
+export async function shotsStage(patient: string, t: Trial, k = 3): Promise<Stage<string[]>> {
+  const t0 = performance.now();
+  const r = await selectExamples(patient, [t], k);
+  return { out: (r.byTrial.get(t.nctId) ?? []).map((e) => e.id), costUsd: r.costUsd, latencyMs: Math.round(performance.now() - t0), inputTokens: 0, outputTokens: 0, stub: isStubMode(EMBED_MODEL) };
+}
+const exampleById = (ids: string[]) => { const m = new Map(fewShotPool().map((e) => [e.id, e])); return ids.map((i) => m.get(i)).filter((e): e is Example => !!e); };
+
+export async function directStage(model: string, patient: string, t: Trial, shotIds: string[] = []): Promise<Stage<Label>> {
+  const user = `${FS_HEAD(exampleById(shotIds))}PATIENT:\n${patient}\n\nTRIAL:\n${trialToPrompt(t, 5000)}`;
   const r = await chatJSON([{ role: "system", content: DIRECT_SYSTEM }, { role: "user", content: user }], directSchema, { model, temperature: 0, maxTokens: 10000, timeoutMs: 180_000, noCache: true, stubJson: () => stubDirect(model, patient, t) });
   return { out: LABEL_OF[r.output.label], costUsd: r.costUsd, latencyMs: r.latencyMs, inputTokens: r.usage.inputTokens, outputTokens: r.usage.outputTokens, stub: r.stub };
 }
@@ -71,16 +81,16 @@ export async function embedStage(patient: string, t: Trial): Promise<Stage<numbe
   return { out: cosine(r.vectors[0], r.vectors[1]), costUsd: r.costUsd, latencyMs: Math.round(performance.now() - t0), inputTokens: 0, outputTokens: 0, stub };
 }
 
-export async function screenStage(patient: string, t: Trial, model = SCREEN_MODEL): Promise<Stage<"likely" | "unlikely">> {
+export async function screenStage(patient: string, t: Trial, model = SCREEN_MODEL, think = true): Promise<Stage<"likely" | "unlikely">> {
   const user = `PATIENT:\n${patient}\n\nTRIAL:\n${trialToPrompt(t, 2500)}`;
-  const r = await chatJSON([{ role: "system", content: SCREEN_SYSTEM }, { role: "user", content: user }], screenSchema, { model, temperature: 0, maxTokens: 8000, timeoutMs: 120_000, noCache: true, stubJson: () => stubScreen(patient, t) });
+  const r = await chatJSON([{ role: "system", content: SCREEN_SYSTEM }, { role: "user", content: user }], screenSchema, { model, temperature: 0, maxTokens: think ? 8000 : 800, timeoutMs: 120_000, ...(think ? {} : { thinking: false }), noCache: true, stubJson: () => stubScreen(patient, t) });
   return { out: r.output.verdict, costUsd: r.costUsd, latencyMs: r.latencyMs, inputTokens: r.usage.inputTokens, outputTokens: r.usage.outputTokens, stub: r.stub };
 }
 
-export async function criteriaStage(patient: string, t: Trial, model: string, variant: Variant): Promise<Stage<CritOut[]>> {
+export async function criteriaStage(patient: string, t: Trial, model: string, variant: Variant, shotIds: string[] = []): Promise<Stage<CritOut[]>> {
   const items = parseCriteria(t.eligibilityCriteria).slice(0, MAX_CRITERIA);
   const list = items.map((c, i) => `${i}. [${c.type}] ${c.text.slice(0, 400)}`).join("\n");
-  const user = `PATIENT:\n${patient}\n\nTRIAL ${t.nctId}: ${t.title}\nCRITERIA:\n${list}`;
+  const user = `${FS_HEAD(exampleById(shotIds))}PATIENT:\n${patient}\n\nTRIAL ${t.nctId}: ${t.title}\nCRITERIA:\n${list}`;
   const stubJson = () => {
     const s = stubCriteria(patient, items);
     if (variant === "absence") s.criteria = s.criteria.map((c, i) => (items[i].type === "exclusion" && c.status === "unknown" ? { ...c, status: "met" } : c));
@@ -94,17 +104,17 @@ export async function criteriaStage(patient: string, t: Trial, model: string, va
 
 export interface CascadeParams {
   embedTau: number; // cosine below this -> not relevant, no LLM call
-  useScreen: boolean; // Lightning pre-filter on/off
+  screen: "off" | "think" | "nothink"; // Lightning pre-filter: off, with reasoning, reasoning disabled
   variant: Variant; // criterion-check prompt variant
   minMetFrac: number; // fraction of inclusion criteria that must be "met" to call eligible
   inclViolatedLabel: 0 | 1; // label when an inclusion is violated / too few are met
 }
 /** What the app's production decision rule does today: no embedding gate, screen on, base prompt. */
-export const DEFAULT_CASCADE: CascadeParams = { embedTau: -1, useScreen: true, variant: "base", minMetFrac: 0, inclViolatedLabel: 0 };
+export const DEFAULT_CASCADE: CascadeParams = { embedTau: -1, screen: "think", variant: "base", minMetFrac: 0, inclViolatedLabel: 0 };
 
 export function cascadeDecide(p: CascadeParams, cos: number, verdict: "likely" | "unlikely" | undefined, crit: CritOut[] | undefined): Label {
   if (cos < p.embedTau) return 0;
-  if (p.useScreen && verdict === "unlikely") return 0;
+  if (p.screen !== "off" && verdict === "unlikely") return 0;
   if (!crit) return 0;
   if (crit.some((c) => c.type === "exclusion" && c.status === "violated")) return 1;
   const inc = crit.filter((c) => c.type === "inclusion");
@@ -120,12 +130,13 @@ export const makeCtx = (cache: Cache): Ctx => ({ cache, stubKey: (m) => (isStubM
 
 /** Cached stage helpers; key = stage, model, prompt hash, pair, stub flag. */
 export const stages = (ctx: Ctx, split: string, patientId: string, patient: string, t: Trial) => {
-  const k = (stage: string, model: string, extra = "") => `${split}|${stage}|${model}|${extra}|${patientId}|${t.nctId}|${ctx.stubKey(model)}|${sha(stage === "direct" ? sha1(DIRECT_SYSTEM) : stage === "screen" ? sha1(SCREEN_SYSTEM) : stage === "criteria" ? sha1(CRITERIA_SYSTEM + VARIANT_SUFFIX[extra as Variant]) : "embed")}`;
+  const k = (stage: string, model: string, extra = "") => `${split}|${stage}|${model}|${extra}|${patientId}|${t.nctId}|${ctx.stubKey(model)}|${sha(stage === "direct" ? sha1(DIRECT_SYSTEM) : stage === "screen" ? sha1(SCREEN_SYSTEM) : stage === "criteria" ? sha1(CRITERIA_SYSTEM + VARIANT_SUFFIX[extra.split("+")[0] as Variant]) : "x")}`;
   return {
-    direct: (model: string) => ctx.cache.get(k("direct", model), () => directStage(model, patient, t)),
+    direct: (model: string, shots: string[] = []) => ctx.cache.get(k("direct", model, shots.length ? "fs" : ""), () => directStage(model, patient, t, shots)),
     embed: () => ctx.cache.get(k("embed", EMBED_MODEL), () => embedStage(patient, t)),
-    screen: (model: string) => ctx.cache.get(k("screen", model), () => screenStage(patient, t, model)),
-    criteria: (model: string, v: Variant) => ctx.cache.get(k("criteria", model, v), () => criteriaStage(patient, t, model, v)),
+    shots: () => ctx.cache.get(k("shots", EMBED_MODEL), () => shotsStage(patient, t)),
+    screen: (model: string, think = true) => ctx.cache.get(k("screen", model, think ? "think" : "nothink"), () => screenStage(patient, t, model, think)),
+    criteria: (model: string, v: Variant, shots: string[] = []) => ctx.cache.get(k("criteria", model, v + (shots.length ? "+fs" : "")), () => criteriaStage(patient, t, model, v, shots)),
   };
 };
 const sha1 = (s: string) => createHash("sha1").update(s).digest("hex").slice(0, 10);

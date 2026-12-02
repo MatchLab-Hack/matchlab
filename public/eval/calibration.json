@@ -2,96 +2,96 @@
   "split": "TREC CT 2021",
   "testedOn": "TREC CT 2022",
   "trainingUsed": false,
-  "startedAt": "2026-12-02T09:47:50.719Z",
-  "wallClockSeconds": 179.9,
-  "wallClockMinutes": 3,
-  "llmCostUsd": 0.24668262999999999,
-  "calibPairs": 50,
+  "startedAt": "2026-12-02T10:02:09.979Z",
+  "wallClockSeconds": 477.5,
+  "wallClockMinutes": 7.96,
+  "llmCostUsd": 0.6898272499999999,
+  "calibPairs": 150,
   "calibFailedPairs": 0,
   "calibPatients": 30,
   "stub": false,
-  "cachedStageCalls": 52,
+  "cachedStageCalls": 0,
   "searchSpace": "160 cascade settings (embedding gate x pre-filter on/off x 2 criterion prompts x met-fraction x inclusion-fail label) + BM25 threshold grid; selection = macro-F1 on 2021 only",
   "bm25": {
     "params": {
-      "relMin": 0.0232211686380894,
-      "excMin": 0.00500806518469886
+      "relMin": 0.0227455056222842,
+      "excMin": 0.012627192627748533
     },
-    "macroF1": 0.5153699153699154,
-    "accuracy": 0.52
+    "macroF1": 0.5132324808835563,
+    "accuracy": 0.5133333333333333
   },
   "cascade": {
     "params": {
-      "embedTau": 0.3247335618969749,
+      "embedTau": 0.31779497310272736,
       "useScreen": false,
       "variant": "base",
       "minMetFrac": 0,
       "inclViolatedLabel": 1
     },
-    "macroF1": 0.5770562770562772,
-    "accuracy": 0.58,
-    "defaultMacroF1": 0.367003367003367,
-    "defaultAccuracy": 0.44,
+    "macroF1": 0.5884402535998281,
+    "accuracy": 0.5866666666666667,
+    "defaultMacroF1": 0.4294783869577144,
+    "defaultAccuracy": 0.5,
     "variantMacroF1": {
-      "base": 0.5770562770562772,
-      "absence": 0.5578703703703703
+      "base": 0.5884402535998281,
+      "absence": 0.5893963246073864
     }
   },
   "topGrid": [
     {
       "params": {
-        "embedTau": 0.3247335618969749,
+        "embedTau": 0.31779497310272736,
         "useScreen": false,
         "variant": "base",
         "minMetFrac": 0,
         "inclViolatedLabel": 1
       },
-      "macroF1": 0.5770562770562772,
-      "accuracy": 0.58
+      "macroF1": 0.5884402535998281,
+      "accuracy": 0.5866666666666667
     },
     {
       "params": {
-        "embedTau": 0.2655292898458517,
-        "useScreen": false,
-        "variant": "base",
-        "minMetFrac": 0,
-        "inclViolatedLabel": 1
-      },
-      "macroF1": 0.5769800569800569,
-      "accuracy": 0.58
-    },
-    {
-      "params": {
-        "embedTau": 0.2928685578242723,
-        "useScreen": false,
-        "variant": "base",
-        "minMetFrac": 0,
-        "inclViolatedLabel": 1
-      },
-      "macroF1": 0.561998361998362,
-      "accuracy": 0.56
-    },
-    {
-      "params": {
-        "embedTau": 0.2655292898458517,
+        "embedTau": 0.31779497310272736,
         "useScreen": false,
         "variant": "absence",
         "minMetFrac": 0,
-        "inclViolatedLabel": 0
+        "inclViolatedLabel": 1
       },
-      "macroF1": 0.5578703703703703,
-      "accuracy": 0.56
+      "macroF1": 0.5893963246073864,
+      "accuracy": 0.5866666666666667
     },
     {
       "params": {
-        "embedTau": 0.3247335618969749,
+        "embedTau": 0.31779497310272736,
+        "useScreen": false,
+        "variant": "base",
+        "minMetFrac": 0.25,
+        "inclViolatedLabel": 1
+      },
+      "macroF1": 0.5709449564992678,
+      "accuracy": 0.58
+    },
+    {
+      "params": {
+        "embedTau": 0.31779497310272736,
+        "useScreen": false,
+        "variant": "absence",
+        "minMetFrac": 0.25,
+        "inclViolatedLabel": 1
+      },
+      "macroF1": 0.5740089807383225,
+      "accuracy": 0.58
+    },
+    {
+      "params": {
+        "embedTau": 0.3405212645737187,
         "useScreen": false,
         "variant": "base",
         "minMetFrac": 0,
-        "inclViolatedLabel": 0
+        "inclViolatedLabel": 1
       },
-      "macroF1": 0.5437209302325581,
-      "accuracy": 0.56
+      "macroF1": 0.5686816547367006,
+      "accuracy": 0.5733333333333334
     }
   ]
 }
