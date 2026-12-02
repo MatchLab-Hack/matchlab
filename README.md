@@ -28,9 +28,7 @@ MatchLab reads a patient letter, finds the matching trials and checks every crit
   <a href="https://matchlab-app.pages.dev"><b>Live demo</b></a>
 </p>
 
-<p align="center">
-  <img src="docs/assets/matchlab-demo.gif" width="760" alt="MatchLab demo: a patient note goes in, the agents screen every trial, and the answer shows each criterion with its evidence">
-</p>
+<p align="center"><b><a href="https://matchlab-app.pages.dev/agent">Try the live agent</a></b></p>
 
 ## Problem
 
