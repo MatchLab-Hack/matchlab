@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import sample from "./sample.json";
+import { ClinicLetter, LETTER_CSS } from "./ClinicLetter";
 
 // Product visuals for the landing. All content is real MatchLab output for TREC CT 2022 demo patient 12
 // (sample.json, captured from POST /api/match on the production app). No real patient data.
@@ -13,12 +14,6 @@ const TRIALS = SAMPLE.trials;
 const TOP = TRIALS.find((t) => t.verdict === "eligible") ?? TRIALS[0];
 const STATUS_LABEL: Record<Status, string> = { met: "Met", violated: "Violated", unclear: "Unclear" };
 const VERDICT_LABEL = { eligible: "Likely eligible", excluded: "Excluded", not_relevant: "Not relevant" } as const;
-const MODEL_NAME: Record<string, string> = {
-  "Qwen/Qwen3-Embedding-8B": "Qwen3-Embedding-8B",
-  "nvidia/Nemotron-3_5-Lightning": "Nemotron 3.5 Lightning",
-  "nvidia/nemotron-3-super-120b-a12b": "Nemotron 3 Super 120B",
-};
-const modelName = (id: string) => MODEL_NAME[id] ?? id.split("/").pop() ?? id;
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
@@ -67,9 +62,15 @@ const I_X = "M5 5l10 10M15 5L5 15";
 const I_Q = "M7.5 7.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M10 15h.01";
 const statusIcon = (s: Status) => (s === "met" ? I_CHECK : s === "violated" ? I_X : I_Q);
 
-export function StatusChip({ s }: { s: Status }) {
-  return <span className="ml-chip" data-s={s}><Icon d={statusIcon(s)} size={11} />{STATUS_LABEL[s]}</span>;
+// An exclusion criterion reads from the patient's side: met = "Not excluded" (green), violated = "Excludes" (red).
+const EXCL_LABEL: Record<Status, string> = { met: "Not excluded", violated: "Excludes", unclear: "Unclear" };
+
+export function StatusChip({ s, kind = "inclusion" }: { s: Status; kind?: Crit["kind"] }) {
+  return <span className="ml-chip" data-s={s}><Icon d={statusIcon(s)} size={11} />{(kind === "exclusion" ? EXCL_LABEL : STATUS_LABEL)[s]}</span>;
 }
+
+/** The models in the product path today, each with its role. */
+const ROLES = [["Nemotron 3.5 Super VL", "reads + orchestrates"], ["Nemotron Super", "judges"], ["Qwen3-Embedding", "retrieves"]] as const;
 
 /** Our mark: two overlapping rings (patient and trial). */
 export function Mark({ size = 22, dotted = false }: { size?: number; dotted?: boolean }) {
@@ -90,7 +91,7 @@ export function Mark({ size = 22, dotted = false }: { size?: number; dotted?: bo
 
 /* ---------------- Hero product stage ---------------- */
 
-export function HeroStage() {
+export function HeroStage({ demo }: { demo?: { score: string; metric: string; cost: string } }) {
   const quotes = TOP.criteria.map((c) => c.evidence ?? "");
   const unclear = TOP.criteria.filter((c) => c.status === "unclear" && c.question);
   const met = TOP.criteria.filter((c) => c.status === "met").length;
@@ -99,7 +100,7 @@ export function HeroStage() {
       <div className="ml-ui-head" style={{ padding: "12px 18px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <span style={{ color: "var(--ui-ink)" }}><Mark size={20} /></span>
-          {["Screen", "Batch", "Eval", "Models"].map((t, i) => (
+          {["Agent", "Batch", "Sponsor", "Eval"].map((t, i) => (
             <span key={t} style={{ padding: "4px 10px", borderRadius: 5, background: i === 0 ? "rgb(250 251 247 / .07)" : undefined, color: i === 0 ? "var(--ui-ink)" : undefined }}>{t}</span>
           ))}
         </div>
@@ -118,9 +119,9 @@ export function HeroStage() {
             <MarkedNote note={SAMPLE.note} quotes={quotes} />
           </p>
           <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 6 }}>
-            <span className="ml-ui-mono">PII scrubbed before every model call</span>
+            <span className="ml-ui-mono">Personal data removed from the text before every model call</span>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-              {SAMPLE.models.map((m) => <span key={m} className="ml-chip">{modelName(m)}</span>)}
+              {ROLES.map(([m, role]) => <span key={m} className="ml-chip"><span style={{ color: "var(--ui-ink)" }}>{m}</span>{role}</span>)}
             </div>
           </div>
         </aside>
@@ -158,7 +159,7 @@ export function HeroStage() {
                   {c.evidence && <div style={{ color: "var(--ui-muted)", marginTop: 3, fontStyle: "italic" }}>“{clip(c.evidence, 110)}”</div>}
                   {c.question && <div style={{ color: "#e2b660", marginTop: 3 }}>Ask: {clip(c.question, 110)}</div>}
                 </div>
-                <span className="ml-a-node" style={v({ "--i": i, "--base": "2600ms" })}><StatusChip s={c.status} /></span>
+                <span className="ml-a-node" style={v({ "--i": i, "--base": "2600ms" })}><StatusChip s={c.status} kind={c.kind} /></span>
               </div>
             ))}
           </div>
@@ -167,10 +168,9 @@ export function HeroStage() {
         <aside style={{ borderLeft: "1px solid var(--ui-line)", padding: "20px 20px 24px", display: "flex", flexDirection: "column", gap: 10 }}>
           <b style={{ fontWeight: 500, fontSize: 14 }}>This screening</b>
           {[
-            ["Time", `${(SAMPLE.latencyMs / 1000).toFixed(1)} s`],
-            ["Model cost", `$${SAMPLE.costUsd.toFixed(4)}`],
             ["Trials ranked", String(TRIALS.length)],
             ["Likely eligible", String(TRIALS.filter((t) => t.verdict === "eligible").length)],
+            ...(demo ? [["Cost per patient", demo.cost], [`${demo.metric}, TREC 2022`, demo.score]] : []),
           ].map(([k, val], i) => (
             <div key={k} className="ml-a" style={v({ "--i": i, "--base": "1800ms", display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingBottom: 8, borderBottom: "1px solid var(--ui-line)" })}>
               <span style={{ color: "var(--ui-muted)" }}>{k}</span>
@@ -235,19 +235,13 @@ export function StepRetrieval() {
 
 /** Document intake: a synthetic clinic letter becomes the pseudonymized summary. */
 export function StepIntake() {
-  const sentences = SAMPLE.note.split(/(?<=\.)\s+/).slice(0, 4);
   return (
     <Frame tone="sage">
-      <div data-anim style={{ display: "grid", gridTemplateColumns: "minmax(0, 0.9fr) minmax(0, 1.1fr)", gap: 14, alignItems: "center" }}>
-        <div className="ml-a" style={v({ "--i": 0, background: "#f7f5ef", color: "#2b2622", borderRadius: 4, padding: "16px 16px 18px", boxShadow: "0 18px 40px -18px rgb(0 0 0 / .5)", transform: "rotate(-1.2deg)", fontSize: 11, lineHeight: "16px" })}>
-          <div style={{ fontFamily: "var(--font-serif)", fontSize: 15, marginBottom: 8 }}>Clinic letter</div>
-          <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 4 }}>Patient <span className="ml-redact" style={{ width: 70, height: 9 }} /></div>
-          <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 10 }}>Born <span className="ml-redact" style={{ width: 48, height: 9 }} /> MRN <span className="ml-redact" style={{ width: 40, height: 9 }} /></div>
-          {sentences.map((s, i) => <p key={i} style={{ margin: "0 0 4px", color: "#5c5650" }}>{s}</p>)}
-          <div style={{ marginTop: 8, height: 1, background: "rgb(26 22 20 / .12)" }} />
-          <div style={{ marginTop: 6, color: "#8a847c" }}>Synthetic demo document</div>
-        </div>
-        <div className="ml-ui">
+      <div data-anim className="ml-intake">
+        <style>{LETTER_CSS}</style>
+        {/* The same fictional letter Super VL reads live (public/demo-docs/clinic-letter-patient12.png). */}
+        <div className="ml-a ml-letter" style={v({ "--i": 0 })}><ClinicLetter /></div>
+        <div className="ml-ui ml-intake-summary">
           <div className="ml-ui-head"><b>Patient summary</b><span className="ml-ui-mono">Nemotron 3.5 Super VL</span></div>
           <div style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
             <div className="ml-a" style={v({ "--i": 2, display: "flex", gap: 6, flexWrap: "wrap" })}>
@@ -274,7 +268,7 @@ export function StepCriteria() {
           <div key={i} className="ml-ui-row ml-a" style={v({ "--i": i })}>
             <span className="ml-ui-mono" style={{ width: 66, textTransform: "uppercase", fontSize: 10 }}>{c.kind}</span>
             <span style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.text}</span>
-            <span className="ml-a-node" style={v({ "--i": i, "--base": "350ms" })}><StatusChip s={c.status} /></span>
+            <span className="ml-a-node" style={v({ "--i": i, "--base": "350ms" })}><StatusChip s={c.status} kind={c.kind} /></span>
           </div>
         ))}
         <div className="ml-ui-foot">temperature 0 · json_schema output · one retry</div>

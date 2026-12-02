@@ -1,6 +1,7 @@
 {
   "note": "Synthetic demo documents. Fictional patients, names, dates and institutions; no real patient data.",
   "docs": [
+    { "id": "clinic-letter-patient12", "file": "/demo-docs/clinic-letter-patient12.png", "title": "Clinic letter (patient 12)", "description": "Respiratory clinic letter: pulmonary fibrosis with asbestos bodies, pleural effusion, hypertension, current smoker. Same fictional letter as the landing's intake step." },
     { "id": "doctor-letter", "file": "/demo-docs/doctor-letter.png", "title": "Doctor's letter (discharge)", "description": "Cardiology discharge letter: heart failure with reduced ejection fraction, iron deficiency, suspected sleep apnoea." },
     { "id": "lab-report", "file": "/demo-docs/lab-report.png", "title": "Lab report", "description": "Thyroid and lipid panel with a handwritten note: subclinical hypothyroidism, hypercholesterolaemia." },
     { "id": "medication-plan", "file": "/demo-docs/medication-plan.png", "title": "Medication plan (phone photo)", "description": "Photographed medication plan with handwriting and a crossed-out drug: severe COPD on long-term oxygen." }

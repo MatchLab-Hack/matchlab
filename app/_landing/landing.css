@@ -118,6 +118,19 @@
 /* One-colour marks (Simple Icons): drawn through a mask so they sit in the bar's grey; full brand colour on hover. */
 .ml-logo-mono { width: 34px; aspect-ratio: 1; background-color: var(--ink-muted); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; transition: background-color var(--theme-duration) var(--ease-out); }
 .ml-trust-row li:hover .ml-logo-mono { background-color: var(--brand); }
+/* 01 Intake: the fictional clinic letter, tilted like a page on a desk; the summary card overlaps its lower right. */
+.ml-intake { position: relative; padding: 4px 4px 0; }
+.ml-letter { font-size: 9.6px; width: max-content; max-width: 100%; transform-origin: 50% 0; }
+.ml-letter .cl { width: 60em; max-width: 100%; rotate: -1.2deg; box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 24px 48px -20px rgb(0 0 0 / 0.55); border-radius: 2px; }
+.ml-intake-summary { position: relative; width: 58%; margin: -170px 0 0 auto; z-index: 2; box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7); }
+/* Personal data in the letter: visible first, then blacked out as the scrubber runs (bars wipe in left to right). */
+.ml-letter .cl-pii::after { content: ""; position: absolute; inset: -0.1em -0.15em; background: #1a1614; border-radius: 1px; transform: scaleX(0); transform-origin: left; transition: transform 0.45s var(--ease-reveal); }
+.ml-landing [data-anim][data-in] .ml-letter .cl-pii::after { transform: scaleX(1); transition-delay: 700ms; }
+.ml-landing [data-anim][data-in] .ml-letter .cl-pii:nth-of-type(2)::after { transition-delay: 820ms; }
+.ml-landing [data-anim][data-in] .ml-letter .cl-pii:nth-of-type(3)::after { transition-delay: 940ms; }
+@media (prefers-reduced-motion: reduce) { .ml-letter .cl-pii::after { transform: scaleX(1); transition: none; } }
+@media (max-width: 860px) { .ml-letter { font-size: 6.4px; } .ml-intake-summary { width: 100%; margin-top: 12px; } }
+
 /* What MatchLab runs on: one honest line per partner, logo left. */
 .ml-stack { margin-top: 88px; }
 .ml-stack-title { font-family: var(--font-serif); font-weight: 400; font-size: var(--text-xl); line-height: 1.3; letter-spacing: -0.01em; color: var(--ink); margin: 0 0 20px; }
@@ -128,6 +141,7 @@
 .ml-stack-list li:hover .ml-logo-mono { background-color: var(--brand); }
 .ml-stack-text { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-sm); line-height: 1.5; color: var(--ink-muted); }
 .ml-stack-text b { font-weight: 500; color: var(--ink); }
+.ml-stack-more { margin-top: 24px; font-size: var(--text-sm); }
 @media (max-width: 860px) { .ml-stack-list { grid-template-columns: 1fr; } }
 
 /* TREC publishes no logo file, only a text wordmark on trec.nist.gov: set as plain text. */

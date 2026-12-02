@@ -47,8 +47,8 @@ export function landingStats(): LandingStats | null {
       .sort((a, b) => b.score.value - a.score.value)[0];
     if (parClosed) {
       const ratio = parClosed.costPerPatientUsd / ours.costPerPatientUsd;
-      // Round the saving down (1/37.7 reads as 1/30) so the claim never overstates the data.
-      const n = ratio >= 20 ? Math.floor(ratio / 10) * 10 : Math.floor(ratio);
+      // Round to the nearest ten for readability (29.6x reads as 1/30), same rule as the /partners page.
+      const n = ratio >= 20 ? Math.round(ratio / 10) * 10 : Math.floor(ratio);
       headline.push({ big: `1/${n}`, text: `of the cost, on par with ${shortName(parClosed.label)} (${metric} ${f(ours.score.value)} vs ${f(parClosed.score.value)})` });
     }
   }

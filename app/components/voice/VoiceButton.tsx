@@ -5,7 +5,7 @@ import { agentChatAsker, createVoiceToolRouter, type ToolOutcome, type VoiceCont
 
 export const VOICE_SESSION_URL = "/api/realtime/session";
 export const VOICE_LABEL = "Voice: OpenAI Realtime - Reasoning: NVIDIA Nemotron";
-export const VOICE_NOTE = "Voice demo layer via OpenAI Realtime; production uses an open speech model on EU servers; patient reasoning always on Nemotron. Synthetic demo patients only.";
+export const VOICE_NOTE = "Voice by OpenAI Realtime - reasoning and decisions by NVIDIA Nemotron. Use synthetic patients only.";
 
 /**
  * The agent chat's composer API (AgentChat composerAccessory).
@@ -19,6 +19,8 @@ export type ChatComposerApi = {
   setAudioLevel?: (level: number) => void;
   busy?: boolean;
   session?: VoiceContext | null;
+  /** Runs a screening in the chat (spoken patient description or demo patient), with its reasoning block. */
+  screen?: (input: { patientId?: string; text?: string }) => Promise<{ note: string; result: import("@/engine").MatchResult } | null>;
 };
 
 export type VoiceButtonProps = {
@@ -38,6 +40,12 @@ export type VoiceButtonProps = {
   /** 0..1 audio level per speaker, about 30 times per second. */
   onAudioLevel?: (level: number, who: Speaker) => void;
   onStatus?: (s: VoiceStatus, detail?: string) => void;
+  /** Local mic and remote voice streams as they appear (for the voice overlay's visualiser). */
+  onStream?: (stream: MediaStream, who: Speaker) => void;
+  /** Receives a stop function while a session runs, null after it ends (the overlay's end button). */
+  onSession?: (stop: (() => void) | null) => void;
+  /** Tool call in flight (Nemotron is thinking), null when done. */
+  onBusyTool?: (name: string | null) => void;
   endpoints?: Partial<VoiceEndpoints>;
   sessionUrl?: string;
   /** Diameter in px (default 40). */
@@ -112,7 +120,8 @@ export default function VoiceButton(props: VoiceButtonProps) {
       getContext,
       setContext: (c) => { ctx.current = c; cb.current.onContextChange?.(c); },
       // Agent chat: the Nemotron 3.5 Super VL orchestrator answers; as a chat turn when the api can return the reply.
-      askAgent: chat ? (text) => ("session" in chat ? cb.current.chat?.send(text) : direct(text)) : undefined,
+      askAgent: chat ? (text) => (cb.current.chat?.session ? cb.current.chat.send(text) : direct(text)) : undefined,
+      screenPatient: chat?.screen ? (input) => cb.current.chat?.screen?.(input) ?? Promise.resolve(null) : undefined,
     });
     session.current = await startVoiceSession({
       sessionUrl,
@@ -120,7 +129,7 @@ export default function VoiceButton(props: VoiceButtonProps) {
       onStatus: (s, d) => {
         setStatus(s);
         if (d) setDetail(d);
-        if (s === "idle" || s === "error") { session.current = null; setRemaining(null); setBusyTool(null); }
+        if (s === "idle" || s === "error") { session.current = null; setRemaining(null); setBusyTool(null); cb.current.onSession?.(null); cb.current.onBusyTool?.(null); }
         cb.current.onStatus?.(s, d);
       },
       onAudioLevel: (level, who) => {
@@ -132,10 +141,13 @@ export default function VoiceButton(props: VoiceButtonProps) {
         cb.current.onAudioLevel?.(level, who);
       },
       onTranscript: (t) => cb.current.onTranscript?.(t),
-      onToolStart: (n, a) => { setBusyTool(n); cb.current.onToolStart?.(n, a); },
-      onToolResult: (o) => { setBusyTool(null); cb.current.onToolResult?.(o); },
+      onToolStart: (n, a) => { setBusyTool(n); cb.current.onBusyTool?.(n); cb.current.onToolStart?.(n, a); },
+      onToolResult: (o) => { setBusyTool(null); cb.current.onBusyTool?.(null); cb.current.onToolResult?.(o); },
       onRemaining: setRemaining,
+      onStream: (s, who) => cb.current.onStream?.(s, who),
     });
+    const s = session.current;
+    cb.current.onSession?.(s ? () => void s.stop("stopped") : null);
   }, [sessionUrl]);
 
   if (!enabled) return <>{props.fallback ?? null}</>;
@@ -175,8 +187,8 @@ export default function VoiceButton(props: VoiceButtonProps) {
             <span>{busyTool ? "Nemotron is checking..." : "Listening"}</span>
             <span className="tnum font-medium text-white/70">{remaining !== null ? mmss(remaining) : ""}</span>
           </span>
-          <span className="mt-1 block text-white/90">Voice: OpenAI Realtime - Reasoning: <span className="text-[#a3d65c]">NVIDIA Nemotron</span></span>
-          <span className="mt-0.5 block">{VOICE_NOTE}</span>
+          <span className="mt-1 block text-white/90">Voice by OpenAI Realtime - reasoning and decisions by <span className="text-[#a3d65c]">NVIDIA Nemotron</span>.</span>
+          <span className="mt-0.5 block">Use synthetic patients only.</span>
         </span>
       )}
     </span>

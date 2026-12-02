@@ -1,0 +1,27 @@
+/* /partners: "How MatchLab is built". Landing language: serif display, mono kickers, hairlines, one-colour logos. */
+.pb h1 { font-size: clamp(34px, 27px + 1.86vw, 54px); line-height: 1.08; margin: 14px 0 18px; }
+.pb-kicker { font-family: var(--ml-font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ml-ink-muted); }
+.pb-lead { max-width: 640px; font-size: 18px; line-height: 1.6; color: var(--ml-ink-muted); }
+.pb-list { list-style: none; margin: 56px 0 0; padding: 0; border-top: 1px solid var(--ml-line); }
+.pb-item { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; padding: 40px 0; border-bottom: 1px solid var(--ml-line); }
+.pb-logos { display: flex; align-items: center; gap: 18px; height: 40px; }
+.pb-logo { width: auto; display: block; }
+.pb-logo-mono { display: block; background-color: var(--ml-ink-muted); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; transition: background-color 0.5s var(--ml-ease-out); }
+.pb-item:hover .pb-logo-mono { background-color: var(--brand); }
+/* TREC publishes no logo file: plain-text wordmark. */
+.pb-logo-word { font-size: 22px; font-weight: 600; letter-spacing: 0.04em; color: var(--ml-ink-muted); }
+.pb-body h2 { font-family: var(--ml-font-serif); font-weight: 400; font-size: 28px; line-height: 1.2; margin: 8px 0 14px; }
+.pb-text { display: flex; flex-direction: column; gap: 10px; max-width: 680px; font-size: 16px; line-height: 1.65; color: var(--ml-ink-prose); }
+.pb-text strong { font-weight: 500; color: var(--ml-ink); }
+.pb-text a { color: var(--ml-ink); text-decoration: underline; text-decoration-color: var(--ml-line-strong); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.pb-text a:hover { text-decoration-color: currentColor; }
+.pb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 760px; margin-top: 22px; }
+.pb-stat { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: var(--ml-radius-md); background: var(--ml-surface); box-shadow: var(--ml-shadow-card); }
+.pb-stat b { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--ml-ink); font-variant-numeric: tabular-nums; }
+.pb-stat span { font-size: 13px; line-height: 1.4; color: var(--ml-ink-muted); }
+.pb-models { margin-top: 72px; }
+.pb-models h2 { font-family: var(--ml-font-serif); font-weight: 400; font-size: 32px; line-height: 1.2; margin: 10px 0 12px; }
+.pb-models .pb-lead { margin-bottom: 28px; font-size: 16px; }
+.pb-foot { margin: 28px 0 24px; font-size: 13px; color: var(--ml-ink-muted); }
+.pb-foot a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 860px) { .pb-item { grid-template-columns: 1fr; gap: 16px; } }

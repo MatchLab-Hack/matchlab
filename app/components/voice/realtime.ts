@@ -16,6 +16,8 @@ export type VoiceCallbacks = {
   onToolStart?: (name: string, args: Record<string, unknown>) => void;
   onToolResult?: (o: ToolOutcome) => void;
   onRemaining?: (seconds: number) => void;
+  /** The local mic stream ("user") and the remote Realtime voice ("assistant"), for visualisers. */
+  onStream?: (stream: MediaStream, who: Speaker) => void;
 };
 
 export type VoiceSessionOptions = VoiceCallbacks & {
@@ -164,9 +166,11 @@ export async function startVoiceSession(o: VoiceSessionOptions): Promise<VoiceSe
     audioEl.style.display = "none";
     document.body.appendChild(audioEl);
     const meters: Array<() => number> = [meter(mic, "user")];
+    o.onStream?.(mic, "user");
     pc.ontrack = (e) => {
       if (audioEl) audioEl.srcObject = e.streams[0];
       meters.push(meter(e.streams[0], "assistant"));
+      o.onStream?.(e.streams[0], "assistant");
     };
     pc.onconnectionstatechange = () => {
       if (pc && ["failed", "closed", "disconnected"].includes(pc.connectionState)) void stop("connection lost");
@@ -206,7 +210,12 @@ export async function startVoiceSession(o: VoiceSessionOptions): Promise<VoiceSe
     }, 1000);
     status("live");
   } catch (e) {
-    const msg = e instanceof Error ? (e.name === "NotAllowedError" ? "Microphone access was blocked." : e.message) : "Voice could not start.";
+    const msg = e instanceof Error
+      ? e.name === "NotAllowedError" || e.name === "SecurityError" ? "Microphone access was blocked. You can keep typing."
+        : e.name === "NotFoundError" || e.name === "OverconstrainedError" ? "No microphone found. You can keep typing."
+        : e.name === "NotReadableError" ? "The microphone is busy in another app. You can keep typing."
+        : e.message
+      : "Voice could not start.";
     await stop(msg);
     status("error", msg);
   }
