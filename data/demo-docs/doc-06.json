@@ -1,0 +1,37 @@
+{
+  "id": "doc-06",
+  "kind": "discharge_letter",
+  "language": "de",
+  "capture": "photo",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 67,
+    "sex": "male",
+    "diagnoses": [
+      "prostate cancer"
+    ],
+    "labs": [
+      {
+        "name": "PSA",
+        "value": "14.2",
+        "unit": "ng/ml"
+      },
+      {
+        "name": "testosterone",
+        "value": "0.3",
+        "unit": "ng/ml"
+      }
+    ],
+    "medications": [
+      "enzalutamide",
+      "leuprorelin"
+    ],
+    "key_findings": [
+      "Gleason score 7",
+      "bone metastases",
+      "ECOG 0"
+    ]
+  },
+  "notes": "Phone photo of the printed page: perspective, shadow, blur. German doctor's letter."
+}

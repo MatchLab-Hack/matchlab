@@ -1,0 +1,32 @@
+{
+  "id": "doc-08",
+  "kind": "doctor_letter",
+  "language": "de",
+  "capture": "scan",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 73,
+    "sex": "male",
+    "diagnoses": [
+      "Parkinson's disease",
+      "hypertension"
+    ],
+    "labs": [
+      {
+        "name": "TSH",
+        "value": "1.9",
+        "unit": "mU/l"
+      }
+    ],
+    "medications": [
+      "levodopa",
+      "amlodipine"
+    ],
+    "key_findings": [
+      "Hoehn and Yahr stage 2",
+      "MoCA 26"
+    ]
+  },
+  "notes": "Fax quality: rotated, blurred, speckled, JPEG. German doctor's letter."
+}

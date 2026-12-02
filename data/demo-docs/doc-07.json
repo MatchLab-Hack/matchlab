@@ -1,0 +1,36 @@
+{
+  "id": "doc-07",
+  "kind": "doctor_letter",
+  "language": "de",
+  "capture": "rendered",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 56,
+    "sex": "female",
+    "diagnoses": [
+      "rheumatoid arthritis"
+    ],
+    "labs": [
+      {
+        "name": "CRP",
+        "value": "22",
+        "unit": "mg/l"
+      },
+      {
+        "name": "anti-CCP",
+        "value": "180",
+        "unit": "U/ml"
+      }
+    ],
+    "medications": [
+      "methotrexate",
+      "folic acid"
+    ],
+    "key_findings": [
+      "DAS28 4.6",
+      "seropositive"
+    ]
+  },
+  "notes": "Clean digital render. German doctor's letter."
+}

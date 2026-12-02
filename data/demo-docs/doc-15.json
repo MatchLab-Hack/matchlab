@@ -1,0 +1,40 @@
+{
+  "id": "doc-15",
+  "kind": "lab_report",
+  "language": "en",
+  "capture": "photo",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 39,
+    "sex": "male",
+    "diagnoses": [
+      "HIV infection"
+    ],
+    "labs": [
+      {
+        "name": "CD4 count",
+        "value": "520",
+        "unit": "cells/uL"
+      },
+      {
+        "name": "HIV-1 RNA",
+        "value": "<20",
+        "unit": "copies/mL"
+      },
+      {
+        "name": "ALT",
+        "value": "31",
+        "unit": "U/L"
+      },
+      {
+        "name": "Creatinine",
+        "value": "0.9",
+        "unit": "mg/dL"
+      }
+    ],
+    "medications": [],
+    "key_findings": []
+  },
+  "notes": "Phone photo of the printed page: perspective, shadow, blur. Table layout."
+}
