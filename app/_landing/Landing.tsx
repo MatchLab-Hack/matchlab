@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { mono, sans, serif } from "./fonts";
 import { usd, type ConfigStat, type LandingStats } from "./format";
-import { HeroFloat, HeroStage, Mark, StepCriteria, StepEvidence, StepPrefilter, StepRetrieval } from "./visuals";
+import { HeroFloat, HeroStage, Mark, StepCriteria, StepEvidence, StepIntake, StepRetrieval } from "./visuals";
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
@@ -72,7 +72,8 @@ function Advantage({ stats }: { stats: LandingStats }) {
   const lo = Math.max(0, Math.min(1 / 3, ...cfgs.map((x) => x.accuracy.lo)) - 0.05);
   const hi = Math.min(1, Math.max(...cfgs.map((x) => x.accuracy.hi)) + 0.05);
   const x = (val: number) => `${((val - lo) / (hi - lo)) * 100}%`;
-  const kind = (k: string) => (k === "no-model" ? "No model" : k.startsWith("open") ? "Open weights" : k === "closed-model" ? "Closed model" : k);
+  const kind = (k: string) => (k === "no-model" ? "No model" : k.startsWith("open") ? "Open weights" : k === "closed-model" ? "Closed model" : k === "teacher" ? "Teacher" : k);
+  const name = (k: ConfigStat) => (k.ours ? `MatchLab live: ${k.label.replace(/\s*\(.*\)$/, "").replace(/ alone$/, "")}` : k.label.replace(/^Teacher [^:]+:\s*/, ""));
   return (
     <section id="advantage" className="ml-section ml-adv" data-theme-section="light">
       <div className="ml-container">
@@ -91,7 +92,7 @@ function Advantage({ stats }: { stats: LandingStats }) {
           <div className="ml-tabs" role="tablist" aria-label="Configurations" data-paused={paused ? "" : undefined} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} style={v({ "--tab-ms": "5000ms" })}>
             {cfgs.map((k, i) => (
               <button key={k.id} role="tab" aria-selected={i === active} className="ml-tab" onClick={() => setActive(i)}>
-                <span className="ml-tab-top"><b>{k.ours ? "MatchLab cascade" : k.label}</b><span>{kind(k.kind)}</span><em>{pct(k.accuracy.value)}</em></span>
+                <span className="ml-tab-top"><b title={k.label}>{name(k)}</b><span>{kind(k.kind)}</span><em>{pct(k.accuracy.value)}</em></span>
                 <span className="ml-tab-prog"><i onAnimationEnd={() => setActive((a) => (a + 1) % cfgs.length)} /></span>
               </button>
             ))}
@@ -215,7 +216,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
           <div className="ml-container ml-hero-copy">
             <DotHeadline text="The right trial for every patient." start={intro === "run"} />
             <p className="ml-lead ml-intro" style={v({ "--intro-delay": "0.55s" })}>
-              MatchLab screens a patient summary against every inclusion and exclusion criterion, quotes the evidence and asks what is missing. On open NVIDIA Nemotron models, in seconds.
+              MatchLab reads a patient&apos;s letter or summary, checks every inclusion and exclusion criterion, quotes the evidence and asks what is missing. On open NVIDIA Nemotron models, in seconds.
             </p>
             <Link className="ml-btn ml-intro" href={DEMO} style={v({ "--intro-delay": "0.8s" })}>Try the demo</Link>
           </div>
@@ -247,10 +248,10 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
             <h2 className="ml-h2 ml-how-title" data-reveal>MatchLab pre-screens patients against trial criteria, so study nurses can spend their time with patients.</h2>
             <div className="ml-steps">
               {[
-                { n: "01", tag: "Retrieval", title: "Finds the candidate trials", body: <>MatchLab embeds the patient summary with <strong>Qwen3-Embedding-8B</strong> and ranks open trials from a cached ClinicalTrials.gov snapshot.</>, vis: <StepRetrieval /> },
-                { n: "02", tag: "Pre-filter", title: "Drops what clearly does not fit", body: <>A small, fast <strong>Nemotron</strong> model reads every candidate and removes trials that are clearly irrelevant, so the large model only works where it matters.</>, vis: <StepPrefilter /> },
-                { n: "03", tag: "Criterion check", title: "Checks every criterion", body: <><strong>Nemotron Super 120B</strong> judges each inclusion and exclusion criterion as met, violated or unclear, at temperature 0 with a strict JSON schema.</>, vis: <StepCriteria /> },
-                { n: "04", tag: "Evidence + follow-up", title: "Shows the evidence and what to ask", body: <>Every verdict quotes the exact sentence from the note. When the note is silent, MatchLab writes the <strong>follow-up question</strong> instead of guessing.</>, vis: <StepEvidence /> },
+                { n: "01", tag: "Intake", title: "Reads the patient's documents", body: <>Upload a photo of a doctor&apos;s letter, lab report or medication list, or paste a summary. <strong>Nemotron 3.5 Super VL</strong> reads it and writes a pseudonymized English summary.</>, vis: <StepIntake /> },
+                { n: "02", tag: "Retrieval", title: "Finds the candidate trials", body: <>MatchLab embeds the summary with <strong>Qwen3-Embedding-8B</strong> and ranks open trials from a cached ClinicalTrials.gov snapshot.</>, vis: <StepRetrieval /> },
+                { n: "03", tag: "Criterion check", title: "Checks every criterion", body: <><strong>NVIDIA Nemotron</strong> judges each inclusion and exclusion criterion as met, violated or unclear, at temperature 0 with a strict JSON schema.</>, vis: <StepCriteria /> },
+                { n: "04", tag: "Evidence + follow-up", title: "Shows the evidence and what to ask", body: <>Every verdict quotes the exact sentence from the note. When the note is silent, MatchLab writes the <strong>follow-up question</strong> instead of guessing, and Ask MatchLab answers only from the criteria and the evidence.</>, vis: <StepEvidence /> },
               ].map((s) => (
                 <div key={s.n} className="ml-step">
                   <div className="ml-step-text" data-reveal>
@@ -312,7 +313,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
           <div className="ml-cta-bg" aria-hidden />
           <div className="ml-container">
             <h2 className="ml-h2" data-reveal>Put MatchLab to work on your next trial.</h2>
-            <p className="ml-lead" data-reveal style={v({ "--d": "80ms" })}>Paste a patient summary and get ranked trials, criterion-level evidence and the questions to ask, in seconds. Or screen all 50 demo patients at once.</p>
+            <p className="ml-lead" data-reveal style={v({ "--d": "80ms" })}>Upload a doctor&apos;s letter or paste a summary and get ranked trials, criterion-level evidence and the questions to ask, in seconds. Or screen all 50 demo patients at once.</p>
             <div className="ml-cta-actions" data-reveal style={v({ "--d": "160ms" })}>
               <Link className="ml-btn" href={DEMO}>Try the demo</Link>
               <Link className="ml-btn ml-btn-ghost" href="/batch">Screen all 50 patients</Link>

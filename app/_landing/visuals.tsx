@@ -218,26 +218,33 @@ export function StepRetrieval() {
   );
 }
 
-export function StepPrefilter() {
+/** Document intake: a synthetic clinic letter becomes the pseudonymized summary. */
+export function StepIntake() {
+  const sentences = SAMPLE.note.split(/(?<=\.)\s+/).slice(0, 4);
   return (
     <Frame tone="sage">
-      <div className="ml-ui" data-anim>
-        <div className="ml-ui-head"><b>Pre-filter</b><span className="ml-ui-mono">Nemotron 3.5 Lightning</span></div>
-        {TRIALS.map((t, i) => {
-          const drop = t.verdict === "not_relevant";
-          return (
-            <div key={t.nctId} className="ml-ui-row">
-              <span className="ml-ui-mono" style={{ width: 90 }}>{t.nctId}</span>
-              <span className={drop ? "ml-a-strike" : undefined} style={v({ "--i": i, "--base": "300ms", position: "relative", flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" })}>
-                {t.title}{drop && <span className="ml-strike-line" style={v({ "--i": i, "--base": "300ms" })} />}
-              </span>
-              <span className="ml-a-node" style={v({ "--i": i, "--base": "500ms" })}>
-                {drop ? <span className="ml-chip" data-s="not_relevant">Dropped</span> : <span className="ml-chip" data-s="met"><Icon d={I_CHECK} size={11} />Kept</span>}
-              </span>
+      <div data-anim style={{ display: "grid", gridTemplateColumns: "minmax(0, 0.9fr) minmax(0, 1.1fr)", gap: 14, alignItems: "center" }}>
+        <div className="ml-a" style={v({ "--i": 0, background: "#f7f5ef", color: "#2b2622", borderRadius: 4, padding: "16px 16px 18px", boxShadow: "0 18px 40px -18px rgb(0 0 0 / .5)", transform: "rotate(-1.2deg)", fontSize: 11, lineHeight: "16px" })}>
+          <div style={{ fontFamily: "var(--font-serif)", fontSize: 15, marginBottom: 8 }}>Clinic letter</div>
+          <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 4 }}>Patient <span className="ml-redact" style={{ width: 70, height: 9 }} /></div>
+          <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 10 }}>Born <span className="ml-redact" style={{ width: 48, height: 9 }} /> MRN <span className="ml-redact" style={{ width: 40, height: 9 }} /></div>
+          {sentences.map((s, i) => <p key={i} style={{ margin: "0 0 4px", color: "#5c5650" }}>{s}</p>)}
+          <div style={{ marginTop: 8, height: 1, background: "rgb(26 22 20 / .12)" }} />
+          <div style={{ marginTop: 6, color: "#8a847c" }}>Synthetic demo document</div>
+        </div>
+        <div className="ml-ui">
+          <div className="ml-ui-head"><b>Patient summary</b><span className="ml-ui-mono">Nemotron 3.5 Super VL</span></div>
+          <div style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
+            <div className="ml-a" style={v({ "--i": 2, display: "flex", gap: 6, flexWrap: "wrap" })}>
+              <span className="ml-chip" data-s="met"><Icon d={I_CHECK} size={11} />Read</span>
+              <span className="ml-chip">Name removed</span>
+              <span className="ml-chip">Date of birth removed</span>
+              <span className="ml-chip">ID removed</span>
             </div>
-          );
-        })}
-        <div className="ml-ui-foot">Only the trials that could fit go on to the criterion check.</div>
+            <p className="ml-a" style={v({ "--i": 3, color: "var(--ui-ink)", lineHeight: "19px" })}>{clip(SAMPLE.note, 210)}</p>
+          </div>
+          <div className="ml-ui-foot">English, pseudonymized, ready for screening</div>
+        </div>
       </div>
     </Frame>
   );

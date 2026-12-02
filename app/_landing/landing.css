@@ -161,7 +161,7 @@
 .ml-dot-live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: ml-pulse-ring 2.4s ease-out infinite; }
 @keyframes ml-pulse-ring { 0% { opacity: 0.4; transform: scale(1); } 35%, 100% { opacity: 0; transform: scale(3.4); } }
 .ml-bar { position: relative; height: 4px; border-radius: 2px; background: rgb(250 251 247 / 0.08); overflow: hidden; }
-.ml-bar > i { position: absolute; inset: 0; transform-origin: left; background: var(--bar, #a9c08a); border-radius: inherit; }
+.ml-bar > i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--w, 1)); background: var(--bar, #a9c08a); border-radius: inherit; }
 .ml-caret { display: inline-block; width: 1.5px; height: 1.1em; margin-left: 1px; vertical-align: -0.2em; background: currentColor; animation: ml-caret 1s steps(1) infinite; }
 @keyframes ml-caret { 50% { opacity: 0; } }
 .ml-mark { background: rgb(204 156 66 / 0.0); box-shadow: inset 0 -1.5px 0 rgb(169 192 138 / 0.9); color: var(--ui-ink); transition: background-color 0.6s var(--ease-reveal); }
@@ -171,15 +171,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .ml-landing[data-js] [data-anim] .ml-a { opacity: 0; transform: translateY(6px); transition: opacity 0.5s var(--ease-reveal), transform 0.6s var(--ease-reveal); transition-delay: calc(var(--i, 0) * 90ms + var(--base, 0ms)); }
   .ml-landing[data-js] [data-anim] .ml-a-node { opacity: 0; transform: scale(0.4); transition: opacity 0.35s ease-out, transform 0.6s linear(0, 0.048 7.7%, 0.174 15.4%, 0.346 23.1%, 0.531 30.8%, 0.703 38.5%, 0.842 46.2%, 0.937 53.8%, 0.989 61.5%, 1.011 69.2%, 1.015 76.9%, 1.009 84.6%, 1.003 92.3%, 1); transition-delay: calc(var(--i, 0) * 110ms + var(--base, 0ms)); }
-  .ml-landing[data-js] [data-anim] .ml-a-strike { opacity: 1; transition: opacity 0.5s ease, filter 0.5s ease; transition-delay: calc(var(--i, 0) * 140ms + var(--base, 0ms)); }
   .ml-landing[data-js] [data-anim] .ml-bar > i { transform: scaleX(0); transition: transform 1.1s var(--ease-reveal); transition-delay: calc(var(--i, 0) * 90ms + var(--base, 0ms)); }
   .ml-landing[data-js] [data-anim][data-in] :is(.ml-a, .ml-a-node) { opacity: 1; transform: none; }
   .ml-landing[data-js] [data-anim][data-in] .ml-bar > i { transform: scaleX(var(--w, 1)); }
-  .ml-landing[data-js] [data-anim][data-in] .ml-a-strike { opacity: 0.38; }
-  .ml-landing[data-js] [data-anim][data-in] .ml-a-strike .ml-strike-line { transform: scaleX(1); }
 }
-.ml-strike-line { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease-reveal) calc(var(--i, 0) * 140ms + var(--base, 0ms) + 150ms); }
-@media (prefers-reduced-motion: reduce) { .ml-a-strike { opacity: 0.38; } .ml-strike-line { transform: scaleX(1); } .ml-bar > i { transform: scaleX(var(--w, 1)); } }
 
 /* Generic scroll reveal */
 @media (prefers-reduced-motion: no-preference) {
@@ -207,8 +202,8 @@
 .ml-tab:active { transform: scale(0.99); }
 .ml-tab[aria-selected="true"] { background: #fff; box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 8%, transparent), 0 6px 20px -10px rgb(26 22 20 / 0.25); }
 .ml-tab-top { display: flex; align-items: baseline; gap: 10px; font-size: 14.5px; line-height: 20px; }
-.ml-tab-top b { font-weight: 500; color: var(--ink); }
-.ml-tab-top span { color: var(--ink-muted); font-size: 13px; }
+.ml-tab-top b { font-weight: 500; color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ml-tab-top span { color: var(--ink-muted); font-size: 13px; white-space: nowrap; }
 .ml-tab-top em { margin-left: auto; font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink-prose); font-size: 13.5px; }
 .ml-tab-prog { height: 2px; border-radius: 1px; background: var(--line); overflow: hidden; display: none; }
 .ml-tab[aria-selected="true"] .ml-tab-prog { display: block; }
