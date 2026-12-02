@@ -1,0 +1,31 @@
+{
+  "id": "doc-05",
+  "kind": "doctor_letter",
+  "language": "de",
+  "capture": "scan",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 35,
+    "sex": "female",
+    "diagnoses": [
+      "multiple sclerosis"
+    ],
+    "labs": [
+      {
+        "name": "vitamin D",
+        "value": "18",
+        "unit": "ng/ml"
+      }
+    ],
+    "medications": [
+      "dimethyl fumarate",
+      "colecalciferol"
+    ],
+    "key_findings": [
+      "EDSS 2.0",
+      "relapsing-remitting"
+    ]
+  },
+  "notes": "Fax quality: rotated, blurred, speckled, JPEG. German doctor's letter."
+}

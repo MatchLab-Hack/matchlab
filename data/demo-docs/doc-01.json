@@ -1,0 +1,38 @@
+{
+  "id": "doc-01",
+  "kind": "discharge_letter",
+  "language": "de",
+  "capture": "rendered",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 64,
+    "sex": "female",
+    "diagnoses": [
+      "breast cancer",
+      "hypertension"
+    ],
+    "labs": [
+      {
+        "name": "CA 15-3",
+        "value": "38",
+        "unit": "U/ml"
+      },
+      {
+        "name": "eGFR",
+        "value": "78",
+        "unit": "ml/min/1.73m²"
+      }
+    ],
+    "medications": [
+      "letrozole",
+      "ramipril"
+    ],
+    "key_findings": [
+      "estrogen receptor positive",
+      "HER2-negative",
+      "ECOG 1"
+    ]
+  },
+  "notes": "Clean digital render. German doctor's letter."
+}

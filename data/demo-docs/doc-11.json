@@ -1,0 +1,46 @@
+{
+  "id": "doc-11",
+  "kind": "lab_report",
+  "language": "en",
+  "capture": "scan",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 62,
+    "sex": "male",
+    "diagnoses": [
+      "type 2 diabetes",
+      "chronic kidney disease"
+    ],
+    "labs": [
+      {
+        "name": "HbA1c",
+        "value": "7.9",
+        "unit": "%"
+      },
+      {
+        "name": "Creatinine",
+        "value": "1.6",
+        "unit": "mg/dL"
+      },
+      {
+        "name": "eGFR",
+        "value": "44",
+        "unit": "mL/min/1.73m2"
+      },
+      {
+        "name": "Potassium",
+        "value": "5.1",
+        "unit": "mmol/L"
+      },
+      {
+        "name": "Urine albumin/creatinine",
+        "value": "310",
+        "unit": "mg/g"
+      }
+    ],
+    "medications": [],
+    "key_findings": []
+  },
+  "notes": "Fax quality: rotated, blurred, speckled, JPEG. Table layout."
+}

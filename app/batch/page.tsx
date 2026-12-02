@@ -1,4 +1,4 @@
-import Batch from "@/app/components/Batch";
+import BatchScreen from "./BatchScreen";
 export default function BatchPage() {
-  return <Batch />;
+  return <BatchScreen />;
 }

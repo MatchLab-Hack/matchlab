@@ -13,7 +13,11 @@ import type { AgentReply, Card, TraceStep } from "@/engine/agent-chat";
 import { Orb } from "./Orb";
 import { OrbTrace } from "./OrbTrace";
 import { ChoiceCard, CriteriaCard, FollowupsCard, RecheckCard, SpecialistCard, TrialsCard, VerdictDot, WhatIfCard } from "./Cards";
-import { AGENTS, ORB, STORAGE_KEY, VERDICT_LABEL, type AgentId } from "./tokens";
+import { AGENTS, DEMO_PATIENTS, ORB, STORAGE_KEY, VERDICT_LABEL, type AgentId } from "./tokens";
+
+import { DEMO_PATIENT_IDS, demoOrder } from "@/app/components/demo";
+
+const demoLabel = (id: string) => DEMO_PATIENTS.find((x) => x.id === String(id))?.label ?? `Patient ${id}`;
 
 export type Session = { note: string; result: MatchResult; patientLabel: string };
 
@@ -117,7 +121,12 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
       }
     } catch { /* ignore broken storage */ }
     setLoaded(true);
-    fetch("/api/patients").then((r) => r.json()).then((d) => setPatients((d.patients ?? []).slice(0, 4))).catch(() => {});
+    fetch("/api/patients").then((r) => r.json()).then((d) => {
+      const all: { id: string; text: string }[] = d.patients ?? [];
+      // One stage set for Screen buttons, safe mode and the chat: demoOrder() once DEMO_PATIENT_IDS is set, else our picks.
+      const ordered = DEMO_PATIENT_IDS.length ? demoOrder(all.map((p) => ({ ...p, id: String(p.id) }))) : DEMO_PATIENTS.map((x) => all.find((p) => String(p.id) === x.id)).filter((p): p is { id: string; text: string } => !!p);
+      setPatients(ordered.slice(0, 4));
+    }).catch(() => {});
   }, [start]);
 
   useEffect(() => {
@@ -231,7 +240,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   }
 
   return (
-    <div className={`ac-root fixed inset-0 z-50 grid grid-cols-1 bg-[var(--ac-mid)] md:grid-cols-[300px_1fr] ${panel ? "xl:grid-cols-[330px_1fr_370px]" : "xl:grid-cols-[330px_1fr]"}`}>
+    <div className={`ac-root fixed inset-0 z-50 grid grid-cols-1 bg-[var(--ac-mid)] min-[768px]:grid-cols-[280px_1fr] ${panel ? "min-[1100px]:grid-cols-[272px_1fr_340px] min-[1440px]:grid-cols-[330px_1fr_370px]" : "min-[1100px]:grid-cols-[272px_1fr] min-[1440px]:grid-cols-[330px_1fr]"}`}>
       {/* Left: agents */}
       <aside className="hidden min-h-0 flex-col bg-[var(--ac-left)] md:flex" aria-label="Agents">
         <div className="flex items-center justify-between px-[16px] pb-[10px] pt-[16px]">
@@ -299,7 +308,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
         </div>
         <Link href="/screen" className="ac-btn-round absolute left-[12px] top-[17px] z-20 md:hidden" title="Back to the result page" aria-label="Back to the result page"><Icon d={I.back} /></Link>
         {!panel && (
-          <button type="button" onClick={() => setPanel(true)} className="ac-btn-round absolute right-[16px] top-[17px] z-10 hidden xl:inline-flex" title="Show the live panel" aria-label="Show the live panel"><Icon d={I.panel} /></button>
+          <button type="button" onClick={() => setPanel(true)} className="ac-btn-round absolute right-[16px] top-[17px] z-10 hidden min-[1100px]:inline-flex" title="Show the live panel" aria-label="Show the live panel"><Icon d={I.panel} /></button>
         )}
         <div ref={scroller} className="ac-scroll min-h-0 flex-1 overflow-y-auto px-[20px] pb-[24px] pt-[78px] lg:px-[24px]">
           <p className="pb-[18px] text-center text-[14px] text-[var(--ac-faint)]">Today {clock(started)}</p>
@@ -309,8 +318,8 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               <ChoiceCard
                 title={screening ? "Screening the trials..." : "Which patient should I screen?"}
                 disabled={screening}
-                options={[...patients.map((p, i) => ({ label: `Demo patient ${i + 1}`, value: p.id, hint: p.text.length > 120 ? `${p.text.slice(0, 120).replace(/\s\S*$/, "")}...` : p.text })), { label: "Something else: upload a document on the Screen page", value: null }]}
-                onPick={(v) => { if (v === null) { window.location.href = "/screen"; return; } const i = patients.findIndex((p) => p.id === v); screenPatient(patients[i], `Demo patient ${i + 1}`); }}
+                options={[...patients.map((p) => ({ label: demoLabel(p.id), value: String(p.id), hint: p.text.length > 120 ? `${p.text.slice(0, 120).replace(/\s\S*$/, "")}...` : p.text })), { label: "Something else: upload a document on the Screen page", value: null }]}
+                onPick={(v) => { if (v === null) { window.location.href = "/screen"; return; } const p = patients.find((x) => String(x.id) === v); if (p) screenPatient(p, `Patient ${p.id}`); }}
               />
               {err && <p className="text-[15px] font-medium text-[var(--ac-viol)]">{err}</p>}
             </div>
@@ -362,18 +371,19 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--ac-ink)] placeholder:text-[var(--ac-faint)]"
               aria-label="Message"
             />
-            {composerAccessory && !input.trim() ? composerAccessory(api) : (
-              <button type="submit" disabled={busy || !session} title={input.trim() ? "Send" : "Type a message"} className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-[var(--ac-blue)] text-white transition-[background-color,opacity,transform] duration-150 hover:bg-[var(--ac-blue-strong)] active:scale-95 disabled:opacity-45" aria-label="Send">
-                <Icon d={input.trim() ? I.send : I.mic} size={19} stroke={2.1} />
+            {/* Right slot: the voice accessory (only mounted when voice is on) while empty, the send button once there is text. Never a dead control. */}
+            {input.trim() ? (
+              <button type="submit" disabled={busy || !session} title="Send" className="ac-in inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-[var(--ac-blue)] text-white transition-[background-color,opacity,transform] duration-150 hover:bg-[var(--ac-blue-strong)] active:scale-95 disabled:opacity-45" aria-label="Send">
+                <Icon d={I.send} size={19} stroke={2.1} />
               </button>
-            )}
+            ) : composerAccessory ? composerAccessory(api) : null}
           </div>
         </form>
       </section>
 
       {/* Right: the agent's live view */}
       {panel && (
-        <aside className="hidden min-h-0 flex-col border-l border-[var(--ac-line)] bg-[var(--ac-mid)] xl:flex" aria-label="Live panel">
+        <aside className="hidden min-h-0 flex-col border-l border-[var(--ac-line)] bg-[var(--ac-mid)] min-[1100px]:flex" aria-label="Live panel">
           <div className="flex justify-end gap-[10px] px-[16px] pt-[16px]">
             <Link href="/models" className="ac-btn-round" title="How the models work" aria-label="How the models work"><Icon d="M12 8h.01M11 12h1v5h1M12 21a9 9 0 100-18 9 9 0 000 18z" /></Link>
             <button type="button" onClick={() => setPanel(false)} className="ac-btn-round" title="Hide panel" aria-label="Hide panel"><Icon d={I.close} /></button>

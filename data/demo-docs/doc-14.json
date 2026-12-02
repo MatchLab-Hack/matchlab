@@ -1,0 +1,46 @@
+{
+  "id": "doc-14",
+  "kind": "lab_report",
+  "language": "en",
+  "capture": "scan",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 68,
+    "sex": "female",
+    "diagnoses": [
+      "hypothyroidism",
+      "hyperlipidemia"
+    ],
+    "labs": [
+      {
+        "name": "TSH",
+        "value": "8.9",
+        "unit": "mU/L"
+      },
+      {
+        "name": "Free T4",
+        "value": "0.7",
+        "unit": "ng/dL"
+      },
+      {
+        "name": "LDL cholesterol",
+        "value": "168",
+        "unit": "mg/dL"
+      },
+      {
+        "name": "HDL cholesterol",
+        "value": "41",
+        "unit": "mg/dL"
+      },
+      {
+        "name": "Triglycerides",
+        "value": "210",
+        "unit": "mg/dL"
+      }
+    ],
+    "medications": [],
+    "key_findings": []
+  },
+  "notes": "Fax quality: rotated, blurred, speckled, JPEG. Table layout."
+}

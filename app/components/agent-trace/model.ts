@@ -1,0 +1,122 @@
+/**
+ * Turn a flat agent trace (TraceStep[] from engine/orchestrator) into what the orb views draw:
+ * one row per candidate trial (triage -> judge -> Nemotron check -> follow-up) plus the top-level phases.
+ * Pure and framework-free so the agent chat can reuse it.
+ */
+import type { StepName, TraceStep } from "@/engine/orchestrator/types";
+
+export type { TraceStep };
+
+export interface TrialRow {
+  nctId: string;
+  title: string;
+  triage?: TraceStep;
+  judge?: TraceStep;
+  deep?: TraceStep;
+  nurse?: TraceStep;
+  /** Final state of the row for its label. */
+  outcome: "running" | "eligible" | "excluded" | "not_relevant" | "unclear" | "dropped" | "waiting" | "error";
+  /** The specialists and Nemotron disagree on eligibility (amber + "?"). */
+  disagree: boolean;
+}
+
+export interface Phase {
+  step: StepName;
+  label: string;
+  status: TraceStep["status"] | "pending";
+  ms?: number;
+  costUsd: number;
+  count?: number;
+  summary?: string;
+}
+
+export interface TraceModel {
+  rows: TrialRow[];
+  phases: Phase[];
+  orchestrator: { status: "running" | "done" | "error"; plan?: string; answer?: string };
+  totalCostUsd: number;
+  elapsedMs: number;
+  running: boolean;
+}
+
+const PHASES: { step: StepName; label: string }[] = [
+  { step: "plan", label: "Plan" },
+  { step: "read_document", label: "Read document" },
+  { step: "search_trials", label: "Search" },
+  { step: "screen_trial", label: "Triage" },
+  { step: "judge_trial", label: "Judge" },
+  { step: "deep_check", label: "Nemotron check" },
+  { step: "ask_nurse", label: "Follow-ups" },
+  { step: "answer", label: "Answer" },
+];
+
+const dur = (s: TraceStep) => (s.endedMs !== undefined ? s.endedMs - s.startedMs : undefined);
+
+export function buildTraceModel(trace: TraceStep[], opts: { done?: boolean } = {}): TraceModel {
+  // latest version of each step id wins (the stream sends updates)
+  const byId = new Map<string, TraceStep>();
+  for (const s of trace) byId.set(s.id, s);
+  const steps = [...byId.values()];
+
+  const rows = new Map<string, TrialRow>();
+  const row = (s: TraceStep) => {
+    let r = rows.get(s.nctId!);
+    if (!r) { r = { nctId: s.nctId!, title: s.title ?? "", outcome: "waiting", disagree: false }; rows.set(s.nctId!, r); }
+    return r;
+  };
+  for (const s of steps) {
+    if (!s.nctId) continue;
+    if (s.agent === "triage") row(s).triage = s;
+    else if (s.agent === "judge") row(s).judge = s;
+    else if (s.agent === "nemotron" && s.parentId) row(s).deep = s;
+    else if (s.agent === "nurse") row(s).nurse = s;
+  }
+  const anyDeep = steps.some((s) => s.step === "deep_check");
+  const finished = opts.done || steps.some((s) => s.step === "answer" && s.status !== "running");
+  for (const r of rows.values()) {
+    r.disagree = !!r.nurse;
+    const last = r.deep ?? r.judge ?? r.triage;
+    if ([r.triage, r.judge, r.deep].some((s) => s?.status === "running")) r.outcome = "running";
+    else if (r.nurse) r.outcome = "unclear";
+    else if (r.deep?.status === "error") r.outcome = "error";
+    else if (r.deep?.verdict) r.outcome = r.deep.verdict;
+    else if (r.triage?.verdict === "not_relevant" && r.triage.status === "done" && (r.judge === undefined) && (anyDeep || finished)) r.outcome = "dropped";
+    else if (finished && last?.verdict) r.outcome = last.agent === "triage" && last.verdict !== "not_relevant" ? "waiting" : last.verdict;
+    else r.outcome = "waiting";
+  }
+
+  const phases: Phase[] = [];
+  for (const p of PHASES) {
+    const top = steps.filter((s) => s.step === p.step && !s.parentId && s.agent !== "nurse");
+    const kids = steps.filter((s) => s.step === p.step && (s.parentId || s.agent === "nurse"));
+    const all = top.length ? top : kids;
+    if (!all.length) { if (p.step !== "read_document" && p.step !== "ask_nurse") phases.push({ step: p.step, label: p.label, status: "pending", costUsd: 0 }); continue; }
+    const status: Phase["status"] = all.some((s) => s.status === "running") ? "running" : all.some((s) => s.status === "error") && all.every((s) => s.status !== "done") ? "error" : "done";
+    const start = Math.min(...all.map((s) => s.startedMs));
+    const end = Math.max(...all.map((s) => s.endedMs ?? s.startedMs));
+    phases.push({
+      step: p.step,
+      label: p.label,
+      status,
+      ms: status === "running" ? undefined : end - start,
+      costUsd: (top.length ? top : kids).reduce((a, s) => a + s.costUsd, 0),
+      count: kids.length || undefined,
+      summary: top[top.length - 1]?.summary,
+    });
+  }
+
+  const plan = steps.find((s) => s.step === "plan");
+  const answer = steps.find((s) => s.step === "answer");
+  const totalCostUsd = steps.filter((s) => !s.parentId).reduce((a, s) => a + s.costUsd, 0);
+  const running = !finished;
+  return {
+    rows: [...rows.values()],
+    phases,
+    orchestrator: { status: plan?.status === "error" && !answer ? "error" : running ? "running" : "done", plan: plan?.summary, answer: answer?.summary },
+    totalCostUsd,
+    elapsedMs: Math.max(0, ...steps.map((s) => s.endedMs ?? s.startedMs)),
+    running,
+  };
+}
+
+export const durMs = dur;

@@ -94,5 +94,5 @@ describe("smoke: stub mode, 18 pairs", () => {
     const again = await runEval({ outDir: out, cacheFile: null, limitPatients: 3, concurrency: 4, recalibrate: true, bootstrap: 100 });
     expect(again.samples.cascade.map((s) => s.pred)).toEqual(samples.cascade.map((s) => s.pred));
     fs.rmSync(out, { recursive: true });
-  });
+  }, 60_000); // two full stub runs incl. calibration: ~3 s idle, but well over vitest's 5 s default on a loaded machine
 });

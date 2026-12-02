@@ -1,0 +1,1301 @@
+{
+ "reader": "stand-in",
+ "model": "nvidia/Nemotron-3.5-Super-VL",
+ "price": {
+  "inputPer1M": 0.3,
+  "outputPer1M": 0.9
+ },
+ "rows": [
+  {
+   "id": "doc-01",
+   "kind": "discharge_letter",
+   "language": "de",
+   "capture": "rendered",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     0,
+     2
+    ],
+    "diagnoses_words": [
+     1,
+     2
+    ],
+    "medications": [
+     2,
+     2
+    ],
+    "labs": [
+     2,
+     2
+    ]
+   },
+   "costUsd": 0.0011064,
+   "latencyMs": 3698,
+   "unreadable": 0,
+   "extracted": {
+    "age": 64,
+    "sex": "female",
+    "diagnoses": [
+     "Mammakarzinom links, pT2 pN1 M0, G2",
+     "Arterielle Hypertonie"
+    ],
+    "labs": [
+     {
+      "name": "CA 15-3",
+      "value": "38",
+      "unit": "U/ml"
+     },
+     {
+      "name": "eGFR",
+      "value": "78",
+      "unit": "ml/min/1,73m²"
+     }
+    ],
+    "medications": [
+     "letrozole 2.5 mg 1-0-0",
+     "ramipril 5 mg 1-0-0"
+    ],
+    "key_findings": [
+     "Estrogen receptor positive",
+     "HER2 negative",
+     "ECOG 1",
+     "Invasive ductal carcinoma",
+     "Breast-conserving surgery with sentinel lymph node biopsy without complications"
+    ]
+   },
+   "summary": "A 64-year-old female patient was treated at the hospital from 3 March 2031 to 9 March 2031. Diagnoses include left breast carcinoma, pT2 pN1 M0, G2, and arterial hypertension. History: palpable lump in the left breast for 3 months. Mammography and core biopsy showed invasive ductal carcinoma, estrogen receptor positive, HER2 negative. Breast-conserving surgery with sentinel lymph node biopsy was performed without complications. Findings: estrogen receptor positive, HER2 negative, ECOG performance status 1. Laboratory results: CA 15-3 38 U/ml, eGFR 78 ml/min/1.73m². Discharge medications: letrozole 2.5 mg once daily, ramipril 5 mg once daily. Planned procedures: presentation at tumor board and adjuvant radiotherapy."
+  },
+  {
+   "id": "doc-02",
+   "kind": "doctor_letter",
+   "language": "de",
+   "capture": "scan",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     2,
+     2
+    ],
+    "diagnoses_words": [
+     2,
+     2
+    ],
+    "medications": [
+     2,
+     2
+    ],
+    "labs": [
+     2,
+     2
+    ]
+   },
+   "costUsd": 0.0009264,
+   "latencyMs": 2802,
+   "unreadable": 0,
+   "extracted": {
+    "age": 58,
+    "sex": "male",
+    "diagnoses": [
+     "Non-small cell lung cancer (adenocarcinoma) right upper lobe, stage IIIB",
+     "COPD GOLD 2"
+    ],
+    "labs": [
+     {
+      "name": "CRP",
+      "value": "14",
+      "unit": "mg/l"
+     },
+     {
+      "name": "LDH",
+      "value": "310",
+      "unit": "U/l"
+     }
+    ],
+    "medications": [
+     "osimertinib 80 mg 1-0-0",
+     "tiotropium 18 µg 1-0-0"
+    ],
+    "key_findings": [
+     "EGFR Exon-19 deletion",
+     "PD-L1 10%",
+     "ECOG 1",
+     "40 pack-years smoking history",
+     "Weight loss 6 kg in 2 months"
+    ]
+   },
+   "summary": "Pseudonymised patient summary: A 58-year-old male was treated from 4 March 2031 to 10 March 2031. Diagnoses include non-small cell lung cancer (adenocarcinoma) of the right upper lobe, stage IIIB, and COPD GOLD 2. History: smoker with 40 pack-years, cough and weight loss of 6 kg over 2 months. Molecular pathology: EGFR Exon-19 deletion, PD-L1 10%. Befund: EGFR Exon-19 deletion; ECOG 1; 40 pack-years. Laboratory: CRP 14 mg/l, LDH 310 U/l. Current medication: osimertinib 80 mg 1-0-0, tiotropium 18 µg 1-0-0. Procedure: start of targeted therapy, follow-up CT in 8 weeks."
+  },
+  {
+   "id": "doc-03",
+   "kind": "discharge_letter",
+   "language": "de",
+   "capture": "photo",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     2,
+     3
+    ],
+    "diagnoses_words": [
+     3,
+     3
+    ],
+    "medications": [
+     3,
+     4
+    ],
+    "labs": [
+     2,
+     3
+    ]
+   },
+   "costUsd": 0.0012675,
+   "latencyMs": 3314,
+   "unreadable": 0,
+   "extracted": {
+    "age": 71,
+    "sex": "female",
+    "diagnoses": [
+     "Heart failure with reduced ejection fraction (HFrEF)",
+     "Atrial fibrillation, permanent",
+     "Chronic kidney insufficiency G3a"
+    ],
+    "labs": [
+     {
+      "name": "NT-proBNP",
+      "value": "2350",
+      "unit": "pg/ml"
+     },
+     {
+      "name": "eGFR",
+      "value": "52",
+      "unit": "ml/min/1.73m²"
+     },
+     {
+      "name": "Kalium",
+      "value": "4.8",
+      "unit": "mmol/l"
+     }
+    ],
+    "medications": [
+     "sacubitril/valsartan 49/51 mg 1-0-1",
+     "bisoprolol 5 mg 1-0-0",
+     "apixaban 5 mg 1-0-1",
+     "torasemid 10 mg 1-0-0"
+    ],
+    "key_findings": [
+     "LVEF 30%",
+     "NYHA III",
+     "Weight gain 4 kg",
+     "Dyspnoea and oedema on admission"
+    ]
+   },
+   "summary": "71-year-old female patient admitted from 05.03. to 11.03.2031 for heart failure with reduced ejection fraction, permanent atrial fibrillation, and chronic kidney insufficiency stage G3a. Presented with NYHA III dyspnoea and oedema, with 4 kg weight gain. Treated with intravenous diuresis and recompensation. Discharge medications: sacubitril/valsartan 49/51 mg 1-0-1, bisoprolol 5 mg 1-0-0, apixaban 5 mg 1-0-1, torasemid 10 mg 1-0-0. Follow-up: potassium and creatinine control in one week with GP. LVEF 30%, NT-proBNP 2350 pg/ml, eGFR 52 ml/min/1.73m², potassium 4.8 mmol/l."
+  },
+  {
+   "id": "doc-04",
+   "kind": "doctor_letter",
+   "language": "de",
+   "capture": "rendered",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     1,
+     3
+    ],
+    "diagnoses_words": [
+     2,
+     3
+    ],
+    "medications": [
+     2,
+     2
+    ],
+    "labs": [
+     3,
+     3
+    ]
+   },
+   "costUsd": 0.001137,
+   "latencyMs": 2864,
+   "unreadable": 0,
+   "extracted": {
+    "age": 49,
+    "sex": "male",
+    "diagnoses": [
+     "Diabetes mellitus type 2",
+     "Adipositas grade I (BMI 34)",
+     "Non-alcoholic fatty liver disease"
+    ],
+    "labs": [
+     {
+      "name": "HbA1c",
+      "value": "8.4",
+      "unit": "%"
+     },
+     {
+      "name": "LDL-Cholesterin",
+      "value": "142",
+      "unit": "mg/dl"
+     },
+     {
+      "name": "ALT (GPT)",
+      "value": "68",
+      "unit": "U/l"
+     }
+    ],
+    "medications": [
+     "metformin 1000 mg 1-0-1",
+     "empagliflozin 10 mg 1-0-0"
+    ],
+    "key_findings": [
+     "Known diabetes for 6 years, inadequate control on metformin monotherapy",
+     "No diabetic retinopathy",
+     "BMI 34",
+     "HbA1c 8.4%",
+     "LDL cholesterol 142 mg/dL",
+     "ALT (GPT) 68 U/l"
+    ]
+   },
+   "summary": "A 49-year-old male patient was treated at the hospital from 06.03. to 12.03.2031. Diagnoses include type 2 diabetes mellitus, adipositas grade I (BMI 34), and non-alcoholic fatty liver disease. He has had known diabetes for 6 years with inadequate control on metformin monotherapy and no diabetic retinopathy. Current BMI is 34. Laboratory results: HbA1c 8.4%, LDL cholesterol 142 mg/dL, ALT (GPT) 68 U/l. Current medications: metformin 1000 mg 1-0-1 and empagliflozin 10 mg 1-0-0. Planned procedures: nutritional counseling and HbA1c control in 3 months."
+  },
+  {
+   "id": "doc-05",
+   "kind": "doctor_letter",
+   "language": "de",
+   "capture": "scan",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     1,
+     1
+    ],
+    "diagnoses_words": [
+     1,
+     1
+    ],
+    "medications": [
+     2,
+     2
+    ],
+    "labs": [
+     1,
+     1
+    ]
+   },
+   "costUsd": 0.000858,
+   "latencyMs": 2527,
+   "unreadable": 0,
+   "extracted": {
+    "age": 35,
+    "sex": "female",
+    "diagnoses": [
+     "Multiple sclerosis, relapsing-remitting course",
+     "Second relapse with sensory disturbance of the right leg"
+    ],
+    "labs": [
+     {
+      "name": "25-OH-Vitamin D",
+      "value": "18",
+      "unit": "ng/ml"
+     }
+    ],
+    "medications": [
+     "dimethyl fumarate 240 mg 1-0-1",
+     "colecalciferol 20,000 IU weekly"
+    ],
+    "key_findings": [
+     "MRI: six T2 lesions, one with contrast enhancement",
+     "EDSS 2.0, relapsing-remitting"
+    ]
+   },
+   "summary": "Pseudonymised patient summary: Female patient, 35 years old, admitted from 07.03.2031 to 13.03.2031 at University Hospital Fiktivberg, Department of Neurology. Diagnoses: Multiple sclerosis, relapsing-remitting course. Second relapse with sensory disturbance of the right leg. MRI: six T2 lesions, one with contrast enhancement. EDSS 2.0, relapsing-remitting. Laboratory: 25-OH-Vitamin D 18 ng/ml. Current medication: dimethyl fumarate 240 mg 1-0-1, colecalciferol 20,000 IU weekly. Procedure: Follow-up in MS outpatient clinic in 3 months."
+  },
+  {
+   "id": "doc-06",
+   "kind": "discharge_letter",
+   "language": "de",
+   "capture": "photo",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     0,
+     1
+    ],
+    "diagnoses_words": [
+     1,
+     1
+    ],
+    "medications": [
+     2,
+     2
+    ],
+    "labs": [
+     2,
+     2
+    ]
+   },
+   "costUsd": 0.0011612999999999999,
+   "latencyMs": 2765,
+   "unreadable": 0,
+   "extracted": {
+    "age": 67,
+    "sex": "male",
+    "diagnoses": [
+     "Prostate carcinoma, Gleason 4+3=7, osseous metastases"
+    ],
+    "labs": [
+     {
+      "name": "PSA",
+      "value": "14.2",
+      "unit": "ng/ml"
+     },
+     {
+      "name": "Testosterone",
+      "value": "0.3",
+      "unit": "ng/ml"
+     }
+    ],
+    "medications": [
+     "enzalutamide 160 mg 1-0-0",
+     "leuprorelin 22.5 mg every 3 months s.c."
+    ],
+    "key_findings": [
+     "Gleason score 7",
+     "Three bone metastases (LWK 3, Becken)",
+     "ECOG 0"
+    ]
+   },
+   "summary": "Pseudonymised patient summary: A 67-year-old male patient was treated in the Department of Internal Medicine from 8 March 2031 to 14 March 2031. Diagnosis: prostate carcinoma, Gleason 4+3=7, osseous metastases. History: PSA increase under androgen deprivation therapy. Skeletal scintigraphy showed three bone metastases (LWK 3, Becken). Findings: Gleason score 7, bone metastases, ECOG 0. Laboratory results: PSA 14.2 ng/ml, testosterone 0.3 ng/ml. Medication at discharge: enzalutamide 160 mg once daily, leuprorelin 22.5 mg subcutaneously every 3 months. Procedure: continuation of therapy, PSA control in 6 weeks."
+  },
+  {
+   "id": "doc-07",
+   "kind": "doctor_letter",
+   "language": "de",
+   "capture": "rendered",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     1,
+     1
+    ],
+    "diagnoses_words": [
+     1,
+     1
+    ],
+    "medications": [
+     2,
+     2
+    ],
+    "labs": [
+     2,
+     2
+    ]
+   },
+   "costUsd": 0.0010569000000000002,
+   "latencyMs": 3114,
+   "unreadable": 0,
+   "extracted": {
+    "age": 56,
+    "sex": "female",
+    "diagnoses": [
+     "Rheumatoid arthritis, seropositive"
+    ],
+    "labs": [
+     {
+      "name": "CRP",
+      "value": "22",
+      "unit": "mg/l"
+     },
+     {
+      "name": "Anti-CCP antibodies",
+      "value": "180",
+      "unit": "U/ml"
+     }
+    ],
+    "medications": [
+     "methotrexate 15 mg once weekly",
+     "folic acid 5 mg once weekly"
+    ],
+    "key_findings": [
+     "Morning stiffness over 60 minutes",
+     "Synovitis of both hand joints",
+     "Inadequate response to methotrexate for 6 months",
+     "DAS28 4.6",
+     "Seropositive"
+    ]
+   },
+   "summary": "Pseudonymised patient summary: A 56-year-old female patient was admitted to the oncology centre from 09.03.2031 to 15.03.2031. Diagnoses include seropositive rheumatoid arthritis. History and examination show morning stiffness lasting over 60 minutes, synovitis of both hand joints, and inadequate response to methotrexate for 6 months. Physical examination: DAS28 4.6, seropositive. Laboratory results: CRP 22 mg/l, anti-CCP antibodies 180 U/ml. Current medication: methotrexate 15 mg once weekly, folic acid 5 mg once weekly. Recommendation: escalation to biologic therapy is advised."
+  },
+  {
+   "id": "doc-08",
+   "kind": "doctor_letter",
+   "language": "de",
+   "capture": "scan",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     1,
+     2
+    ],
+    "diagnoses_words": [
+     2,
+     2
+    ],
+    "medications": [
+     2,
+     2
+    ],
+    "labs": [
+     1,
+     1
+    ]
+   },
+   "costUsd": 0.0008328,
+   "latencyMs": 2347,
+   "unreadable": 0,
+   "extracted": {
+    "age": 73,
+    "sex": "male",
+    "diagnoses": [
+     "Idiopathic Parkinson's syndrome, Hoehn and Yahr stage 2",
+     "Arterial hypertension"
+    ],
+    "labs": [
+     {
+      "name": "TSH",
+      "value": "1.9",
+      "unit": "mU/l"
+     }
+    ],
+    "medications": [
+     "levodopa/benserazide 100/25 mg 1-1-1",
+     "amlodipine 5 mg 1-0-0"
+    ],
+    "key_findings": [
+     "Right-sided rest tremor for 2 years, good response to L-Dopa",
+     "No hallucinations",
+     "MoCA 26/30"
+    ]
+   },
+   "summary": "Patient is a 73-year-old male with idiopathic Parkinson's syndrome, Hoehn and Yahr stage 2, and arterial hypertension. He has had right-sided rest tremor for 2 years with good response to L-Dopa and no hallucinations. MoCA score is 26/30. TSH is 1.9 mU/l. Current medications are levodopa/benserazide 100/25 mg (1-1-1) and amlodipine 5 mg (1-0-0). Plan: continue physiotherapy, control in 6 months."
+  },
+  {
+   "id": "doc-09",
+   "kind": "discharge_letter",
+   "language": "de",
+   "capture": "photo",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     0,
+     2
+    ],
+    "diagnoses_words": [
+     0,
+     2
+    ],
+    "medications": [
+     1,
+     1
+    ],
+    "labs": [
+     2,
+     2
+    ]
+   },
+   "costUsd": 0.0011559,
+   "latencyMs": 2776,
+   "unreadable": 0,
+   "extracted": {
+    "age": 44,
+    "sex": "female",
+    "diagnoses": [
+     "Sigmakarzinom pT3 pN1 M1 (hepatisch)",
+     "Z n. Sigmaresektion"
+    ],
+    "labs": [
+     {
+      "name": "CEA",
+      "value": "46",
+      "unit": "ng/ml"
+     },
+     {
+      "name": "Bilirubin",
+      "value": "0,9",
+      "unit": "mg/dl"
+     }
+    ],
+    "medications": [
+     "pantoprazole 20 mg 1-0-0"
+    ],
+    "key_findings": [
+     "KRAS-Wildtyp",
+     "Lebermetastasen",
+     "ECOG 0",
+     "MSS",
+     "Zwei Lebermetastasen im CT"
+    ]
+   },
+   "summary": "A 44-year-old female patient was admitted to the hospital from 11.03.2031 to 17.03.2031. Diagnoses include sigmoid carcinoma pT3 pN1 M1 (hepatic) and Z n. Sigmaresection. Anamnesis and course: diagnosis after hemicolectomy. Molecular pathology: KRAS wild type, MSS. Two liver metastases in CT. Findings: KRAS wild type, liver metastases, ECOG 0. Laboratory: CEA 46 ng/ml, bilirubin 0.9 mg/dl. Medication at discharge: pantoprazole 20 mg 1-0-0. Procedure: start of chemotherapy according to FOLFOX scheme in the oncological outpatient clinic."
+  },
+  {
+   "id": "doc-10",
+   "kind": "discharge_letter",
+   "language": "de",
+   "capture": "rendered",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     1,
+     2
+    ],
+    "diagnoses_words": [
+     2,
+     2
+    ],
+    "medications": [
+     3,
+     3
+    ],
+    "labs": [
+     1,
+     2
+    ]
+   },
+   "costUsd": 0.0011172,
+   "latencyMs": 3414,
+   "unreadable": 0,
+   "extracted": {
+    "age": 61,
+    "sex": "male",
+    "diagnoses": [
+     "COPD GOLD 3 with acute exacerbation",
+     "Coronary heart disease"
+    ],
+    "labs": [
+     {
+      "name": "CRP",
+      "value": "35",
+      "unit": "mg/L"
+     },
+     {
+      "name": "Eosinophile",
+      "value": "300",
+      "unit": "/µL"
+     }
+    ],
+    "medications": [
+     "tiotropium/olodaterol 2.5/2.5 µg 2 puffs in the morning",
+     "prednisolone 40 mg 1-0-0 for 5 days",
+     "aspirin 100 mg 1-0-0"
+    ],
+    "key_findings": [
+     "FEV1 42% of predicted",
+     "45 pack-year smoking history",
+     "Dyspnea and purulent sputum on admission, improved under steroids and antibiotics"
+    ]
+   },
+   "summary": "A 61-year-old male patient was admitted to the oncology center from 12.03. to 18.03.2031 for treatment of COPD GOLD 3 with acute exacerbation and coronary heart disease. He is a former smoker with a 45 pack-year history. On admission, he presented with dyspnea and purulent sputum, which improved under steroids and antibiotics. Physical examination showed FEV1 at 42% of predicted. Laboratory results showed CRP 35 mg/L and eosinophils 300/µL. At discharge, he was prescribed tiotropium/olodaterol 2.5/2.5 µg two puffs in the morning, prednisolone 40 mg 1-0-0 for 5 days, and aspirin 100 mg 1-0-0. A pneumological rehabilitation was requested."
+  },
+  {
+   "id": "doc-11",
+   "kind": "lab_report",
+   "language": "en",
+   "capture": "scan",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     2,
+     2
+    ],
+    "diagnoses_words": [
+     2,
+     2
+    ],
+    "labs": [
+     5,
+     5
+    ]
+   },
+   "costUsd": 0.000948,
+   "latencyMs": 3378,
+   "unreadable": 0,
+   "extracted": {
+    "age": 62,
+    "sex": "male",
+    "diagnoses": [
+     "type 2 diabetes",
+     "chronic kidney disease"
+    ],
+    "labs": [
+     {
+      "name": "HbA1c",
+      "value": "7.9",
+      "unit": "%"
+     },
+     {
+      "name": "Creatinine",
+      "value": "1.6",
+      "unit": "mg/dL"
+     },
+     {
+      "name": "eGFR",
+      "value": "44",
+      "unit": "mL/min/1.73m2"
+     },
+     {
+      "name": "Potassium",
+      "value": "5.1",
+      "unit": "mmol/L"
+     },
+     {
+      "name": "Urine albumin/creatinine",
+      "value": "310",
+      "unit": "mg/g"
+     }
+    ],
+    "medications": [],
+    "key_findings": [
+     "HbA1c elevated at 7.9% (reference 4.0-5.6%)",
+     "Creatinine elevated at 1.6 mg/dL (reference 0.7-1.3 mg/dL)",
+     "eGFR reduced at 44 mL/min/1.73m2 (reference >60)",
+     "Potassium elevated at 5.1 mmol/L (reference 3.5-5.0)",
+     "Urine albumin/creatinine elevated at 310 mg/g (reference <30)"
+    ]
+   },
+   "summary": "Pseudonymised 62-year-old male patient with type 2 diabetes and chronic kidney disease. Laboratory results show HbA1c 7.9% (high), creatinine 1.6 mg/dL (high), eGFR 44 mL/min/1.73m2 (low), potassium 5.1 mmol/L (high), and urine albumin/creatinine 310 mg/g (high)."
+  },
+  {
+   "id": "doc-12",
+   "kind": "lab_report",
+   "language": "en",
+   "capture": "photo",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     0,
+     2
+    ],
+    "diagnoses_words": [
+     2,
+     2
+    ],
+    "labs": [
+     5,
+     5
+    ]
+   },
+   "costUsd": 0.0011874000000000001,
+   "latencyMs": 3118,
+   "unreadable": 0,
+   "extracted": {
+    "age": 47,
+    "sex": "female",
+    "diagnoses": [
+     "iron deficiency anaemia",
+     "suspected coeliac disease"
+    ],
+    "labs": [
+     {
+      "name": "Hemoglobin",
+      "value": "9.8",
+      "unit": "g/dL"
+     },
+     {
+      "name": "MCV",
+      "value": "72",
+      "unit": "fL"
+     },
+     {
+      "name": "Ferritin",
+      "value": "6",
+      "unit": "ng/mL"
+     },
+     {
+      "name": "tTG-IgA",
+      "value": "85",
+      "unit": "U/mL"
+     },
+     {
+      "name": "CRP",
+      "value": "3",
+      "unit": "mg/L"
+     }
+    ],
+    "medications": [],
+    "key_findings": [
+     "Haemoglobin 9.8 g/dL (reference 12.0-15.5, flag L)",
+     "MCV 72 fL (reference 80-100, flag L)",
+     "Ferritin 6 ng/mL (reference 15-150, flag L)",
+     "tTG-IgA 85 U/mL (reference <10, flag H)",
+     "CRP 3 mg/L (reference <5, no flag)"
+    ]
+   },
+   "summary": "47-year-old female patient with iron deficiency anaemia and suspected coeliac disease. Laboratory results show haemoglobin 9.8 g/dL (low), MCV 72 fL (low), ferritin 6 ng/mL (low), tTG-IgA 85 U/mL (high), and CRP 3 mg/L (within normal range)."
+  },
+  {
+   "id": "doc-13",
+   "kind": "lab_report",
+   "language": "en",
+   "capture": "rendered",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     1,
+     1
+    ],
+    "diagnoses_words": [
+     1,
+     1
+    ],
+    "labs": [
+     6,
+     6
+    ]
+   },
+   "costUsd": 0.0010749000000000002,
+   "latencyMs": 2283,
+   "unreadable": 0,
+   "extracted": {
+    "age": 55,
+    "sex": "male",
+    "diagnoses": [
+     "chronic hepatitis C"
+    ],
+    "labs": [
+     {
+      "name": "ALT",
+      "value": "112",
+      "unit": "U/L"
+     },
+     {
+      "name": "AST",
+      "value": "96",
+      "unit": "U/L"
+     },
+     {
+      "name": "Bilirubin",
+      "value": "1.8",
+      "unit": "mg/dL"
+     },
+     {
+      "name": "Albumin",
+      "value": "3.2",
+      "unit": "g/dL"
+     },
+     {
+      "name": "Platelets",
+      "value": "118",
+      "unit": "10^3/uL"
+     },
+     {
+      "name": "HCV RNA",
+      "value": "1200000",
+      "unit": "IU/mL"
+     }
+    ],
+    "medications": [],
+    "key_findings": [
+     "ALT elevated (H)",
+     "AST elevated (H)",
+     "Bilirubin elevated (H)",
+     "Albumin low (L)",
+     "Platelets low (L)",
+     "HCV RNA high (H), not detected reference"
+    ]
+   },
+   "summary": "55-year-old male with chronic hepatitis C. Laboratory results show elevated ALT 112 U/L (reference <45), elevated AST 96 U/L (reference <35), elevated bilirubin 1.8 mg/dL (reference 0.2-1.2), low albumin 3.2 g/dL (reference 3.5-5.2), low platelets 118 x10^3/uL (reference 150-400), and high HCV RNA 1,200,000 IU/mL (reference not detected)."
+  },
+  {
+   "id": "doc-14",
+   "kind": "lab_report",
+   "language": "en",
+   "capture": "scan",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     2,
+     2
+    ],
+    "diagnoses_words": [
+     2,
+     2
+    ],
+    "labs": [
+     5,
+     5
+    ]
+   },
+   "costUsd": 0.0008840999999999999,
+   "latencyMs": 2226,
+   "unreadable": 0,
+   "extracted": {
+    "age": 68,
+    "sex": "female",
+    "diagnoses": [
+     "hypothyroidism",
+     "hyperlipidemia"
+    ],
+    "labs": [
+     {
+      "name": "TSH",
+      "value": "8.9",
+      "unit": "mU/L"
+     },
+     {
+      "name": "Free T4",
+      "value": "0.7",
+      "unit": "ng/dL"
+     },
+     {
+      "name": "LDL cholesterol",
+      "value": "168",
+      "unit": "mg/dL"
+     },
+     {
+      "name": "HDL cholesterol",
+      "value": "41",
+      "unit": "mg/dL"
+     },
+     {
+      "name": "Triglycerides",
+      "value": "210",
+      "unit": "mg/dL"
+     }
+    ],
+    "medications": [],
+    "key_findings": [
+     "TSH elevated at 8.9 mU/L (reference 0.4-4.0)",
+     "Free T4 low at 0.7 ng/dL (reference 0.9-1.7)",
+     "LDL cholesterol elevated at 168 mg/dL (reference <116)",
+     "HDL cholesterol low at 41 mg/dL (reference >45)",
+     "Triglycerides elevated at 210 mg/dL (reference <150)"
+    ]
+   },
+   "summary": "68-year-old female with hypothyroidism and hyperlipidemia. Laboratory results show TSH 8.9 mU/L (high), Free T4 0.7 ng/dL (low), LDL cholesterol 168 mg/dL (high), HDL cholesterol 41 mg/dL (low), and triglycerides 210 mg/dL (high)."
+  },
+  {
+   "id": "doc-15",
+   "kind": "lab_report",
+   "language": "en",
+   "capture": "photo",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     1,
+     1
+    ],
+    "diagnoses_words": [
+     1,
+     1
+    ],
+    "labs": [
+     4,
+     4
+    ]
+   },
+   "costUsd": 0.0010983,
+   "latencyMs": 2052,
+   "unreadable": 0,
+   "extracted": {
+    "age": 39,
+    "sex": "male",
+    "diagnoses": [
+     "HIV infection"
+    ],
+    "labs": [
+     {
+      "name": "CD4 count",
+      "value": "520",
+      "unit": "cells/uL"
+     },
+     {
+      "name": "HIV-1 RNA",
+      "value": "<20",
+      "unit": "copies/mL"
+     },
+     {
+      "name": "ALT",
+      "value": "31",
+      "unit": "U/L"
+     },
+     {
+      "name": "Creatinine",
+      "value": "0.9",
+      "unit": "mg/dL"
+     }
+    ],
+    "medications": [],
+    "key_findings": [
+     "CD4 count 520 cells/uL",
+     "HIV-1 RNA <20 copies/mL",
+     "ALT 31 U/L",
+     "Creatinine 0.9 mg/dL"
+    ]
+   },
+   "summary": "39-year-old male with HIV infection. Laboratory results: CD4 count 520 cells/uL (reference 500-1500), HIV-1 RNA <20 copies/mL (reference not detected), ALT 31 U/L (reference <45), creatinine 0.9 mg/dL (reference 0.7-1.3)."
+  },
+  {
+   "id": "doc-16",
+   "kind": "medication_plan",
+   "language": "en",
+   "capture": "rendered",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     3,
+     3
+    ],
+    "diagnoses_words": [
+     3,
+     3
+    ],
+    "medications": [
+     5,
+     5
+    ]
+   },
+   "costUsd": 0.0009624000000000001,
+   "latencyMs": 2717,
+   "unreadable": 0,
+   "extracted": {
+    "age": 78,
+    "sex": "female",
+    "diagnoses": [
+     "atrial fibrillation",
+     "heart failure",
+     "osteoporosis"
+    ],
+    "labs": [],
+    "medications": [
+     "apixaban 2.5 mg",
+     "bisoprolol 2.5 mg",
+     "furosemide 40 mg",
+     "alendronate 70 mg",
+     "vitamin D3 1000 IU"
+    ],
+    "key_findings": [
+     "Allergies: none known"
+    ]
+   },
+   "summary": "Pseudonymised 78-year-old female patient with atrial fibrillation, heart failure, and osteoporosis. No known allergies. Current medication plan includes apixaban 2.5 mg (1 in the morning, 1 in the evening) for atrial fibrillation, bisoprolol 2.5 mg (1 in the morning) for heart rate, furosemide 40 mg (1 in the morning) for heart failure, alendronate 70 mg weekly for osteoporosis, and vitamin D3 1000 IU (1 in the morning) for osteoporosis."
+  },
+  {
+   "id": "doc-17",
+   "kind": "medication_plan",
+   "language": "en",
+   "capture": "scan",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     3,
+     3
+    ],
+    "diagnoses_words": [
+     3,
+     3
+    ],
+    "medications": [
+     4,
+     4
+    ]
+   },
+   "costUsd": 0.000759,
+   "latencyMs": 2756,
+   "unreadable": 0,
+   "extracted": {
+    "age": 66,
+    "sex": "male",
+    "diagnoses": [
+     "COPD",
+     "hypertension",
+     "gout"
+    ],
+    "labs": [],
+    "medications": [
+     "tiotropium 18 mcg",
+     "salbutamol 100 mcg",
+     "amlodipine 10 mg",
+     "allopurinol 300 mg"
+    ],
+    "key_findings": [
+     "Allergies: none known"
+    ]
+   },
+   "summary": "66-year-old male with COPD, hypertension, and gout. Medication plan includes tiotropium 18 mcg once daily in the morning for COPD, salbutamol 100 mcg as needed for shortness of breath, amlodipine 10 mg once daily in the morning for blood pressure, and allopurinol 300 mg once daily in the morning for gout. No known allergies. Document printed on 29/06/2031."
+  },
+  {
+   "id": "doc-18",
+   "kind": "medication_plan",
+   "language": "en",
+   "capture": "photo",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     2,
+     2
+    ],
+    "diagnoses_words": [
+     2,
+     2
+    ],
+    "medications": [
+     3,
+     3
+    ]
+   },
+   "costUsd": 0.0010083,
+   "latencyMs": 2584,
+   "unreadable": 0,
+   "extracted": {
+    "age": 52,
+    "sex": "female",
+    "diagnoses": [
+     "breast cancer",
+     "depression"
+    ],
+    "labs": [],
+    "medications": [
+     "tamoxifen 20 mg, 1 tablet in the morning, for breast cancer",
+     "sertraline 50 mg, 1 tablet in the morning, for depression",
+     "zolpidem 5 mg, as needed, for sleep"
+    ],
+    "key_findings": [
+     "Allergies: none known"
+    ]
+   },
+   "summary": "52-year-old female with breast cancer and depression. Medication plan includes tamoxifen 20 mg once daily in the morning for breast cancer, sertraline 50 mg once daily in the morning for depression, and zolpidem 5 mg as needed for sleep. No known allergies. Document printed 30/06/2031."
+  },
+  {
+   "id": "doc-19",
+   "kind": "medication_plan",
+   "language": "en",
+   "capture": "rendered",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     2,
+     3
+    ],
+    "diagnoses_words": [
+     2,
+     3
+    ],
+    "medications": [
+     5,
+     5
+    ]
+   },
+   "costUsd": 0.0009957,
+   "latencyMs": 1837,
+   "unreadable": 0,
+   "extracted": {
+    "age": 70,
+    "sex": "male",
+    "diagnoses": [
+     "type 2 diabetes",
+     "coronary artery disease",
+     "hyperlipidaemia"
+    ],
+    "labs": [],
+    "medications": [
+     "metformin 850 mg",
+     "insulin glargine 20 units",
+     "clopidogrel 75 mg",
+     "aspirin 100 mg",
+     "atorvastatin 40 mg"
+    ],
+    "key_findings": [
+     "Allergies: none known",
+     "Patient ref: DEMO-M919",
+     "Printed: 31/06/2031"
+    ]
+   },
+   "summary": "Pseudonymised 70-year-old male patient with type 2 diabetes, coronary artery disease, and hyperlipidaemia. Medication plan includes metformin 850 mg (1 in morning, 1 in evening), insulin glargine 20 units (1 at night), clopidogrel 75 mg (1 in morning), aspirin 100 mg (1 in morning), and atorvastatin 40 mg (1 in evening). Allergies: none known. Patient reference DEMO-M919. Printed 31/06/2031."
+  },
+  {
+   "id": "doc-20",
+   "kind": "medication_plan",
+   "language": "en",
+   "capture": "scan",
+   "hits": {
+    "age": [
+     1,
+     1
+    ],
+    "sex": [
+     1,
+     1
+    ],
+    "diagnoses": [
+     2,
+     2
+    ],
+    "diagnoses_words": [
+     2,
+     2
+    ],
+    "medications": [
+     3,
+     3
+    ]
+   },
+   "costUsd": 0.0007185,
+   "latencyMs": 2359,
+   "unreadable": 0,
+   "extracted": {
+    "age": 31,
+    "sex": "female",
+    "diagnoses": [
+     "epilepsy",
+     "migraine"
+    ],
+    "labs": [],
+    "medications": [
+     "levetiracetam 1000 mg",
+     "lamotrigine 100 mg",
+     "sumatriptan 50 mg"
+    ],
+    "key_findings": [
+     "Allergies: none known"
+    ]
+   },
+   "summary": "31-year-old female patient with epilepsy and migraine. No known allergies. Medication plan includes levetiracetam 1000 mg (1 tablet morning, 1 tablet evening) for epilepsy, lamotrigine 100 mg (1 tablet morning, 1 tablet evening) for epilepsy, and sumatriptan 50 mg as needed for migraine."
+  }
+ ]
+}

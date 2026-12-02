@@ -1,0 +1,46 @@
+{
+  "id": "doc-12",
+  "kind": "lab_report",
+  "language": "en",
+  "capture": "photo",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 47,
+    "sex": "female",
+    "diagnoses": [
+      "iron deficiency anemia",
+      "suspected celiac disease"
+    ],
+    "labs": [
+      {
+        "name": "Hemoglobin",
+        "value": "9.8",
+        "unit": "g/dL"
+      },
+      {
+        "name": "MCV",
+        "value": "72",
+        "unit": "fL"
+      },
+      {
+        "name": "Ferritin",
+        "value": "6",
+        "unit": "ng/mL"
+      },
+      {
+        "name": "tTG-IgA",
+        "value": "85",
+        "unit": "U/mL"
+      },
+      {
+        "name": "CRP",
+        "value": "3",
+        "unit": "mg/L"
+      }
+    ],
+    "medications": [],
+    "key_findings": []
+  },
+  "notes": "Phone photo of the printed page: perspective, shadow, blur. Table layout."
+}

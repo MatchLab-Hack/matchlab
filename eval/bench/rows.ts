@@ -15,6 +15,8 @@ export interface SharedSource {
   /** Extra text before the protocol's user prompt (few-shot examples); its cost is added as extraCost per pair. */
   prefix?: (p: Pair, test: TestSet) => Promise<string>;
   extraCost?: number;
+  /** Provider-specific request fields of this variant (sent as-is). */
+  extra?: Record<string, unknown>;
 }
 export interface ExternalSource { type: "external"; producer: string }
 
@@ -81,18 +83,21 @@ export const ROWS: RowDef[] = [
   // ---- closed models, protocol A, comparison only ----
   closed("claude-opus-5-5", "Claude Opus 5.5", "claude-opus-5-5"),
   closed("claude-sonnet-5-5", "Claude Sonnet 5.5", "claude-sonnet-5-5"),
+  { ...closed("claude-opus-5-5-high", "Claude Opus 5.5, effort high", "claude-opus-5-5"), config: `${A}; ${CLOSED}; output_config.effort = high (more thinking than the default medium; Opus 5.5 cannot turn thinking off)`, source: { type: "shared", protocol: "verdict", model: "claude-opus-5-5", extra: { output_config: { effort: "high" } } } },
+  { ...closed("claude-sonnet-5-5-nothink", "Claude Sonnet 5.5, thinking off", "claude-sonnet-5-5"), config: `${A}; ${CLOSED}; thinking off (thinking.type = between_tools, the Sonnet 5.5 way to disable it)`, source: { type: "shared", protocol: "verdict", model: "claude-sonnet-5-5", extra: { thinking: { type: "between_tools" } } } },
   closed("gpt-6.2-sol", "GPT-6.2 Sol", "gpt-6.2-sol"),
   closed("gpt-6.2-sol-healthcare", "GPT-6.2 Sol Healthcare", "gpt-6.2-sol-healthcare"),
 
   // ---- systems: what the product runs, through its own code path ----
   { id: "pipe-super-nothink", label: "Product verdict path as shipped: Super 120B, thinking off", group: "system", models: ["nvidia/nemotron-3-super-120b-a12b"], config: `Product verdict prompt, product code path. ${ENGINE}`, source: { type: "external", producer: "eval/trec/run.ts config super-nothink" } },
-  { id: "pipe-hybrid", label: "Product hybrid mode: direct verdict + criterion breakdown for display", group: "system", models: ["nvidia/nemotron-3-super-120b-a12b"], config: "MATCHLAB_VERDICT_MODE=hybrid: verdict from the direct call, Super 120B no-think criterion breakdown for display; disagreement shown as unclear", source: { type: "external", producer: "core builder (fm/hh-scaffold)" }, pendingNote: "Waiting for the builder's 300-pair hybrid measurement." },
+  { id: "pipe-hybrid", label: "Product hybrid check: direct verdict + criterion breakdown", group: "system", models: ["nvidia/nemotron-3-super-120b-a12b"], config: "engine/orchestrator runPairOrchestrated config 'nemotron' (fm/hh-orchestrator 5257da0) = deepCheckTrial, the product's Nemotron check: Super 120B direct verdict plus the Super 120B no-think criterion breakdown (MATCHLAB_VERDICT_MODE=hybrid). Cost and latency include the breakdown.", source: { type: "external", producer: "eval/bench orchestrator runner" } },
   { id: "pipe-cascade-demo", label: "Per-criterion pipeline (earlier demo): embedding + Lightning no-think + Super criterion check", group: "system", models: ["Qwen/Qwen3-Embedding-8B", "nvidia/Nemotron-3_5-Lightning", "nvidia/nemotron-3-super-120b-a12b"], config: `Rule-based verdict from per-criterion statuses. ${ENGINE}`, source: { type: "external", producer: "eval/trec/run.ts config cascade-demo" } },
   { id: "pipe-cascade-vl", label: "Calibrated per-criterion pipeline with Super VL as criterion check", group: "system", models: ["Qwen/Qwen3-Embedding-8B", "nvidia/Nemotron-3.5-Super-VL"], config: `Gate and thresholds calibrated on TREC 2021. ${ENGINE}`, source: { type: "external", producer: "eval/trec/run.ts config cascade-vl" } },
-  { id: "system-full", label: "Full system: orchestrator + triage specialist + eligibility judge", group: "system", models: [], config: "engine/orchestrator per-stage runners on all 300 pairs", source: { type: "external", producer: "fm/hh-orchestrator per-stage runners" }, pendingNote: "Waiting for the orchestrator per-stage runners." },
+  { id: "system-full", label: "Full agent system: triage specialist -> judge -> Nemotron check", group: "system", models: ["Qwen3-8B LoRA (triage)", "nvidia/Nemotron-3_5-Lightning (judge stand-in)", "nvidia/nemotron-3-super-120b-a12b"], config: "engine/orchestrator runPairOrchestrated config 'orchestrated' (fm/hh-orchestrator 5257da0), exactly the live agent-mode logic: fine-tuned triage A (live on Modal) gates, the judge decides, the product's Nemotron check (hybrid) runs on kept pairs, combine() merges. Judge B was not live yet, so the orchestrator's stand-in (Nemotron Lightning) played the judge.", source: { type: "external", producer: "eval/bench orchestrator runner" } },
 
   // ---- specialists alone (fine-tuned) ----
-  { id: "triage-8b", label: "Triage specialist (Qwen3-8B LoRA) alone", group: "specialist", config: "Specialist A alone on all 300 pairs, its triage label mapped to the 3 classes", models: ["Qwen3-8B LoRA"], source: { type: "external", producer: "hh-specialist runner (MATCHLAB_TRIAGE_URL)" }, pendingNote: "Waiting for the live triage endpoint." },
+  { id: "triage-8b", label: "Triage specialist alone (Qwen3-8B, fine-tuned on Token Factory)", group: "specialist", config: "Specialist A alone: its own specialist prompt (specialist_format.py), one call per pair, temperature 0, verdict from label-token log-probabilities; LoRA job ftjob-078be26b (1 epoch on 3,540 TREC 2021 judgments), served with vLLM on one Modal L40S. Cost = GPU time / pairs.", models: ["Qwen/Qwen3-8B + MatchLab LoRA"], source: { type: "external", producer: "hh-specialist eval_specialist.py" } },
+  { id: "triage-8b-base", label: "Qwen3-8B untuned, same specialist prompt", group: "specialist", config: "Same prompt, serving and parser as the triage specialist, base weights (no fine-tune): the control for what the fine-tune adds.", models: ["Qwen/Qwen3-8B"], source: { type: "external", producer: "hh-specialist eval_specialist.py" } },
   { id: "judge-32b", label: "Eligibility judge (Qwen3-32B LoRA) alone", group: "specialist", config: "Specialist B alone on all 300 pairs", models: ["Qwen3-32B LoRA"], source: { type: "external", producer: "Ansor (PR comment)" }, pendingNote: "Waiting for the judge results." },
 
   // ---- protocol B: criteria-first prompt (prompt ablation, evidence faithfulness) ----
@@ -116,10 +121,26 @@ export const ROWS: RowDef[] = [
 
 export const REFERENCE_ROW = "super-120b-nothink";
 
+/**
+ * Disclosure: every configuration run on the 2022 test set per model, which one the comparisons use, and how it was chosen.
+ * Selection rule: a model's configuration is chosen on TREC 2021 (calibration) where we ran it there, never on the test set.
+ */
+export const CONFIGS_TRIED: { model: string; test: string[]; calibration: string[]; used: string; how: string }[] = [
+  { model: "Nemotron 3 Super 120B", test: ["super-120b", "super-120b-nothink", "super-120b-nothink-fewshot", "pipe-super-nothink (product code path)", "cf-super-120b, cf-super-120b-nothink (protocol B)"], calibration: ["super-120b .597", "super-120b-nothink .650"], used: "super-120b-nothink (demo config)", how: "Thinking off also wins on 2021 (+.053, not significant). Few-shot cannot be checked on 2021 (its examples are 2021 cases). The demo runs this config; it was not the overall 2021 winner (see Super VL)." },
+  { model: "Nemotron 3.5 Super VL", test: ["super-vl", "super-vl-nothink", "cf-super-vl, cf-super-vl-nothink (protocol B)"], calibration: ["super-vl .680", "super-vl-nothink .580"], used: "super-vl (2021 winner among all Nemotron configs)", how: "Chosen on 2021. On 2022 it scores .691; vs Claude Opus 5.5 -.038 (not significant), so the on-par claim also holds for the calibration-selected config." },
+  { model: "Claude Opus 5.5", test: ["claude-opus-5-5 (default effort medium)", "claude-opus-5-5-high (effort high)"], calibration: [], used: "claude-opus-5-5", how: "Best of the two on the test set (.728 vs .716): the most favourable choice for the closed model." },
+  { model: "Claude Sonnet 5.5", test: ["claude-sonnet-5-5 (adaptive thinking)", "claude-sonnet-5-5-nothink"], calibration: [], used: "claude-sonnet-5-5", how: "Best of the two on the test set (.701 vs .688): favourable to the closed model." },
+  { model: "GPT-6.2 Sol / Sol Healthcare", test: ["gpt-6.2-sol", "gpt-6.2-sol-healthcare"], calibration: [], used: "both shown", how: "One configuration each (provider default reasoning)." },
+  { model: "Nemotron 3.5 Lightning", test: ["lightning", "lightning-nothink"], calibration: [], used: "both shown", how: "Both rows on the leaderboard." },
+  { model: "Other open models", test: ["ultra", "nano", "deepseek-v4.1-flash", "gpt-oss-120b", "qwen3.8-27b"], calibration: [], used: "one config each", how: "Model default reasoning, one run each." },
+];
+
 /** Main comparisons [a, b, why]. */
 export const COMPARISONS: [string, string, string][] = [
   ["super-120b-nothink", "claude-opus-5-5", "demo model vs Claude Opus 5.5"],
   ["super-120b-nothink", "claude-sonnet-5-5", "demo model vs Claude Sonnet 5.5"],
+  ["super-vl", "claude-opus-5-5", "2021-selected Nemotron config vs Claude Opus 5.5"],
+  ["super-vl", "gpt-6.2-sol", "2021-selected Nemotron config vs GPT-6.2 Sol"],
   ["super-120b-nothink", "gpt-6.2-sol", "demo model vs GPT-6.2 Sol"],
   ["super-120b-nothink", "gpt-6.2-sol-healthcare", "demo model vs GPT-6.2 Sol Healthcare"],
   ["super-120b-nothink", "bm25", "AI vs keyword search"],
@@ -128,7 +149,9 @@ export const COMPARISONS: [string, string, string][] = [
   ["super-120b-nothink", "deepseek-v4.1-flash", "demo model vs the strongest other open model"],
   ["super-120b-nothink", "pipe-cascade-demo", "one verdict call vs the per-criterion pipeline"],
   ["pipe-super-nothink", "super-120b-nothink", "product code path vs the shared protocol (same model and prompt)"],
-  ["system-full", "super-120b-nothink", "full system vs one Super call"],
+  ["system-full", "super-120b-nothink", "full agent system vs one Super call"],
+  ["pipe-hybrid", "super-120b-nothink", "hybrid check vs one Super call"],
+  ["super-120b-nothink", "triage-8b", "demo model vs the fine-tuned 8B specialist"],
 ];
 
 /** Ablations: what each piece brings. `with` and `without` differ in exactly the named piece. */
@@ -140,5 +163,7 @@ export const ABLATIONS: { piece: string; with: string; without: string; note: st
   { piece: "Verdict prompt vs criteria-first prompt (Ultra)", with: "ultra", without: "cf-ultra", note: "Explains the 63.4 vs 67.6 Ultra gap between the earlier eval and PR #3." },
   { piece: "Per-criterion check + rules vs one verdict call", with: "super-120b-nothink", without: "pipe-cascade-demo", note: "Earlier demo pipeline vs direct verdict." },
   { piece: "Free text vs json_schema constrained output (Ultra)", with: "ultra", without: "legacy-direct-ultra", note: "Same prompt; the earlier eval's engine path (json_schema, max_tokens 10000) vs protocol A." },
-  { piece: "Triage specialist + judge in front", with: "system-full", without: "super-120b-nothink", note: "Pending the orchestrator runners." },
+  { piece: "Fine-tuning the 8B triage specialist", with: "triage-8b", without: "triage-8b-base", note: "Same prompt and serving; LoRA weights vs base Qwen3-8B." },
+  { piece: "Criterion breakdown next to the verdict (hybrid)", with: "pipe-hybrid", without: "super-120b-nothink", note: "The product's Nemotron check vs the bare verdict call." },
+  { piece: "Specialist triage + judge in front of the Nemotron check", with: "system-full", without: "pipe-hybrid", note: "Full agent system vs the product's Nemotron check alone, same code path." },
 ];
