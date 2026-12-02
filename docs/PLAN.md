@@ -34,6 +34,14 @@ each candidate trial in parallel and returns the label; disagreements go back to
 
 If the job fails on `from_checkpoint`, relaunch with `--plain-qwen` right away and note the error here.
 
+### Training session log (2026-12-02)
+| Time | Step | Result | Spend (running total) |
+|---|---|---|---|
+| 12:22 | 1. Teacher pilot, 60 dev pairs | valid 81.7%, agrees with physicians 60.0% (NR 14/20, E 12/20, X 10/20). 10 unparseable = 9 thinking runaways at max_tokens 6000 + 1 other; ~3,000 output tokens per call, so **~$0.0037 per pair (3.5x the earlier $0.001 estimate)** | $0.22 ($0.22) |
+| 12:23 | 2. Full teacher, train (cap $14, 8 patients in parallel) + dev (cap $1) | running | |
+
+Watching the job: `scripts/watch_job.py` (60 s polls, deadline, writes `data/runs/job_status.json` and `job_events.jsonl`).
+
 ---
 
 ## Earlier decision (11:35): learned layers around a frozen Super VL (optional, not on today's path)
