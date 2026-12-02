@@ -270,8 +270,12 @@ h2.kl.white { color: #fff; }
 
 .logobar { position: absolute; left: 120px; right: 120px; bottom: 34px; height: 64px; display: flex; align-items: center; gap: 44px; padding-top: 14px; border-top: 1.5px solid rgba(95,102,118,.18); }
 .logobar .lbh { font-size: 18px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); margin-right: 8px; }
-.logobar .lg { font-size: 22px; font-weight: 500; color: #4a505c; white-space: nowrap; }
-.logobar img { height: 34px; width: auto; display: block; }
+.logobar .lg { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.logobar .lg small { font-size: 20px; font-weight: 500; color: #5f6676; }
+.logobar img { width: auto; display: block; }
+.logobar .mono { display: block; width: 30px; height: 30px; background: #6b7180;
+  -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+.logobar .trec { font-size: 22px; font-weight: 600; letter-spacing: .04em; color: #5f6676; }
 .mini.hl { background: rgba(118,185,0,.14); box-shadow: inset 0 0 0 1.5px rgba(118,185,0,.55); color: #2f5200; font-weight: 600; }
 
 /* ---------- 6 advantage (blue) ---------- */

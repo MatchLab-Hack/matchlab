@@ -43,6 +43,7 @@ Open `index.html` in a browser (or the hosted URL once the captain approves it),
 - Demo trials on slide 5: a real result from the live agent chat (demo patient 3), in `deck.js` (`TRIALS`).
 - Screenshots in `assets/shots/`: the production app at 1920x1080 (Super VL document intake, result page, agent chat), demo data only.
 - Icons in `assets/icons/`: generated for this deck (Codex image_gen), no third-party marks.
+- Logo bar on slide 5: the landing's official files, unmodified, nominative use only; sources and terms in `assets/logos/SOURCES.md`.
 - Fonts: Cal Sans (SIL Open Font License, `assets/fonts/OFL.txt`).
 
 Open placeholders are marked `TODO` on the slide itself and in the notes; search for `TODO` before presenting.
