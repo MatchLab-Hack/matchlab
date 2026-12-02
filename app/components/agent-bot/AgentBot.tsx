@@ -7,7 +7,7 @@
 import type { CSSProperties } from "react";
 import "./agent-bot.css";
 import { BotAccessories, BotBadge, BotBody, BotEyes, detailFor, hashSeed, isAsleep, type BotAccessory } from "./BotSvg";
-import { BOT_FAMILIES, badgeColor, botColor, botShades, type BotFamilyId, type BotState, type BotTone } from "./tokens";
+import { AGENT_GLOW, AGENT_WHITE, BOT_FAMILIES, badgeColor, botColor, botShades, type BotFamilyId, type BotState, type BotTone } from "./tokens";
 
 export interface AgentBotProps {
   family: BotFamilyId;
@@ -33,8 +33,9 @@ export function AgentBot({ family, size = 40, state = "idle", tone, seed, title,
     width: size,
     height: size,
     "--ab-size": `${size}px`,
-    "--ab-c": color,
-    "--ab-glow": `${botShades(color).light}`,
+    // White agent orbs: a cool rim for the thinking ring and a cool glow, so the halo reads on paper and on dark cards.
+    "--ab-c": color === AGENT_WHITE ? botShades(color).deep : color,
+    "--ab-glow": color === AGENT_WHITE ? AGENT_GLOW : `${botShades(color).light}`,
     "--ab-d": `${-(h % 97) / 10}s`,
   } as CSSProperties;
   return (

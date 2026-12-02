@@ -3,7 +3,8 @@
  * Plain values only (no React), so any renderer can import them.
  *
  * A bot is a soft plush body with two dark oval eyes (a generic bot, never a person's likeness).
- * Colour: every MatchLab agent bot (orchestrator, triage, eligibility judge) shares ONE green (AGENT_GREEN); they
+ * Colour and shape: every MatchLab agent bot (orchestrator, triage, eligibility judge) is the same pearl white glass
+ * orb, the round sphere of the thinking orbs (AGENT_WHITE, shape "orb"); they
  * differ only by job accessories and names. Comparison bots for the eval keep their brand colours for chart reading:
  * Claude = clay, GPT = graphite, DeepSeek = blue.
  * State: idle (breathes, looks around, blinks; the orchestrator waves), thinking (hops + pulse), done (a verdict
@@ -11,7 +12,8 @@
  */
 import { ORB_COLORS } from "../agent-trace/orbs/tokens";
 
-export type BotShape = "squircle" | "flower" | "trefoil" | "burst" | "egg" | "drop";
+/** "orb" = the round glass sphere of the thinking orbs (MatchLab agents); the others are plush comparison bots. */
+export type BotShape = "orb" | "squircle" | "flower" | "trefoil" | "burst" | "egg" | "drop";
 
 export interface BotFamily {
   /** Display name of the model family. */
@@ -23,20 +25,25 @@ export interface BotFamily {
   eye: string;
 }
 
-/** The one body colour of every MatchLab agent bot (NVIDIA-green family). */
-export const AGENT_GREEN = "#76b900";
-const AGENT_EYE = "#17220a";
+/**
+ * The one body colour of every MatchLab agent bot: pearl white glass orbs (captain, 2026-12-02), with a slightly cool
+ * shadow so they stay visible on light backgrounds. Role accent colours live only in the accessories.
+ */
+export const AGENT_WHITE = "#f6f8fb";
+/** @deprecated The agents are white now; kept as an alias so older imports keep compiling. */
+export const AGENT_GREEN = AGENT_WHITE;
+const AGENT_EYE = "#1b2130";
 
 export const BOT_FAMILIES = {
   /** MatchLab orchestrator and every Nemotron step. */
-  nemotron: { label: "NVIDIA Nemotron", base: AGENT_GREEN, shape: "squircle", eye: AGENT_EYE },
+  nemotron: { label: "NVIDIA Nemotron", base: AGENT_WHITE, shape: "orb", eye: AGENT_EYE },
   /** Specialist A, triage (Qwen3-8B). */
-  qwenTriage: { label: "Qwen3-8B triage", base: AGENT_GREEN, shape: "flower", eye: AGENT_EYE },
+  qwenTriage: { label: "Qwen3-8B triage", base: AGENT_WHITE, shape: "orb", eye: AGENT_EYE },
   /** Specialist B, eligibility judge (Qwen3-32B). */
-  qwenJudge: { label: "Qwen3-32B eligibility judge", base: AGENT_GREEN, shape: "trefoil", eye: AGENT_EYE },
+  qwenJudge: { label: "Qwen3-32B eligibility judge", base: AGENT_WHITE, shape: "orb", eye: AGENT_EYE },
   /** The same two specialists when they run on the Nemotron 3.5 Lightning stand-in (no specialist URL). */
-  lightningTriage: { label: "Triage (Nemotron 3.5 Lightning)", base: AGENT_GREEN, shape: "flower", eye: AGENT_EYE },
-  lightningJudge: { label: "Eligibility judge (Nemotron 3.5 Lightning)", base: AGENT_GREEN, shape: "trefoil", eye: AGENT_EYE },
+  lightningTriage: { label: "Triage (Nemotron 3.5 Lightning)", base: AGENT_WHITE, shape: "orb", eye: AGENT_EYE },
+  lightningJudge: { label: "Eligibility judge (Nemotron 3.5 Lightning)", base: AGENT_WHITE, shape: "orb", eye: AGENT_EYE },
   /** Comparison bots for /eval. */
   claude: { label: "Claude", base: "#d97757", shape: "burst", eye: "#2a130b" },
   gpt: { label: "GPT", base: "#3b3b3f", shape: "egg", eye: "#f4f4f5" },
@@ -113,5 +120,10 @@ export function badgeColor(state: BotState, tone?: BotTone): string | null {
 
 /** Shading stops for a body colour: lit top-left, base in the middle, shaded rim bottom-right. */
 export function botShades(color: string) {
+  // Pearl white gets a cool blue-grey rim instead of a darkened white, so the sphere reads on light pages.
+  if (color === AGENT_WHITE) return { light: "#ffffff", base: color, deep: "#a9b4c6" };
   return { light: mixHex(color, "#ffffff", 0.42), base: color, deep: mixHex(color, "#000000", 0.36) };
 }
+
+/** Glow of a white agent orb: a cool light halo (visible on the dark trace card, faint on paper). */
+export const AGENT_GLOW = "rgba(214, 226, 255, 0.55)";
