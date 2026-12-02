@@ -23,8 +23,8 @@ export default async function AgentPage({ searchParams }: { searchParams: Promis
   return (
     <>
       {fromPitch && (
-        <div className="px-6 pt-4">
-          <Link href={slide ? `/pitch#${slide}` : "/pitch"} className="text-[0.9rem] font-medium text-accent hover:underline">&larr; Back to pitch</Link>
+        <div className="pb-3">
+          <Link href={`/pitch#${slide || "4"}`} className="text-[0.9rem] font-medium text-accent hover:underline">&larr; Back to pitch</Link>
         </div>
       )}
       <AgentChatVoice />

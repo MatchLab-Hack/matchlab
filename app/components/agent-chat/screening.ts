@@ -50,10 +50,11 @@ export async function screenWithAgent(body: ScreeningInput, onStep: (s: AgentSte
       const line = buf.slice(0, i).trim();
       buf = buf.slice(i + 1);
       if (!line) continue;
-      const msg = JSON.parse(line) as { type: "step"; step: AgentStep } | { type: "result"; result: MatchResult } | { type: "error"; error: string };
-      if (msg.type === "step") onStep(msg.step);
-      else if (msg.type === "error") throw new Error(msg.error);
-      else return msg.result;
+      const msg = JSON.parse(line) as { type: string; step?: AgentStep; result?: MatchResult; error?: string };
+      // Other line types ("event", "partial") are derived views of the same run; the steps carry everything we show.
+      if (msg.type === "step" && msg.step) onStep(msg.step);
+      else if (msg.type === "error") throw new Error(msg.error ?? "Agent error");
+      else if (msg.type === "result" && msg.result) return msg.result;
     }
     if (done) break;
   }
@@ -66,11 +67,4 @@ export async function screenWithPipeline(body: ScreeningInput, f: Fetch = fetch)
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error ?? `Screening failed (${r.status})`);
   return d as MatchResult;
-}
-
-let agentInfo: Promise<boolean> | null = null;
-/** Whether the orchestrator (agent mode) is on for this deployment; asked once per page. */
-export function agentModeOn(f: Fetch = fetch): Promise<boolean> {
-  agentInfo ??= f("/api/agent").then((r) => (r.ok ? r.json() : null)).then((d) => !!d?.enabled).catch(() => false);
-  return agentInfo;
 }

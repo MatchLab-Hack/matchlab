@@ -45,7 +45,7 @@ describe("agent chat screening input", () => {
   });
 
   it("streams orchestrator steps and resolves with the result", async () => {
-    const lines = [JSON.stringify({ type: "step", step: { id: "a", step: "plan", agent: "orchestrator", model: "m", startedMs: 0, costUsd: 0, status: "running", summary: "Planning" } }), JSON.stringify({ type: "result", result })].join("\n") + "\n";
+    const lines = [JSON.stringify({ type: "step", step: { id: "a", step: "plan", agent: "orchestrator", model: "m", startedMs: 0, costUsd: 0, status: "running", summary: "Planning" } }), JSON.stringify({ type: "event", event: { step: "retrieve", label: "x", status: "done", agents: [], totals: { ms: 0, costUsd: 0, trials: 0 } } }), JSON.stringify({ type: "partial", result: { trials: [] } }), JSON.stringify({ type: "result", result })].join("\n") + "\n";
     const f = (async () => new Response(lines, { status: 200 })) as unknown as typeof fetch;
     const steps: string[] = [];
     const r = await screenWithAgent({ text: "62-year-old man with idiopathic pulmonary fibrosis." }, (s) => steps.push(s.summary), f);
