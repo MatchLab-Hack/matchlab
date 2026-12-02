@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { agentChatEnabled } from "@/engine/agent-chat";
-import { sans, serif } from "@/app/_landing/fonts";
+import { sans, serif } from "@/app/fonts";
 import AgentChat from "@/app/components/agent-chat/AgentChat";
 
 export const metadata: Metadata = { title: "MatchLab - Agent chat" };
