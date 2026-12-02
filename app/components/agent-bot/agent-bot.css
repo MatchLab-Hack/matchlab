@@ -64,6 +64,21 @@
   line-height: 1;
 }
 
+.ab-wave {
+  transform-box: view-box;
+  transform-origin: 77px 76px;
+}
+/* the orchestrator waves in idle only (the arm is only drawn in idle) */
+.ab-idle .ab-wave {
+  animation: ab-wave 2.4s ease-in-out infinite;
+  animation-delay: var(--ab-d);
+}
+@keyframes ab-wave {
+  0%, 40%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(-14deg); }
+  20% { transform: rotate(8deg); }
+}
+
 /* idle: breathe, look around, blink */
 .ab-idle .ab-body,
 .ab-done .ab-body,

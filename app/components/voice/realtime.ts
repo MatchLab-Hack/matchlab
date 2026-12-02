@@ -16,6 +16,8 @@ export type VoiceCallbacks = {
   onToolStart?: (name: string, args: Record<string, unknown>) => void;
   onToolResult?: (o: ToolOutcome) => void;
   onRemaining?: (seconds: number) => void;
+  /** The local mic stream ("user") and the remote Realtime voice ("assistant"), for visualisers. */
+  onStream?: (stream: MediaStream, who: Speaker) => void;
 };
 
 export type VoiceSessionOptions = VoiceCallbacks & {
@@ -164,9 +166,11 @@ export async function startVoiceSession(o: VoiceSessionOptions): Promise<VoiceSe
     audioEl.style.display = "none";
     document.body.appendChild(audioEl);
     const meters: Array<() => number> = [meter(mic, "user")];
+    o.onStream?.(mic, "user");
     pc.ontrack = (e) => {
       if (audioEl) audioEl.srcObject = e.streams[0];
       meters.push(meter(e.streams[0], "assistant"));
+      o.onStream?.(e.streams[0], "assistant");
     };
     pc.onconnectionstatechange = () => {
       if (pc && ["failed", "closed", "disconnected"].includes(pc.connectionState)) void stop("connection lost");
