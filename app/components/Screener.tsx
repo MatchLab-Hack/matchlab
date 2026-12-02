@@ -359,7 +359,7 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
               <textarea id="note" value={text} onChange={(e) => { setText(e.target.value); setPatientId(null); }} onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && canRun) run(patientId ? { patientId } : { text }); }} rows={5} placeholder="Paste a pseudonymized patient summary in English. Names, dates of birth, IDs and contact data are removed before any model call." className="pane block w-full flex-1 resize-none rounded-t-2xl bg-transparent px-6 pb-2 pt-5 text-[1.15rem] leading-relaxed text-ink placeholder:text-muted/80 focus:outline-none" />
               <div className="flex items-center justify-between gap-6 px-6 pb-5 pt-2">
                 <p className="text-[0.9rem] text-muted">Decision support only. Nothing is stored.</p>
-                <div className="flex items-center gap-6">
+                <div className="flex shrink-0 items-center gap-5">
                   {agent.available && <AgentToggle on={agent.on} onChange={agent.setOn} />}
                   <button disabled={!canRun} onClick={() => run(patientId ? { patientId } : { text })} className="press rounded-xl bg-accent px-8 py-3 text-[1.1rem] font-semibold text-white hover:bg-accent-strong disabled:cursor-not-allowed disabled:bg-ink/[0.08] disabled:text-muted">Screen patient</button>
                 </div>
