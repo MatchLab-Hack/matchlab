@@ -20,6 +20,7 @@ MatchLab reads a patient letter, finds the matching trials and checks every crit
 <p align="center">
   <a href="#problem">Problem</a> ·
   <a href="#how-it-works">How it works</a> ·
+  <a href="#why-nemotron-35-super-vl">Nemotron</a> ·
   <a href="#results">Results</a> ·
   <a href="#partners">Partners</a> ·
   <a href="#try-it">Try it</a> ·
@@ -50,6 +51,13 @@ flowchart LR
 ```
 
 Nemotron 3.5 Super VL reads and orchestrates, Nemotron Super 120B judges, and specialists advise while Nemotron decides. "Unclear" becomes a follow-up question for the nurse.
+
+## Why Nemotron 3.5 Super VL
+
+- **Reads the documents:** photos and scans of doctor's letters, lab reports and medication lists (also German Arztbriefe on [/de](https://matchlab-app.pages.dev/de)) go straight to Super VL, which writes the English patient summary; PII is scrubbed after it.
+- **Orchestrates the agents:** in [/agent](https://matchlab-app.pages.dev/agent) Super VL decides, with function calling at temperature 0, whether to answer the nurse or to screen the patient, then sends the triage and judge agents out per trial.
+- **Votes in the best system:** Super VL is one of the voters in the top /eval configuration (0.748 macro-F1).
+- **Open weights, EU-ready:** the same agents can move to a dedicated EU endpoint or on-prem, which closed US APIs cannot. Full write-up: [`pitch/nemotron-bounty.md`](pitch/nemotron-bounty.md).
 
 ## Results
 
@@ -91,6 +99,7 @@ On par with Claude Opus 5.5 at about 1/30 of the cost, and significantly better 
 
 - **Crew 8B specialist** (Qwen3-8B LoRA, Token Factory): 0.674 macro-F1 vs 0.635 untuned, at about 1/200 of the cost of Claude Opus per patient. Not used in the live verdict.
 - **Our 8B fine-tune** (Qwen3-8B LoRA, trained on Modal on 1,927 TREC 2021 pairs with rationales written by Nemotron Super 120B and kept only when they agree with the physician label): 0.643 alone; as the fourth voter next to three Nemotron models it gives the best system on /eval, 0.748 macro-F1.
+- **32B specialist** (Qwen3-32B LoRA, trained on Modal, DeepSeek V4.1 Flash teacher with physician-filtered answers, TREC 2021 only): 65.3% on the 300 test pairs vs 64.7% untuned, with 98% valid structured output; details in [`training/specialist/`](training/specialist/).
 - Nemotron itself cannot be fine-tuned on Token Factory yet, so Nemotron stays the unmodified orchestrator and judge. Code and logs: [`eval/finetune/`](eval/finetune/).
 
 ## Reproduce the numbers
