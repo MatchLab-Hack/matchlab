@@ -310,6 +310,10 @@
 .ml-foot-col li span { color: var(--ink-prose); }
 .ml-foot-status { display: flex; gap: 6px; flex-wrap: wrap; }
 .ml-foot-status > span { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 4px; font-size: 13px; font-weight: 500; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink-prose); }
+.ml-foot-qr { margin-top: 24px; display: flex; align-items: center; gap: 14px; color: var(--ink-prose); }
+.ml-foot-qr img { display: block; width: 88px; height: 88px; padding: 4px; background: #fff; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line-strong); image-rendering: pixelated; }
+.ml-foot-qr span { font-size: 13px; line-height: 18px; max-width: 150px; }
+.ml-foot-qr b { display: block; font-size: 15px; font-weight: 500; color: var(--ink); }
 .ml-foot-status > span:first-child { background: var(--ink); color: var(--paper); box-shadow: none; }
 .ml-foot-status .ml-dot-live { background: var(--sage); }
 .ml-foot-legal { margin-top: auto; font-size: 14px; line-height: 22px; color: var(--ink-muted); max-width: 420px; }
