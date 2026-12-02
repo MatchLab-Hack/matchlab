@@ -6,7 +6,7 @@
  */
 import { useMemo } from "react";
 import { Card, Spinner, StatusIcon } from "../ui";
-import { buildTraceModel, type Phase, type TraceStep } from "./model";
+import { buildTraceModel, specialistModelsLine, type Phase, type TraceStep } from "./model";
 import OrbStage from "./orbs/OrbStage";
 import { ORB_COLORS } from "./orbs/tokens";
 
@@ -34,6 +34,7 @@ export default function AgentTrace({ trace, done = false, elapsedMs, costUsd, cl
   const tri = m.rows.filter((r) => r.triage).length;
   const jud = m.rows.filter((r) => r.judge).length;
   const unclear = m.rows.filter((r) => r.disagree).length;
+  const specModels = specialistModelsLine(m.rows);
   const secs = ((done ? m.elapsedMs : elapsedMs ?? m.elapsedMs) / 1000).toFixed(1);
   return (
     <Card className={`fade-up overflow-hidden ${className}`} aria-label="Agent trace" role="region">
@@ -42,9 +43,17 @@ export default function AgentTrace({ trace, done = false, elapsedMs, costUsd, cl
           <h2 className="flex items-center gap-2.5 text-[1.2rem] font-semibold">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: ORB_COLORS.nemotron.core, boxShadow: `0 0 8px ${ORB_COLORS.nemotron.glow}` }} aria-hidden />
             Agent trace
+            {m.advisory && (
+              <span className="ml-1.5 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[0.85rem] font-semibold leading-none" style={{ background: "rgba(118,185,0,0.12)", color: ORB_COLORS.nemotron.deep }}>
+                Specialists advise, Nemotron decides
+              </span>
+            )}
           </h2>
           <p className="mt-1 text-[0.95rem] text-muted">
-            <span className="font-semibold text-ink">Specialists advise, Nemotron decides.</span> Nemotron orchestrates {tri || "the"} triage{jud ? ` and ${jud} eligibility-judge` : ""} subagents in parallel, then checks the top trials criterion by criterion.
+            {m.advisory
+              ? `Nemotron checks ${tri || "the top"} trials criterion by criterion and gives every verdict; at the same time ${tri ? `${tri} triage${jud ? ` and ${jud} eligibility-judge` : ""}` : "the"} subagents review the same trials and flag doubts.`
+              : `Nemotron orchestrates ${tri || "the"} triage${jud ? ` and ${jud} eligibility-judge` : ""} subagents in parallel, then checks the top trials criterion by criterion.`}
+            {specModels && ` Specialists run on ${specModels}.`}
           </p>
         </div>
         <div className="tnum flex items-baseline gap-6 text-right">
@@ -56,7 +65,7 @@ export default function AgentTrace({ trace, done = false, elapsedMs, costUsd, cl
       <div className="px-4 pt-3">
         <OrbStage model={m} />
       </div>
-      <ol className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-4 border-t border-line px-7 py-5">
+      <ol className="grid grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-4 border-t border-line px-7 py-5">
         {m.phases.map((p) => <PhaseChip key={p.step} p={p} />)}
       </ol>
       {(m.orchestrator.answer || m.orchestrator.plan) && (

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { samplePatients } from "@/engine/cases";
-import { agentMode, orchestrate, ORCHESTRATOR_MODEL, specialistConfig, specialistModelId, warmSpecialists } from "@/engine/orchestrator";
+import { agentMode, eventFor, eventStepOf, orchestrate, ORCHESTRATOR_MODEL, rerunTrial, specialistConfig, specialistModelId, warmSpecialists, type RerunKind, type TraceStep } from "@/engine/orchestrator";
 import { CRITERIA_MODEL } from "@/engine/models";
 
 export const runtime = "nodejs";
@@ -22,17 +22,28 @@ export function GET() {
 
 /**
  * POST { patientId? | text? | images?: string[] (data URLs), stream?: boolean }.
- * stream=true: NDJSON lines {"type":"step","step":TraceStep} while the agents work, then {"type":"result","result":OrchestratedResult}
+ * stream=true: NDJSON lines {"type":"step","step":TraceStep} while the agents work, in advisory mode one
+ * {"type":"partial","result":OrchestratedResult} as soon as Nemotron's verdicts are in, then {"type":"result","result":OrchestratedResult}
  * (or {"type":"error","error":string}). Otherwise one JSON OrchestratedResult (MatchResult + trace + agent).
+ * Every step also yields {"type":"event","event":AgentEvent} (engine/orchestrator/events.ts) for the chat's live reasoning block.
+ * Chat follow-up: add followUp {nctId, kinds?: ("triage"|"judge"|"deep")[]} with text = the (changed) note: only those agents
+ * run again for that one trial, same stream.
  */
 export async function POST(req: Request) {
   if (agentMode() !== "orchestrator") return NextResponse.json({ error: "Agent mode is off (MATCHLAB_AGENT_MODE=pipeline)" }, { status: 403 });
   let note = "";
   let images: string[] = [];
   let stream = false;
+  let followUp: { nctId: string; kinds?: RerunKind[] } | null = null;
   try {
-    const body = (await req.json()) as { patientId?: string; text?: string; images?: string[]; stream?: boolean };
+    const body = (await req.json()) as { patientId?: string; text?: string; images?: string[]; stream?: boolean; followUp?: { nctId?: unknown; kinds?: unknown } };
     note = (body.text ?? "").trim();
+    if (body.followUp) {
+      const nctId = String(body.followUp.nctId ?? "");
+      if (!/^NCT\d{8}$/.test(nctId)) return NextResponse.json({ error: "followUp.nctId must be an NCT id" }, { status: 400 });
+      const kinds = Array.isArray(body.followUp.kinds) ? body.followUp.kinds.filter((k): k is RerunKind => k === "triage" || k === "judge" || k === "deep") : undefined;
+      followUp = { nctId, kinds };
+    }
     images = Array.isArray(body.images) ? body.images.filter((x) => typeof x === "string" && x.startsWith("data:image/")).slice(0, 4) : [];
     stream = !!body.stream;
     if (body.patientId) {
@@ -47,7 +58,7 @@ export async function POST(req: Request) {
 
   if (!stream) {
     try {
-      return NextResponse.json(await orchestrate({ note, images }));
+      return NextResponse.json(followUp ? await rerunTrial({ note, nctId: followUp.nctId, kinds: followUp.kinds }) : await orchestrate({ note, images }));
     } catch (e) {
       return NextResponse.json({ error: e instanceof Error ? e.message : "error" }, { status: 500 });
     }
@@ -58,7 +69,18 @@ export async function POST(req: Request) {
     async start(ctrl) {
       const send = (o: unknown) => { try { ctrl.enqueue(enc.encode(JSON.stringify(o) + "\n")); } catch { /* client went away */ } };
       try {
-        const result = await orchestrate({ note, images }, { onStep: (step) => send({ type: "step", step }) });
+        const trace: TraceStep[] = [];
+        const onStep = (step: TraceStep) => {
+          send({ type: "step", step });
+          // chat-friendly phase event (engine/orchestrator/events.ts), latest per `step` wins
+          trace.push(step);
+          const phase = eventStepOf(step);
+          const event = phase && eventFor(trace, phase);
+          if (event) send({ type: "event", event });
+        };
+        const result = followUp
+          ? await rerunTrial({ note, nctId: followUp.nctId, kinds: followUp.kinds }, { onStep })
+          : await orchestrate({ note, images }, { onStep, onPartial: (r) => send({ type: "partial", result: r }) });
         send({ type: "result", result });
       } catch (e) {
         send({ type: "error", error: e instanceof Error ? e.message : "error" });

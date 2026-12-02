@@ -15,7 +15,7 @@ export interface TrialRow {
   deep?: TraceStep;
   nurse?: TraceStep;
   /** Final state of the row for its label. */
-  outcome: "running" | "eligible" | "excluded" | "not_relevant" | "unclear" | "dropped" | "waiting" | "error";
+  outcome: "running" | "eligible" | "excluded" | "not_relevant" | "unclear" | "dropped" | "unchecked" | "waiting" | "error";
   /** The specialists and Nemotron disagree on eligibility (amber + "?"). */
   disagree: boolean;
 }
@@ -37,6 +37,8 @@ export interface TraceModel {
   totalCostUsd: number;
   elapsedMs: number;
   running: boolean;
+  /** Specialists advise (order the checks, flag disagreements), Nemotron decides every verdict. */
+  advisory: boolean;
 }
 
 const PHASES: { step: StepName; label: string }[] = [
@@ -81,9 +83,11 @@ export function buildTraceModel(trace: TraceStep[], opts: { done?: boolean } = {
     else if (r.deep?.status === "error") r.outcome = "error";
     else if (r.deep?.verdict) r.outcome = r.deep.verdict;
     else if (r.triage?.verdict === "not_relevant" && r.triage.status === "done" && (r.judge === undefined) && (anyDeep || finished)) r.outcome = "dropped";
+    else if (finished && anyDeep) r.outcome = "unchecked"; // specialists ranked it below the trials Nemotron checked
     else if (finished && last?.verdict) r.outcome = last.agent === "triage" && last.verdict !== "not_relevant" ? "waiting" : last.verdict;
     else r.outcome = "waiting";
   }
+  const advisory = steps.some((s) => s.step === "plan" && s.mode === "advisory");
 
   const phases: Phase[] = [];
   for (const p of PHASES) {
@@ -116,7 +120,27 @@ export function buildTraceModel(trace: TraceStep[], opts: { done?: boolean } = {
     totalCostUsd,
     elapsedMs: Math.max(0, ...steps.map((s) => s.endedMs ?? s.startedMs)),
     running,
+    advisory,
   };
 }
 
 export const durMs = dur;
+
+/** True when a specialist step ran on the Nemotron stand-in, not on a fine-tuned endpoint. */
+export const isStandin = (model?: string) => !model || /nemotron|lightning/i.test(model);
+
+/** Honest name of a specialist from the model that actually ran (mirrors engine specialistLabel). */
+export function specialistName(kind: "triage" | "judge", model?: string): string {
+  const role = kind === "triage" ? "Triage" : "Eligibility judge";
+  return `${role} (${isStandin(model) ? "Nemotron 3.5 Lightning" : kind === "triage" ? "fine-tuned Qwen3-8B" : "fine-tuned Qwen3-32B"})`;
+}
+
+/** Which specialist models ran in this trace, for the card's subtitle ("" when none yet). */
+export function specialistModelsLine(rows: TrialRow[]): string {
+  const names = new Set<string>();
+  for (const r of rows) {
+    if (r.triage) names.add(isStandin(r.triage.model) ? "Nemotron 3.5 Lightning" : "fine-tuned Qwen3-8B");
+    if (r.judge) names.add(isStandin(r.judge.model) ? "Nemotron 3.5 Lightning" : "fine-tuned Qwen3-32B");
+  }
+  return [...names].join(" and ");
+}
