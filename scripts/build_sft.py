@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from trialmatch.core import STUDENT_SYSTEM, compact, user_message  # noqa: E402
 
-MAX_TOKENS = 7600  # training context is 8192; leave headroom for the chat template
+MAX_TOKENS = 7600  # default for an 8192 context; --max-tokens 15800 for 16384 (headroom for the chat template)
 
 
 def approx_tokens(s):
@@ -37,7 +37,7 @@ def read_runs(pattern):
     return files, rows
 
 
-def build(pattern, topics, trials, balance, drop_longest):
+def build(pattern, topics, trials, balance, drop_longest, max_tokens=MAX_TOKENS):
     files, rows = read_runs(pattern)
     best = {}
     for r in rows:  # unhinted agreement beats hinted agreement; first one wins otherwise
@@ -52,7 +52,7 @@ def build(pattern, topics, trials, balance, drop_longest):
     for r in kept:
         user = user_message(topics[r["year"]][r["topic"]], trials[r["nct_id"]])
         target = compact(r["output"])
-        if approx_tokens(STUDENT_SYSTEM + user + target) > MAX_TOKENS:
+        if approx_tokens(STUDENT_SYSTEM + user + target) > max_tokens:
             dropped_long += 1
             continue
         out.append((r["gold"], bool(r.get("hinted")), {"messages": [
@@ -88,12 +88,13 @@ def main():
     ap.add_argument("--train-run", default="data/runs/teacher_train.jsonl")
     ap.add_argument("--val-run", default="data/runs/teacher_dev.jsonl")
     ap.add_argument("--drop-longest", type=float, default=0.05, help="share of longest examples to drop (0.05 = 5%%)")
+    ap.add_argument("--max-tokens", type=int, default=MAX_TOKENS, help="drop examples longer than this (approx tokens)")
     a = ap.parse_args()
     topics = json.loads((ROOT / "data/topics.json").read_text())
     trials = {json.loads(l)["nct_id"]: json.loads(l) for l in open(ROOT / "data/trials.jsonl")}
     (ROOT / "data/sft").mkdir(exist_ok=True)
     for name, path, bal in (("train", a.train_run, True), ("val", a.val_run, False)):
-        rows, stats = build(path, topics, trials, bal, a.drop_longest)
+        rows, stats = build(path, topics, trials, bal, a.drop_longest, a.max_tokens)
         with open(ROOT / f"data/sft/{name}.jsonl", "w") as f:
             for ex in rows:
                 f.write(json.dumps(ex, ensure_ascii=False) + "\n")
