@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { AgentBot, BOT_FAMILIES } from "@/app/components/agent-bot";
+import { accessoriesFor, AgentBot, BOT_FAMILIES } from "@/app/components/agent-bot";
+
+const ORCHESTRATOR_KIT = accessoriesFor("orchestrator"); // half-rim glasses + silver quiff
 import { buildScene, drawScene, layout, LOOP, orchestratorPop, orchestratorThinking, STATIC_T, type Palette } from "./scene";
 
 const BOT_SIZE = 64; // CSS px box at 1920 wide; scaled with the scene below that
@@ -140,7 +142,7 @@ export default function HeroBackdrop() {
     >
       <canvas ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
       <div ref={botRef} style={{ position: "absolute", left: 0, top: 0, width: BOT_SIZE, height: BOT_SIZE, opacity: 0, transformOrigin: "50% 50%", willChange: "transform, opacity" }}>
-        <AgentBot family="nemotron" size={BOT_SIZE} state={botState} seed="hero" />
+        <AgentBot family="nemotron" size={BOT_SIZE} state={botState} seed="hero" accessories={ORCHESTRATOR_KIT} />
       </div>
     </div>
   );
