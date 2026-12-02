@@ -69,6 +69,9 @@ If the job fails on `from_checkpoint`, relaunch with `--plain-qwen` right away a
 | 13:56 | **Ansor's decision**: console Stop for wave 2 16K (`3d1802f7`, API cancel ignored after 122 s) and earlier for wave 1 16K (`a076e73c`). **Keep `8dab200b` (wave 1, 8K) as the Token Factory cross-check** (~$8.40 if it ever steps). API still reports `running` for both stopped jobs at 13:57; polling until 14:25 (`data/logs/tf_jobs_poll.log`) | | $0 (0 steps) |
 | 14:04 | **Wave 2 trained on Modal**: 284 steps in 16.4 min (4x H200), **train loss 0.260, validation loss 0.217** (same 153 val rows; wave 1: 0.280 / 0.232). Adapter `trialmatch-lora:/adapters/modal-wave2/` | scoring next | ~$10 Modal est. |
 | 14:05 | Wave 1 scored on dev (164 pairs): **valid 96.3%, strict agreement 67.1%** (eligible 39/54, excluded 25/54, not_relevant 46/56); untrained Qwen3-32B: valid 59.8%, 37.2% | matchlab300 running | |
+| 14:08 | Ansor: use OpenAI as a stronger teacher. `run_model.py` now talks to OpenAI reasoning models (`--base-url https://api.openai.com/v1 --api-key-env OPENAI_API_KEY --reasoning-effort low`; no temperature, `max_completion_tokens`). The key has gpt-6.2-sol and gpt-6.2-sol-healthcare | | |
+| 14:11 | Blind pilot on hard excluded train pairs DeepSeek missed (9 pairs): gpt-6.2-sol 2/9, gpt-6.2-sol-healthcare 2/9, so these cases are hard or noisy for every teacher. Next: does GPT-6.2 beat DeepSeek across the board? Baseline on matchlab300 + dev with the student prompt | running | $0.17 OpenAI |
+| 14:15 | **Freeze snapshot pushed** (everything so far); work continues after it | | |
 | 12:56 | 3. Staged SFT (blind answers only) + leak check | 2,044 train rows (~2.3M tokens), 146 val rows (40 hinted); leak check clean | $0 |
 
 Watching the job: `scripts/watch_job.py` (60 s polls, deadline, writes `data/runs/job_status.json` and `job_events.jsonl`).

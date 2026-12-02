@@ -51,6 +51,10 @@ PRICES = {
     "nvidia/Nemotron-3_5-Lightning": (0.06, 0.01, 0.24),
     "nvidia/Nemotron-3-Ultra-550b-a55b": (1.00, 0.10, 3.00),
     "Qwen/Qwen3-30B-A3B-Instruct-2507": (0.10, 0.01, 0.30),
+    "gpt-5.5": (5.00, 0.50, 30.00),  # OpenAI list price, Dec 2026
+    "gpt-5.4": (2.50, 0.25, 15.00),
+    "gpt-6.2-sol": (2.00, 0.10, 10.00),  # most sources; one table says $1/$5
+    "gpt-6.2-sol-healthcare": (3.00, 0.30, 15.00),  # price not published: conservative guess
 }
 # -fast variant: price not looked up; the Meter's conservative default (1.00, 0.10, 3.00) applies.
 
@@ -144,6 +148,7 @@ async def main():
     ap.add_argument("--thinking", choices=["on", "off", "default"], default="on")
     ap.add_argument("--temperature", type=float, default=0.3)
     ap.add_argument("--max-tokens", type=int, default=6000)
+    ap.add_argument("--reasoning-effort", default="low", help="OpenAI reasoning models only (api.openai.com)")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--concurrency", type=int, default=24)
     ap.add_argument("--parallel-patients", type=int, default=4)
@@ -231,10 +236,15 @@ async def main():
                 return None
             async with sem:
                 t = time.time()
-                r = await client.chat.completions.create(
-                    model=a.model, temperature=temp, max_tokens=a.max_tokens,
-                    messages=messages,
-                    extra_body=extra or None)
+                if "api.openai.com" in a.base_url:  # reasoning models: no temperature, max_completion_tokens
+                    r = await client.chat.completions.create(
+                        model=a.model, max_completion_tokens=a.max_tokens, reasoning_effort=a.reasoning_effort,
+                        messages=messages)
+                else:
+                    r = await client.chat.completions.create(
+                        model=a.model, temperature=temp, max_tokens=a.max_tokens,
+                        messages=messages,
+                        extra_body=extra or None)
                 hit = {"content": r.choices[0].message.content or "", "finish": r.choices[0].finish_reason,
                        "usage": r.usage.model_dump() if r.usage else {}, "latency": time.time() - t}
             cache.put(key, hit)
