@@ -3,6 +3,7 @@ import Link from "next/link";
 import bench from "../../public/eval/bench.json";
 import { bundle } from "@/engine/trials";
 import { TIME_SAVED } from "@/app/components/demo";
+import ModelsSection from "@/app/models/ModelsSection";
 import "./partners.css";
 
 export const metadata = { title: "How MatchLab is built" };
@@ -81,7 +82,7 @@ export default function PartnersPage() {
             <Stat k="model cost per patient, demo verdict model" v={usd(demo?.metrics?.costPerPatientUsd)} />
             <Stat k="median verdict latency per trial" v={demo?.metrics?.latencyP50Ms ? `${demo.metrics.latencyP50Ms} ms` : undefined} />
           </>}>
-          <p>Token Factory serves every open model in the product: the Nemotron models and <strong>Qwen3-Embedding-8B</strong>, which embeds the patient summary to rank candidate trials. Calls run at temperature 0 with a strict JSON schema, and no patient data is retained.</p>
+          <p>Token Factory serves every open model in the product: the Nemotron models and <strong>Qwen3-Embedding-8B</strong>, which embeds the patient summary to rank candidate trials. Calls run at temperature 0 with a strict JSON schema.</p>
           <p>{batch ? `In production, a full ${batch.n}-patient batch ran in ${batch.s} s for $${batch.usd.toFixed(2)}, about $${(batch.usd / batch.n).toFixed(3)} per patient with the criterion breakdown. ` : ""}Our specialist training job ran on Nebius as well.</p>
         </Item>
 
@@ -103,6 +104,13 @@ export default function PartnersPage() {
           <p>The live app runs on Cloudflare Workers and Pages.</p>
         </Item>
       </ul>
+
+      <section id="models" className="pb-models fade-up">
+        <span className="pb-kicker">Architecture</span>
+        <h2>Models and architecture</h2>
+        <p className="pb-lead">Open models run on Nebius Token Factory in the EU. Closed models are disclosed and used as eval baselines only. Prices marked * are placeholders until verified against the catalog.</p>
+        <ModelsSection />
+      </section>
 
       <p className="pb-foot">Logos are the owners&apos; trademarks, shown unmodified to name what we use. Sources and terms: <a href="/logos/SOURCES.md">public/logos/SOURCES.md</a>.</p>
     </div>

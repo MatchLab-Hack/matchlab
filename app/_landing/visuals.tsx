@@ -118,7 +118,7 @@ export function HeroStage() {
             <MarkedNote note={SAMPLE.note} quotes={quotes} />
           </p>
           <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 6 }}>
-            <span className="ml-ui-mono">PII scrubbed before every model call</span>
+            <span className="ml-ui-mono">Personal data removed from the text before every model call</span>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {ROLES.map(([m, role]) => <span key={m} className="ml-chip"><span style={{ color: "var(--ui-ink)" }}>{m}</span>{role}</span>)}
             </div>
