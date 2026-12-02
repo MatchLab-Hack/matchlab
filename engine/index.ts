@@ -47,6 +47,7 @@ export type MatchResult = {
     stage2CostUsd: number;
     errors: number;
     fallbacksUsed: string[]; // models that answered as fallback
+    fewShot: { enabled: boolean; cases: number; costUsd: number }; // "adapted with N similar labelled cases"
     screenModel: string;
     criteriaModel: string;
   };
@@ -54,13 +55,13 @@ export type MatchResult = {
 
 const VERDICT: Verdict[] = ["not_relevant", "excluded", "eligible"];
 
-export async function matchPatient(note: string, opts: { maxTrials?: number } = {}): Promise<MatchResult> {
+export async function matchPatient(note: string, opts: { maxTrials?: number; fewShot?: boolean } = {}): Promise<MatchResult> {
   const t0 = performance.now();
   const scrubbed = scrubPII(note);
   const cand = await candidatesForText(scrubbed.text, opts.maxTrials ?? 8);
   if (!cand.trials.length) throw new Error("No candidate trials found");
-  const r = await runCascade(scrubbed.text, cand.trials, { maxSurvivors: opts.maxTrials ?? 8 });
-  const models = [...(cand.embedded ? [EMBED_MODEL] : []), ...r.models.used];
+  const r = await runCascade(scrubbed.text, cand.trials, { maxSurvivors: opts.maxTrials ?? 8, fewShot: opts.fewShot ?? true });
+  const models = [...new Set([...(cand.embedded || r.stats.fewShotCases > 0 ? [EMBED_MODEL] : []), ...r.models.used])];
   return {
     trials: r.results.map((t) => ({
       nctId: t.nctId,
@@ -86,6 +87,7 @@ export async function matchPatient(note: string, opts: { maxTrials?: number } = 
       stage2CostUsd: r.stats.stage2CostUsd,
       errors: r.stats.errors,
       fallbacksUsed: r.models.fallbacksUsed,
+      fewShot: { enabled: opts.fewShot ?? true, cases: r.stats.fewShotCases, costUsd: r.stats.fewShotCostUsd },
       screenModel: r.models.screen,
       criteriaModel: r.models.criteria,
     },

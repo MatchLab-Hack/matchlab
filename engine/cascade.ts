@@ -3,6 +3,7 @@ import { chatJSON, isStubMode } from "./llm";
 import { CRITERIA_MODEL, SCREEN_MODEL } from "./models";
 import { pool } from "./pool";
 import { scrubPII } from "./pii";
+import { formatExamples, selectExamples, type Example } from "./fewshot";
 import { decide, type CriterionResult, type DecideParams, type Label } from "./ranking";
 import { parseCriteria, tokens, trialToPrompt, type Trial } from "./trials";
 
@@ -47,6 +48,8 @@ export interface CascadeResult {
     inputTokens: number;
     outputTokens: number;
     errors: number;
+    fewShotCostUsd: number;
+    fewShotCases: number; // distinct labelled cases shown to the criterion check
   };
   stub: boolean;
   patient: string; // scrubbed text actually sent to models
@@ -92,10 +95,11 @@ export async function screenTrial(patient: string, t: Trial, model = SCREEN_MODE
 
 export const MAX_CRITERIA = 24;
 
-export async function checkCriteria(patient: string, t: Trial, model = CRITERIA_MODEL) {
+export async function checkCriteria(patient: string, t: Trial, model = CRITERIA_MODEL, examples: Example[] = []) {
   const items = parseCriteria(t.eligibilityCriteria).slice(0, MAX_CRITERIA);
   const list = items.map((c, i) => `${i}. [${c.type}] ${c.text.slice(0, 400)}`).join("\n");
-  const user = `PATIENT:\n${patient}\n\nTRIAL ${t.nctId}: ${t.title}\nCRITERIA:\n${list}`;
+  const shots = examples.length ? `SIMILAR LABELLED CASES (TREC CT 2021 expert judgments, use them to calibrate how strict to be; they are different patients):\n${formatExamples(examples)}\n\n` : "";
+  const user = `${shots}PATIENT:\n${patient}\n\nTRIAL ${t.nctId}: ${t.title}\nCRITERIA:\n${list}`;
   const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM }, { role: "user", content: user }], criteriaSchema, { model, maxTokens: 12000, timeoutMs: 120_000, stubJson: () => stubCriteria(patient, items) });
   const byId = new Map(r.output.criteria.map((c) => [c.id, c]));
   const norm = (x: string) => x.toLowerCase().replace(/\s+/g, " ").trim();
@@ -115,6 +119,9 @@ export interface CascadeOptions {
   screenModel?: string;
   criteriaModel?: string;
   params?: DecideParams;
+  /** Dynamic few-shot from similar labelled TREC CT 2021 cases (default off here, on in matchPatient). */
+  fewShot?: boolean;
+  fewShotK?: number;
 }
 
 export async function runCascade(rawPatient: string, trials: Trial[], opts: CascadeOptions = {}): Promise<CascadeResult> {
@@ -142,9 +149,17 @@ export async function runCascade(rawPatient: string, trials: Trial[], opts: Casc
   });
 
   const likely = screened.filter((s) => s.screen.verdict === "likely").slice(0, opts.maxSurvivors ?? 8);
+  let fsCost = 0, fsCases = 0;
+  let shots = new Map<string, Example[]>();
+  if (opts.fewShot && likely.length) {
+    try {
+      const sel = await selectExamples(patient, likely.map((x) => x.t), opts.fewShotK ?? 3);
+      shots = sel.byTrial; fsCost = sel.costUsd; fsCases = sel.distinct;
+    } catch { /* few-shot is best effort */ }
+  }
   const checked = await pool(likely, conc, async (s) => {
     try {
-      const r = await checkCriteria(patient, s.t, criteriaModel);
+      const r = await checkCriteria(patient, s.t, criteriaModel, shots.get(s.t.nctId) ?? []);
       note(r); c2 += r.costUsd; tin += r.usage.inputTokens; tout += r.usage.outputTokens;
       return { ...s, criteria: r.criteria };
     } catch (e) {
@@ -163,7 +178,7 @@ export async function runCascade(rawPatient: string, trials: Trial[], opts: Casc
 
   return {
     results,
-    stats: { candidates: trials.length, survivors: likely.length, costUsd: c1 + c2, stage1CostUsd: c1, stage2CostUsd: c2, latencyMs: Math.round(performance.now() - t0), inputTokens: tin, outputTokens: tout, errors },
+    stats: { candidates: trials.length, survivors: likely.length, costUsd: c1 + c2 + fsCost, stage1CostUsd: c1, stage2CostUsd: c2, latencyMs: Math.round(performance.now() - t0), inputTokens: tin, outputTokens: tout, errors, fewShotCostUsd: fsCost, fewShotCases: fsCases },
     patient,
     redactions: scrubbed.redactions,
     stub: isStubMode(screenModel) || isStubMode(criteriaModel),

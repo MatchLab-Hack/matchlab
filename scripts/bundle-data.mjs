@@ -18,6 +18,7 @@ const out = {
   patients: jsonl(path.join(data, "patients.jsonl")),
   pairs: jsonl(path.join(data, "pairs.jsonl")),
   candidates: jsonl(path.join(data, "candidates.jsonl")),
+  fewshot: (() => { try { return JSON.parse(fs.readFileSync(path.join(data, "fewshot.json"), "utf8")); } catch { return []; } })(),
   calib_patients: jsonl(path.join(data, "calib_patients.jsonl")),
   calib_pairs: jsonl(path.join(data, "calib_pairs.jsonl")),
   evalReport: evalRaw ? JSON.parse(evalRaw) : null,
