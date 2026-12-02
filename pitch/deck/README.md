@@ -1,5 +1,8 @@
 # MatchLab pitch deck
 
+The pitch we present is the app route `/pitch` (`app/pitch/`): 9 slides in the landing's design tokens and fonts, with a "Live demo" button into `/agent?from=pitch`.
+This folder is the static backup copy of the deck.
+
 Static, self-contained HTML deck: 12 slides, 16:9 at 1920x1080, one slide per jury criterion plus the story slides.
 No CDN, no build step, no network calls: `index.html`, `deck.css`, `deck.js` and `assets/` are everything.
 

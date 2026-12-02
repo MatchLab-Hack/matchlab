@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T12:11:03.551Z",
+ "generatedAt": "2026-12-02T12:14:43.938Z",
  "dataset": {
   "name": "TREC Clinical Trials 2022 (test)",
   "pairs": 300,
@@ -7249,7 +7249,7 @@
     "usd": 0.5245
    }
   ],
-  "updatedAt": "2026-12-02T12:10:54.213Z",
+  "updatedAt": "2026-12-02T12:14:40.108Z",
   "totalUsd": 26.9099
  }
 }
