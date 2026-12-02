@@ -43,7 +43,9 @@ If the job fails on `from_checkpoint`, relaunch with `--plain-qwen` right away a
 | 12:40 | Cap raised by Ansor to **$60 incl. VAT** (~$49 before 21% VAT). New: hinted retry of the hard cases (teacher sees the physicians' label, `--hint`), merge + drop longest 5% in `build_sft.py` | | |
 | 12:48 | Free recovery from cache: `parse_output` safe repairs | 1 answer recovered, 0 regressions; 826 truncated + 97 inconsistent stay rejected (docs/JOURNEY.md) | $0 |
 | 12:51 | Hinted retry, dev (DeepSeek V4.1 Flash `-fast`) | **43 / 54 recovered**: eligible 15/18, excluded 17/25, not_relevant 11/11 | $0.72 ($22.5) |
-| 12:54 | Hinted retry, train: 1,216 hard cases (cap $13) | running | |
+| 12:54-13:01 | Hinted retry, train: 1,217 hard cases on `-fast` | `-fast` was overloaded: **843 calls failed with 529**. Of the 374 answered, **290 recovered (78%)**: eligible 95, excluded 100, not_relevant 95; 87 honest failures keep their one try | $5.05 metered at a conservative $1/$3 per 1M |
+| 13:01 | Hinted retry of the 843 errored pairs on the base Flash model (`--retry-errors-of`) | running | cap $6 |
+| 13:03 | **Ansor: go full on; cap $100 incl. 19% VAT** (relayed plan, confirmed in this session). Wave 1 = 16K context, no drop-longest. Wave 2 = +3,000 real 2021 train-patient pairs (`scripts/more_pairs.py`, 50% excluded, leak check clean) + ~470 one-fact edits by DeepSeek (`scripts/make_edits.py`, blind-verified, max 20%) | started 13:06: teacher on train2 (base Flash, cap $18), edits (cap $6) | ~$27.6 before VAT (~$32.9 incl. VAT) |
 | 12:56 | 3. Staged SFT (blind answers only) + leak check | 2,044 train rows (~2.3M tokens), 146 val rows (40 hinted); leak check clean | $0 |
 
 Watching the job: `scripts/watch_job.py` (60 s polls, deadline, writes `data/runs/job_status.json` and `job_events.jsonl`).
