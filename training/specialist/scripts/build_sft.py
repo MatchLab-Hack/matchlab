@@ -37,7 +37,7 @@ def read_runs(pattern):
     return files, rows
 
 
-def build(pattern, topics, trials, balance, drop_longest, max_tokens=MAX_TOKENS):
+def build(pattern, topics, trials, balance, drop_longest, max_tokens=MAX_TOKENS, label_caps=None):
     files, rows = read_runs(pattern)
     best = {}
     for r in rows:  # unhinted agreement beats hinted agreement; first one wins otherwise
@@ -68,7 +68,11 @@ def build(pattern, topics, trials, balance, drop_longest, max_tokens=MAX_TOKENS)
     by = collections.defaultdict(list)
     for g, hinted, ex in out:
         by[g].append((hinted, ex))
-    if balance:  # cap each label at 1.3x the smallest so no label dominates
+    if balance and label_caps:  # explicit per-label caps (wave 2: excluded-weighted)
+        for g in by:
+            random.Random(1).shuffle(by[g])
+            by[g] = by[g][:label_caps.get(g, len(by[g]))]
+    elif balance:  # cap each label at 1.3x the smallest so no label dominates
         cap = int(min(len(v) for v in by.values()) * 1.3)
         for g in by:
             random.Random(1).shuffle(by[g])
@@ -89,6 +93,7 @@ def main():
     ap.add_argument("--val-run", default="data/runs/teacher_dev.jsonl")
     ap.add_argument("--drop-longest", type=float, default=0.05, help="share of longest examples to drop (0.05 = 5%%)")
     ap.add_argument("--max-tokens", type=int, default=MAX_TOKENS, help="drop examples longer than this (approx tokens)")
+    ap.add_argument("--label-caps", default="", help="e.g. excluded=1800,eligible=1100,not_relevant=1100 (train only)")
     ap.add_argument("--edits-run", default="", help="one-fact edit run file(s) (make_edits.py), train split only")
     ap.add_argument("--edit-share", type=float, default=0.2, help="max share of edits in the final train set")
     a = ap.parse_args()
@@ -101,7 +106,8 @@ def main():
                 trials[t["nct_id"]] = t
     (ROOT / "data/sft").mkdir(exist_ok=True)
     for name, path, bal in (("train", a.train_run, True), ("val", a.val_run, False)):
-        rows, stats = build(path, topics, trials, bal, a.drop_longest, a.max_tokens)
+        caps = {k: int(v) for k, v in (x.split("=") for x in a.label_caps.split(",") if x)} if name == "train" else None
+        rows, stats = build(path, topics, trials, bal, a.drop_longest, a.max_tokens, caps)
         if name == "train" and a.edits_run:  # added after label balancing, capped at --edit-share of the final set
             edits, est = build(a.edits_run, topics, trials, False, 0, a.max_tokens)
             cap = int(len(rows) * a.edit_share / (1 - a.edit_share))
