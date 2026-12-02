@@ -154,6 +154,7 @@ async def main():
     ap.add_argument("--rules-file", default="", help="student only: learned rules appended to the system prompt")
     ap.add_argument("--hint", action="store_true", help="teacher sees the physicians' label (train/dev hard cases only)")
     ap.add_argument("--only-misses", default="", help="glob(s), comma-separated: skip pairs any of these runs matched")
+    ap.add_argument("--gold-only", default="", help="only pairs with this physician label (e.g. excluded)")
     ap.add_argument("--retry-errors-of", default="", help="run file: only pairs whose row there is an API error")
     ap.add_argument("--tag", required=True)
     a = ap.parse_args()
@@ -184,6 +185,8 @@ async def main():
         for v in by.values():
             random.Random(0).shuffle(v)
         pairs = [p for trio in zip(*by.values()) for p in trio][: a.limit]
+    if a.gold_only:
+        pairs = [p for p in pairs if p["gold"] == a.gold_only]
     if a.retry_errors_of:
         errs = {(r["year"], r["topic"], r["nct_id"]) for r in map(json.loads, open(ROOT / a.retry_errors_of))
                 if str(r.get("why_invalid") or "").startswith("error:")}
