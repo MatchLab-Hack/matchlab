@@ -67,6 +67,8 @@ If the job fails on `from_checkpoint`, relaunch with `--plain-qwen` right away a
 | 13:52 | **Wave 1 trained on Modal**: 157 steps in 8.7 min (4x H200), **train loss 0.280, validation loss 0.232** (153 val rows). Adapter `trialmatch-lora:/adapters/modal-wave1/` | scoring started 13:52 (`score_job.sh /adapters/modal-wave1 qwen32_w1_modal`) | ~$6 Modal |
 | 13:53 | Token Factory jobs now redundant (both waves train on Modal): API cancel sent for wave 2 16K (`3d1802f7`); asked for console cancels | | |
 | 13:56 | **Ansor's decision**: console Stop for wave 2 16K (`3d1802f7`, API cancel ignored after 122 s) and earlier for wave 1 16K (`a076e73c`). **Keep `8dab200b` (wave 1, 8K) as the Token Factory cross-check** (~$8.40 if it ever steps). API still reports `running` for both stopped jobs at 13:57; polling until 14:25 (`data/logs/tf_jobs_poll.log`) | | $0 (0 steps) |
+| 14:04 | **Wave 2 trained on Modal**: 284 steps in 16.4 min (4x H200), **train loss 0.260, validation loss 0.217** (same 153 val rows; wave 1: 0.280 / 0.232). Adapter `trialmatch-lora:/adapters/modal-wave2/` | scoring next | ~$10 Modal est. |
+| 14:05 | Wave 1 scored on dev (164 pairs): **valid 96.3%, strict agreement 67.1%** (eligible 39/54, excluded 25/54, not_relevant 46/56); untrained Qwen3-32B: valid 59.8%, 37.2% | matchlab300 running | |
 | 12:56 | 3. Staged SFT (blind answers only) + leak check | 2,044 train rows (~2.3M tokens), 146 val rows (40 hinted); leak check clean | $0 |
 
 Watching the job: `scripts/watch_job.py` (60 s polls, deadline, writes `data/runs/job_status.json` and `job_events.jsonl`).
