@@ -27,6 +27,8 @@ export interface TraceStep {
   title?: string;
   verdict?: Verdict;
   confidence?: number;
+  /** On the plan step: "advisory" = specialists advise (order the checks), Nemotron decides every verdict; "gate" = triage may drop trials. */
+  mode?: "advisory" | "gate" | "pipeline";
 }
 
 export interface SpecialistVerdict {
@@ -64,7 +66,10 @@ export interface TrialAgentInfo {
 export type AgentTrial = MatchTrial & { agent?: TrialAgentInfo };
 
 export interface AgentMeta {
-  mode: "orchestrator";
+  /** "pipeline" = the fast stream without specialists (MATCHLAB_AGENT_MODE=pipeline). */
+  mode: "orchestrator" | "pipeline";
+  /** true when MATCHLAB_TRIAGE_GATE > 1: specialists advise, Nemotron decides. */
+  advisory: boolean;
   orchestratorModel: string;
   triageModel: string;
   triageLive: boolean;
@@ -83,6 +88,8 @@ export interface AgentMeta {
   triageCostUsd: number;
   judgeCostUsd: number;
   deepCheckCostUsd: number;
+  /** Advisory mode: true on the early result streamed before the specialists and the summary are in. */
+  partial?: boolean;
 }
 
 export type OrchestratedResult = Omit<MatchResult, "trials"> & { trials: AgentTrial[]; trace: TraceStep[]; agent: AgentMeta };

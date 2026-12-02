@@ -288,26 +288,34 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
   const active = hover ?? pinned;
   const agent = useAgentRun();
   const [agentRun, setAgentRun] = useState(false);
+  const runId = useRef(0);
 
   async function run(body: { patientId?: string; text?: string }) {
     setBusy(true); setRes(null); setErr(null); setHover(null); setPinned(null); setElapsed(0);
     const t0 = Date.now();
     timer.current = setInterval(() => setElapsed(Date.now() - t0), 100);
+    const id = ++runId.current;
+    const stop = () => { if (timer.current) clearInterval(timer.current); setBusy(false); };
+    const show = (d: MatchResponse, open: boolean) => {
+      setRes(d);
+      if (open) setOpenId((d.trials as MatchTrial[]).find((t) => t.screen?.verdict !== "unlikely")?.nctId ?? null);
+    };
     try {
       // Agent mode (feature flag + toggle): orchestrator + subagents; any failure falls back to the plain pipeline.
+      // Advisory mode streams Nemotron's result early (partial): show it right away while the specialist orbs finish.
       const useAgent = await agent.ready();
       setAgentRun(useAgent);
-      const viaAgent = useAgent ? await agent.run(body).catch(() => { setAgentRun(false); return null; }) : null;
+      let early = false;
+      const onPartial = (p: MatchResponse) => { if (runId.current !== id) return; early = true; show(p, true); stop(); };
+      const viaAgent = useAgent ? await agent.run(body, onPartial).catch(() => { if (!early) setAgentRun(false); return null; }) : null;
+      if (runId.current !== id) return;
+      if (early) { if (viaAgent) show(viaAgent, false); return; }
       const r = viaAgent ? null : await fetch("/api/match", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const d = viaAgent ?? await r!.json();
       if (r && !r.ok) setErr(d.error ?? "Request failed");
-      else {
-        setRes(d);
-        const first = (d.trials as MatchTrial[]).find((t) => t.screen?.verdict !== "unlikely");
-        setOpenId(first?.nctId ?? null);
-      }
+      else show(d, true);
     } catch (e) { setErr(String(e)); }
-    finally { if (timer.current) clearInterval(timer.current); setBusy(false); }
+    finally { if (runId.current === id) stop(); }
   }
 
   function pick(p: Patient) { setPatientId(p.id); setDocSource(null); setText(p.text); run({ patientId: p.id }); }
@@ -352,7 +360,7 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
             <h1 className="text-[3rem] font-semibold leading-[1.08]">Find the right trial for this patient.</h1>
             <p className="mt-4 max-w-[46rem] text-[1.3rem] leading-relaxed text-muted">Paste a patient summary. MatchLab checks every inclusion and exclusion criterion, quotes the evidence from the note and tells you what to ask next.</p>
           </div>
-          <div className="grid grid-cols-[1fr_28rem] gap-5">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_28rem]">
            <div className="flex flex-col">
             <label htmlFor="note" className="mb-2.5 block font-medium text-ink">{docSource ? <>Patient summary <span className="font-normal text-muted">read from the document, check and edit before screening</span></> : "Patient summary"}</label>
             <Card className="flex flex-1 flex-col transition-shadow duration-200 focus-within:shadow-raised focus-within:ring-2 focus-within:ring-accent/30">
@@ -380,7 +388,7 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
             <div className="mb-2.5 flex items-baseline justify-between">
               <h2 className="text-[1rem] font-medium text-ink">Or try an example patient</h2>
               {patients.length > 6 && (
-                <select value="" onChange={(e) => { const p = patients.find((x) => x.id === e.target.value); if (p) pick(p); }} name="example-patient" aria-label="All demo patients" className={`${SELECT} w-[19rem] text-[0.95rem]`}>
+                <select value="" onChange={(e) => { const p = patients.find((x) => x.id === e.target.value); if (p) pick(p); }} name="example-patient" aria-label="All demo patients" className={`${SELECT} w-full text-[0.95rem] sm:w-[19rem]`}>
                   <option value="">All {patients.length} demo patients</option>
                   {patients.map((p) => <option key={p.id} value={p.id}>Patient {p.id}: {label(p)}</option>)}
                 </select>
@@ -456,7 +464,7 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
                 <details className="group rounded-2xl px-6 py-4 transition-colors duration-200 open:bg-surface open:shadow-card">
                   <summary className="flex cursor-pointer list-none items-center gap-2 font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
                     <Chevron className="-rotate-90 transition-transform duration-200 group-open:rotate-0" size={18} />
-                    {screenedOut.length} trials {agentRun ? "dropped by the triage specialist or outside the top checks" : "dropped by the Nemotron Lightning pre-filter"}
+                    {screenedOut.length} trials {agentRun ? ((res as { agent?: { advisory?: boolean } }).agent?.advisory ? "ranked below the top checks by the specialists, not checked by Nemotron" : "dropped by the triage specialist or outside the top checks") : "dropped by the Nemotron Lightning pre-filter"}
                   </summary>
                   <ul className="mt-3 flex flex-col gap-3.5 pl-[26px]">
                     {screenedOut.map((t) => (
@@ -470,7 +478,7 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
               )}
             </section>
           </div>
-          {agentRun && agent.done && <AgentTrace trace={agent.trace} done costUsd={res.costUsd} />}
+          {agentRun && agent.trace.length > 0 && <AgentTrace trace={agent.trace} done={agent.done} costUsd={agent.done ? res.costUsd : undefined} />}
         </>
       )}
     </div>

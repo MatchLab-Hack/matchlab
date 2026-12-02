@@ -1,4 +1,6 @@
 /** Agent chat design tokens (light, calm). Orb tints follow VISION.md: orchestrator NVIDIA green, specialists own tints. */
+import type { BotFamilyId } from "../agent-bot/tokens";
+
 /** Orb tints from the shared tokens (app/design-tokens.css); the orchestrator is NVIDIA green. */
 export const ORB = {
   orchestrator: "var(--ml-nv)",
@@ -12,10 +14,11 @@ export const ORB = {
 
 export type AgentId = "orchestrator" | "triage" | "judge";
 
-export const AGENTS: { id: AgentId; name: string; model: string; role: string; tint: string }[] = [
-  { id: "orchestrator", name: "MatchLab", model: "NVIDIA Nemotron 3.5 Super VL", role: "Orchestrator: plans, checks every criterion, talks to you", tint: ORB.orchestrator },
-  { id: "triage", name: "Triage specialist", model: "Qwen3-8B fine-tuned", role: "Sorts each trial: relevant vs not relevant", tint: ORB.triage },
-  { id: "judge", name: "Eligibility judge", model: "Qwen3-32B fine-tuned", role: "Decides eligible vs excluded", tint: ORB.judge },
+/** `bot`: the avatar with MATCHLAB_BOTS=on (the chat's specialists run on the Lightning stand-in, so Lightning bots). */
+export const AGENTS: { id: AgentId; name: string; model: string; role: string; tint: string; bot: BotFamilyId }[] = [
+  { id: "orchestrator", name: "MatchLab", model: "NVIDIA Nemotron 3.5 Super VL", role: "Orchestrator: plans, checks every criterion, talks to you", tint: ORB.orchestrator, bot: "nemotron" },
+  { id: "triage", name: "Triage specialist", model: "Nemotron 3.5 Lightning", role: "Sorts each trial: relevant vs not relevant", tint: ORB.triage, bot: "lightningTriage" },
+  { id: "judge", name: "Eligibility judge", model: "Nemotron 3.5 Lightning", role: "Decides eligible vs excluded", tint: ORB.judge, bot: "lightningJudge" },
 ];
 
 export const VERDICT_LABEL = { eligible: "Likely eligible", excluded: "Excluded", not_relevant: "Not relevant", unclear: "Unclear, please check" } as const;

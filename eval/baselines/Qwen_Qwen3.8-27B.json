@@ -1,0 +1,81 @@
+{
+ "model": "Qwen/Qwen3.8-27B",
+ "n": 300,
+ "accuracy": 0.6733,
+ "macro_f1": 0.6725,
+ "parse_failures": 6,
+ "confusion": {
+  "eligible->eligible": 69,
+  "eligible->excluded": 14,
+  "eligible->not_relevant": 16,
+  "eligible->None": 1,
+  "excluded->eligible": 14,
+  "excluded->excluded": 47,
+  "excluded->not_relevant": 36,
+  "excluded->None": 3,
+  "not_relevant->eligible": 3,
+  "not_relevant->excluded": 9,
+  "not_relevant->not_relevant": 86,
+  "not_relevant->None": 2
+ },
+ "tokens_in": 293394,
+ "tokens_out": 2011484,
+ "per_class": {
+  "eligible": {
+   "precision": 0.8023,
+   "recall": 0.69,
+   "f1": 0.7419
+  },
+  "excluded": {
+   "precision": 0.6714,
+   "recall": 0.47,
+   "f1": 0.5529
+  },
+  "not_relevant": {
+   "precision": 0.6232,
+   "recall": 0.86,
+   "f1": 0.7227
+  }
+ },
+ "invalid": {
+  "api_errors": 0,
+  "unparseable": 6,
+  "truncated_length": 6,
+  "rate": 0.02
+ },
+ "latency_ms": {
+  "p50": 11657.2,
+  "p95": 25156.8,
+  "mean": 12694.4
+ },
+ "price_usd_per_1m": {
+  "input": 0.45,
+  "output": 3
+ },
+ "regions": [
+  "us-central1"
+ ],
+ "cost_usd_total": 6.16648,
+ "usd_per_1000_pairs": 20.5549,
+ "ci95": {
+  "accuracy": {
+   "value": 0.6733333333333333,
+   "lo": 0.61,
+   "hi": 0.7266666666666667
+  },
+  "macro_f1": {
+   "value": 0.6725219119906027,
+   "lo": 0.60519784309258,
+   "hi": 0.7291595474342804
+  }
+ },
+ "settings": {
+  "prompt": "training/archive/common/matchlab_common.py SYSTEM_PROMPT + user_prompt",
+  "parse": "eval_adapter.verdict_of",
+  "temperature": 0,
+  "max_tokens": 16000,
+  "zero_shot": true,
+  "thinking": "model default"
+ },
+ "generated_at": "2026-12-02T11:43:08+0100"
+}

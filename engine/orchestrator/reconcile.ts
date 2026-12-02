@@ -54,12 +54,13 @@ const brief = (s: SpecialistVerdict | undefined): SpecialistBrief | undefined =>
  * - Deep-checked: Nemotron's evidence-based verdict wins; when the specialists disagree on eligibility the trial is
  *   flagged "unclear, please check" with a follow-up question (the judge wins only at or above cfg.override).
  */
-export function combine(triage: SpecialistVerdict | undefined, judge: SpecialistVerdict | undefined, nemo: { verdict: Verdict; score: number } | null, cfg: Pick<CombineConfig, "override">): Combined {
+export function combine(triage: SpecialistVerdict | undefined, judge: SpecialistVerdict | undefined, nemo: { verdict: Verdict; score: number } | null, cfg: Pick<CombineConfig, "override" | "gate">): Combined {
   const view = specialistView(triage, judge);
   const base = { triage: brief(triage), judge: brief(judge), specialist: brief(view) };
   if (!nemo) {
     const v = view?.verdict ?? "not_relevant";
-    return { verdict: v, score: view ? singleScore(LABEL[v], view.confidence) * 0.4 : 0, info: { ...base, agreement: "specialist_only", status: view && v === "not_relevant" ? "screened out" : "specialist only" } };
+    // "screened out" only when triage actually dropped it (never in advisory mode, gate > 1)
+    return { verdict: v, score: view ? singleScore(LABEL[v], view.confidence) * 0.4 : 0, info: { ...base, agreement: "specialist_only", status: !passesTriage(triage, cfg) ? "screened out" : "specialist only" } };
   }
   if (!view) return { verdict: nemo.verdict, score: nemo.score, info: { ...base, nemotron: nemo.verdict, agreement: "specialist_only", status: "agreed" } };
   if (!conflicts(view.verdict, nemo.verdict)) return { verdict: nemo.verdict, score: nemo.score, info: { ...base, nemotron: nemo.verdict, agreement: "agree", status: "agreed" } };

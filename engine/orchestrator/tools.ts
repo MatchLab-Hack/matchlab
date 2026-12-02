@@ -70,7 +70,7 @@ let seq = 0;
 export function now(s: RunState) {
   return Math.round(performance.now() - s.t0);
 }
-export function startStep(s: RunState, p: { step: StepName; agent: AgentRole; model: string; summary: string; parentId?: string; nctId?: string; title?: string }): TraceStep {
+export function startStep(s: RunState, p: { step: StepName; agent: AgentRole; model: string; summary: string; parentId?: string; nctId?: string; title?: string; mode?: TraceStep["mode"] }): TraceStep {
   const st: TraceStep = { id: `${p.step}-${++seq}`, costUsd: 0, status: "running", startedMs: now(s), ...p };
   s.trace.push(st);
   s.onStep?.({ ...st });
@@ -132,7 +132,7 @@ const FANOUT: Record<SpecialistKind, { step: StepName; label: string }> = {
   judge: { step: "judge_trial", label: "eligibility judge" },
 };
 
-async function fanOut(s: RunState, kind: SpecialistKind, ids: string[]) {
+export async function fanOut(s: RunState, kind: SpecialistKind, ids: string[]) {
   const store = kind === "triage" ? s.triage : s.judge;
   const model = specialistModelId(kind);
   const { step, label } = FANOUT[kind];
@@ -248,7 +248,9 @@ export async function toolDeepCheck(s: RunState, args: { nct_ids?: unknown }) {
   });
   const cost = ids.reduce((a, id) => a + (s.deep.get(id)?.costUsd ?? 0), 0);
   const disagree = disagreements(s);
-  endStep(s, parent, { costUsd: cost, summary: `${ids.length} trial(s) checked${disagree.length ? `, ${disagree.length} disagreement(s) with the specialists` : ", specialists and Nemotron agree"}` });
+  // advisory mode runs the specialists concurrently: only compare once their answers are in
+  const specDone = ids.every((id) => s.triage.has(id) && (!s.cfg.judge || s.judge.has(id)));
+  endStep(s, parent, { costUsd: cost, summary: `${ids.length} trial(s) checked${!specDone ? "" : disagree.length ? `, ${disagree.length} disagreement(s) with the specialists` : ", specialists and Nemotron agree"}` });
   return {
     results: ids.map((id) => ({ nct_id: id, nemotron: s.deep.get(id)!.verdict, specialists: viewOf(s, id)?.verdict ?? null, criteria: s.deep.get(id)!.criteria.length, red_flags: s.deep.get(id)!.redFlags })),
     disagreements: disagree,

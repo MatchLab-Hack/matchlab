@@ -1,0 +1,8 @@
+{
+ "label": "Claude Sonnet 5.5, zero-shot (fine-tune prompt)",
+ "kind": "closed-model",
+ "models": [
+  "claude-sonnet-5-5"
+ ],
+ "note": "Zero-shot, same criteria prompt and parser as the LoRA fine-tune eval (training/archive/common). See eval/BASELINES.md."
+}

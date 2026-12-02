@@ -1,0 +1,80 @@
+{
+ "model": "gpt-5.5",
+ "n": 300,
+ "accuracy": 0.6767,
+ "macro_f1": 0.6685,
+ "parse_failures": 0,
+ "confusion": {
+  "eligible->eligible": 69,
+  "eligible->excluded": 17,
+  "eligible->not_relevant": 14,
+  "excluded->eligible": 18,
+  "excluded->excluded": 48,
+  "excluded->not_relevant": 34,
+  "not_relevant->eligible": 5,
+  "not_relevant->excluded": 9,
+  "not_relevant->not_relevant": 86
+ },
+ "tokens_in": 266022,
+ "tokens_out": 451195,
+ "per_class": {
+  "eligible": {
+   "precision": 0.75,
+   "recall": 0.69,
+   "f1": 0.7188
+  },
+  "excluded": {
+   "precision": 0.6486,
+   "recall": 0.48,
+   "f1": 0.5517
+  },
+  "not_relevant": {
+   "precision": 0.6418,
+   "recall": 0.86,
+   "f1": 0.735
+  }
+ },
+ "invalid": {
+  "api_errors": 0,
+  "unparseable": 0,
+  "truncated_length": 0,
+  "rate": 0.0
+ },
+ "latency_ms": {
+  "p50": 15874.0,
+  "p95": 41691.2,
+  "mean": 19937.9
+ },
+ "price_usd_per_1m": {
+  "input": 5.0,
+  "output": 30.0
+ },
+ "regions": null,
+ "cost_usd_total": 14.86596,
+ "usd_per_1000_pairs": 49.5532,
+ "ci95": {
+  "accuracy": {
+   "value": 0.6766666666666666,
+   "lo": 0.6166666666666667,
+   "hi": 0.7333333333333333
+  },
+  "macro_f1": {
+   "value": 0.6685056243245899,
+   "lo": 0.6051904989638132,
+   "hi": 0.7283212687351696
+  }
+ },
+ "settings": {
+  "prompt": "training/archive/common/matchlab_common.py SYSTEM_PROMPT + user_prompt",
+  "parse": "eval_adapter.verdict_of",
+  "temperature": null,
+  "max_tokens": 16000,
+  "zero_shot": true,
+  "thinking": "model default",
+  "provider_adaptations": [
+   "max_completion_tokens",
+   "no_temperature"
+  ]
+ },
+ "generated_at": "2026-12-02T12:03:29+0100"
+}

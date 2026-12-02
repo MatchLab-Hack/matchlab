@@ -1,0 +1,8 @@
+{
+ "label": "Nemotron 3.5 Lightning, thinking off, zero-shot (fine-tune prompt)",
+ "kind": "open-model",
+ "models": [
+  "nvidia/Nemotron-3_5-Lightning"
+ ],
+ "note": "Zero-shot, same criteria prompt and parser as the LoRA fine-tune eval (training/archive/common). See eval/BASELINES.md."
+}

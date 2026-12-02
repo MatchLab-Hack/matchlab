@@ -66,6 +66,9 @@
   50% { filter: brightness(1.12) saturate(1.1); }
 }
 
+/* MATCHLAB_BOTS=on: the button stays the hit area, the bot draws itself (no glass highlight) */
+.botHost::before { display: none; }
+
 .orb:hover, .orb:focus-visible {
   transform: translate(-50%, -50%) scale(1.14);
   transition-delay: 0ms;
