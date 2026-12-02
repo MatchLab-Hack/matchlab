@@ -2,7 +2,7 @@
 # Render the live-recording loop and encode the landing + pitch files.
 # Usage: deliver.sh <tag>
 set -e
-L=/Users/batu/.firstmate-secondmate-hackathon/data/hh-video/loop
+L=${LOOP_DIR:-./loop}
 J=$L/live
 O=$L/out-$1
 mkdir -p $O
