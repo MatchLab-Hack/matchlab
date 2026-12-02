@@ -3,7 +3,11 @@
   python scripts/run_model.py --split dev --limit 60 --tag pilot_think
   python scripts/run_model.py --split train --tag teacher --retry-misses
   python scripts/run_model.py --split test --model moonshotai/Kimi-K3.1-Pro --system student --tag kimi
-  python scripts/run_model.py --split test --model nvidia/Nemotron-3.5-Super-VL --system student --fewshot 2 --rules-file data/rules.txt --tag vl_taught
+  python scripts/run_model.py --testset matchlab300 --model moonshotai/Kimi-K3.1-Pro --system student --tag kimi
+  python scripts/run_model.py --testset matchlab300 --model nvidia/Nemotron-3.5-Super-VL --system student --fewshot 2 --rules-file data/rules.txt --tag vl_taught
+
+--testset matchlab300 runs the shared 300-pair TREC 2022 headline set from MatchLab-Hack/matchlab
+(see trialmatch/testsets.py for where the file is read from) and writes data/runs/<tag>_matchlab300.jsonl.
 
 Caching, two layers:
   1. Disk: every response stored in data/cache/responses.sqlite keyed by the exact request,
@@ -27,6 +31,7 @@ from openai import AsyncOpenAI
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from trialmatch import testsets  # noqa: E402
 from trialmatch.core import (STUDENT_SYSTEM, TEACHER_SYSTEM, parse_output,  # noqa: E402
                              user_message, validate)
 from trialmatch.learned import ExampleBank, build_messages  # noqa: E402
@@ -91,7 +96,9 @@ class Meter:
 
 async def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", required=True)
+    ap.add_argument("--split", help="data/pairs_<split>.jsonl: train, dev or test (Ansor's 450-pair 2022 set)")
+    ap.add_argument("--testset", choices=[testsets.NAME], help="shared headline test set; replaces --split")
+    ap.add_argument("--testset-path", help="local trec2022_300.jsonl (default: data/cache copy, else gh download)")
     ap.add_argument("--model", default="deepseek-ai/DeepSeek-V4.1-Flash-1017")
     ap.add_argument("--base-url", default="https://api.tokenfactory.nebius.com/v1/")
     ap.add_argument("--system", choices=["teacher", "student"], default="teacher")
@@ -108,15 +115,21 @@ async def main():
     ap.add_argument("--rules-file", default="", help="student only: learned rules appended to the system prompt")
     ap.add_argument("--tag", required=True)
     a = ap.parse_args()
+    if bool(a.split) == bool(a.testset):
+        ap.error("give exactly one of --split or --testset")
 
     load_env()
     client = AsyncOpenAI(base_url=a.base_url, api_key=os.environ["NEBIUS_API_KEY"], timeout=300, max_retries=4)
-    trials = {}
-    for line in open(ROOT / "data/trials.jsonl"):
-        t = json.loads(line)
-        trials[t["nct_id"]] = t
-    topics = json.loads((ROOT / "data/topics.json").read_text())
-    pairs = [json.loads(l) for l in open(ROOT / f"data/pairs_{a.split}.jsonl")]
+    if a.testset:
+        a.split = a.testset
+        pairs, trials, topics = testsets.load(a.testset_path)
+    else:
+        trials = {}
+        for line in open(ROOT / "data/trials.jsonl"):
+            t = json.loads(line)
+            trials[t["nct_id"]] = t
+        topics = json.loads((ROOT / "data/topics.json").read_text())
+        pairs = [json.loads(l) for l in open(ROOT / f"data/pairs_{a.split}.jsonl")]
     pairs = [p for p in pairs if p["nct_id"] in trials]
     if a.limit:  # balanced random sample across labels and patients (fixed seed, so re-runs hit the cache)
         by = collections.defaultdict(list)

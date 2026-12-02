@@ -1,20 +1,21 @@
 """Go/no-go: can Token Factory fine-tune an NVIDIA Nemotron checkpoint via from_checkpoint?
-Creates a tiny LoRA job, waits until it validates/starts or fails, then cancels it."""
-import json, os, sys, time
+Creates a tiny LoRA job, waits until it validates/starts or fails, then cancels it and confirms the cancel
+(see scripts/cancel_job.py: a cancel can return 200 while the job stays "running")."""
+import json, os, sys, tempfile, time
+from pathlib import Path
 from openai import OpenAI
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scripts.cancel_job import TERMINAL, cancel_and_confirm, load_env  # noqa: E402
 
 BASE = os.environ.get("BASE_MODEL", "Qwen/Qwen3-32B")
 REPO = os.environ.get("HF_REPO", "nvidia/Qwen3-Nemotron-32B-RLBFF")
-if "NEBIUS_API_KEY" not in os.environ:  # fall back to the project .env
-    env = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env")
-    for line in open(env):
-        if "=" in line and not line.startswith("#"):
-            k, v = line.strip().split("=", 1)
-            os.environ.setdefault(k, v)
+load_env()
 client = OpenAI(base_url="https://api.tokenfactory.nebius.com/v1/", api_key=os.environ["NEBIUS_API_KEY"])
 
-path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "probe_tiny.jsonl")
-os.makedirs(os.path.dirname(path), exist_ok=True)
+tmpdir = tempfile.TemporaryDirectory(prefix="nemotron-probe-")
+path = os.path.join(tmpdir.name, "tiny.jsonl")
 with open(path, "w") as f:
     for i in range(20):
         f.write(json.dumps({"messages": [
@@ -23,7 +24,9 @@ with open(path, "w") as f:
             {"role": "assistant", "content": '{"criteria":[{"id":"I1","status":"met"},{"id":"E1","status":"not_met"}],"label":"eligible"}'},
         ]}) + "\n")
 
-fid = client.files.create(file=open(path, "rb"), purpose="fine-tune").id
+with open(path, "rb") as f:
+    fid = client.files.create(file=f, purpose="fine-tune").id
+tmpdir.cleanup()
 print("uploaded", fid)
 body = {
     "model": BASE,
@@ -46,9 +49,15 @@ while time.time() < deadline:
     if job.status in ("running", "failed", "succeeded", "cancelled"):
         break
     time.sleep(15)
-if job.status not in ("failed", "succeeded", "cancelled"):
-    client.fine_tuning.jobs.cancel(job.id); print("cancelled", job.id)
+stuck = False
+if job.status not in TERMINAL:
+    final = cancel_and_confirm(client, job.id, timeout=180, interval=15)
+    if final not in TERMINAL:
+        stuck = True
+        print("PROBE RESULT STANDS, BUT THE JOB DID NOT STOP: cancel", job.id, "in the console (see warning above)")
 if job.status == "failed":
     print("ERROR:", job.error)
 dump = job.model_dump()
 print("from_checkpoint echoed:", dump.get("from_checkpoint"), "| model:", dump.get("model"))
+if stuck:
+    sys.exit(3)

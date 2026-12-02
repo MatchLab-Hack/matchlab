@@ -35,9 +35,9 @@ fails an inclusion or meets an exclusion; otherwise eligible).
 
 ## Data (no leakage)
 - Train: 2021 TREC patients (68), balanced. Dev: 7 held-out 2021 patients. Training and tuning never see 2022.
-- **Headline test: the team's shared set**: 300 pairs, 50 TREC 2022 patients, 100 per label (`data/pairs_shared.jsonl`),
-  with trial text from the 2021 ClinicalTrials.gov snapshot the physicians judged. Secondary: our 450-pair set
-  (15 patients x 30) for ranking (NDCG@10).
+- **Headline test: `matchlab300`**, the team's shared set (300 pairs, all 50 TREC 2022 patients, 100 per label, live
+  trial text, same as the MatchLab /eval leaderboard). Check: the same 300 pairs with 2021-snapshot text
+  (`--split shared`). Ranking: our 450-pair set (15 patients x 30, NDCG@10). `scripts/leak_check.py` must pass first.
 
 ## Run order (about $10–15 total, about 75 min)
 | # | Step | Command | Est. cost / time |
@@ -47,16 +47,17 @@ fails an inclusion or meets an exclusion; otherwise eligible).
 | 3 | Super VL + examples on 300 training pairs (mistakes for step 4) | `run_model.py --split train --limit 300 --model nvidia/Nemotron-3.5-Super-VL --system student --thinking off --fewshot 2 --tag vl_fs --budget 2` | $0.5, 5 min |
 | 4 | Learn rules (3 candidates, dev-scored) | `learn_rules.py --errors-run data/runs/vl_fs_train.jsonl --budget 1` | $1.5, 15 min |
 | 5 | Super VL taught (examples + rules) on 300 training pairs (fits the head) | as 3 with `--rules-file data/rules.txt --tag vl_taught` | $0.5, 5 min |
-| 6 | Test: plain Super VL, + examples, + examples + rules | `run_model.py --split shared ... --tag vl_plain / vl_fs / vl_taught` | $1.5, 10 min |
-| 7 | Decision head | `fit_head.py --train-run data/runs/vl_taught_train.jsonl --apply data/runs/vl_taught_shared.jsonl` | free |
+| 6 | Test: plain Super VL, + examples, + examples + rules | `run_model.py --testset matchlab300 ... --tag vl_plain / vl_fs / vl_taught` | $1.5, 10 min |
+| 7 | Decision head | `fit_head.py --train-run data/runs/vl_taught_train.jsonl --apply data/runs/vl_taught_matchlab300.jsonl` | free |
 | 8 | Baselines on the same 300 | DeepSeek (teacher), Kimi K3.1 Pro, Nemotron Lightning | $3–5 |
-| 9 | Table | `evaluate.py data/runs/*_shared.jsonl` | free |
+| 9 | Table | `evaluate.py data/runs/*_matchlab300.jsonl` | free |
 
 Stop rule: if step 6 is not done by 13:30, ship what is measured and put the rest on the roadmap slide.
 
 ## Roadmap (not today)
 - **Weight training, Track B:** LoRA of NVIDIA Qwen3-Nemotron-32B on Token Factory via `from_checkpoint`
-  (`scripts/test_nemotron_ft.py` probe, `scripts/train_nemotron.py` launcher). Serving needs a dedicated endpoint with
+  (`scripts/test_nemotron_ft.py` probe, `scripts/train_nemotron.py` launcher). Probe run once by Batu:
+  the job reached `running`, so the checkpoint was likely accepted, but it ignored cancel (README, Known issues). Serving needs a dedicated endpoint with
   custom weights (beta, Nebius unlock).
 - Super VL fine-tuning as soon as Token Factory supports it: the same teacher data is the training set.
 - Evidence quoted word for word from the note and a follow-up question per `unknown` criterion.
