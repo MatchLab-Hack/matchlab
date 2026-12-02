@@ -280,7 +280,7 @@ function PatientRow({ rank, p, snippet, open, toggle }: { rank: number; p: Pair;
       <span className="tnum pt-0.5 text-[1.05rem] font-semibold text-muted"><span className="sr-only">Rank </span>{rank}</span>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <Link href={`/?patient=${p.patientId}`} className="text-[1.1rem] font-bold text-accent hover:underline" aria-label={`Patient ${p.patientId}: open the full criterion check`}>Patient #{p.patientId}</Link>
+          <Link href={`/screen?patient=${p.patientId}`} className="text-[1.1rem] font-bold text-accent hover:underline" aria-label={`Patient ${p.patientId}: open the full criterion check`}>Patient #{p.patientId}</Link>
           <VerdictPill verdict={p.verdict} />
           <span className="tnum text-[0.9rem] text-muted" title="Match score from the criterion check, 0 to 1">score {p.score.toFixed(2)}</span>
         </div>

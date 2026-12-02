@@ -1,0 +1,339 @@
+"use client";
+import "./tokens.css";
+import "./landing.css";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { mono, sans, serif } from "./fonts";
+import { usd, type ConfigStat, type LandingStats } from "./format";
+import { HeroFloat, HeroStage, Mark, StepCriteria, StepEvidence, StepIntake, StepRetrieval } from "./visuals";
+
+const v = (o: Record<string, string | number>) => o as CSSProperties;
+const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+const DEMO = "/screen";
+
+function Arrow() {
+  return <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 10h12M11 5l5 5-5 5" /></svg>;
+}
+
+/* ---------- Dot-reveal headline ---------- */
+
+function hash(n: number) {
+  let x = (n * 2654435761) >>> 0;
+  return () => ((x = (x ^ (x << 13)) >>> 0, x = (x ^ (x >>> 17)) >>> 0, x = (x ^ (x << 5)) >>> 0), (x % 1000) / 1000);
+}
+function Dots({ seed }: { seed: number }) {
+  const r = hash(seed + 7);
+  const n = 5 + Math.floor(r() * 5);
+  return (
+    <svg className="ml-dch-dots" viewBox="0 0 10 12" aria-hidden>
+      {Array.from({ length: n }, (_, i) => <circle key={i} cx={1 + r() * 8} cy={2 + r() * 9} r={0.45 + r() * 1.35} />)}
+    </svg>
+  );
+}
+function DotHeadline({ text, start }: { text: string; start: boolean }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !start) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { el.dataset.done = ""; return; }
+    const chars = [...el.querySelectorAll<HTMLElement>(".ml-dch")];
+    const timers: number[] = [];
+    timers.push(window.setTimeout(() => { el.dataset.state = "dots"; }, 420));
+    chars.forEach((c, i) => timers.push(window.setTimeout(() => { c.dataset.shown = ""; }, 700 + i * 32)));
+    timers.push(window.setTimeout(() => { el.dataset.done = ""; }, 700 + chars.length * 32 + 200));
+    return () => timers.forEach(clearTimeout);
+  }, [start]);
+  const words = text.split(" ");
+  let n = 0;
+  return (
+    <h1 ref={ref} className="ml-h1 ml-dots" aria-label={text}>
+      <span aria-hidden>
+        {words.map((w, wi) => (
+          <span key={wi}>
+            <span className="ml-dots-line">
+              {[...w].map((ch) => { const i = n++; return <span key={i} className="ml-dch"><Dots seed={i * 31 + ch.charCodeAt(0)} /><span className="ml-dch-l">{ch}</span></span>; })}
+            </span>
+            {wi < words.length - 1 ? " " : ""}
+          </span>
+        ))}
+      </span>
+    </h1>
+  );
+}
+
+/* ---------- Measured advantage ---------- */
+
+function Advantage({ stats }: { stats: LandingStats }) {
+  const cfgs = stats.configs.slice(0, 7);
+  const oursIdx = Math.max(0, cfgs.findIndex((c) => c.ours));
+  const [active, setActive] = useState(oursIdx);
+  const [paused, setPaused] = useState(false);
+  const c = cfgs[active];
+  const lo = Math.max(0, Math.min(1 / 3, ...cfgs.map((x) => x.accuracy.lo)) - 0.05);
+  const hi = Math.min(1, Math.max(...cfgs.map((x) => x.accuracy.hi)) + 0.05);
+  const x = (val: number) => `${((val - lo) / (hi - lo)) * 100}%`;
+  const kind = (k: string) => (k === "no-model" ? "No model" : k.startsWith("open") ? "Open weights" : k === "closed-model" ? "Closed model" : k === "teacher" ? "Teacher" : k);
+  const name = (k: ConfigStat) => (k.ours ? `MatchLab live: ${k.label.replace(/\s*\(.*\)$/, "").replace(/ alone$/, "")}` : k.label.replace(/^Teacher [^:]+:\s*/, ""));
+  return (
+    <section id="advantage" className="ml-section ml-adv" data-theme-section="light">
+      <div className="ml-container">
+        <div className="ml-adv-top">
+          <h2 className="ml-h2" data-reveal>Measured on {stats.pairs} patient-trial pairs, not claimed.</h2>
+          <div data-reveal style={v({ "--d": "80ms" })}>
+            <p className="ml-lead">
+              Every configuration runs on the same {stats.test} test set: {stats.pairs} pairs from {stats.patients} patients, three classes, never trained on.
+              {stats.bootstrap ? ` Confidence intervals from ${stats.bootstrap}.` : ""}
+            </p>
+            <p style={{ marginTop: 24 }}><Link className="ml-link" href="/eval">See the full eval and raw data <Arrow /></Link></p>
+            {stats.stub && <p className="ml-stub">Preview run: the eval page shows when the full Token Factory run lands.</p>}
+          </div>
+        </div>
+        <div className="ml-adv-grid" data-reveal style={v({ "--d": "120ms" })}>
+          <div className="ml-tabs" role="tablist" aria-label="Configurations" data-paused={paused ? "" : undefined} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} style={v({ "--tab-ms": "5000ms" })}>
+            {cfgs.map((k, i) => (
+              <button key={k.id} role="tab" aria-selected={i === active} className="ml-tab" onClick={() => setActive(i)}>
+                <span className="ml-tab-top"><b title={k.label}>{name(k)}</b><span>{kind(k.kind)}</span><em>{pct(k.accuracy.value)}</em></span>
+                <span className="ml-tab-prog"><i onAnimationEnd={() => setActive((a) => (a + 1) % cfgs.length)} /></span>
+              </button>
+            ))}
+          </div>
+          <div className="ml-detail" role="tabpanel" aria-label={c.label}>
+            <div className="ml-detail-head"><Mark size={16} /><b>{c.label}</b><span>{c.models.length ? c.models.map((m) => m.split("/").pop()).join(" → ") : "no model call"}</span></div>
+            <div className="ml-detail-body">
+              <div className="ml-kpis">
+                <div className="ml-kpi"><small>Accuracy, 3 classes</small><strong>{pct(c.accuracy.value)}</strong><span>95% CI {pct(c.accuracy.lo)} to {pct(c.accuracy.hi)}</span></div>
+                <div className="ml-kpi"><small>Model cost per patient</small><strong>{usd(c.costPerPatientUsd)}</strong><span>{c.costPerPatientUsd === 0 ? "keyword baseline" : "Token Factory list prices"}</span></div>
+                <div className="ml-kpi"><small>Latency p50 per pair</small><strong>{c.latencyP50Ms ? (c.latencyP50Ms < 1000 ? `${c.latencyP50Ms.toFixed(0)} ms` : `${(c.latencyP50Ms / 1000).toFixed(1)} s`) : "-"}</strong><span>{c.latencyP50Ms ? "API time, retries included" : "not measured in this run"}</span></div>
+              </div>
+              <div className="ml-ci" aria-hidden>
+                <div className="ml-ci-chance" style={{ left: x(1 / 3) }}><span>chance 33%</span></div>
+                {cfgs.map((k: ConfigStat, i) => (
+                  <div key={k.id} className="ml-ci-row" data-dim={i === active ? undefined : ""} data-ours={k.ours ? "" : undefined} style={{ top: 26 + i * (170 / Math.max(1, cfgs.length - 1 || 1)) }}>
+                    <span className="ml-ci-wh" style={{ left: x(k.accuracy.lo), width: `calc(${x(k.accuracy.hi)} - ${x(k.accuracy.lo)})` }} />
+                    <span className="ml-ci-pt" style={{ left: x(k.accuracy.value) }} />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="ml-detail-foot"><span>Whiskers: 95% confidence interval</span><span>·</span><span>{stats.test}, {stats.pairs} pairs</span></div>
+          </div>
+        </div>
+        {stats.headline.length > 0 && (
+          <div className="ml-metric">
+            {stats.headline.slice(0, 3).map((h, i) => (
+              <div key={h.text} className="ml-metric-tile" data-reveal style={v({ "--d": `${i * 80}ms` })}><strong>{h.big}</strong><p>{h.text}</p></div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Page ---------- */
+
+export default function Landing({ stats }: { stats: LandingStats | null }) {
+  const root = useRef<HTMLDivElement>(null);
+  const [intro, setIntro] = useState<"pending" | "run">("pending");
+  const [scrolled, setScrolled] = useState(false);
+  const fontVars = useMemo(() => `${serif.variable} ${sans.variable} ${mono.variable}`, []);
+
+  // Intro cue, scroll reveals, theme flip and hover dot fields.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    el.dataset.js = "";
+    // Hold the splash briefly so the first painted frame is the full dark gradient, then run the sequence.
+    const raf = window.setTimeout(() => setIntro("run"), 320);
+
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { (e.target as HTMLElement).dataset.in = ""; io.unobserve(e.target); }
+    }, { rootMargin: "0px 0px -12% 0px", threshold: 0.12 });
+    el.querySelectorAll("[data-reveal], [data-anim]").forEach((n) => io.observe(n));
+
+    const sections = [...el.querySelectorAll<HTMLElement>("[data-theme-section]")];
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const mid = window.innerHeight * 0.5;
+        let theme = "light";
+        for (const s of sections) { const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) theme = s.dataset.themeSection ?? "light"; }
+        if (el.dataset.theme !== theme) el.dataset.theme = theme;
+        setScrolled(window.scrollY > 40);
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    const frames = [...el.querySelectorAll<HTMLElement>(".ml-frame")];
+    const move = (ev: PointerEvent) => {
+      const f = ev.currentTarget as HTMLElement;
+      const r = f.getBoundingClientRect();
+      f.style.setProperty("--mx", `${ev.clientX - r.left}px`);
+      f.style.setProperty("--my", `${ev.clientY - r.top}px`);
+    };
+    const enter = (ev: PointerEvent) => { (ev.currentTarget as HTMLElement).dataset.dots = ""; };
+    const leave = (ev: PointerEvent) => { delete (ev.currentTarget as HTMLElement).dataset.dots; };
+    frames.forEach((f) => { f.addEventListener("pointermove", move); f.addEventListener("pointerenter", enter); f.addEventListener("pointerleave", leave); });
+
+    return () => {
+      clearTimeout(raf);
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      frames.forEach((f) => { f.removeEventListener("pointermove", move); f.removeEventListener("pointerenter", enter); f.removeEventListener("pointerleave", leave); });
+    };
+  }, []);
+
+  return (
+    <div ref={root} className={`ml-landing ${fontVars}`} data-intro={intro}>
+      <div className="ml-splash" aria-hidden />
+
+      <header className="ml-header">
+        <div className="ml-wide ml-header-inner">
+          <div className="ml-pill">
+            <Link href="/" className="ml-brand" aria-label="MatchLab home">
+              <Mark size={22} />
+              <span style={{ display: "inline-block", overflow: "hidden", whiteSpace: "nowrap", maxWidth: scrolled ? 0 : 120, opacity: scrolled ? 0 : 1, transition: "max-width .45s var(--ease-reveal), opacity .3s ease" }}>MatchLab</span>
+            </Link>
+          </div>
+          <nav className="ml-pill" aria-label="Landing">
+            <a className="ml-nav-link ml-nav-hide" href="#how">How it works</a>
+            <a className="ml-nav-link ml-nav-hide" href="#advantage">Evidence</a>
+            <a className="ml-nav-link ml-nav-hide" href="#privacy">Privacy</a>
+            <span className="ml-nav-sep ml-nav-hide" />
+            <Link className="ml-nav-link" href="/eval">Eval</Link>
+            <Link className="ml-btn ml-nav-cta" href={DEMO}>Try the demo</Link>
+          </nav>
+        </div>
+      </header>
+
+      <main>
+        <section className="ml-hero" data-theme-section="light">
+          <div className="ml-swirl" aria-hidden><i /><i /><i /></div>
+          <div className="ml-container ml-hero-copy">
+            <DotHeadline text="The right trial for every patient." start={intro === "run"} />
+            <p className="ml-lead ml-intro" style={v({ "--intro-delay": "0.55s" })}>
+              MatchLab reads a patient&apos;s letter or summary, checks every inclusion and exclusion criterion, quotes the evidence and asks what is missing. On open NVIDIA Nemotron models, in seconds.
+            </p>
+            <Link className="ml-btn ml-intro" href={DEMO} style={v({ "--intro-delay": "0.8s" })}>Try the demo</Link>
+          </div>
+          <div className="ml-wide">
+            <div className="ml-stage-wrap" style={{ maxWidth: 1312, marginInline: "auto" }}>
+              <div className="ml-stage" style={{ marginRight: 46 }}>
+                <HeroStage />
+                <div className="ml-stage-scrim" />
+              </div>
+              <div className="ml-stage" style={{ position: "absolute", right: 0, top: 220, zIndex: 6 }}>
+                <HeroFloat />
+              </div>
+            </div>
+          </div>
+          <div className="ml-trust ml-wide" data-reveal>
+            <span className="ml-trust-label">Built on open models and open data</span>
+            <div className="ml-trust-row">
+              <span>NVIDIA Nemotron</span>
+              <span className="serif">Nebius Token Factory</span>
+              <span className="mono">ClinicalTrials.gov</span>
+              <span>Qwen3 Embedding</span>
+              <span className="serif">TREC CT 2022</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="how" className="ml-section" data-theme-section="dark">
+          <div className="ml-container">
+            <h2 className="ml-h2 ml-how-title" data-reveal>MatchLab pre-screens patients against trial criteria, so study nurses can spend their time with patients.</h2>
+            <div className="ml-steps">
+              {[
+                { n: "01", tag: "Intake", title: "Reads the patient's documents", body: <>Upload a photo of a doctor&apos;s letter, lab report or medication list, or paste a summary. <strong>Nemotron 3.5 Super VL</strong> reads it and writes a pseudonymized English summary.</>, vis: <StepIntake /> },
+                { n: "02", tag: "Retrieval", title: "Finds the candidate trials", body: <>MatchLab embeds the summary with <strong>Qwen3-Embedding-8B</strong> and ranks open trials from a cached ClinicalTrials.gov snapshot.</>, vis: <StepRetrieval /> },
+                { n: "03", tag: "Criterion check", title: "Checks every criterion", body: <><strong>NVIDIA Nemotron</strong> judges each inclusion and exclusion criterion as met, violated or unclear, at temperature 0 with a strict JSON schema.</>, vis: <StepCriteria /> },
+                { n: "04", tag: "Evidence + follow-up", title: "Shows the evidence and what to ask", body: <>Every verdict quotes the exact sentence from the note. When the note is silent, MatchLab writes the <strong>follow-up question</strong> instead of guessing, and Ask MatchLab answers only from the criteria and the evidence.</>, vis: <StepEvidence /> },
+              ].map((s) => (
+                <div key={s.n} className="ml-step">
+                  <div className="ml-step-text" data-reveal>
+                    <h3 className="ml-h3">{s.title}</h3>
+                    <p className="ml-lead">{s.body}</p>
+                  </div>
+                  <div className="ml-step-visual" data-reveal style={v({ "--d": "80ms" })}>
+                    <div className="ml-eyebrow"><span>{s.n}</span><span>{s.tag}</span></div>
+                    {s.vis}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div style={{ display: "flex", justifyContent: "center", marginTop: 96 }} data-reveal>
+              <Link className="ml-btn" href={DEMO}>Try the demo</Link>
+            </div>
+          </div>
+        </section>
+
+        {stats && <Advantage stats={stats} />}
+
+        <section id="privacy" className="ml-section" data-theme-section="light">
+          <div className="ml-container">
+            <h2 className="ml-h2" data-reveal style={{ maxWidth: 560 }}>Built for European trial sites.</h2>
+            <div className="ml-cards">
+              <div data-reveal>
+                <div className="ml-card-visual" data-tone="copper">
+                  <div>
+                    <div className="ml-glass"><small>Before any model call</small>Patient <span className="ml-redact" style={{ width: 64 }} />, born <span className="ml-redact" style={{ width: 52 }} />, MRN <span className="ml-redact" style={{ width: 44 }} /></div>
+                    <div className="ml-glass"><small>What the model sees</small>A 47-year-old man with chronic cough and progressive dyspnea…</div>
+                  </div>
+                  <div className="ml-glass" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><span className="ml-tag">names</span><span className="ml-tag">dates of birth</span><span className="ml-tag">IDs</span><span className="ml-tag">contact data</span></div>
+                </div>
+                <div className="ml-card-text"><h3>Scrubs identifiers first.</h3><p>A PII scrubber removes names, dates of birth, IDs and contact data before every model call. Nothing is stored.</p></div>
+              </div>
+              <div data-reveal style={v({ "--d": "80ms" })}>
+                <div className="ml-card-visual" data-tone="greige">
+                  <div className="ml-glass"><small>Criterion check</small>nvidia/nemotron-3-super-120b-a12b <span className="ml-tag" style={{ marginLeft: 6 }}>open weights</span></div>
+                  <div className="ml-connector" />
+                  <div className="ml-glass" style={{ alignSelf: "center" }}>Nebius Token Factory · zero data retention</div>
+                  <div className="ml-connector" />
+                  <div className="ml-glass"><small>Next step</small>On-prem or EU dedicated endpoint per hospital</div>
+                </div>
+                <div className="ml-card-text"><h3>Open weights, EU-hostable.</h3><p>Open NVIDIA Nemotron models run without data retention today and can move on-prem or to a dedicated EU endpoint.</p></div>
+              </div>
+              <div data-reveal style={v({ "--d": "160ms" })}>
+                <div className="ml-card-visual" data-tone="graphite">
+                  <div className="ml-glass"><small>Note is silent</small>Unclear, so MatchLab asks instead of guessing.</div>
+                  <div className="ml-connector" />
+                  <div className="ml-glass"><small>Study team</small>Nurse asks the follow-up question, the physician decides. <span className="ml-tag">decision support</span></div>
+                </div>
+                <div className="ml-card-text"><h3>Decides nothing on its own.</h3><p>MatchLab marks criteria as unclear rather than guess. It supports the study team, the physician makes every call.</p></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="ml-cta" data-theme-section="dark">
+          <div className="ml-cta-bg" aria-hidden />
+          <div className="ml-container">
+            <h2 className="ml-h2" data-reveal>Put MatchLab to work on your next trial.</h2>
+            <p className="ml-lead" data-reveal style={v({ "--d": "80ms" })}>Upload a doctor&apos;s letter or paste a summary and get ranked trials, criterion-level evidence and the questions to ask, in seconds. Or screen all 50 demo patients at once.</p>
+            <div className="ml-cta-actions" data-reveal style={v({ "--d": "160ms" })}>
+              <Link className="ml-btn" href={DEMO}>Try the demo</Link>
+              <Link className="ml-btn ml-btn-ghost" href="/batch">Screen all 50 patients</Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="ml-footer" data-theme-section="dark">
+        <div className="ml-foot-grid">
+          <div className="ml-foot-col"><h4>Product</h4><ul><li><Link href={DEMO}>Screen</Link></li><li><Link href="/batch">Batch</Link></li><li><Link href="/eval">Eval</Link></li><li><Link href="/models">Models</Link></li></ul></div>
+          <div className="ml-foot-col"><h4>Built with</h4><ul><li><span>NVIDIA Nemotron</span></li><li><span>Nebius Token Factory</span></li><li><span>ClinicalTrials.gov</span></li><li><span>TREC CT 2022</span></li></ul></div>
+          <div className="ml-foot-col"><h4>Team</h4><ul><li><span>Team MatchLab</span></li><li><span>Accel AI Innovate</span></li><li><span>Berlin, Dec 2026</span></li></ul></div>
+          <div className="ml-foot-col">
+            <div className="ml-foot-status"><span><span className="ml-dot-live" />Demo patients only</span><span>Built in Berlin</span></div>
+            <p className="ml-foot-legal" style={{ marginTop: 40 }}>Clinical trial matching on open models. Decision support for trial coordinators, the physician decides. Not medical advice. No data is stored.</p>
+            <span className="ml-foot-mark"><Mark size={96} dotted /></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
