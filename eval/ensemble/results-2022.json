@@ -1,0 +1,2515 @@
+{
+ "split": "TREC CT 2022 (300 pairs, 50 patients), scored once with the frozen rule",
+ "ruleCommit": "c37a5c633a9e2116e83a76a037412b343c26ef15",
+ "members": [
+  "super-120b-nothink",
+  "nano",
+  "super-vl-nothink"
+ ],
+ "summary": {
+  "n": 300,
+  "patients": 50,
+  "accuracy": {
+   "value": 0.7466666666666667,
+   "lo": 0.6966666666666667,
+   "hi": 0.8
+  },
+  "macroF1": {
+   "value": 0.7460586742534004,
+   "lo": 0.6938901946129867,
+   "hi": 0.7996314652115508
+  },
+  "eligiblePrecision": 0.8160919540229885,
+  "eligibleRecall": 0.71,
+  "eligibleF1": 0.7593582887700535,
+  "costPerPairUsd": 0.0006569625999999997,
+  "costPerPatientUsd": 0.003941775599999998,
+  "latencyP50Ms": 1401,
+  "latencyP95Ms": 3451,
+  "errors": 0,
+  "stub": false
+ },
+ "singleMembers2022": {
+  "super-120b-nothink": {
+   "accuracy": {
+    "value": 0.7333333333333333,
+    "lo": 0.68,
+    "hi": 0.79
+   },
+   "macroF1": {
+    "value": 0.7291288521801111,
+    "lo": 0.6744235991293016,
+    "hi": 0.7874986633740274
+   },
+   "costPerPatientUsd": 0.0017,
+   "latencyP50Ms": 688,
+   "latencyP95Ms": 1274,
+   "errors": 0
+  },
+  "nano": {
+   "accuracy": {
+    "value": 0.7166666666666667,
+    "lo": 0.66,
+    "hi": 0.7733333333333333
+   },
+   "macroF1": {
+    "value": 0.7149954906889217,
+    "lo": 0.6574195409592748,
+    "hi": 0.7711271736853131
+   },
+   "costPerPatientUsd": 0.0007,
+   "latencyP50Ms": 1386,
+   "latencyP95Ms": 3451,
+   "errors": 0
+  },
+  "super-vl-nothink": {
+   "accuracy": {
+    "value": 0.7066666666666667,
+    "lo": 0.6533333333333333,
+    "hi": 0.7566666666666667
+   },
+   "macroF1": {
+    "value": 0.7046925721716697,
+    "lo": 0.6504638929486456,
+    "hi": 0.7566054909274144
+   },
+   "costPerPatientUsd": 0.0016,
+   "latencyP50Ms": 702,
+   "latencyP95Ms": 1423,
+   "errors": 0
+  }
+ },
+ "vsClaudeOpus55": {
+  "opus": {
+   "accuracy": {
+    "value": 0.73,
+    "lo": 0.68,
+    "hi": 0.78
+   },
+   "macroF1": {
+    "value": 0.7284348828741353,
+    "lo": 0.6794097094816688,
+    "hi": 0.7785982288891472
+   },
+   "costPerPatientUsd": 0.049,
+   "latencyP50Ms": 1869,
+   "latencyP95Ms": 3939,
+   "errors": 0
+  },
+  "deltaAccuracy": {
+   "value": 0.0167,
+   "lo": -0.0367,
+   "hi": 0.0667,
+   "pLeZero": 0.298
+  },
+  "deltaMacroF1": {
+   "value": 0.0176,
+   "lo": -0.0356,
+   "hi": 0.0686,
+   "pLeZero": 0.272
+  },
+  "note": "paired patient-cluster bootstrap, 1000 resamples, seed 20221202; pLeZero = share of resamples where the ensemble is not ahead"
+ },
+ "pairs": [
+  {
+   "patientId": "1",
+   "nctId": "NCT00702650",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 2462,
+   "costUsd": 0.001043
+  },
+  {
+   "patientId": "1",
+   "nctId": "NCT01133548",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1955,
+   "costUsd": 0.000456
+  },
+  {
+   "patientId": "1",
+   "nctId": "NCT02728440",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1540,
+   "costUsd": 0.000443
+  },
+  {
+   "patientId": "1",
+   "nctId": "NCT01252745",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1570,
+   "costUsd": 0.0005099999999999999
+  },
+  {
+   "patientId": "1",
+   "nctId": "NCT03842215",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1813,
+   "costUsd": 0.00048800000000000004
+  },
+  {
+   "patientId": "1",
+   "nctId": "NCT02462226",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1268,
+   "costUsd": 0.000625
+  },
+  {
+   "patientId": "2",
+   "nctId": "NCT01261026",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 2680,
+   "costUsd": 0.0006370000000000001
+  },
+  {
+   "patientId": "2",
+   "nctId": "NCT02577536",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 2377,
+   "costUsd": 0.000566
+  },
+  {
+   "patientId": "2",
+   "nctId": "NCT01535053",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1748,
+   "costUsd": 0.000973
+  },
+  {
+   "patientId": "2",
+   "nctId": "NCT04676776",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 3384,
+   "costUsd": 0.000577
+  },
+  {
+   "patientId": "2",
+   "nctId": "NCT00004805",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1098,
+   "costUsd": 0.000541
+  },
+  {
+   "patientId": "2",
+   "nctId": "NCT03749109",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1665,
+   "costUsd": 0.00078
+  },
+  {
+   "patientId": "3",
+   "nctId": "NCT01541813",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 913,
+   "costUsd": 0.0005290000000000001
+  },
+  {
+   "patientId": "3",
+   "nctId": "NCT00007150",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1801,
+   "costUsd": 0.0006460000000000001
+  },
+  {
+   "patientId": "3",
+   "nctId": "NCT01925703",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 964,
+   "costUsd": 0.000539
+  },
+  {
+   "patientId": "3",
+   "nctId": "NCT00224081",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 932,
+   "costUsd": 0.00045
+  },
+  {
+   "patientId": "3",
+   "nctId": "NCT03038633",
+   "label": 0,
+   "pred": 1,
+   "latencyMs": 1102,
+   "costUsd": 0.000683
+  },
+  {
+   "patientId": "3",
+   "nctId": "NCT04542187",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 885,
+   "costUsd": 0.000533
+  },
+  {
+   "patientId": "4",
+   "nctId": "NCT02753634",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1336,
+   "costUsd": 0.000452
+  },
+  {
+   "patientId": "4",
+   "nctId": "NCT00773682",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1324,
+   "costUsd": 0.000419
+  },
+  {
+   "patientId": "4",
+   "nctId": "NCT00000599",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 827,
+   "costUsd": 0.000473
+  },
+  {
+   "patientId": "4",
+   "nctId": "NCT02011464",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1951,
+   "costUsd": 0.000619
+  },
+  {
+   "patientId": "4",
+   "nctId": "NCT01731262",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1455,
+   "costUsd": 0.000474
+  },
+  {
+   "patientId": "4",
+   "nctId": "NCT04653714",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 914,
+   "costUsd": 0.000599
+  },
+  {
+   "patientId": "5",
+   "nctId": "NCT03877614",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1390,
+   "costUsd": 0.000675
+  },
+  {
+   "patientId": "5",
+   "nctId": "NCT01671371",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 906,
+   "costUsd": 0.000422
+  },
+  {
+   "patientId": "5",
+   "nctId": "NCT03874624",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1189,
+   "costUsd": 0.000503
+  },
+  {
+   "patientId": "5",
+   "nctId": "NCT00203593",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1073,
+   "costUsd": 0.000446
+  },
+  {
+   "patientId": "5",
+   "nctId": "NCT01367782",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 775,
+   "costUsd": 0.000557
+  },
+  {
+   "patientId": "5",
+   "nctId": "NCT02632253",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1170,
+   "costUsd": 0.0007589999999999999
+  },
+  {
+   "patientId": "6",
+   "nctId": "NCT01141946",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1902,
+   "costUsd": 0.000542
+  },
+  {
+   "patientId": "6",
+   "nctId": "NCT02436850",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 3973,
+   "costUsd": 0.000797
+  },
+  {
+   "patientId": "6",
+   "nctId": "NCT03828903",
+   "label": 1,
+   "pred": 2,
+   "latencyMs": 3155,
+   "costUsd": 0.000611
+  },
+  {
+   "patientId": "6",
+   "nctId": "NCT03881046",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 2412,
+   "costUsd": 0.000489
+  },
+  {
+   "patientId": "6",
+   "nctId": "NCT02782013",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 2565,
+   "costUsd": 0.000738
+  },
+  {
+   "patientId": "6",
+   "nctId": "NCT04532970",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 2673,
+   "costUsd": 0.000612
+  },
+  {
+   "patientId": "7",
+   "nctId": "NCT04638153",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 2995,
+   "costUsd": 0.001065
+  },
+  {
+   "patientId": "7",
+   "nctId": "NCT01603095",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1401,
+   "costUsd": 0.000846
+  },
+  {
+   "patientId": "7",
+   "nctId": "NCT02837367",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1304,
+   "costUsd": 0.000586
+  },
+  {
+   "patientId": "7",
+   "nctId": "NCT00452725",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 2071,
+   "costUsd": 0.000433
+  },
+  {
+   "patientId": "7",
+   "nctId": "NCT00002342",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1010,
+   "costUsd": 0.000521
+  },
+  {
+   "patientId": "7",
+   "nctId": "NCT03317366",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 998,
+   "costUsd": 0.000521
+  },
+  {
+   "patientId": "8",
+   "nctId": "NCT01927809",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1334,
+   "costUsd": 0.000446
+  },
+  {
+   "patientId": "8",
+   "nctId": "NCT04622410",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1310,
+   "costUsd": 0.00046100000000000004
+  },
+  {
+   "patientId": "8",
+   "nctId": "NCT03660176",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 2846,
+   "costUsd": 0.001001
+  },
+  {
+   "patientId": "8",
+   "nctId": "NCT02361749",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1258,
+   "costUsd": 0.0004
+  },
+  {
+   "patientId": "8",
+   "nctId": "NCT04119635",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1388,
+   "costUsd": 0.000487
+  },
+  {
+   "patientId": "8",
+   "nctId": "NCT00127257",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 990,
+   "costUsd": 0.00048300000000000003
+  },
+  {
+   "patientId": "9",
+   "nctId": "NCT04480216",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1514,
+   "costUsd": 0.000608
+  },
+  {
+   "patientId": "9",
+   "nctId": "NCT00377208",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 3223,
+   "costUsd": 0.000576
+  },
+  {
+   "patientId": "9",
+   "nctId": "NCT00486941",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 2760,
+   "costUsd": 0.000457
+  },
+  {
+   "patientId": "9",
+   "nctId": "NCT04296409",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1535,
+   "costUsd": 0.00039
+  },
+  {
+   "patientId": "9",
+   "nctId": "NCT02674412",
+   "label": 0,
+   "pred": 1,
+   "latencyMs": 3127,
+   "costUsd": 0.000517
+  },
+  {
+   "patientId": "9",
+   "nctId": "NCT02497443",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 971,
+   "costUsd": 0.0005920000000000001
+  },
+  {
+   "patientId": "10",
+   "nctId": "NCT04265339",
+   "label": 2,
+   "pred": 0,
+   "latencyMs": 2019,
+   "costUsd": 0.000528
+  },
+  {
+   "patientId": "10",
+   "nctId": "NCT03831971",
+   "label": 2,
+   "pred": 0,
+   "latencyMs": 971,
+   "costUsd": 0.001192
+  },
+  {
+   "patientId": "10",
+   "nctId": "NCT04306666",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 2624,
+   "costUsd": 0.000505
+  },
+  {
+   "patientId": "10",
+   "nctId": "NCT03291015",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 2930,
+   "costUsd": 0.000497
+  },
+  {
+   "patientId": "10",
+   "nctId": "NCT03251560",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1000,
+   "costUsd": 0.00055
+  },
+  {
+   "patientId": "10",
+   "nctId": "NCT03857672",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 876,
+   "costUsd": 0.00064
+  },
+  {
+   "patientId": "11",
+   "nctId": "NCT03631615",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 3044,
+   "costUsd": 0.0013880000000000001
+  },
+  {
+   "patientId": "11",
+   "nctId": "NCT01492296",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1240,
+   "costUsd": 0.000387
+  },
+  {
+   "patientId": "11",
+   "nctId": "NCT03722472",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 749,
+   "costUsd": 0.0010680000000000002
+  },
+  {
+   "patientId": "11",
+   "nctId": "NCT03366012",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 888,
+   "costUsd": 0.000555
+  },
+  {
+   "patientId": "11",
+   "nctId": "NCT01780870",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1364,
+   "costUsd": 0.0005319999999999999
+  },
+  {
+   "patientId": "11",
+   "nctId": "NCT00800579",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 967,
+   "costUsd": 0.000912
+  },
+  {
+   "patientId": "12",
+   "nctId": "NCT01150591",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 1788,
+   "costUsd": 0.000513
+  },
+  {
+   "patientId": "12",
+   "nctId": "NCT03208933",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 1523,
+   "costUsd": 0.000947
+  },
+  {
+   "patientId": "12",
+   "nctId": "NCT01501578",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1023,
+   "costUsd": 0.00041
+  },
+  {
+   "patientId": "12",
+   "nctId": "NCT00258570",
+   "label": 1,
+   "pred": 2,
+   "latencyMs": 1208,
+   "costUsd": 0.000448
+  },
+  {
+   "patientId": "12",
+   "nctId": "NCT02985528",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 2630,
+   "costUsd": 0.0006270000000000001
+  },
+  {
+   "patientId": "12",
+   "nctId": "NCT01261546",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1596,
+   "costUsd": 0.0005149999999999999
+  },
+  {
+   "patientId": "13",
+   "nctId": "NCT00178516",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1415,
+   "costUsd": 0.000448
+  },
+  {
+   "patientId": "13",
+   "nctId": "NCT01916356",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 2344,
+   "costUsd": 0.000484
+  },
+  {
+   "patientId": "13",
+   "nctId": "NCT00341120",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1140,
+   "costUsd": 0.000625
+  },
+  {
+   "patientId": "13",
+   "nctId": "NCT04704141",
+   "label": 1,
+   "pred": 2,
+   "latencyMs": 1817,
+   "costUsd": 0.0005
+  },
+  {
+   "patientId": "13",
+   "nctId": "NCT02821650",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1066,
+   "costUsd": 0.000548
+  },
+  {
+   "patientId": "13",
+   "nctId": "NCT03750370",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1784,
+   "costUsd": 0.000455
+  },
+  {
+   "patientId": "14",
+   "nctId": "NCT04804111",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1898,
+   "costUsd": 0.00121
+  },
+  {
+   "patientId": "14",
+   "nctId": "NCT00663169",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 2777,
+   "costUsd": 0.000583
+  },
+  {
+   "patientId": "14",
+   "nctId": "NCT04513366",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 4483,
+   "costUsd": 0.0015279999999999998
+  },
+  {
+   "patientId": "14",
+   "nctId": "NCT00958438",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1589,
+   "costUsd": 0.00055
+  },
+  {
+   "patientId": "14",
+   "nctId": "NCT03439449",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 838,
+   "costUsd": 0.000399
+  },
+  {
+   "patientId": "14",
+   "nctId": "NCT03211897",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 864,
+   "costUsd": 0.00040500000000000003
+  },
+  {
+   "patientId": "15",
+   "nctId": "NCT03354039",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 4982,
+   "costUsd": 0.00123
+  },
+  {
+   "patientId": "15",
+   "nctId": "NCT02354352",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1992,
+   "costUsd": 0.000567
+  },
+  {
+   "patientId": "15",
+   "nctId": "NCT00308113",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1182,
+   "costUsd": 0.000604
+  },
+  {
+   "patientId": "15",
+   "nctId": "NCT03648827",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1292,
+   "costUsd": 0.00067
+  },
+  {
+   "patientId": "15",
+   "nctId": "NCT04596527",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1141,
+   "costUsd": 0.000599
+  },
+  {
+   "patientId": "15",
+   "nctId": "NCT01878175",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1058,
+   "costUsd": 0.000517
+  },
+  {
+   "patientId": "16",
+   "nctId": "NCT03926832",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1294,
+   "costUsd": 0.000513
+  },
+  {
+   "patientId": "16",
+   "nctId": "NCT03145922",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1609,
+   "costUsd": 0.00057
+  },
+  {
+   "patientId": "16",
+   "nctId": "NCT02472808",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 3505,
+   "costUsd": 0.000741
+  },
+  {
+   "patientId": "16",
+   "nctId": "NCT00872612",
+   "label": 1,
+   "pred": 2,
+   "latencyMs": 4351,
+   "costUsd": 0.0007009999999999999
+  },
+  {
+   "patientId": "16",
+   "nctId": "NCT04490967",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1112,
+   "costUsd": 0.0005319999999999999
+  },
+  {
+   "patientId": "16",
+   "nctId": "NCT00495846",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1191,
+   "costUsd": 0.000733
+  },
+  {
+   "patientId": "17",
+   "nctId": "NCT01462526",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 4920,
+   "costUsd": 0.000656
+  },
+  {
+   "patientId": "17",
+   "nctId": "NCT01712243",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 5317,
+   "costUsd": 0.00065
+  },
+  {
+   "patientId": "17",
+   "nctId": "NCT02609204",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 5316,
+   "costUsd": 0.000785
+  },
+  {
+   "patientId": "17",
+   "nctId": "NCT03759483",
+   "label": 1,
+   "pred": 2,
+   "latencyMs": 3251,
+   "costUsd": 0.000516
+  },
+  {
+   "patientId": "17",
+   "nctId": "NCT03989622",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1183,
+   "costUsd": 0.000578
+  },
+  {
+   "patientId": "17",
+   "nctId": "NCT01372332",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 2280,
+   "costUsd": 0.001111
+  },
+  {
+   "patientId": "18",
+   "nctId": "NCT03843437",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 2505,
+   "costUsd": 0.000624
+  },
+  {
+   "patientId": "18",
+   "nctId": "NCT04706559",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 1484,
+   "costUsd": 0.000514
+  },
+  {
+   "patientId": "18",
+   "nctId": "NCT03676933",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1027,
+   "costUsd": 0.0007520000000000001
+  },
+  {
+   "patientId": "18",
+   "nctId": "NCT02126176",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1021,
+   "costUsd": 0.000393
+  },
+  {
+   "patientId": "18",
+   "nctId": "NCT04765644",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1938,
+   "costUsd": 0.000576
+  },
+  {
+   "patientId": "18",
+   "nctId": "NCT03544671",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 5621,
+   "costUsd": 0.0007099999999999999
+  },
+  {
+   "patientId": "19",
+   "nctId": "NCT01556958",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 2985,
+   "costUsd": 0.000441
+  },
+  {
+   "patientId": "19",
+   "nctId": "NCT00494624",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 3724,
+   "costUsd": 0.000628
+  },
+  {
+   "patientId": "19",
+   "nctId": "NCT04208360",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 4521,
+   "costUsd": 0.000555
+  },
+  {
+   "patientId": "19",
+   "nctId": "NCT04584034",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 2345,
+   "costUsd": 0.000558
+  },
+  {
+   "patientId": "19",
+   "nctId": "NCT00630591",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 2231,
+   "costUsd": 0.000726
+  },
+  {
+   "patientId": "19",
+   "nctId": "NCT02221908",
+   "label": 0,
+   "pred": 1,
+   "latencyMs": 2222,
+   "costUsd": 0.000452
+  },
+  {
+   "patientId": "20",
+   "nctId": "NCT03842852",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1224,
+   "costUsd": 0.00048
+  },
+  {
+   "patientId": "20",
+   "nctId": "NCT01660048",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1608,
+   "costUsd": 0.000493
+  },
+  {
+   "patientId": "20",
+   "nctId": "NCT00934388",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1121,
+   "costUsd": 0.0005319999999999999
+  },
+  {
+   "patientId": "20",
+   "nctId": "NCT03133780",
+   "label": 1,
+   "pred": 2,
+   "latencyMs": 2897,
+   "costUsd": 0.000478
+  },
+  {
+   "patientId": "20",
+   "nctId": "NCT00330876",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1000,
+   "costUsd": 0.00039
+  },
+  {
+   "patientId": "20",
+   "nctId": "NCT01157832",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1453,
+   "costUsd": 0.000523
+  },
+  {
+   "patientId": "21",
+   "nctId": "NCT03204500",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1611,
+   "costUsd": 0.000658
+  },
+  {
+   "patientId": "21",
+   "nctId": "NCT03326622",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 2993,
+   "costUsd": 0.000577
+  },
+  {
+   "patientId": "21",
+   "nctId": "NCT03474263",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 7443,
+   "costUsd": 0.001497
+  },
+  {
+   "patientId": "21",
+   "nctId": "NCT01285583",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1557,
+   "costUsd": 0.000697
+  },
+  {
+   "patientId": "21",
+   "nctId": "NCT04631224",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 813,
+   "costUsd": 0.000501
+  },
+  {
+   "patientId": "21",
+   "nctId": "NCT04835649",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 764,
+   "costUsd": 0.00046100000000000004
+  },
+  {
+   "patientId": "22",
+   "nctId": "NCT01908400",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 2087,
+   "costUsd": 0.000739
+  },
+  {
+   "patientId": "22",
+   "nctId": "NCT01894958",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 2770,
+   "costUsd": 0.0012909999999999998
+  },
+  {
+   "patientId": "22",
+   "nctId": "NCT00491478",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1101,
+   "costUsd": 0.000661
+  },
+  {
+   "patientId": "22",
+   "nctId": "NCT02136849",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1103,
+   "costUsd": 0.000847
+  },
+  {
+   "patientId": "22",
+   "nctId": "NCT01719107",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1161,
+   "costUsd": 0.0007530000000000001
+  },
+  {
+   "patientId": "22",
+   "nctId": "NCT00500747",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1340,
+   "costUsd": 0.0013700000000000001
+  },
+  {
+   "patientId": "23",
+   "nctId": "NCT03841318",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 765,
+   "costUsd": 0.000458
+  },
+  {
+   "patientId": "23",
+   "nctId": "NCT00599716",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 3031,
+   "costUsd": 0.000804
+  },
+  {
+   "patientId": "23",
+   "nctId": "NCT02005874",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1051,
+   "costUsd": 0.0008269999999999999
+  },
+  {
+   "patientId": "23",
+   "nctId": "NCT02683382",
+   "label": 1,
+   "pred": 2,
+   "latencyMs": 904,
+   "costUsd": 0.000445
+  },
+  {
+   "patientId": "23",
+   "nctId": "NCT00225797",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1992,
+   "costUsd": 0.000717
+  },
+  {
+   "patientId": "23",
+   "nctId": "NCT03290027",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 746,
+   "costUsd": 0.000755
+  },
+  {
+   "patientId": "24",
+   "nctId": "NCT03542539",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 2724,
+   "costUsd": 0.00046499999999999997
+  },
+  {
+   "patientId": "24",
+   "nctId": "NCT01176435",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1131,
+   "costUsd": 0.000501
+  },
+  {
+   "patientId": "24",
+   "nctId": "NCT04281732",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1043,
+   "costUsd": 0.00046600000000000005
+  },
+  {
+   "patientId": "24",
+   "nctId": "NCT03949101",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 1386,
+   "costUsd": 0.000518
+  },
+  {
+   "patientId": "24",
+   "nctId": "NCT01448161",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1259,
+   "costUsd": 0.0005870000000000001
+  },
+  {
+   "patientId": "24",
+   "nctId": "NCT00514982",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 2235,
+   "costUsd": 0.00121
+  },
+  {
+   "patientId": "25",
+   "nctId": "NCT02282540",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 3211,
+   "costUsd": 0.00046899999999999996
+  },
+  {
+   "patientId": "25",
+   "nctId": "NCT04635228",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 2633,
+   "costUsd": 0.00037
+  },
+  {
+   "patientId": "25",
+   "nctId": "NCT01115985",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 2598,
+   "costUsd": 0.000512
+  },
+  {
+   "patientId": "25",
+   "nctId": "NCT02307916",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 2682,
+   "costUsd": 0.00066
+  },
+  {
+   "patientId": "25",
+   "nctId": "NCT00916305",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 2176,
+   "costUsd": 0.000563
+  },
+  {
+   "patientId": "25",
+   "nctId": "NCT00003906",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 2269,
+   "costUsd": 0.000851
+  },
+  {
+   "patientId": "26",
+   "nctId": "NCT03399383",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 2210,
+   "costUsd": 0.000397
+  },
+  {
+   "patientId": "26",
+   "nctId": "NCT03474237",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 2595,
+   "costUsd": 0.000489
+  },
+  {
+   "patientId": "26",
+   "nctId": "NCT04374721",
+   "label": 1,
+   "pred": 2,
+   "latencyMs": 3687,
+   "costUsd": 0.000784
+  },
+  {
+   "patientId": "26",
+   "nctId": "NCT02282150",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1751,
+   "costUsd": 0.000575
+  },
+  {
+   "patientId": "26",
+   "nctId": "NCT03936699",
+   "label": 0,
+   "pred": 1,
+   "latencyMs": 3487,
+   "costUsd": 0.00109
+  },
+  {
+   "patientId": "26",
+   "nctId": "NCT04482738",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1713,
+   "costUsd": 0.000563
+  },
+  {
+   "patientId": "27",
+   "nctId": "NCT02414789",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1710,
+   "costUsd": 0.000491
+  },
+  {
+   "patientId": "27",
+   "nctId": "NCT03963635",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1438,
+   "costUsd": 0.0007520000000000001
+  },
+  {
+   "patientId": "27",
+   "nctId": "NCT00132327",
+   "label": 1,
+   "pred": 2,
+   "latencyMs": 1480,
+   "costUsd": 0.00073
+  },
+  {
+   "patientId": "27",
+   "nctId": "NCT03455036",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1964,
+   "costUsd": 0.000531
+  },
+  {
+   "patientId": "27",
+   "nctId": "NCT04070001",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 833,
+   "costUsd": 0.000544
+  },
+  {
+   "patientId": "27",
+   "nctId": "NCT02821988",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 831,
+   "costUsd": 0.000433
+  },
+  {
+   "patientId": "28",
+   "nctId": "NCT01695902",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1382,
+   "costUsd": 0.000709
+  },
+  {
+   "patientId": "28",
+   "nctId": "NCT02363179",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1141,
+   "costUsd": 0.000453
+  },
+  {
+   "patientId": "28",
+   "nctId": "NCT04036656",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1800,
+   "costUsd": 0.001149
+  },
+  {
+   "patientId": "28",
+   "nctId": "NCT04749914",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1885,
+   "costUsd": 0.000735
+  },
+  {
+   "patientId": "28",
+   "nctId": "NCT02488889",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 956,
+   "costUsd": 0.00065
+  },
+  {
+   "patientId": "28",
+   "nctId": "NCT01346475",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 839,
+   "costUsd": 0.000669
+  },
+  {
+   "patientId": "29",
+   "nctId": "NCT01785368",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1670,
+   "costUsd": 0.000523
+  },
+  {
+   "patientId": "29",
+   "nctId": "NCT03762174",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 2552,
+   "costUsd": 0.000625
+  },
+  {
+   "patientId": "29",
+   "nctId": "NCT01067014",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 758,
+   "costUsd": 0.0007679999999999999
+  },
+  {
+   "patientId": "29",
+   "nctId": "NCT03527966",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 835,
+   "costUsd": 0.000513
+  },
+  {
+   "patientId": "29",
+   "nctId": "NCT00354575",
+   "label": 0,
+   "pred": 1,
+   "latencyMs": 1389,
+   "costUsd": 0.000563
+  },
+  {
+   "patientId": "29",
+   "nctId": "NCT04760366",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 690,
+   "costUsd": 0.000493
+  },
+  {
+   "patientId": "30",
+   "nctId": "NCT01645176",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 3451,
+   "costUsd": 0.001229
+  },
+  {
+   "patientId": "30",
+   "nctId": "NCT00418782",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 2113,
+   "costUsd": 0.0006519999999999999
+  },
+  {
+   "patientId": "30",
+   "nctId": "NCT00244153",
+   "label": 1,
+   "pred": 2,
+   "latencyMs": 852,
+   "costUsd": 0.0006140000000000001
+  },
+  {
+   "patientId": "30",
+   "nctId": "NCT02299713",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1047,
+   "costUsd": 0.0005059999999999999
+  },
+  {
+   "patientId": "30",
+   "nctId": "NCT01555216",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 603,
+   "costUsd": 0.000524
+  },
+  {
+   "patientId": "30",
+   "nctId": "NCT01989533",
+   "label": 0,
+   "pred": 1,
+   "latencyMs": 1500,
+   "costUsd": 0.001213
+  },
+  {
+   "patientId": "31",
+   "nctId": "NCT01394614",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 1547,
+   "costUsd": 0.000543
+  },
+  {
+   "patientId": "31",
+   "nctId": "NCT00049803",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 2088,
+   "costUsd": 0.001138
+  },
+  {
+   "patientId": "31",
+   "nctId": "NCT02412527",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 874,
+   "costUsd": 0.000501
+  },
+  {
+   "patientId": "31",
+   "nctId": "NCT03141086",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 1328,
+   "costUsd": 0.000879
+  },
+  {
+   "patientId": "31",
+   "nctId": "NCT03545529",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 771,
+   "costUsd": 0.000533
+  },
+  {
+   "patientId": "31",
+   "nctId": "NCT04584138",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 655,
+   "costUsd": 0.00035200000000000005
+  },
+  {
+   "patientId": "32",
+   "nctId": "NCT03181932",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 2818,
+   "costUsd": 0.001338
+  },
+  {
+   "patientId": "32",
+   "nctId": "NCT04178954",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 887,
+   "costUsd": 0.00043700000000000005
+  },
+  {
+   "patientId": "32",
+   "nctId": "NCT00461162",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 1451,
+   "costUsd": 0.000714
+  },
+  {
+   "patientId": "32",
+   "nctId": "NCT02647281",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 1567,
+   "costUsd": 0.00125
+  },
+  {
+   "patientId": "32",
+   "nctId": "NCT00001342",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1155,
+   "costUsd": 0.000473
+  },
+  {
+   "patientId": "32",
+   "nctId": "NCT01719445",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 753,
+   "costUsd": 0.00046600000000000005
+  },
+  {
+   "patientId": "33",
+   "nctId": "NCT03230396",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 2417,
+   "costUsd": 0.000667
+  },
+  {
+   "patientId": "33",
+   "nctId": "NCT00270686",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 707,
+   "costUsd": 0.000683
+  },
+  {
+   "patientId": "33",
+   "nctId": "NCT01080469",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1195,
+   "costUsd": 0.000832
+  },
+  {
+   "patientId": "33",
+   "nctId": "NCT02172105",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1010,
+   "costUsd": 0.000784
+  },
+  {
+   "patientId": "33",
+   "nctId": "NCT00371124",
+   "label": 0,
+   "pred": 1,
+   "latencyMs": 877,
+   "costUsd": 0.0006370000000000001
+  },
+  {
+   "patientId": "33",
+   "nctId": "NCT02642991",
+   "label": 0,
+   "pred": 1,
+   "latencyMs": 1983,
+   "costUsd": 0.000722
+  },
+  {
+   "patientId": "34",
+   "nctId": "NCT00110318",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 1232,
+   "costUsd": 0.000549
+  },
+  {
+   "patientId": "34",
+   "nctId": "NCT01659112",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 1020,
+   "costUsd": 0.000443
+  },
+  {
+   "patientId": "34",
+   "nctId": "NCT03834077",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 812,
+   "costUsd": 0.00043499999999999995
+  },
+  {
+   "patientId": "34",
+   "nctId": "NCT04454047",
+   "label": 1,
+   "pred": 2,
+   "latencyMs": 1433,
+   "costUsd": 0.0005070000000000001
+  },
+  {
+   "patientId": "34",
+   "nctId": "NCT03015415",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 2014,
+   "costUsd": 0.000678
+  },
+  {
+   "patientId": "34",
+   "nctId": "NCT00673595",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1156,
+   "costUsd": 0.000576
+  },
+  {
+   "patientId": "35",
+   "nctId": "NCT01924091",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 3531,
+   "costUsd": 0.001142
+  },
+  {
+   "patientId": "35",
+   "nctId": "NCT02700360",
+   "label": 2,
+   "pred": 0,
+   "latencyMs": 3065,
+   "costUsd": 0.000896
+  },
+  {
+   "patientId": "35",
+   "nctId": "NCT02215395",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1590,
+   "costUsd": 0.00107
+  },
+  {
+   "patientId": "35",
+   "nctId": "NCT04157309",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1463,
+   "costUsd": 0.000878
+  },
+  {
+   "patientId": "35",
+   "nctId": "NCT00283166",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 968,
+   "costUsd": 0.0005020000000000001
+  },
+  {
+   "patientId": "35",
+   "nctId": "NCT02341365",
+   "label": 0,
+   "pred": 1,
+   "latencyMs": 1119,
+   "costUsd": 0.000472
+  },
+  {
+   "patientId": "36",
+   "nctId": "NCT02004535",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 918,
+   "costUsd": 0.0005870000000000001
+  },
+  {
+   "patientId": "36",
+   "nctId": "NCT01809496",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 705,
+   "costUsd": 0.000545
+  },
+  {
+   "patientId": "36",
+   "nctId": "NCT03884140",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 750,
+   "costUsd": 0.000359
+  },
+  {
+   "patientId": "36",
+   "nctId": "NCT04479761",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 2312,
+   "costUsd": 0.001017
+  },
+  {
+   "patientId": "36",
+   "nctId": "NCT01162057",
+   "label": 0,
+   "pred": 1,
+   "latencyMs": 989,
+   "costUsd": 0.000394
+  },
+  {
+   "patientId": "36",
+   "nctId": "NCT03674086",
+   "label": 0,
+   "pred": 1,
+   "latencyMs": 2228,
+   "costUsd": 0.000697
+  },
+  {
+   "patientId": "37",
+   "nctId": "NCT00361777",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 2077,
+   "costUsd": 0.000747
+  },
+  {
+   "patientId": "37",
+   "nctId": "NCT03211624",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1781,
+   "costUsd": 0.000634
+  },
+  {
+   "patientId": "37",
+   "nctId": "NCT04201444",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1869,
+   "costUsd": 0.0008359999999999999
+  },
+  {
+   "patientId": "37",
+   "nctId": "NCT02180217",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1524,
+   "costUsd": 0.000983
+  },
+  {
+   "patientId": "37",
+   "nctId": "NCT01388192",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 726,
+   "costUsd": 0.000485
+  },
+  {
+   "patientId": "37",
+   "nctId": "NCT00742976",
+   "label": 0,
+   "pred": 1,
+   "latencyMs": 1975,
+   "costUsd": 0.000635
+  },
+  {
+   "patientId": "38",
+   "nctId": "NCT03101241",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 2030,
+   "costUsd": 0.001229
+  },
+  {
+   "patientId": "38",
+   "nctId": "NCT00848172",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1331,
+   "costUsd": 0.0008179999999999999
+  },
+  {
+   "patientId": "38",
+   "nctId": "NCT02555982",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 719,
+   "costUsd": 0.0005319999999999999
+  },
+  {
+   "patientId": "38",
+   "nctId": "NCT02711995",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 1105,
+   "costUsd": 0.000498
+  },
+  {
+   "patientId": "38",
+   "nctId": "NCT02614989",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 618,
+   "costUsd": 0.0006270000000000001
+  },
+  {
+   "patientId": "38",
+   "nctId": "NCT00306033",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 652,
+   "costUsd": 0.000398
+  },
+  {
+   "patientId": "39",
+   "nctId": "NCT00465387",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 2593,
+   "costUsd": 0.000593
+  },
+  {
+   "patientId": "39",
+   "nctId": "NCT00624481",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 900,
+   "costUsd": 0.00063
+  },
+  {
+   "patientId": "39",
+   "nctId": "NCT02753283",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 826,
+   "costUsd": 0.000767
+  },
+  {
+   "patientId": "39",
+   "nctId": "NCT01049191",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 3074,
+   "costUsd": 0.000674
+  },
+  {
+   "patientId": "39",
+   "nctId": "NCT02613676",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 677,
+   "costUsd": 0.000501
+  },
+  {
+   "patientId": "39",
+   "nctId": "NCT03741803",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 917,
+   "costUsd": 0.0005059999999999999
+  },
+  {
+   "patientId": "40",
+   "nctId": "NCT02606045",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 3063,
+   "costUsd": 0.000842
+  },
+  {
+   "patientId": "40",
+   "nctId": "NCT04441281",
+   "label": 2,
+   "pred": 0,
+   "latencyMs": 2701,
+   "costUsd": 0.000898
+  },
+  {
+   "patientId": "40",
+   "nctId": "NCT01428713",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 2146,
+   "costUsd": 0.000687
+  },
+  {
+   "patientId": "40",
+   "nctId": "NCT04267562",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 2031,
+   "costUsd": 0.001032
+  },
+  {
+   "patientId": "40",
+   "nctId": "NCT01530971",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1307,
+   "costUsd": 0.00047
+  },
+  {
+   "patientId": "40",
+   "nctId": "NCT03426982",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1372,
+   "costUsd": 0.000582
+  },
+  {
+   "patientId": "41",
+   "nctId": "NCT01588483",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 924,
+   "costUsd": 0.0005319999999999999
+  },
+  {
+   "patientId": "41",
+   "nctId": "NCT04474847",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1457,
+   "costUsd": 0.001217
+  },
+  {
+   "patientId": "41",
+   "nctId": "NCT01795456",
+   "label": 1,
+   "pred": 2,
+   "latencyMs": 1990,
+   "costUsd": 0.000611
+  },
+  {
+   "patientId": "41",
+   "nctId": "NCT00974883",
+   "label": 1,
+   "pred": 2,
+   "latencyMs": 3116,
+   "costUsd": 0.0009660000000000001
+  },
+  {
+   "patientId": "41",
+   "nctId": "NCT03595189",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1102,
+   "costUsd": 0.000996
+  },
+  {
+   "patientId": "41",
+   "nctId": "NCT00006202",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1836,
+   "costUsd": 0.000672
+  },
+  {
+   "patientId": "42",
+   "nctId": "NCT00443144",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1810,
+   "costUsd": 0.000514
+  },
+  {
+   "patientId": "42",
+   "nctId": "NCT02280772",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1913,
+   "costUsd": 0.0005729999999999999
+  },
+  {
+   "patientId": "42",
+   "nctId": "NCT03718728",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1397,
+   "costUsd": 0.000545
+  },
+  {
+   "patientId": "42",
+   "nctId": "NCT02977403",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1364,
+   "costUsd": 0.0009750000000000001
+  },
+  {
+   "patientId": "42",
+   "nctId": "NCT02329054",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 704,
+   "costUsd": 0.000644
+  },
+  {
+   "patientId": "42",
+   "nctId": "NCT01643005",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 829,
+   "costUsd": 0.000422
+  },
+  {
+   "patientId": "43",
+   "nctId": "NCT02142543",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1748,
+   "costUsd": 0.000798
+  },
+  {
+   "patientId": "43",
+   "nctId": "NCT02122432",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1054,
+   "costUsd": 0.000523
+  },
+  {
+   "patientId": "43",
+   "nctId": "NCT03888846",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1690,
+   "costUsd": 0.000907
+  },
+  {
+   "patientId": "43",
+   "nctId": "NCT03415165",
+   "label": 1,
+   "pred": 2,
+   "latencyMs": 2465,
+   "costUsd": 0.00061
+  },
+  {
+   "patientId": "43",
+   "nctId": "NCT01503294",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1074,
+   "costUsd": 0.000485
+  },
+  {
+   "patientId": "43",
+   "nctId": "NCT00832585",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1307,
+   "costUsd": 0.000844
+  },
+  {
+   "patientId": "44",
+   "nctId": "NCT03867591",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1836,
+   "costUsd": 0.000663
+  },
+  {
+   "patientId": "44",
+   "nctId": "NCT00141960",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 902,
+   "costUsd": 0.000533
+  },
+  {
+   "patientId": "44",
+   "nctId": "NCT00132496",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 712,
+   "costUsd": 0.000849
+  },
+  {
+   "patientId": "44",
+   "nctId": "NCT00786084",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 826,
+   "costUsd": 0.00046199999999999995
+  },
+  {
+   "patientId": "44",
+   "nctId": "NCT00525785",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1034,
+   "costUsd": 0.0007030000000000001
+  },
+  {
+   "patientId": "44",
+   "nctId": "NCT04590807",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 650,
+   "costUsd": 0.0005290000000000001
+  },
+  {
+   "patientId": "45",
+   "nctId": "NCT04754178",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 852,
+   "costUsd": 0.000386
+  },
+  {
+   "patientId": "45",
+   "nctId": "NCT01959581",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 833,
+   "costUsd": 0.00043999999999999996
+  },
+  {
+   "patientId": "45",
+   "nctId": "NCT00864461",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1202,
+   "costUsd": 0.00038399999999999996
+  },
+  {
+   "patientId": "45",
+   "nctId": "NCT03367793",
+   "label": 1,
+   "pred": 0,
+   "latencyMs": 627,
+   "costUsd": 0.000399
+  },
+  {
+   "patientId": "45",
+   "nctId": "NCT04147117",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 765,
+   "costUsd": 0.000579
+  },
+  {
+   "patientId": "45",
+   "nctId": "NCT01441141",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 798,
+   "costUsd": 0.000656
+  },
+  {
+   "patientId": "46",
+   "nctId": "NCT04861298",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 735,
+   "costUsd": 0.000584
+  },
+  {
+   "patientId": "46",
+   "nctId": "NCT04743349",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1094,
+   "costUsd": 0.000571
+  },
+  {
+   "patientId": "46",
+   "nctId": "NCT04519125",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1087,
+   "costUsd": 0.0008730000000000001
+  },
+  {
+   "patientId": "46",
+   "nctId": "NCT04381988",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 2578,
+   "costUsd": 0.0011279999999999999
+  },
+  {
+   "patientId": "46",
+   "nctId": "NCT02217358",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1488,
+   "costUsd": 0.0006
+  },
+  {
+   "patientId": "46",
+   "nctId": "NCT03162731",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1116,
+   "costUsd": 0.001133
+  },
+  {
+   "patientId": "47",
+   "nctId": "NCT02602470",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 2413,
+   "costUsd": 0.000546
+  },
+  {
+   "patientId": "47",
+   "nctId": "NCT02774590",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 2268,
+   "costUsd": 0.000919
+  },
+  {
+   "patientId": "47",
+   "nctId": "NCT01125930",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1688,
+   "costUsd": 0.000835
+  },
+  {
+   "patientId": "47",
+   "nctId": "NCT02289352",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1952,
+   "costUsd": 0.001209
+  },
+  {
+   "patientId": "47",
+   "nctId": "NCT04646356",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1075,
+   "costUsd": 0.000631
+  },
+  {
+   "patientId": "47",
+   "nctId": "NCT00006424",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 835,
+   "costUsd": 0.000692
+  },
+  {
+   "patientId": "48",
+   "nctId": "NCT01708564",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 2373,
+   "costUsd": 0.000804
+  },
+  {
+   "patientId": "48",
+   "nctId": "NCT02776826",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1070,
+   "costUsd": 0.00037699999999999995
+  },
+  {
+   "patientId": "48",
+   "nctId": "NCT00969319",
+   "label": 1,
+   "pred": 2,
+   "latencyMs": 1609,
+   "costUsd": 0.000497
+  },
+  {
+   "patientId": "48",
+   "nctId": "NCT04759131",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 894,
+   "costUsd": 0.000666
+  },
+  {
+   "patientId": "48",
+   "nctId": "NCT03897257",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 753,
+   "costUsd": 0.000497
+  },
+  {
+   "patientId": "48",
+   "nctId": "NCT02335255",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 895,
+   "costUsd": 0.00064
+  },
+  {
+   "patientId": "49",
+   "nctId": "NCT00001220",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1019,
+   "costUsd": 0.000607
+  },
+  {
+   "patientId": "49",
+   "nctId": "NCT01570023",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 3402,
+   "costUsd": 0.000624
+  },
+  {
+   "patientId": "49",
+   "nctId": "NCT03981744",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 2495,
+   "costUsd": 0.001039
+  },
+  {
+   "patientId": "49",
+   "nctId": "NCT00475943",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1162,
+   "costUsd": 0.0005949999999999999
+  },
+  {
+   "patientId": "49",
+   "nctId": "NCT04799223",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 778,
+   "costUsd": 0.000561
+  },
+  {
+   "patientId": "49",
+   "nctId": "NCT02153840",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 1591,
+   "costUsd": 0.00063
+  },
+  {
+   "patientId": "50",
+   "nctId": "NCT00478491",
+   "label": 2,
+   "pred": 1,
+   "latencyMs": 3056,
+   "costUsd": 0.000624
+  },
+  {
+   "patientId": "50",
+   "nctId": "NCT03625622",
+   "label": 2,
+   "pred": 2,
+   "latencyMs": 1357,
+   "costUsd": 0.001173
+  },
+  {
+   "patientId": "50",
+   "nctId": "NCT00597376",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1304,
+   "costUsd": 0.0006219999999999999
+  },
+  {
+   "patientId": "50",
+   "nctId": "NCT01595646",
+   "label": 1,
+   "pred": 1,
+   "latencyMs": 1559,
+   "costUsd": 0.000579
+  },
+  {
+   "patientId": "50",
+   "nctId": "NCT01322165",
+   "label": 0,
+   "pred": 0,
+   "latencyMs": 672,
+   "costUsd": 0.0006519999999999999
+  },
+  {
+   "patientId": "50",
+   "nctId": "NCT01504958",
+   "label": 0,
+   "pred": 2,
+   "latencyMs": 1589,
+   "costUsd": 0.000631
+  }
+ ]
+}
