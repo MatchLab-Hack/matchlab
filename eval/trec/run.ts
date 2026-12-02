@@ -5,7 +5,8 @@ import { Bm25, bm25Features, bm25Predict, trialDocs, type BmFeatures, type BmPar
 import { loadSplit, type Pair, type Split } from "./data";
 import { accuracy, macroF1, percentile, summarize, type Sample, type Summary } from "./metrics";
 import { Cache, CASCADE_PROMPT_HASH, DEFAULT_CASCADE, cascadeDecide, makeCtx, sha, stages, type CascadeParams, type CritOut, type Ctx, type Variant } from "./pipeline";
-import { CLAUDE_MODEL, GPT_OSS_MODEL, isStubMode, MODELS, pool, SCREEN_MODEL, SUPER_MODEL, TEACHER_DEEPSEEK, TEACHER_ULTRA, getModel } from "./deps";
+import { closedKeyPresent } from "./closed";
+import { CLAUDE_MODEL, GPT_OSS_MODEL, isStubMode, MODELS, pool, SCREEN_MODEL, SUPER_MODEL, SUPER_VL, TEACHER_DEEPSEEK, TEACHER_ULTRA, getModel } from "./deps";
 
 const ROOT = path.resolve(__dirname, "../..");
 
@@ -155,13 +156,13 @@ async function runConfig(split: Split, opts: Options, run: PairRun): Promise<Sam
   });
 }
 
-const directRun = (ctx: Ctx, split: Split, model: string): PairRun => async (p) => {
+const directRun = (ctx: Ctx, split: Split, model: string, think = true): PairRun => async (p) => {
   const s = stages(ctx, split.name, p.patientId, split.patients.get(p.patientId)!, split.trials.get(p.nctId)!);
-  const r = await s.direct(model);
+  const r = await s.direct(model, [], think);
   return { pred: r.out, costUsd: r.costUsd, latencyMs: r.latencyMs, inputTokens: r.inputTokens, outputTokens: r.outputTokens, stub: r.stub };
 };
 
-const cascadeRun = (ctx: Ctx, split: Split, prm: CascadeParams, fewShot = false): PairRun => async (p) => {
+const cascadeRun = (ctx: Ctx, split: Split, prm: CascadeParams, fewShot = false, criteriaModel = SUPER_MODEL, criteriaThink = true): PairRun => async (p) => {
   const s = stages(ctx, split.name, p.patientId, split.patients.get(p.patientId)!, split.trials.get(p.nctId)!);
   const a = acc();
   const e = await s.embed(); add(a, e);
@@ -171,7 +172,7 @@ const cascadeRun = (ctx: Ctx, split: Split, prm: CascadeParams, fewShot = false)
     if (!(prm.screen !== "off" && verdict === "unlikely")) {
       let shots: string[] = [];
       if (fewShot) { const f = await s.shots(); add(a, f); shots = f.out; }
-      const c = await s.criteria(SUPER_MODEL, prm.variant, shots); add(a, c); crit = c.out;
+      const c = await s.criteria(criteriaModel, prm.variant, shots, criteriaThink); add(a, c); crit = c.out;
     }
   }
   return { pred: cascadeDecide(prm, e.out, verdict, crit), ...a };
@@ -185,9 +186,30 @@ const directFsRun = (ctx: Ctx, split: Split, model: string): PairRun => async (p
   return { pred: r.out, ...a };
 };
 
-function ensureClaudeModel(): string {
-  const id = process.env.ANTHROPIC_MODEL || CLAUDE_MODEL;
-  if (!getModel(id)) { const base = getModel(CLAUDE_MODEL)!; MODELS.push({ ...base, id, label: `${id} (closed baseline)` }); }
+const CLOSED_NOTE = "Closed model, disclosed, eval runner only (never in the app). Newest closed models reject temperature, so this row is not temperature-0 pinned. ";
+// [row id, model id, label, per 1M tokens in/out, price note, enabled by env]
+function closedDefs(ctx: Ctx, test: Split): { rep: ConfigReport; run?: PairRun }[] {
+  const rows: [string, string, string, number, number, string][] = [
+    ["claude", process.env.ANTHROPIC_MODEL || CLAUDE_MODEL, "Claude Sonnet 5.5", 3, 15, "Price $3/$15 per 1M tokens."],
+    ["claude-opus", OPUS_MODEL, "Claude Opus 5.5 (upper bound)", 5, 25, "Price assumed $5/$25 per 1M tokens (unverified)."],
+    ["gpt-sol", "gpt-6.2-sol", "GPT-6.2 Sol", 5, 20, "Price assumed $5/$20 per 1M tokens (unverified)."],
+    ["gpt-sol-healthcare", "gpt-6.2-sol-healthcare", "GPT-6.2 Sol Healthcare (medically specialised)", 5, 20, "Price assumed $5/$20 per 1M tokens (unverified)."],
+    ["gpt-astra", "gpt-6.2-astra", "GPT-6.2 Astra (cheap closed variant)", 0.5, 2, "Price assumed $0.5/$2 per 1M tokens (unverified)."],
+  ];
+  const on = (process.env.ELIGO_CLOSED ?? "claude").split(",");
+  const out: { rep: ConfigReport; run?: PairRun }[] = [];
+  for (const [id, model, label, i, o, price] of rows) {
+    if (!on.includes(id)) continue;
+    if (!closedKeyPresent(model)) { out.push({ rep: { id, label: `${label}: closed, comparison only`, kind: "skipped", models: [model], note: "Skipped: no API key in the environment." } }); continue; }
+    ensureClaudeModel(model, i, o);
+    out.push({ rep: { id, label: `${label}: closed, comparison only`, kind: "closed-model", models: [model], note: CLOSED_NOTE + price }, run: directRun(ctx, test, model) });
+  }
+  if (!out.length) out.push({ rep: { id: "claude", label: "Closed model (Claude / GPT)", kind: "skipped", models: [], note: "Skipped: no closed rows enabled (set ELIGO_CLOSED)." } });
+  return out;
+}
+const OPUS_MODEL = process.env.ANTHROPIC_OPUS_MODEL || "claude-opus-5-5";
+function ensureClaudeModel(id: string, inPer1M: number, outPer1M: number): string {
+  if (!getModel(id)) { const base = getModel(CLAUDE_MODEL)!; MODELS.push({ ...base, provider: id.startsWith("claude") ? "anthropic" : "openai", id, label: `${id} (closed, comparison only)`, inputPer1M: inPer1M, outputPer1M: outPer1M }); }
   return id;
 }
 
@@ -206,8 +228,6 @@ export async function runEval(opts: Options) {
   const test = loadSplit("trec2022", opts.limitPatients);
   const bmIndex = bm25Index(test);
   const bmParams: BmParams = { relMin: calibration.bm25.params.relMin, excMin: calibration.bm25.params.excMin ?? Infinity };
-  const claudeId = ensureClaudeModel();
-  const hasClaude = !!process.env.ANTHROPIC_API_KEY;
   const frozen = calibration.cascade.params;
   const OPEN_CASCADE = ["Qwen/Qwen3-Embedding-8B", SCREEN_MODEL, SUPER_MODEL];
   const ND: CascadeParams = { ...DEFAULT_CASCADE, screen: "nothink" };
@@ -221,7 +241,11 @@ export async function runEval(opts: Options) {
     } },
     { rep: { id: "nemotron-lightning", label: "Nemotron 3.5 Lightning alone", kind: "open-model", models: [SCREEN_MODEL], note: "One call, direct 3-class label, no criterion reasoning." }, run: directRun(ctx, test, SCREEN_MODEL), product: true },
     { rep: { id: "nemotron-super", label: "Nemotron 3 Super 120B alone (live product model)", kind: "open-model", models: [SUPER_MODEL], note: "One call, direct 3-class label, no criterion reasoning." }, run: directRun(ctx, test, SUPER_MODEL), product: true },
+    { rep: { id: "super-nothink", label: "Nemotron Super alone, thinking off", kind: "open-model", models: [SUPER_MODEL], note: "Same prompt as Super alone, reasoning disabled (chat_template_kwargs.enable_thinking=false), 1500 token budget." }, run: directRun(ctx, test, SUPER_MODEL, false), product: true },
+    { rep: { id: "cascade-demo", label: "Demo config: embedding + Lightning (no thinking) + Super criterion check (thinking off)", kind: "open-cascade", models: OPEN_CASCADE, note: "What the live demo runs: per-criterion check with Super reasoning disabled. Compare with the thinking-on row." }, run: cascadeRun(ctx, test, ND, false, SUPER_MODEL, false), product: true },
     { rep: { id: "super-fewshot", label: "Nemotron Super alone + dynamic few-shot", kind: "open-model", models: [SUPER_MODEL, "Qwen/Qwen3-Embedding-8B"], note: "Direct label with the 3 most similar labelled TREC 2021 cases in the prompt (retrieved with Qwen3-Embedding-8B). No training." }, run: directFsRun(ctx, test, SUPER_MODEL), product: true },
+    { rep: { id: "super-vl", label: "Nemotron 3.5 Super VL alone (text input)", kind: "open-model", models: [SUPER_VL], note: "NVIDIA side-challenge model. One call, direct 3-class label, text only, same prompt and schema as Super." }, run: directRun(ctx, test, SUPER_VL), product: true },
+    { rep: { id: "cascade-vl", label: "Calibrated pipeline with Nemotron 3.5 Super VL as criterion check", kind: "open-cascade", models: ["Qwen/Qwen3-Embedding-8B", SUPER_VL], note: "Same frozen settings as the calibrated pipeline; the per-criterion check runs on Super VL instead of Super.", extra: { params: frozen } }, run: cascadeRun(ctx, test, frozen, false, SUPER_VL), product: true },
     { rep: { id: "gpt-oss-120b", label: "gpt-oss-120b alone (open comparison)", kind: "open-model", models: [GPT_OSS_MODEL], note: "One call, direct 3-class label." }, run: directRun(ctx, test, GPT_OSS_MODEL) },
     { rep: { id: "teacher-ultra", label: "Teacher T3b: NVIDIA Nemotron Ultra 550B", kind: "teacher", models: [TEACHER_ULTRA], note: "Large Nemotron used as teacher for distillation. One call, direct 3-class label. Not the live product." }, run: directRun(ctx, test, TEACHER_ULTRA) },
     { rep: { id: "teacher-deepseek", label: "Teacher T4: DeepSeek V4.1 Flash", kind: "teacher", models: [TEACHER_DEEPSEEK], note: "Teacher for distillation run T4. One call, direct 3-class label. Not Nemotron, not the live product." }, run: directRun(ctx, test, TEACHER_DEEPSEEK) },
@@ -230,15 +254,23 @@ export async function runEval(opts: Options) {
     { rep: { id: "cascade-nothink-fewshot", label: "Embedding + Lightning (reasoning off) + Super + dynamic few-shot", kind: "open-cascade", models: OPEN_CASCADE, note: "Same as above, plus the 3 most similar labelled TREC 2021 cases in the criterion prompt (no training)." }, run: cascadeRun(ctx, test, ND, true), product: true },
     { rep: { id: "embed-only", label: "Embedding gate + Super (no Lightning)", kind: "open-cascade", models: ["Qwen/Qwen3-Embedding-8B", SUPER_MODEL], note: "Qwen3-Embedding similarity gate (threshold calibrated on 2021) removes clear misses, Super checks the rest.", extra: { params: calibration.embedOnly.params } }, run: cascadeRun(ctx, test, calibration.embedOnly.params), product: true },
     { rep: { id: "cascade", label: "Calibrated pipeline (best settings found on TREC 2021)", kind: "open-cascade", models: OPEN_CASCADE, note: "Gate, pre-filter mode, prompt and thresholds frozen from the 2021 search.", extra: { params: frozen } }, run: cascadeRun(ctx, test, frozen), product: true },
-    hasClaude
-      ? { rep: { id: "claude", label: `${claudeId} alone (closed comparison)`, kind: "closed-model", models: [claudeId], note: "Closed model, disclosed. One call, direct 3-class label." }, run: directRun(ctx, test, claudeId) }
-      : { rep: { id: "claude", label: "Closed model (Claude / GPT)", kind: "skipped", models: [], note: "Skipped: no working API key (Anthropic key invalid, OpenAI key expired)." } },
+    ...closedDefs(ctx, test),
     { rep: { id: "trialgpt", label: "TrialGPT (GPT-4), published", kind: "published", models: ["gpt-4-0613"], note: "Published reference, different task and metrics (see caveat). Not re-run by us." } },
     { rep: { id: "student-ft", label: "Student: Qwen3-Nemotron-32B-RLBFF fine-tuned (teacher DeepSeek-V4.1-Flash)", kind: "pending", models: [], note: "Pending: results file from the training track (see eval/README.md, Adding external results)." } },
   ];
 
   const samples: Record<string, Sample[]> = {};
   const reports: ConfigReport[] = [];
+  // --only: keep previous results of the configs not re-run (same outDir)
+  const prevReport = fs.existsSync(path.join(opts.outDir, "trec.json")) ? JSON.parse(fs.readFileSync(path.join(opts.outDir, "trec.json"), "utf8")) : null;
+  if (opts.only && prevReport && !opts.limitPatients) {
+    const prevSamples = new Map<string, Sample[]>();
+    for (const l of fs.readFileSync(path.join(opts.outDir, "trec-pairs.jsonl"), "utf8").split("\n")) if (l.trim()) { const r = JSON.parse(l); (prevSamples.get(r.config) ?? prevSamples.set(r.config, []).get(r.config)!).push(r); }
+    for (const d of defs) {
+      const pc = prevReport.configs.find((c: ConfigReport) => c.id === d.rep.id);
+      if (d.run && !opts.only.includes(d.rep.id) && pc?.summary && prevSamples.has(d.rep.id)) { d.rep.summary = pc.summary; samples[d.rep.id] = prevSamples.get(d.rep.id)!; }
+    }
+  }
   await Promise.all(defs.map(async (d) => {
     if (!d.run || (opts.only && !opts.only.includes(d.rep.id))) return;
     const t0 = performance.now();
