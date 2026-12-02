@@ -136,7 +136,7 @@ export default function VoiceOverlay(p: VoiceOverlayProps) {
         <p className="mt-3 text-[11px] text-white/40">Voice by OpenAI Realtime - reasoning by NVIDIA Nemotron. You can keep typing.</p>
       </div>
       <style>{`
-        .voice-overlay-dim{background:radial-gradient(ellipse at 50% 45%,rgb(8 10 14/.9) 0%,rgb(8 10 14/.84) 55%,rgb(8 10 14/.5) 82%,rgb(8 10 14/0) 100%);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);mask-image:linear-gradient(to bottom,#000 70%,transparent 92%);-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent 92%);animation:voice-in .32s cubic-bezier(.2,.8,.2,1)}
+        .voice-overlay-dim{background:radial-gradient(ellipse at 50% 45%,rgb(8 10 14/.92) 0%,rgb(8 10 14/.84) 70%);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);mask-image:linear-gradient(to bottom,#000 70%,transparent 92%);-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent 92%);animation:voice-in .32s cubic-bezier(.2,.8,.2,1)}
         .voice-overlay>.relative{animation:voice-in .4s cubic-bezier(.2,.8,.2,1)}
         @keyframes voice-in{from{opacity:0}to{opacity:1}}
         @media (prefers-reduced-motion:reduce){.voice-overlay-dim,.voice-overlay>.relative{animation:none}}
