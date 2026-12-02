@@ -163,3 +163,22 @@ describe("hybrid conflict rule", () => {
     expect(conflict(0, { criteria: [], redFlags: [] })).toBe(false);
   });
 });
+
+import { statusFromHolds, checkCriteria } from "@/engine/cascade";
+describe("criterion polarity", () => {
+  it("maps statement truth to met/violated per criterion type", () => {
+    expect(statusFromHolds("inclusion", "yes")).toBe("met");
+    expect(statusFromHolds("inclusion", "no")).toBe("violated");
+    expect(statusFromHolds("exclusion", "yes")).toBe("violated");
+    expect(statusFromHolds("exclusion", "no")).toBe("met");
+    expect(statusFromHolds("exclusion", "unclear")).toBe("unclear");
+  });
+  it("a 47-year-old is not violated by the exclusion 'Under 18 years of age' (NCT00258570 regression)", async () => {
+    __setTransport(async () => ({ text: JSON.stringify({ criteria: [{ id: 0, holds: "yes", evidence: "", reason: "", question: "" }, { id: 1, holds: "no", evidence: "", reason: "47 is not under 18", question: "" }] }), usage: { inputTokens: 1, outputTokens: 1 }, stub: false }));
+    try {
+      const t = { nctId: "N", title: "t", summary: "", conditions: [], eligibilityCriteria: "Inclusion Criteria:\n- 18 years of age or older\n\nExclusion Criteria:\n- Under 18 years of age" };
+      const r = await checkCriteria("A 47-year-old man.", t);
+      expect(r.criteria.map((c) => c.status)).toEqual(["met", "met"]);
+    } finally { __setTransport(null); }
+  });
+});

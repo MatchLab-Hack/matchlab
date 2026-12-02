@@ -26,6 +26,32 @@ Status values:
 Never guess: when the patient text does not say enough, answer "unclear".
 Reply ONLY with JSON: {"criteria":[{"id":<number>,"status":"met"|"violated"|"unclear","evidence":"...","reason":"...","question":"..."}]} covering every id.`;
 
+/**
+ * Product criterion check (v2). The model only judges whether the criterion's STATEMENT is true of the patient ("holds");
+ * code maps that to met / violated, so exclusion polarity can never be confused
+ * (v1 asked for met/violated directly and Super 120B marked "Under 18 years of age" as violated for a 47-year-old).
+ */
+export const criteriaSchemaV2 = z.object({
+  criteria: z.array(z.object({ id: z.number(), holds: z.enum(["yes", "no", "unclear"]), evidence: z.string(), reason: z.string(), question: z.string() })),
+});
+export const CRITERIA_SYSTEM_V2 = `You check a patient against each numbered eligibility criterion of a clinical trial.
+For every criterion decide ONLY whether the statement of the criterion, read literally, is TRUE for this patient. Ignore whether it is an inclusion or exclusion criterion.
+"holds": "yes" if the statement is true for the patient, "no" if it is false for the patient, "unclear" if the patient text does not say enough.
+Example: the criterion "Under 18 years of age" for a 47-year-old patient is "no". The criterion "18 years of age or older" for the same patient is "yes".
+"evidence": the exact sentence or phrase copied VERBATIM from the patient text that supports the decision ("" if the text says nothing relevant). Never invent or paraphrase evidence.
+"reason": one short sentence explaining the decision, consistent with "holds".
+"question": only for "unclear": ONE short, specific question the study nurse can ask or check in the chart, written as a question (e.g. "Is the patient pregnant?", "What is the latest HbA1c value?"). Never copy the criterion text. Otherwise "".
+Never guess: when the patient text does not say enough, answer "unclear".
+Reply ONLY with JSON: {"criteria":[{"id":<number>,"holds":"yes"|"no"|"unclear","evidence":"...","reason":"...","question":"..."}]} covering every id.`;
+
+/** inclusion: true -> met, false -> violated; exclusion: true -> violated (it applies, red flag), false -> met. */
+export function statusFromHolds(type: "inclusion" | "exclusion", holds: "yes" | "no" | "unclear"): "met" | "violated" | "unclear" {
+  if (holds === "unclear") return "unclear";
+  const truth = holds === "yes";
+  return type === "inclusion" ? (truth ? "met" : "violated") : truth ? "violated" : "met";
+}
+const holdsFromStatus = (type: string, status: string): "yes" | "no" | "unclear" => (status === "unclear" ? "unclear" : (status === "met") === (type === "inclusion") ? "yes" : "no");
+
 export interface TrialResult {
   nctId: string;
   title: string;
@@ -101,14 +127,14 @@ export async function checkCriteria(patient: string, t: Trial, model = CRITERIA_
   const list = items.map((c, i) => `${i}. [${c.type}] ${c.text.slice(0, 400)}`).join("\n");
   const shots = examples.length ? `SIMILAR LABELLED CASES (TREC CT 2021 expert judgments, use them to calibrate how strict to be; they are different patients):\n${formatExamples(examples)}\n\n` : "";
   const user = `${shots}PATIENT:\n${patient}\n\nTRIAL ${t.nctId}: ${t.title}\nCRITERIA:\n${list}`;
-  const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM }, { role: "user", content: user }], criteriaSchema, { model, maxTokens: 12000, timeoutMs: 120_000, thinking: process.env.MATCHLAB_CRITERIA_THINKING === "on" ? undefined : false, fallbacks: model === SUPER_VL ? [SUPER_120B, CRITERIA_FALLBACK, CRITERIA_FALLBACK_2] : undefined, stubJson: () => stubCriteria(patient, items) });
+  const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM_V2 }, { role: "user", content: user }], criteriaSchemaV2, { model, maxTokens: 12000, timeoutMs: 120_000, thinking: process.env.MATCHLAB_CRITERIA_THINKING === "on" ? undefined : false, fallbacks: model === SUPER_VL ? [SUPER_120B, CRITERIA_FALLBACK, CRITERIA_FALLBACK_2] : undefined, stubJson: () => { const st = stubCriteria(patient, items); return { criteria: st.criteria.map((c, i) => ({ id: c.id, holds: holdsFromStatus(items[i].type, c.status), evidence: c.evidence, reason: c.reason, question: c.question })) }; } });
   const byId = new Map(r.output.criteria.map((c) => [c.id, c]));
   const norm = (x: string) => x.toLowerCase().replace(/\s+/g, " ").trim();
   const np = norm(patient);
   const criteria: CriterionResult[] = items.map((c, i) => {
     const m = byId.get(i);
     const evidence = m && m.evidence && np.includes(norm(m.evidence)) ? m.evidence.trim() : ""; // reject non-verbatim evidence
-    const status = m?.status ?? "unclear";
+    const status = m ? statusFromHolds(c.type, m.holds) : "unclear";
     return { type: c.type, text: c.text, status, reason: m?.reason || "No answer from model.", evidence, question: status === "unclear" ? m?.question?.trim() || `Does the patient meet this: "${clip(c.text, 80)}"?` : "" };
   });
   return { ...r, criteria, model: r.model, fallbackUsed: r.fallbackUsed };
