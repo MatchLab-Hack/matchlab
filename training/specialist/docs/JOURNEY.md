@@ -1,0 +1,142 @@
+# How we trained a Nemotron-based model on Token Factory when Nemotron "can't be trained"
+
+Accel AI Innovate Berlin, 2026-12-02. Team MatchLab, training track (Ansor).
+Every claim below links to a raw file in [`evidence/`](evidence/) or to code in this repo.
+
+## The problem
+- **Goal:** a model that screens patients for clinical trials better and cheaper than frontier models, trained on Token Factory, with NVIDIA Nemotron at the centre.
+- **Wall 1:** Token Factory's fine-tuning list has 47 models and **no Nemotron** ([fine_tunable_models.json](evidence/fine_tunable_models.json)). On the console model pages, Nemotron 3 / 3.5 (Nano, Lightning, Super, Ultra) show fine-tuning, LoRA and custom speculator as "Not available".
+- **Wall 2:** a trained model can only be served on a dedicated endpoint with custom weights, which is a beta that Nebius enables on request ([custom weights docs](https://docs.tokenfactory.nebius.com/ai-models-inference/dedicated-endpoints/custom-weights.md)).
+
+## Route 1: find a Nemotron that shares an architecture Token Factory can train (works)
+1. We read Token Factory's public OpenAPI spec instead of the docs. The fine-tuning request takes an undocumented field, `from_checkpoint: {"type": "hf", "repo", "revision", "token"}`, to start training from any Hugging Face checkpoint ([api_schema_excerpts.json](evidence/api_schema_excerpts.json)).
+2. We searched NVIDIA's Hugging Face models for a Nemotron built on a trainable architecture. **`nvidia/Qwen3-Nemotron-32B-RLBFF`** is a Qwen3-32B that NVIDIA post-trained, and its config is identical in shape to `Qwen/Qwen3-32B`: `Qwen3ForCausalLM`, hidden size 5120, 64 layers, vocabulary 151,936 ([hf_architectures.jsonl](evidence/hf_architectures.jsonl)). It's under the NVIDIA Open Model License, which allows commercial use, and NVIDIA reports Arena Hard v2 55.6 vs 44.0 for the plain Qwen3-32B.
+3. **The trick:** create the job on the supported base `Qwen/Qwen3-32B`, and pass NVIDIA's repo as `from_checkpoint`. Token Factory then trains NVIDIA's weights on its own infrastructure. Probe: [`scripts/test_nemotron_ft.py`](../scripts/test_nemotron_ft.py); launcher: [`scripts/train_nemotron.py`](../scripts/train_nemotron.py).
+4. **Result:** Batu's probe job was accepted and reached `running`. The real training job is recorded in [PLAN.md](PLAN.md) once launched.
+5. **Side finding:** a cancel can return 200 while the job keeps running. [`scripts/cancel_job.py`](../scripts/cancel_job.py) now polls until the job has actually stopped.
+
+## Route 2: could the same trick work for Nemotron 3.5 Super VL? (ruled out, with evidence)
+After the organisers said the NVIDIA challenge judges Nemotron 3.5 Super VL, we checked every route to training it:
+
+| Route | Finding | Evidence |
+|---|---|---|
+| Fine-tune / LoRA on Token Factory | Not offered; organisers: "Modification of the model isn't actually supported in Nebius Token Factory yet" | console model page; organiser email |
+| `from_checkpoint` trick | Super VL is `NemotronH_Omni_Reasoning_V3` (hybrid Mamba-Transformer MoE + vision encoder); no trainable model shares that architecture | [hf_architectures.jsonl](evidence/hf_architectures.jsonl), [fine_tunable_models.json](evidence/fine_tunable_models.json) |
+| Custom speculator (`spec-draft`) | 36 supported targets, no Nemotron | [spec_draft_targets.json](evidence/spec_draft_targets.json) |
+| Train off-platform | 120B parameters, ~240 GB in BF16: a multi-GPU cluster plus self-hosting, not feasible in a day | — |
+
+So we designed **learned layers around a frozen Super VL**, all taught by DeepSeek and the physicians' labels: an example bank retrieved per case, rules learned from Super VL's own mistakes, and a decision head fit on physician labels ([`trialmatch/learned.py`](../trialmatch/learned.py), [`scripts/learn_rules.py`](../scripts/learn_rules.py), [`scripts/fit_head.py`](../scripts/fit_head.py)). These are built and tested offline, and kept as an option.
+
+## Route 3: the final architecture
+- **Nemotron 3.5 Super VL is the orchestrator.** It reads document photos, plans, deep-checks the top trials and talks to the nurse.
+- **The trained specialist (Route 1) screens every candidate trial in parallel.** Disagreements with Super VL go to the nurse as an "unclear, please check" with a follow-up question.
+- The whole system is NVIDIA Nemotron.
+
+## Teacher → student: how the training data is made
+- **Teacher:** DeepSeek V4.1 Flash 1017 on Token Factory, thinking on. We tested both modes: `chat_template_kwargs {"thinking": false}` gives 0 reasoning tokens, and the default mode thinks.
+- **Blind teacher plus rejection sampling:** the teacher never sees the physicians' label. We keep only answers that are valid, internally consistent (the label follows from the criterion verdicts) and agree with the physicians ([`trialmatch/core.py`](../trialmatch/core.py) `validate`).
+- **Caching, measured:**
+  - Requests are ordered patient by patient, so the system prompt plus patient note form a shared prefix. On a probe, the second call reported `cached_tokens: 2304` (the first call reported `created_cache_tokens: 2304`). The pilot ran at 46–66% prompt-cache hits.
+  - Every answer is stored on disk ([`scripts/run_model.py`](../scripts/run_model.py)), so crashes and restarts cost nothing. That paid off today when the orchestrator session was restarted mid-run.
+  - The cache is in WAL mode, so two teacher workers run on the training set from both ends at once and meet in the middle, about twice as fast.
+- **Hard caps:** every run has a USD budget and stops when it reaches it.
+- **Pilot (60 dev pairs, $0.22):**
+  - valid output 81.7%; agreement with the physicians 60% (not relevant 14/20, eligible 12/20, excluded 10/20)
+  - [`data/logs/pilot.log`](../data/logs/pilot.log)
+- **Student target:** compact JSON with per-criterion verdicts and the label, trained under a short system prompt so inference stays cheap.
+- **Training settings:** LoRA r16, alpha 32, lr 1e-4, 1 epoch, context 8192.
+
+## Data hygiene
+- **Ground truth:** TREC Clinical Trials 2021/2022 physician judgments (35,832 + 35,394 judged pairs).
+- **Trial text from the snapshot:** we parse the raw XML of the 2021-04-27 ClinicalTrials.gov snapshot, the version the physicians judged. The `ir_datasets` copy drops the age and sex limits, so we don't use it.
+- **Split by patient, never by pair:**
+  - train: 68 patients from 2021
+  - dev: 7 patients from 2021
+  - test: unseen 2022 patients only
+- **Shared test set with the product team:** `matchlab300` (300 pairs, all 50 patients from 2022, 100 per label). Every model is compared on it.
+- **Leak check:** [`scripts/leak_check.py`](../scripts/leak_check.py) compares by patient ID, normalised text and 8-word near-copies. Result: clean.
+
+## Serving: what we found
+- **Dedicated endpoints work on our account:** `GET /v0/dedicated_endpoints` returns 200. Qwen3-32B runs on 1× H100 in eu-north1, and its template lists `fine_tune` among its use cases ([dedicated_templates_selected.json](evidence/dedicated_templates_selected.json)).
+- **Prices from the console:** see [prices_2026-12-02.md](evidence/prices_2026-12-02.md).
+- **Custom weights:** a beta, requested from Nebius Support.
+- **An unexplored lead:** the price list includes a per-token "Qwen3-32B-LoRa" item, which suggests serving LoRA models per token. It's undocumented; to be tested once a checkpoint exists.
+- **Fallback:** Modal is set up. The LoRA adapter is portable, so switching to Token Factory later is a change of address and model name.
+
+## Where the logs are
+| What | Where |
+|---|---|
+| Decisions and run order, job ID and status | [docs/PLAN.md](PLAN.md) |
+| Teacher run logs (progress, cost, cache hit rate) | `data/logs/` |
+| Every model answer, with token usage | `data/runs/*.jsonl` |
+| All raw API responses (re-runs are free) | `data/cache/responses.sqlite` (local, not committed) |
+| Raw API / Hugging Face / price evidence | [docs/evidence/](evidence/) |
+| Code history | `git log` |
+
+---
+
+# Training session log (12:20 onwards)
+
+## 1. The teacher is expensive because it thinks a lot
+DeepSeek V4.1 Flash with thinking on writes ~3,000 output tokens per pair (mostly reasoning), so a pair costs
+~$0.0037, 3.5x the first estimate. 18% of calls (826 of ~4,500) spent the whole 6,000-token budget thinking and
+returned no answer or a JSON cut off mid-criteria.
+
+## 2. Free recovery from the cache: almost nothing to recover, honestly
+We re-read every cached teacher response (5,461 at 12:48). The content format is clean: no code fences, no `<think>`
+text in the answer, no trailing prose. Failures are:
+
+| Cause | Count | Recoverable without inventing anything? |
+|---|---|---|
+| Cut by max_tokens (empty answer or JSON cut mid-criteria) | 826 | No: missing verdicts and label |
+| Label contradicts the model's own verdicts | 88 | No: fixing it would rewrite the label |
+| Invented or missing criterion ids | 8 | No |
+| Complete answer missing only its final `}` | 1 | **Yes** (parse repair) |
+
+`parse_output` now ignores trailing text after the JSON object and closes an object whose only defect is the missing
+final brace after a complete `label`. Result: **1 answer recovered, 0 regressions**. The label-correctness checks
+(`validate`) are unchanged.
+
+## 3. Where the teacher disagrees with the physicians (before the hinted retry)
+1,162 disagreements on 3,397 train/dev pairs with an answer (gold: eligible 371, excluded 517, not_relevant 274):
+
+| Cause | Pairs | Share |
+|---|---|---|
+| No valid answer (truncated / inconsistent) | 390 | 34% |
+| Relevance: teacher said not_relevant, physicians said relevant | 238 | 20% |
+| Relevance: teacher said relevant, physicians said not_relevant | 185 | 16% |
+| Missed exclusion: teacher left a criterion `unknown` that physicians judged | 148 | 13% |
+| Over-excluded: an exclusion judged met | 110 | 9% |
+| Over-excluded: an inclusion judged not_met | 84 | 7% |
+| Missing info scored not_met / exclusion logic / age limit | 7 | 1% |
+
+Takeaways: relevance is the biggest disagreement (36%), in both directions; physicians infer more than the teacher
+(it says `unknown` where they decide `excluded`) yet also exclude less on thin evidence. Age/sex limits are not a
+real problem (1 case).
+
+These causes shaped the hint for the retry pass (`HINT_BY_LABEL` in `scripts/run_model.py`): per gold label it
+states whether the patient is relevant, what "fails a criterion" means to the physicians (clinical inference counts,
+thin evidence does not), that a related or past condition is not enough for relevance, and to keep reasoning short
+because the label is known (the truncation cause). `max_tokens` goes from 6,000 to 8,000 for that pass.
+
+## 4. Hinted retry of the hard cases (an exception to "blind teacher")
+On Ansor's call (12:40), pairs the blind teacher still got wrong after its retry get one more pass in which DeepSeek
+V4.1 Flash (`-fast` variant) **sees the physicians' label** plus the label-specific hint above and must name the
+deciding criterion. Answers are kept only if they pass `validate()` and agree with the label, and are tagged
+`hinted` in the run files; `build_sft.py` prefers a blind answer whenever one agrees. Risk we accept: a hinted answer
+can rationalise the label, so its share of the training set is reported.
+
+| Split | Hard cases | Recovered | eligible | excluded | not_relevant | Cost |
+|---|---|---|---|---|---|---|
+| dev | 54 | **43 (80%)** | 15/18 | 17/25 | 11/11 | $0.72 |
+| train | 1,217 | **937 (77%)** | 282/387 | 377/533 | 278/297 | $5.05 + $4.85 |
+
+The `-fast` variant answered only 374 of 1,217 train calls (843 failed with `529 System is overloaded`); the errored pairs were
+re-run once on the base Flash model (`--retry-errors-of`), so every hard case got exactly one hinted answer.
+
+## 5. The from_checkpoint job failed (13:11)
+Wave 1 on NVIDIA's weights (`ftjob-aba1ed18...`) processed both datasets, then failed with `500 Internal error` at 0 trained
+tokens. Batu's earlier probe also never trained a token. We checked the obvious causes: the Hugging Face repo is public and not
+gated, and its config is identical to Qwen3-32B (only `transformers_version` differs; the tokenizer config adds an empty
+`extra_special_tokens`). Per the plan we relaunched at once on plain Qwen3-32B with the same data, and in parallel retried
+NVIDIA's weights with the revision pinned, which costs nothing if it fails before training.

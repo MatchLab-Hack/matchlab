@@ -1,0 +1,120 @@
+# TrialMatch — plan
+
+## Decision (2026-12-02, 12:15, Ansor): train the specialist today; serving comes later
+Architecture (agreed with the MatchLab VISION): **Nemotron 3.5 Super VL is the orchestrator** (reads documents and
+photos, plans, deep-checks top trials, talks to the nurse; NVIDIA side challenge). **A fine-tuned specialist** screens
+each candidate trial in parallel and returns the label; disagreements go back to Super VL.
+
+**Today's training track (owner: Ansor, this repo):**
+- Student: `nvidia/Qwen3-Nemotron-32B-RLBFF` weights via `from_checkpoint` on base `Qwen/Qwen3-32B` (LoRA r16, alpha 32,
+  lr 1e-4, **1 epoch**, context 8192). Fallback if the job rejects the checkpoint: plain `Qwen/Qwen3-32B`, same data.
+  Batu's probe on his account reached `running`, so the request is accepted; not yet proven to train.
+- Teacher: DeepSeek V4.1 Flash 1017, thinking on, blind to the gold label; keep only answers that agree with the
+  physicians (one retry). Pilot answer verified: valid JSON, sensible verdicts, ~9 s, ~$0.001 per pair.
+- Data: all 3,540 training pairs (68 patients, 2021) + 164 dev pairs (7 patients). Never 2022.
+  `scripts/leak_check.py` must pass before upload.
+- Output the specialist learns: our compact JSON (per-criterion verdicts + label). The app's specialist slot needs only
+  the label; confidence comes from the label token's logprob at inference, no extra training.
+- Prices (console, 2026-12-02): LoRA fine-tuning Qwen3-32B 8K **$2.80 / 1M tokens** (~4.2M tokens per epoch, so about
+  $10-12); teacher about $5. **Budget cap for today: $40 total.** Account balance $232.77.
+- **Serving is not today's job.** Options, in order: (1) dedicated endpoint, Qwen3-32B on 1x H100 eu-north1, $4.70 per
+  GPU-hour, needs "custom weights" (beta, enabled on request by Nebius Support; request pending); (2) a per-token
+  "Qwen3-32B-LoRa" price exists ($0.10 / $0.30 per 1M), undocumented, test once a checkpoint exists; (3) Modal.
+  Do not create any endpoint without Ansor's go.
+
+### Run order for the training session
+| # | Step | Command | Cost / time |
+|---|---|---|---|
+| 1 | Teacher pilot, 60 dev pairs | `run_model.py --split dev --limit 60 --tag pilot_think --budget 1` | $0.10, 3 min |
+| 2 | Full teacher, train + dev (parallel is fine, cache is WAL) | `run_model.py --split train --tag teacher --retry-misses --budget 8` and `--split dev --tag teacher --retry-misses --budget 1` | ~$5, ~25 min |
+| 3 | SFT files + leak check | `build_sft.py` then `leak_check.py` | free |
+| 4 | Launch (dry run first) | `train_nemotron.py --epochs 1` then `train_nemotron.py --epochs 1 --go` | ~$10-12 |
+| 5 | Watch the job, every 60 s, with a deadline; record job id, events, loss | `fine_tuning.jobs.retrieve` / `list_events` | free |
+| 6 | Meanwhile: baselines on `--testset matchlab300` with `--system student --thinking off` (DeepSeek, Nemotron Lightning, Qwen3-30B-A3B, Super VL) for the later comparison | `run_model.py --testset matchlab300 ...` | ~$3 |
+
+If the job fails on `from_checkpoint`, relaunch with `--plain-qwen` right away and note the error here.
+
+### Training session log (2026-12-02)
+| Time | Step | Result | Spend (running total) |
+|---|---|---|---|
+| 12:22 | 1. Teacher pilot, 60 dev pairs | valid 81.7%, agrees with physicians 60.0% (NR 14/20, E 12/20, X 10/20). 10 unparseable = 9 thinking runaways at max_tokens 6000 + 1 other; ~3,000 output tokens per call, so **~$0.0037 per pair (3.5x the earlier $0.001 estimate)** | $0.22 ($0.22) |
+| 12:23-12:54 | 2. Full teacher, train + dev | dev: 164 pairs, valid 89.6%, agrees 67.1% ($0.69). Train: 4 workers from both ends and the middle, then one non-overlapping finisher (the fronts started duplicating calls); **2,324 / 3,540 agree (65.6%)**: eligible 793/1180, excluded 603/1136, not_relevant 927/1224 | ~$21.3 ($21.5) |
+| 12:32 | 6 (early). Baselines on matchlab300, student prompt, thinking off | label accuracy (95% CI by patient): Qwen3-30B-A3B 66.7% (61.0-72.7), Super VL 64.0% (58.0-69.7), Lightning 56.3% (51.3-61.7); dangerous errors (excluded called eligible) 30 / 13 / 12 of 100; valid JSON 65 / 76 / 40%. `docs/RESULTS.md` | $0.25 ($21.8) |
+| 12:40 | Cap raised by Ansor to **$60 incl. VAT** (~$49 before 21% VAT). New: hinted retry of the hard cases (teacher sees the physicians' label, `--hint`), merge + drop longest 5% in `build_sft.py` | | |
+| 12:48 | Free recovery from cache: `parse_output` safe repairs | 1 answer recovered, 0 regressions; 826 truncated + 97 inconsistent stay rejected (docs/JOURNEY.md) | $0 |
+| 12:51 | Hinted retry, dev (DeepSeek V4.1 Flash `-fast`) | **43 / 54 recovered**: eligible 15/18, excluded 17/25, not_relevant 11/11 | $0.72 ($22.5) |
+| 12:54-13:01 | Hinted retry, train: 1,217 hard cases on `-fast` | `-fast` was overloaded: **843 calls failed with 529**. Of the 374 answered, **290 recovered (78%)**: eligible 95, excluded 100, not_relevant 95; 87 honest failures keep their one try | $5.05 metered at a conservative $1/$3 per 1M |
+| 13:01-13:12 | Hinted retry of the 843 errored pairs on the base Flash model (`--retry-errors-of`) | **647 / 843 recovered (77%)**: excluded 277/389, eligible 187/257, not_relevant 183/197. Hinted total on train: **937 / 1,217 hard cases (77%)** | $4.85 |
+| 13:03 | **Ansor: go full on; cap $100 incl. 19% VAT** (relayed plan, confirmed in this session). Wave 1 = 16K context, no drop-longest. Wave 2 = +3,000 real 2021 train-patient pairs (`scripts/more_pairs.py`, 50% excluded, leak check clean) + ~470 one-fact edits by DeepSeek (`scripts/make_edits.py`, blind-verified, max 20%) | started 13:06: teacher on train2 (base Flash, cap $18), edits (cap $6) | ~$27.6 before VAT (~$32.9 incl. VAT) |
+| 13:05 | **4. Wave 1 launched: `ftjob-aba1ed18381a49c897a38f0f061b475f`** | Qwen/Qwen3-32B + from_checkpoint nvidia/Qwen3-Nemotron-32B-RLBFF (echoed by the API), LoRA r16/a32, lr 1e-4, 1 epoch, context 16384, no drop-longest. Data: 2,504 train rows (290 hinted = 11%; eligible 888, excluded 703, not_relevant 913), 153 val rows (43 hinted), ~3.0M tokens; leak check clean. Status at launch: running. Record: `data/runs/train_job_wave1.json` | ~$8.40 est. |
+| 13:11 | **Wave 1 Nemotron job FAILED**: `ftjob-aba1ed18381a49c897a38f0f061b475f` | events: submitted, validation processed, training processed, then status failed with `{'code': '500', 'message': 'Internal error'}` at **0 trained tokens** (from_checkpoint, revision unpinned). HF repo is not gated; config.json identical to Qwen3-32B except transformers_version; tokenizer_config differs only in `extra_special_tokens: {}` | $0 (no tokens trained) |
+| 13:11 | **Fallback per plan: plain Qwen3-32B, same data: `ftjob-a076e73ce2f8427286deb108e53b361d`** | running | ~$8.40 est. |
+| 13:12 | **Nemotron retry with pinned revision 9e79464: `ftjob-ac78eba40f0846c39b8de0f8c7003d0c`** (same data; tests whether the 500 was transient or tied to the unpinned revision) | running | ~$8.40 if it trains, $0 if it fails at 0 tokens |
+| 12:56 | 3. Staged SFT (blind answers only) + leak check | 2,044 train rows (~2.3M tokens), 146 val rows (40 hinted); leak check clean | $0 |
+
+Watching the job: `scripts/watch_job.py` (60 s polls, deadline, writes `data/runs/job_status.json` and `job_events.jsonl`).
+
+---
+
+## Earlier decision (11:35): learned layers around a frozen Super VL (optional, not on today's path)
+The NVIDIA side challenge judges usage of **Nemotron 3.5 Super VL** only (organiser, 2026-12-02). We checked whether the
+Qwen3-Nemotron-32B workaround can be repeated for Super VL. It cannot, for reasons we verified:
+
+| Route | Result |
+|---|---|
+| Supervised fine-tune / LoRA of Super VL on Token Factory | Not offered (model page: "Not available"; organiser: "modification isn't supported yet") |
+| `from_checkpoint` trick (what works for Qwen3-Nemotron-32B) | Needs a trainable base with the same architecture. Super VL is `NemotronH_Omni_Reasoning_V3` (hybrid Mamba-Transformer MoE + vision encoder, HF config); no trainable base on Token Factory shares it |
+| Custom speculator (`spec-draft`) for Super VL | Not in the 36 supported targets (`GET /v1/fine_tuning/models/spec-draft`); a speculator would only change speed anyway |
+| Train off-platform | 120B parameters, ~240 GB BF16, multi-GPU cluster, then self-hosting; not possible before the freeze |
+
+So the model stays as NVIDIA ships it, and we train the three layers around it, with **DeepSeek V4.1 Flash as teacher**
+and the **physicians' labels as ground truth**:
+
+1. **Example bank (distillation in context).** DeepSeek screens 2021 training pairs; only answers that agree with the
+   physicians are kept. For each new case, BM25 retrieves the 2 most similar verified examples (by trial condition and
+   population) and puts them in Super VL's prompt. `scripts/build_bank.py`, `trialmatch/learned.py`.
+2. **Learned rules.** Super VL screens 2021 training pairs; DeepSeek reads its mistakes next to the physicians' labels and
+   writes short general rules. Each candidate is scored on 7 held-out dev patients and kept only if it beats no rules.
+   `scripts/learn_rules.py`.
+3. **Decision head.** A small logistic regression, fit on 2021 physician labels, turns Super VL's per-criterion verdicts
+   into the final label (replaces hand-set thresholds; the MatchLab engine's `calibration.json` is still uncalibrated).
+   Exported as JSON weights so the TypeScript engine can use it. `scripts/fit_head.py`.
+
+Pitch line: *the model stays NVIDIA's, the expertise is learned from physicians, and every layer is measured on patients
+it never saw.*
+
+## The one skill
+Input: patient note + one trial (title, conditions, age/sex limits, numbered inclusion I1..In / exclusion E1..Em).
+Output: strict JSON, per-criterion verdict `met | not_met | unknown | n/a` with a short reason, `relevant`, and the label
+`eligible | excluded | not_relevant` (TREC assessor rule: not_relevant = patient lacks the target condition; excluded =
+fails an inclusion or meets an exclusion; otherwise eligible).
+
+## Data (no leakage)
+- Train: 2021 TREC patients (68), balanced. Dev: 7 held-out 2021 patients. Training and tuning never see 2022.
+- **Headline test: `matchlab300`**, the team's shared set (300 pairs, all 50 TREC 2022 patients, 100 per label, live
+  trial text, same as the MatchLab /eval leaderboard). Check: the same 300 pairs with 2021-snapshot text
+  (`--split shared`). Ranking: our 450-pair set (15 patients x 30, NDCG@10). `scripts/leak_check.py` must pass first.
+
+## Run order for the learned layers (optional, about $10–15)
+| # | Step | Command | Est. cost / time |
+|---|---|---|---|
+| 1 | Teacher: DeepSeek on 1,200 training pairs | `run_model.py --split train --limit 1200 --tag teacher --retry-misses --budget 6` | $3–5, 20 min |
+| 2 | Example bank | `build_bank.py --run data/runs/teacher_train.jsonl` | free |
+| 3 | Super VL + examples on 300 training pairs (mistakes for step 4) | `run_model.py --split train --limit 300 --model nvidia/Nemotron-3.5-Super-VL --system student --thinking off --fewshot 2 --tag vl_fs --budget 2` | $0.5, 5 min |
+| 4 | Learn rules (3 candidates, dev-scored) | `learn_rules.py --errors-run data/runs/vl_fs_train.jsonl --budget 1` | $1.5, 15 min |
+| 5 | Super VL taught (examples + rules) on 300 training pairs (fits the head) | as 3 with `--rules-file data/rules.txt --tag vl_taught` | $0.5, 5 min |
+| 6 | Test: plain Super VL, + examples, + examples + rules | `run_model.py --testset matchlab300 ... --tag vl_plain / vl_fs / vl_taught` | $1.5, 10 min |
+| 7 | Decision head | `fit_head.py --train-run data/runs/vl_taught_train.jsonl --apply data/runs/vl_taught_matchlab300.jsonl` | free |
+| 8 | Baselines on the same 300 | DeepSeek (teacher), Kimi K3.1 Pro, Nemotron Lightning | $3–5 |
+| 9 | Table | `evaluate.py data/runs/*_matchlab300.jsonl` | free |
+
+Stop rule: if step 6 is not done by 13:30, ship what is measured and put the rest on the roadmap slide.
+
+## Roadmap (not today)
+- **Serving the trained specialist** (training itself is today's track, see top): LoRA of NVIDIA Qwen3-Nemotron-32B on Token Factory via `from_checkpoint`
+  (`scripts/test_nemotron_ft.py` probe, `scripts/train_nemotron.py` launcher). Probe run once by Batu:
+  the job reached `running`, so the checkpoint was likely accepted, but it ignored cancel (README, Known issues). Serving needs a dedicated endpoint with
+  custom weights (beta, Nebius unlock).
+- Super VL fine-tuning as soon as Token Factory supports it: the same teacher data is the training set.
+- Evidence quoted word for word from the note and a follow-up question per `unknown` criterion.
+- Image input: photo or scan of a printed doctor's letter read by Super VL directly.

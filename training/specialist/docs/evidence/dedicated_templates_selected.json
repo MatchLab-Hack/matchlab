@@ -1,0 +1,225 @@
+{
+ "fetched": "2026-12-02",
+ "source": "GET /v0/dedicated_endpoints/templates",
+ "total_templates": 66,
+ "selected": [
+  {
+   "name": "Qwen/Qwen3-32B",
+   "type": "text2text",
+   "metadata": {
+    "huggingface_url": "https://huggingface.co/Qwen/Qwen3-32B",
+    "vendor": "Qwen",
+    "context_window_k": 41,
+    "size_b": 32.8,
+    "license": {
+     "url": "https://huggingface.co/datasets/choosealicense/licenses/blob/main/markdown/apache-2.0.md",
+     "name": "Apache 2.0 License"
+    }
+   },
+   "flavors": {
+    "base": {
+     "quantization": "fp8",
+     "use_cases": [
+      "text",
+      "code",
+      "reasoning",
+      "function_calling",
+      "context_and_rag",
+      "fine_tune",
+      "responses_api"
+     ],
+     "tags": [
+      "41K context",
+      "reasoning",
+      "code",
+      "math",
+      "JSON mode"
+     ],
+     "base_model_slug": "Qwen/Qwen3-32B-FP8",
+     "available_configurations": {
+      "gpu_configurations": {
+       "gpu-h100-sxm": {
+        "allowed_regions": [
+         "eu-north1"
+        ],
+        "allowed_gpu_counts": [
+         1,
+         2,
+         4,
+         8
+        ],
+        "max_replicas_allowed": 32
+       },
+       "gpu-h200-sxm": {
+        "allowed_regions": [
+         "us-central1"
+        ],
+        "allowed_gpu_counts": [
+         1,
+         2,
+         4,
+         8
+        ],
+        "max_replicas_allowed": 32
+       }
+      }
+     }
+    },
+    "fast": {
+     "quantization": "fp8",
+     "use_cases": [
+      "text",
+      "code",
+      "reasoning",
+      "function_calling",
+      "context_and_rag",
+      "fine_tune"
+     ],
+     "tags": [
+      "41K context",
+      "reasoning",
+      "code",
+      "math",
+      "JSON mode"
+     ],
+     "base_model_slug": null,
+     "available_configurations": {
+      "gpu_configurations": {
+       "gpu-h100-sxm": {
+        "allowed_regions": [
+         "eu-north1"
+        ],
+        "allowed_gpu_counts": [
+         4,
+         8
+        ],
+        "max_replicas_allowed": 32
+       },
+       "gpu-h200-sxm": {
+        "allowed_regions": [
+         "us-central1"
+        ],
+        "allowed_gpu_counts": [
+         4,
+         8
+        ],
+        "max_replicas_allowed": 32
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "nvidia/Nemotron-3.5-Lightning",
+   "type": "text2text",
+   "metadata": {
+    "huggingface_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+    "vendor": "nvidia",
+    "context_window_k": 1024,
+    "size_b": 30.0,
+    "license": {
+     "url": "https://openmdw.ai/license/1-1/",
+     "name": "OpenMDW v1.1"
+    }
+   },
+   "flavors": {
+    "base": {
+     "quantization": "bf16",
+     "use_cases": [
+      "text",
+      "reasoning",
+      "function_calling",
+      "code",
+      "context_and_rag",
+      "responses_api"
+     ],
+     "tags": [
+      "1M context",
+      "reasoning",
+      "code",
+      "function calling"
+     ],
+     "base_model_slug": "nvidia/Nemotron-3.5-Lightning-BF16",
+     "available_configurations": {
+      "gpu_configurations": {
+       "gpu-h200-sxm": {
+        "allowed_regions": [
+         "eu-north1",
+         "eu-west1",
+         "us-central1"
+        ],
+        "allowed_gpu_counts": [
+         1
+        ],
+        "max_replicas_allowed": 1
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "openai/gpt-oss-20b",
+   "type": "text2text",
+   "metadata": {
+    "huggingface_url": "https://huggingface.co/openai/gpt-oss-20b",
+    "vendor": "openai",
+    "context_window_k": 131,
+    "size_b": 20.0,
+    "license": {
+     "url": "https://huggingface.co/datasets/choosealicense/licenses/blob/main/markdown/apache-2.0.md",
+     "name": "MIT License"
+    }
+   },
+   "flavors": {
+    "base": {
+     "quantization": "fp4",
+     "use_cases": [
+      "text",
+      "code",
+      "fine_tune",
+      "function_calling",
+      "reasoning"
+     ],
+     "tags": [
+      "131K context",
+      "code",
+      "JSON mode",
+      "math",
+      "reasoning"
+     ],
+     "base_model_slug": "openai/gpt-oss-20b-FP4",
+     "available_configurations": {
+      "gpu_configurations": {
+       "gpu-h100-sxm": {
+        "allowed_regions": [
+         "eu-north1"
+        ],
+        "allowed_gpu_counts": [
+         1,
+         2,
+         4,
+         8
+        ],
+        "max_replicas_allowed": 32
+       },
+       "gpu-h200-sxm": {
+        "allowed_regions": [
+         "us-central1"
+        ],
+        "allowed_gpu_counts": [
+         1,
+         2,
+         4,
+         8
+        ],
+        "max_replicas_allowed": 32
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

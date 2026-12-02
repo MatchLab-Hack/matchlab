@@ -1,0 +1,13 @@
+  16/60 |    74s | $0.045 | api calls 15 | disk-cache hits 1 | prompt-cache 46% | out tok/call 2358
+  22/60 |   100s | $0.072 | api calls 21 | disk-cache hits 1 | prompt-cache 46% | out tok/call 2702
+  31/60 |   138s | $0.111 | api calls 30 | disk-cache hits 1 | prompt-cache 46% | out tok/call 2902
+  39/60 |   169s | $0.148 | api calls 38 | disk-cache hits 1 | prompt-cache 45% | out tok/call 3060
+  56/60 |   194s | $0.201 | api calls 55 | disk-cache hits 1 | prompt-cache 46% | out tok/call 2867
+  57/60 |   197s | $0.208 | api calls 56 | disk-cache hits 1 | prompt-cache 46% | out tok/call 2923
+  60/60 |   215s | $0.224 | api calls 59 | disk-cache hits 1 | prompt-cache 46% | out tok/call 2994
+
+DONE pilot_think/dev: 60 pairs | valid 81.7% | label = physicians 60.0%
+invalid reasons: {'unparseable': 10, 'label_inconsistent': 1}
+agreement by gold label: {'not_relevant': '14/20', 'eligible': '12/20', 'excluded': '10/20'}
+cost: $0.224 | api calls 59 | disk-cache hits 1 | prompt-cache 46% | out tok/call 2994 | wall 215s | saved data/runs/pilot_think_dev.jsonl
+EXIT 0
