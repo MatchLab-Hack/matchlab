@@ -10,10 +10,11 @@ const jsonl = (f: string) => fs.readFileSync(f, "utf8").split("\n").filter((l) =
 
 /** name: trec2022 (test) or trec2021 (calibration only). limitPatients keeps the first N patients (smoke runs). */
 export function loadSplit(name: "trec2022" | "trec2021", limitPatients?: number): Split {
-  const dir = path.join(ROOT, "eval/datasets", name);
+  const pre = name === "trec2021" ? "calib_" : "";
+  const dir = path.join(ROOT, "data");
   const patients = new Map<string, string>();
-  for (const r of jsonl(path.join(dir, "patients.jsonl"))) patients.set(String(r.id), String(r.text));
-  let pairs: Pair[] = jsonl(path.join(dir, "pairs.jsonl")).map((r) => ({ patientId: String(r.patient_id), nctId: String(r.nct_id), label: Number(r.label) as 0 | 1 | 2 }));
+  for (const r of jsonl(path.join(dir, `${pre}patients.jsonl`))) patients.set(String(r.id), String(r.text));
+  let pairs: Pair[] = jsonl(path.join(dir, `${pre}pairs.jsonl`)).map((r) => ({ patientId: String(r.patient_id), nctId: String(r.nct_id), label: Number(r.label) as 0 | 1 | 2 }));
   if (limitPatients) {
     const keep = new Set([...new Set(pairs.map((p) => p.patientId))].slice(0, limitPatients));
     pairs = pairs.filter((p) => keep.has(p.patientId));
@@ -21,7 +22,7 @@ export function loadSplit(name: "trec2022" | "trec2021", limitPatients?: number)
   const trials = new Map<string, Trial>();
   for (const p of pairs) {
     if (trials.has(p.nctId)) continue;
-    for (const d of [path.join(dir, "trials"), path.join(ROOT, "eval/datasets/trec2021/trials"), path.join(ROOT, "data/trials")]) {
+    for (const d of [path.join(dir, "trials")]) {
       const f = path.join(d, `${p.nctId}.json`);
       if (fs.existsSync(f)) { trials.set(p.nctId, parseStudy(JSON.parse(fs.readFileSync(f, "utf8")))); break; }
     }

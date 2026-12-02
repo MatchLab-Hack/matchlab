@@ -7,3 +7,6 @@ next-env.d.ts
 *.tsbuildinfo
 eval/results/*
 !eval/results/.gitkeep
+*.key
+*.pem
+.env.local

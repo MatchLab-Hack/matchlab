@@ -2,14 +2,14 @@
   "split": "TREC CT 2021",
   "testedOn": "TREC CT 2022",
   "trainingUsed": false,
-  "startedAt": "2026-12-02T09:40:33.186Z",
-  "wallClockSeconds": 0.2,
+  "startedAt": "2026-12-02T09:41:26.481Z",
+  "wallClockSeconds": 0.1,
   "wallClockMinutes": 0,
-  "llmCostUsd": 0.16893304999999997,
+  "llmCostUsd": 0.16936184999999995,
   "calibPairs": 150,
   "calibPatients": 30,
   "stub": true,
-  "cachedStageCalls": 0,
+  "cachedStageCalls": 300,
   "searchSpace": "160 cascade settings (embedding gate x pre-filter on/off x 2 criterion prompts x met-fraction x inclusion-fail label) + BM25 threshold grid; selection = macro-F1 on 2021 only",
   "bm25": {
     "params": {

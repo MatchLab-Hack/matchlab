@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { chat, vision, isStubMode, DEFAULT_MODEL } from "@/lib/llm";
+import { chat, vision, isStubMode, DEFAULT_MODEL } from "@/engine/llm";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

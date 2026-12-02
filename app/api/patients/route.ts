@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { samplePatients } from "@/lib/cases";
+import { samplePatients } from "@/engine/cases";
 
 export const runtime = "nodejs";
 export function GET() {

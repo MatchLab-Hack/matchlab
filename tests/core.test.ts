@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { fieldScore, normalize } from "@/eval/scoring";
 import { labExtract } from "@/eval/tasks/labExtract";
-import { costUsd, getModel } from "@/lib/models";
-import { __setTransport, chat, chatJSON, isStubMode } from "@/lib/llm";
+import { costUsd, getModel } from "@/engine/models";
+import { __setTransport, chat, chatJSON, isStubMode } from "@/engine/llm";
 
 describe("scorer", () => {
   it("normalizes numbers and case", () => {
@@ -62,5 +62,44 @@ describe("chatJSON retry", () => {
     __setTransport(async () => { n++; return { text: "bad", usage: { inputTokens: 1, outputTokens: 1 }, stub: false }; });
     await expect(chatJSON([{ role: "user", content: "x" }], z.object({ a: z.number() }))).rejects.toThrow();
     expect(n).toBe(2);
+  });
+});
+
+import { scrubPII } from "@/engine/pii";
+import { parseCriteria } from "@/engine/trials";
+import { decide } from "@/engine/ranking";
+import { matchPatient } from "@/engine";
+
+describe("pii", () => {
+  it("scrubs names, dates, ids, contact data", () => {
+    const r = scrubPII("Patient name is John Smith, DOB: 03/04/1980, MRN: AB123456, call +49 30 1234 5678 or john@x.org. Lives at 12 Main Street.");
+    expect(r.text).not.toMatch(/John|1980|AB123456|1234|john@|Main Street/);
+    expect(r.redactions).toBeGreaterThan(3);
+  });
+  it("keeps clinical text", () => {
+    expect(scrubPII("A 61-year-old man with pleural effusion.").text).toBe("A 61-year-old man with pleural effusion.");
+  });
+});
+
+describe("criteria parsing and decision", () => {
+  it("splits inclusion and exclusion", () => {
+    const c = parseCriteria("Inclusion Criteria:\n- Age > 18\n- Diagnosis of asthma\n\nExclusion Criteria:\n- Pregnancy");
+    expect(c.map((x) => x.type)).toEqual(["inclusion", "inclusion", "exclusion"]);
+  });
+  it("labels excluded when an exclusion is violated", () => {
+    const base = { text: "x", reason: "", evidence: "", question: "" };
+    const d = decide(true, [{ ...base, type: "inclusion", status: "met" }, { ...base, type: "exclusion", status: "violated" }], { minExclViolated: 1, minInclViolated: 1 });
+    expect(d.label).toBe(1);
+    expect(d.redFlags).toHaveLength(1);
+  });
+});
+
+describe("matchPatient (stub)", () => {
+  it("returns the contract shape end to end", async () => {
+    const r = await matchPatient("A 61-year-old man with nonproductive cough, pleural effusion and pleural mesothelioma on biopsy.");
+    expect(r.trials.length).toBeGreaterThan(0);
+    expect(r.models.length).toBeGreaterThan(0);
+    expect(r.meta?.stub).toBe(true);
+    for (const t of r.trials) expect(["eligible", "excluded", "not_relevant"]).toContain(t.verdict);
   });
 });

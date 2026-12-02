@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LABEL_NAME, type Crit, type MatchRes, type TrialRes } from "./types";
+import { VERDICT_NAME, type MatchCriterion, type MatchResponse, type MatchTrial } from "./types";
 
 const STATUS_STYLE: Record<string, string> = {
   met: "bg-emerald-100 text-emerald-800",
   violated: "bg-red-100 text-red-800",
-  unknown: "bg-amber-100 text-amber-800",
+  unclear: "bg-amber-100 text-amber-800",
 };
-const LABEL_STYLE = ["bg-stone-200 text-stone-700", "bg-red-100 text-red-800", "bg-emerald-100 text-emerald-800"];
+const LABEL_STYLE = { not_relevant: "bg-stone-200 text-stone-700", excluded: "bg-red-100 text-red-800", eligible: "bg-emerald-100 text-emerald-800" };
 
 function highlight(note: string, spans: string[], active: string | null) {
   const found = spans
@@ -27,46 +27,46 @@ function highlight(note: string, spans: string[], active: string | null) {
   return parts;
 }
 
-function CriterionRow({ c, onEvidence, active }: { c: Crit; onEvidence: (e: string) => void; active: boolean }) {
+function CriterionRow({ c, onEvidence, active }: { c: MatchCriterion; onEvidence: (e: string) => void; active: boolean }) {
   return (
-    <li className={`rounded-lg border p-3 ${c.type === "exclusion" && c.status === "violated" ? "border-red-400 bg-red-50" : "border-stone-200"} ${active ? "ring-2 ring-yellow-400" : ""}`}>
+    <li className={`rounded-lg border p-3 ${c.kind === "exclusion" && c.status === "violated" ? "border-red-400 bg-red-50" : "border-stone-200"} ${active ? "ring-2 ring-yellow-400" : ""}`}>
       <div className="flex items-start gap-2">
         <span className={`mt-0.5 shrink-0 rounded px-2 py-0.5 text-sm font-semibold ${STATUS_STYLE[c.status]}`}>{c.status}</span>
         <div className="min-w-0">
-          <p className="text-sm uppercase tracking-wide text-stone-500">{c.type}</p>
+          <p className="text-sm uppercase tracking-wide text-stone-500">{c.kind}</p>
           <p className="break-words">{c.text}</p>
           <p className="mt-1 text-stone-700">{c.reason}</p>
-          {c.evidence && <button onClick={() => onEvidence(c.evidence)} className="mt-1 block text-left text-sm italic text-blue-700 underline decoration-dotted">&ldquo;{c.evidence}&rdquo;</button>}
-          {c.status === "unknown" && c.question && <p className="mt-1 rounded bg-amber-50 px-2 py-1 text-sm text-amber-900"><b>Ask the patient / chart:</b> {c.question}</p>}
+          {c.evidence && <button onClick={() => onEvidence(c.evidence!)} className="mt-1 block text-left text-sm italic text-blue-700 underline decoration-dotted">&ldquo;{c.evidence}&rdquo;</button>}
+          {c.status === "unclear" && c.question && <p className="mt-1 rounded bg-amber-50 px-2 py-1 text-sm text-amber-900"><b>Ask the patient / chart:</b> {c.question}</p>}
         </div>
       </div>
     </li>
   );
 }
 
-function TrialCard({ t, rank, onEvidence, activeEvidence }: { t: TrialRes; rank: number; onEvidence: (e: string) => void; activeEvidence: string | null }) {
+function TrialCard({ t, rank, onEvidence, activeEvidence }: { t: MatchTrial; rank: number; onEvidence: (e: string) => void; activeEvidence: string | null }) {
   const [open, setOpen] = useState(rank <= 2);
-  const counts = { met: 0, violated: 0, unknown: 0 };
+  const counts: Record<string, number> = { met: 0, violated: 0, unclear: 0 };
   t.criteria.forEach((c) => counts[c.status]++);
   return (
-    <article className={`rounded-xl border bg-white p-4 shadow-sm ${t.redFlags.length ? "border-red-300" : "border-stone-200"}`}>
+    <article className={`rounded-xl border bg-white p-4 shadow-sm ${t.redFlags ? "border-red-300" : "border-stone-200"}`}>
       <button onClick={() => setOpen(!open)} className="flex w-full items-start gap-3 text-left">
         <span className="text-2xl font-bold text-stone-400">#{rank}</span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`rounded-full px-3 py-0.5 text-sm font-semibold ${LABEL_STYLE[t.label]}`}>{LABEL_NAME[t.label]}</span>
+            <span className={`rounded-full px-3 py-0.5 text-sm font-semibold ${LABEL_STYLE[t.verdict]}`}>{VERDICT_NAME[t.verdict]}</span>
             <a href={`https://clinicaltrials.gov/study/${t.nctId}`} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="text-sm text-blue-700 underline">{t.nctId}</a>
             <span className="text-sm text-stone-500">score {t.score.toFixed(2)}</span>
           </div>
           <h3 className="mt-1 font-semibold leading-snug">{t.title}</h3>
-          <p className="text-sm text-stone-600">{t.screen.reason}</p>
-          {t.criteria.length > 0 && <p className="mt-1 text-sm"><span className="text-emerald-700">{counts.met} met</span> - <span className="text-red-700">{counts.violated} violated</span> - <span className="text-amber-700">{counts.unknown} unknown</span></p>}
-          {t.redFlags.length > 0 && <p className="mt-1 rounded bg-red-100 px-2 py-1 text-sm font-semibold text-red-800">Red flag: {t.redFlags.length} exclusion criterion applies</p>}
+          <p className="text-sm text-stone-600">{t.screen?.reason}</p>
+          {t.criteria.length > 0 && <p className="mt-1 text-sm"><span className="text-emerald-700">{counts.met} met</span> - <span className="text-red-700">{counts.violated} violated</span> - <span className="text-amber-700">{counts.unclear} unclear</span></p>}
+          {!!t.redFlags && <p className="mt-1 rounded bg-red-100 px-2 py-1 text-sm font-semibold text-red-800">Red flag: {t.redFlags} exclusion criterion applies</p>}
         </div>
       </button>
       {open && t.criteria.length > 0 && (
         <ul className="mt-3 flex flex-col gap-2">
-          {[...t.criteria].sort((a, b) => (a.status === "violated" ? 0 : a.status === "unknown" ? 1 : 2) - (b.status === "violated" ? 0 : b.status === "unknown" ? 1 : 2)).map((c, i) => <CriterionRow key={i} c={c} onEvidence={onEvidence} active={!!activeEvidence && c.evidence === activeEvidence} />)}
+          {[...t.criteria].sort((a, b) => (a.status === "violated" ? 0 : a.status === "unclear" ? 1 : 2) - (b.status === "violated" ? 0 : b.status === "unclear" ? 1 : 2)).map((c, i) => <CriterionRow key={i} c={c} onEvidence={onEvidence} active={!!activeEvidence && c.evidence === activeEvidence} />)}
         </ul>
       )}
     </article>
@@ -78,7 +78,7 @@ export default function Screener() {
   const [text, setText] = useState("");
   const [patientId, setPatientId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [res, setRes] = useState<MatchRes | null>(null);
+  const [res, setRes] = useState<MatchResponse | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [active, setActive] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
@@ -100,10 +100,10 @@ export default function Screener() {
     finally { if (timer.current) clearInterval(timer.current); setBusy(false); }
   }
 
-  const spans = useMemo(() => (res ? res.results.flatMap((t) => t.criteria.map((c) => c.evidence)).filter(Boolean) : []), [res]);
-  const screenedOut = res?.results.filter((t) => t.screen.verdict === "unlikely") ?? [];
-  const ranked = res?.results.filter((t) => t.screen.verdict === "likely") ?? [];
-  const note = res?.patient ?? text;
+  const spans = useMemo(() => (res ? res.trials.flatMap((t) => t.criteria.map((c) => c.evidence ?? "")).filter(Boolean) : []), [res]);
+  const screenedOut = res?.trials.filter((t) => t.screen?.verdict === "unlikely") ?? [];
+  const ranked = res?.trials.filter((t) => t.screen?.verdict !== "unlikely") ?? [];
+  const note = res?.meta?.note ?? text;
 
   return (
     <div className="flex flex-col gap-5">
@@ -131,14 +131,16 @@ export default function Screener() {
 
       {(busy || res) && (
         <section className="sticky top-0 z-10 flex flex-wrap items-baseline gap-x-8 gap-y-1 rounded-xl border border-stone-200 bg-white/95 p-3 shadow-sm backdrop-blur" aria-live="polite">
-          <span className="text-xl font-bold">{res ? `This screening cost $${res.stats.costUsd.toFixed(4)}` : "Screening..."}</span>
-          <span>{((res ? res.stats.latencyMs : elapsed) / 1000).toFixed(1)} s</span>
-          {res && <>
-            <span className="text-stone-600">{res.stats.candidates} candidate trials - {res.stats.survivors} passed stage 1</span>
-            <span className="text-stone-600">stage 1 {res.models.screen}: ${res.stats.stage1CostUsd.toFixed(4)} - stage 2 {res.models.criteria}: ${res.stats.stage2CostUsd.toFixed(4)}</span>
-            {res.redactions > 0 && <span className="text-stone-600">{res.redactions} PII item(s) removed</span>}
-            {res.stats.errors > 0 && <span className="text-red-700">{res.stats.errors} call(s) failed</span>}
-            {res.stub && <span className="rounded bg-amber-100 px-2 text-amber-800">stub outputs, not real model results</span>}
+          <span className="text-xl font-bold">{res ? `This screening cost $${res.costUsd.toFixed(4)}` : "Screening..."}</span>
+          <span>{((res ? res.latencyMs : elapsed) / 1000).toFixed(1)} s</span>
+          {res && res.meta && <>
+            <span className="text-stone-600">{res.meta.candidates} candidate trials - {res.meta.survivors} passed pre-filter</span>
+            <span className="text-stone-600">retrieval ${res.meta.stage0CostUsd.toFixed(4)} - pre-filter ${res.meta.stage1CostUsd.toFixed(4)} - criterion check ${res.meta.stage2CostUsd.toFixed(4)}</span>
+            {res.meta.redactions > 0 && <span className="text-stone-600">{res.meta.redactions} PII item(s) removed before model calls</span>}
+            {res.meta.errors > 0 && <span className="text-red-700">{res.meta.errors} call(s) failed</span>}
+            {res.meta.fallbacksUsed.length > 0 && <span className="rounded bg-orange-100 px-2 text-orange-800">fallback model used: {res.meta.fallbacksUsed.join(", ")}</span>}
+            {res.meta.stub && <span className="rounded bg-amber-100 px-2 text-amber-800">stub outputs, not real model results</span>}
+            <span className="w-full text-sm text-stone-500">Models: {res.models.join(" - ")}</span>
           </>}
         </section>
       )}
@@ -158,7 +160,7 @@ export default function Screener() {
             {screenedOut.length > 0 && (
               <details className="rounded-xl border border-stone-200 bg-white p-4">
                 <summary className="cursor-pointer font-semibold">{screenedOut.length} trial(s) screened out at stage 1</summary>
-                <ul className="mt-2 flex flex-col gap-2 text-sm">{screenedOut.map((t) => <li key={t.nctId}><a className="text-blue-700 underline" href={`https://clinicaltrials.gov/study/${t.nctId}`} target="_blank" rel="noreferrer">{t.nctId}</a> {t.title}<br /><span className="text-stone-600">{t.screen.reason}</span></li>)}</ul>
+                <ul className="mt-2 flex flex-col gap-2 text-sm">{screenedOut.map((t) => <li key={t.nctId}><a className="text-blue-700 underline" href={`https://clinicaltrials.gov/study/${t.nctId}`} target="_blank" rel="noreferrer">{t.nctId}</a> {t.title}<br /><span className="text-stone-600">{t.screen?.reason}</span></li>)}</ul>
               </details>
             )}
           </section>
