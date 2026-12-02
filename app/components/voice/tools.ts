@@ -25,13 +25,25 @@ export type ToolOutcome = {
   raw?: unknown;
 };
 
+/** A grounded answer from the agent chat's Nemotron orchestrator (shape of AgentReply, only what voice needs). */
+export type AgentAnswer = { text: string; grounded?: boolean; citations?: { nctId?: string; text: string; evidence: string }[]; model?: string };
+
 export type RouterDeps = {
   fetch: typeof fetch;
   endpoints?: Partial<VoiceEndpoints>;
   getContext: () => VoiceContext;
   /** Called when screen_patient produced a new baseline (new note + result). */
   setContext?: (ctx: VoiceContext) => void;
+  /**
+   * Agent chat mode: send the nurse's spoken question as a chat turn to the Nemotron orchestrator,
+   * so it shows in the conversation and the trace. Resolves to the reply, or null/undefined to fall back to /api/ask.
+   */
+  askAgent?: (text: string) => unknown;
 };
+
+function asAnswer(v: unknown): AgentAnswer | null {
+  return v && typeof v === "object" && typeof (v as AgentAnswer).text === "string" && (v as AgentAnswer).text.trim() ? (v as AgentAnswer) : null;
+}
 
 const SPEAK_RULE = "Speak only what is in this result. Do not add facts. Reasoning by NVIDIA Nemotron.";
 
@@ -111,9 +123,38 @@ function pickTrial(r: MatchResult, nctId: string): MatchTrial | undefined {
 export function createVoiceToolRouter(deps: RouterDeps) {
   const ep = { ...DEFAULT_ENDPOINTS, ...deps.endpoints };
 
+  async function viaAgent(name: VoiceToolName, args: Record<string, unknown>, text: string, extra: Record<string, unknown> = {}): Promise<ToolOutcome | null> {
+    if (!deps.askAgent) return null;
+    let a: AgentAnswer | null;
+    try {
+      a = asAnswer(await deps.askAgent(text));
+    } catch {
+      a = null; // chat busy or failed: fall back to the direct Nemotron route
+    }
+    if (!a) return null;
+    return {
+      name,
+      args,
+      ok: true,
+      output: {
+        ...extra,
+        answer: a.text,
+        grounded: a.grounded ?? true,
+        citations: (a.citations ?? []).slice(0, 3).map((c) => ({ ...(c.nctId ? { nct_id: c.nctId } : {}), criterion: clip(c.text, 160), evidence: clip(c.evidence, 200) || "no quoted evidence" })),
+        model: a.model ?? "NVIDIA Nemotron orchestrator",
+        rule: SPEAK_RULE,
+      },
+      raw: a,
+    };
+  }
+
   async function screen(args: Record<string, unknown>): Promise<ToolOutcome> {
     const pid = str(args.patient_id).replace(/^(patient|#)\s*/i, "");
     const ctx = deps.getContext();
+    // The patient on screen is already screened: read that result back instead of paying for a second run.
+    if (!pid && ctx.result?.trials.length) {
+      return { name: "screen_patient", args, ok: true, output: { patient: "patient on screen", ...compactResult(ctx.result) }, raw: ctx.result };
+    }
     if (!pid && !(ctx.note && ctx.note.trim().length >= 20)) {
       return { name: "screen_patient", args, ok: false, output: { error: "No patient is open on screen. Ask which synthetic demo patient (1 to 50) to screen." } };
     }
@@ -130,6 +171,11 @@ export function createVoiceToolRouter(deps: RouterDeps) {
   async function ask(args: Record<string, unknown>): Promise<ToolOutcome> {
     const question = str(args.question);
     const ctx = deps.getContext();
+    const nctArg = str(args.nct_id);
+    if (question) {
+      const viaChat = await viaAgent("ask_matchlab", args, nctArg ? `${question} (trial ${nctArg})` : question, nctArg ? { nct_id: nctArg } : {});
+      if (viaChat) return viaChat;
+    }
     if (!ctx.result?.trials.length) return { name: "ask_matchlab", args, ok: false, output: { error: "No screening result yet. Screen a patient first." } };
     if (!question) return { name: "ask_matchlab", args, ok: false, output: { error: "No question given." } };
     const trial = pickTrial(ctx.result, str(args.nct_id));
@@ -159,6 +205,11 @@ export function createVoiceToolRouter(deps: RouterDeps) {
   async function whatIf(args: Record<string, unknown>): Promise<ToolOutcome> {
     const change = str(args.change).slice(0, 300);
     const ctx = deps.getContext();
+    if (change) {
+      const nctArg = str(args.nct_id);
+      const viaChat = await viaAgent("what_if", args, `What if ${change.replace(/[.?!]+$/, "")}?${nctArg ? ` For trial ${nctArg}.` : ""}`, { change });
+      if (viaChat) return { ...viaChat, output: { ...viaChat.output, rule: `This is hypothetical, not the patient's record. ${SPEAK_RULE}` } };
+    }
     if (!ctx.note || !ctx.result) return { name: "what_if", args, ok: false, output: { error: "No screening result yet. Screen a patient first." } };
     if (!change) return { name: "what_if", args, ok: false, output: { error: "No hypothetical change given." } };
     const nct = str(args.nct_id);

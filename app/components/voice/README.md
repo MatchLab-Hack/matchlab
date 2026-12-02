@@ -48,5 +48,15 @@ import { VoiceButton, VoiceLabel } from "@/app/components/voice";
 <VoiceLabel />                           // label + honesty note for the live panel
 ```
 
+Agent chat (`AgentChat composerAccessory`, inside a client component):
+
+```tsx
+<AgentChat composerAccessory={(api) => <VoiceButton chat={api} size={38} fallback={<SendButton />} />} />
+```
+
+With `chat`, `ask_matchlab` and `what_if` are sent as chat turns (`api.send(text)`) to the Nemotron orchestrator, so they appear in the conversation and the orb trace; when `send` resolves to the `AgentReply`, voice speaks its grounded text and citations, otherwise it falls back to `/api/ask` and `/api/match`.
+`api.session` (note + result) is the voice context, `api.setAudioLevel` pulses the orchestrator orb with the voice.
+`fallback` renders while voice is off.
+
 Tools route to `/api/match` (`screen_patient`, `what_if`) and `/api/ask` (`ask_matchlab`); results are compacted to verdicts, quoted evidence and open questions, and the model is told to speak only those.
 Debug: `window.__MATCHLAB_VOICE_DEBUG = true` logs every Realtime event to the console.

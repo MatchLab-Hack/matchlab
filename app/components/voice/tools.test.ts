@@ -112,6 +112,41 @@ describe("voice function-call router", () => {
     expect((await run("delete_everything", "{}")).output.error).toBe("Unknown tool delete_everything.");
   });
 
+  it("screen_patient reads back the result already on screen instead of re-running", async () => {
+    const f = api({});
+    const o = await router(f, { note: NOTE, result: result("excluded") }).run("screen_patient", '{"patient_id":""}');
+    expect(o.ok).toBe(true);
+    expect((o.output.trials as any[])[0].verdict).toBe("excluded");
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  describe("agent chat mode", () => {
+    const reply = { text: "The HbA1c of 8.1% is above the limit.", grounded: true, citations: [{ nctId: "NCT00000001", criterion: 0, text: "HbA1c between 7% and 8%", evidence: "Her HbA1c is 8.1%." }], model: "nvidia/Nemotron-3.5-Super-VL", cards: [] };
+
+    it("ask_matchlab and what_if become chat turns to the orchestrator and speak its grounded reply", async () => {
+      const f = api({});
+      const askAgent = vi.fn(async () => reply);
+      const run = createVoiceToolRouter({ fetch: f as unknown as typeof fetch, getContext: () => ({ note: NOTE, result: result("excluded") }), askAgent });
+      const a = await run("ask_matchlab", '{"question":"Why is she excluded?","nct_id":"NCT00000001"}');
+      expect(askAgent).toHaveBeenLastCalledWith("Why is she excluded? (trial NCT00000001)");
+      expect(a.output).toMatchObject({ answer: reply.text, grounded: true, model: "nvidia/Nemotron-3.5-Super-VL", citations: [{ nct_id: "NCT00000001", criterion: "HbA1c between 7% and 8%", evidence: "Her HbA1c is 8.1%." }] });
+      const w = await run("what_if", '{"change":"Her HbA1c is 7.2%.","nct_id":""}');
+      expect(askAgent).toHaveBeenLastCalledWith("What if Her HbA1c is 7.2%?");
+      expect(w.output).toMatchObject({ change: "Her HbA1c is 7.2%.", answer: reply.text });
+      expect(String(w.output.rule)).toMatch(/hypothetical/);
+      expect(f).not.toHaveBeenCalled();
+    });
+
+    it("falls back to the direct Nemotron routes when the chat gives no reply or throws", async () => {
+      const f = api({ "/api/ask": () => ({ answer: "direct", grounded: true, citations: [], model: "m", costUsd: 0 }) });
+      for (const askAgent of [vi.fn(() => undefined), vi.fn(async () => { throw new Error("busy"); })]) {
+        const run = createVoiceToolRouter({ fetch: f as unknown as typeof fetch, getContext: () => ({ note: NOTE, result: result("excluded") }), askAgent });
+        const o = await run("ask_matchlab", '{"question":"why?","nct_id":""}');
+        expect(o.output.answer).toBe("direct");
+      }
+    });
+  });
+
   it("uses overridden endpoints (for the agent chat API)", async () => {
     const f = api({ "/api/agent-chat/match": () => result("excluded") });
     const run = createVoiceToolRouter({ fetch: f as unknown as typeof fetch, endpoints: { match: "/api/agent-chat/match" }, getContext: () => ({ note: NOTE }) });

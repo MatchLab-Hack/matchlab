@@ -7,7 +7,23 @@ export const VOICE_SESSION_URL = "/api/realtime/session";
 export const VOICE_LABEL = "Voice: OpenAI Realtime - Reasoning: NVIDIA Nemotron";
 export const VOICE_NOTE = "Voice demo layer via OpenAI Realtime; production uses an open speech model on EU servers; patient reasoning always on Nemotron. Synthetic demo patients only.";
 
+/**
+ * The agent chat's composer API (AgentChat composerAccessory). With it, spoken questions become chat turns to the
+ * Nemotron orchestrator; send should resolve to the AgentReply (otherwise voice falls back to /api/ask), session gives
+ * the note + result on screen, and setAudioLevel pulses the orchestrator orb with the voice.
+ */
+export type ChatComposerApi = {
+  send: (text: string) => unknown;
+  setAudioLevel?: (level: number) => void;
+  busy?: boolean;
+  session?: VoiceContext | null;
+};
+
 export type VoiceButtonProps = {
+  /** Agent chat mode: pass the composerAccessory api. */
+  chat?: ChatComposerApi;
+  /** Rendered instead of the mic while voice is off (MATCHLAB_VOICE not on), e.g. the normal send button. */
+  fallback?: React.ReactNode;
   /** Patient note and last screening result currently on screen; the voice tools start from these. */
   context?: VoiceContext;
   /** screen_patient produced a new baseline (note + result). */
@@ -73,6 +89,8 @@ export default function VoiceButton(props: VoiceButtonProps) {
   const cb = useRef(props);
   cb.current = props;
 
+  const levels = useRef({ user: 0, assistant: 0 });
+
   useEffect(() => { if (props.context) ctx.current = props.context; }, [props.context]);
   useEffect(() => () => { void session.current?.stop("unmounted"); }, []);
 
@@ -82,8 +100,10 @@ export default function VoiceButton(props: VoiceButtonProps) {
     const run = createVoiceToolRouter({
       fetch: (...a) => fetch(...a),
       endpoints: cb.current.endpoints,
-      getContext: () => ctx.current,
+      // In the agent chat the chat's own session (note + result) is the source of truth.
+      getContext: () => cb.current.chat?.session ?? ctx.current,
       setContext: (c) => { ctx.current = c; cb.current.onContextChange?.(c); },
+      askAgent: cb.current.chat ? (text) => cb.current.chat?.send(text) : undefined,
     });
     session.current = await startVoiceSession({
       sessionUrl,
@@ -95,7 +115,11 @@ export default function VoiceButton(props: VoiceButtonProps) {
         cb.current.onStatus?.(s, d);
       },
       onAudioLevel: (level, who) => {
-        if (halo.current) halo.current.style.transform = `scale(${1 + level * 0.55})`;
+        levels.current[who] = level;
+        // The orb follows the voice, and answers the nurse's own speech more softly.
+        const orb = Math.max(levels.current.assistant, levels.current.user * 0.5);
+        if (halo.current) halo.current.style.transform = `scale(${1 + orb * 0.55})`;
+        cb.current.chat?.setAudioLevel?.(orb);
         cb.current.onAudioLevel?.(level, who);
       },
       onTranscript: (t) => cb.current.onTranscript?.(t),
@@ -105,7 +129,7 @@ export default function VoiceButton(props: VoiceButtonProps) {
     });
   }, [sessionUrl]);
 
-  if (!enabled) return null;
+  if (!enabled) return <>{props.fallback ?? null}</>;
 
   const live = status === "live";
   const busy = status === "connecting" || status === "ending";
