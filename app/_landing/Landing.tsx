@@ -142,7 +142,8 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
     const el = root.current;
     if (!el) return;
     el.dataset.js = "";
-    const raf = requestAnimationFrame(() => setIntro("run"));
+    // Hold the splash briefly so the first painted frame is the full dark gradient, then run the sequence.
+    const raf = window.setTimeout(() => setIntro("run"), 320);
 
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) if (e.isIntersecting) { (e.target as HTMLElement).dataset.in = ""; io.unobserve(e.target); }
@@ -178,7 +179,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
     frames.forEach((f) => { f.addEventListener("pointermove", move); f.addEventListener("pointerenter", enter); f.addEventListener("pointerleave", leave); });
 
     return () => {
-      cancelAnimationFrame(raf);
+      clearTimeout(raf);
       io.disconnect();
       window.removeEventListener("scroll", onScroll);
       frames.forEach((f) => { f.removeEventListener("pointermove", move); f.removeEventListener("pointerenter", enter); f.removeEventListener("pointerleave", leave); });
@@ -229,7 +230,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
               </div>
             </div>
           </div>
-          <div className="ml-trust ml-container" data-reveal>
+          <div className="ml-trust ml-wide" data-reveal>
             <span className="ml-trust-label">Built on open models and open data</span>
             <div className="ml-trust-row">
               <span>NVIDIA Nemotron</span>
