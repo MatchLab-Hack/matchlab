@@ -169,6 +169,7 @@
       .tcard .vd i { width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; }
       .vd.el { background: #e8f5ee; color: var(--met); } .vd.el i { background: #1f9d60; }
       .vd.nr { background: #eef0f3; color: #5a6577; } .vd.nr i { background: #98a1b0; }
+      .vd.un { background: #fdf3dc; color: var(--unc); } .vd.un i { display: none; }
       .tcard .shim { position: absolute; top: 0; bottom: 0; left: 0; width: 160px; opacity: 0;
         background: linear-gradient(90deg, rgba(118, 185, 0, 0) 0%, rgba(160, 220, 60, 0.28) 50%, rgba(118, 185, 0, 0) 100%); }
 
@@ -179,8 +180,8 @@
         box-shadow: 0 40px 90px rgba(20, 40, 110, 0.26), 0 10px 24px rgba(20, 40, 110, 0.12), inset 0 0 0 1.5px #ffffff; }
       .fcard img { display: block; width: 100%; height: 100%; }
       #fNote { left: 120px; top: 110px; width: 600px; height: 513px; }
-      #fTrial { left: 790px; top: 130px; width: 1000px; height: 171px; }
-      #fNext { left: 790px; top: 350px; width: 1000px; height: 199px; }
+      #fTrial { left: 790px; top: 150px; width: 1000px; height: 138px; }
+      #fNext { left: 790px; top: 330px; width: 1000px; height: 166px; }
 
       /* S8 ask */
       #apill { left: 410px; top: 270px; width: 1100px; height: 108px; opacity: 0; display: flex; align-items: center; padding-left: 22px; }
@@ -213,26 +214,38 @@
       .ncap { position: absolute; left: 0; width: 1920px; text-align: center; font-size: 30px; font-weight: 550; color: #ffffff; opacity: 0; letter-spacing: -0.005em; }
 
       /* S10 compare */
-      #chart { position: absolute; left: 330px; top: 240px; width: 1260px; height: 600px; border-radius: 44px; padding: 50px 60px; opacity: 0; }
+      #chart { position: absolute; left: 310px; top: 200px; width: 1300px; height: 680px; border-radius: 44px; padding: 50px 60px; opacity: 0; }
       .brow { position: relative; height: 96px; display: flex; align-items: center; }
       .brow .lb { width: 400px; font-size: 28px; font-weight: 600; color: var(--ink); letter-spacing: -0.015em; white-space: nowrap; }
       .brow .lb small { display: block; font-size: 18px; font-weight: 500; color: var(--ink2); margin-top: 2px; }
       .brow .tr { position: relative; width: 600px; height: 30px; border-radius: 15px; background: rgba(16, 24, 40, 0.06); }
       .brow .bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 15px; transform-origin: 0 50%; }
       .brow .vv { width: 140px; text-align: right; font-size: 34px; font-weight: 650; letter-spacing: -0.02em; opacity: 0; }
-      .brow.hl .lb { color: var(--b4); }
+      .brow.hl .lb { color: #3f7600; }
+      .brow .lb { position: relative; padding-left: 30px; }
+      .md { position: absolute; left: 0; top: 10px; width: 16px; height: 16px; border-radius: 50%; }
+      .md.hollow { background: transparent; border: 3px solid; }
       #chartFoot { position: absolute; left: 60px; bottom: 34px; font-size: 20px; color: var(--ink2); }
 
       /* finale */
-      #lockup { position: absolute; left: 0; top: 330px; width: 1920px; height: 170px; display: flex; align-items: center; justify-content: center; gap: 34px; opacity: 0; }
+      #credits { position: absolute; left: 0; width: 1920px; top: 716px; display: flex; flex-direction: column; align-items: center; gap: 34px; }
+      #credits .clabel { font-size: 26px; font-weight: 500; color: #5a6577; opacity: 0; }
+      #credits .crow { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; align-items: flex-start; gap: 96px; }
+      #credits li { display: flex; flex-direction: column; align-items: center; gap: 16px; opacity: 0; }
+      #credits .cslot { height: 54px; display: flex; align-items: center; }
+      #credits .cslot img { width: auto; display: block; }
+      #credits .cmono { width: 52px; height: 52px; background-color: #5a6577; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+      #credits .cword { font-size: 38px; line-height: 48px; font-weight: 600; letter-spacing: 0.04em; color: #5a6577; }
+      #credits small { font-size: 21px; font-weight: 500; letter-spacing: 0.01em; color: #5a6577; }
+      #lockup { position: absolute; left: 0; top: 200px; width: 1920px; height: 170px; display: flex; align-items: center; justify-content: center; gap: 34px; opacity: 0; }
       #lockup .gtile { position: relative; width: 160px; height: 160px; border-radius: 42px; }
       #lockup .word { font-weight: 700; font-size: 136px; letter-spacing: -0.045em; color: var(--ink); line-height: 170px; }
       #lockup .word span { color: var(--b4); }
-      #url { position: absolute; left: 0; width: 1920px; top: 792px; text-align: center; font-size: 34px; font-weight: 600; color: var(--b4); opacity: 0; letter-spacing: -0.01em; }
+      #url { position: absolute; left: 0; width: 1920px; top: 500px; text-align: center; font-size: 34px; font-weight: 600; color: var(--b4); opacity: 0; letter-spacing: -0.01em; }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="79" data-width="1920" data-height="1080">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="82.3"data-width="1920" data-height="1080">
       <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <defs>
           <linearGradient id="gradRibbon" gradientUnits="userSpaceOnUse" x1="0" y1="1080" x2="1920" y2="200"><stop offset="0" stop-color="#1a46b0"/><stop offset="0.32" stop-color="#6a98ff"/><stop offset="0.58" stop-color="#ffffff"/><stop offset="0.8" stop-color="#b3d0ff"/><stop offset="1" stop-color="#5b8ff0"/></linearGradient>
@@ -304,13 +317,13 @@
                 <div class="lh">Outpatient clinic · Gastroenterology</div>
                 <div class="lt">Referral letter</div>
                 <div class="meta">
-                  <b>Patient</b><span class="v">Alex Sample<i class="red"></i></span>
-                  <b>Date of birth</b><span class="v">14.03.1962<i class="red"></i></span>
+                  <b>Patient</b><span class="v">Anna Sample<i class="red"></i></span>
+                  <b>Date of birth</b><span class="v">14.03.1968<i class="red"></i></span>
                   <b>Record no.</b><span class="v">4471-2093<i class="red"></i></span>
                 </div>
-                <p>Dear colleague, we saw the patient for recent unintentional weight loss and epigastric discomfort after meals.</p>
-                <p>No known medical problems, no medications. Blood pressure 130/75, pulse 88/min, afebrile.</p>
-                <p>Upper endoscopy: lesion in the stomach with typical features of diffuse-type adenocarcinoma, signet ring cells that do not form glands.</p>
+                <p>Dear colleague, we saw Ms. Sample, a 58-year-old woman, for recent unintentional weight loss and epigastric discomfort after meals.</p>
+                <p>She has no known medical problems and takes no medications. Blood pressure 130/75 mmHg, pulse 88/min, afebrile.</p>
+                <p>Upper endoscopy showed a lesion in the stomach with typical features of diffuse-type adenocarcinoma, with signet ring cells.</p>
                 <p>We kindly ask you to assess options for clinical trials.</p>
                 <div class="sig">Attending physician</div>
                 <div class="synth">SYNTHETIC DEMO DOCUMENT</div>
@@ -323,12 +336,12 @@
             <div id="sumCard">
               <div class="hd"><img src="assets/img/icon-doc.png" alt="" />Patient summary</div>
               <div id="mchip4" class="mchip"><i></i>Nemotron 3.5 Super VL</div>
-              <div class="srow"><i></i>63-year-old man</div>
-              <div class="srow"><i></i>Unintentional weight loss</div>
-              <div class="srow"><i></i>Epigastric discomfort after meals</div>
+              <div class="srow"><i></i>58 years, female</div>
               <div class="srow"><i></i>Diffuse-type gastric adenocarcinoma</div>
-              <div class="srow"><i></i>No medications</div>
-              <div id="sumFoot">Pseudonymized · English · ready to match</div>
+              <div class="srow"><i></i>Weight loss, epigastric discomfort</div>
+              <div class="srow"><i></i>No known conditions, no medications</div>
+              <div class="srow"><i></i>BP 130/75 mmHg · pulse 88/min</div>
+              <div id="sumFoot">Read on production: $0.0013 · 1.5 s · name removed</div>
             </div>
             <div id="shield" class="pill"><img src="assets/img/icon-shield.png" alt="" />Personal data removed</div>
           </div>
@@ -353,7 +366,7 @@
         </div>
         <div id="fNote" class="fcard"><img src="assets/screens/note.png" alt="" /></div>
         <div id="fTrial" class="fcard"><img src="assets/screens/trial.png" alt="" /></div>
-        <div id="fNext" class="fcard"><img src="assets/screens/asknext.png" alt="" /></div>
+        <div id="fNext" class="fcard"><img src="assets/screens/evidence.png" alt="" /></div>
         <div id="k8" class="kwrap"><div id="l8" class="kline" style="top: 900px; font-size: 62px"><span class="w">Every</span><span class="w">criterion</span><span class="w">checked,</span><span class="w">with</span><span class="w">quoted</span><span class="w">evidence.</span></div></div>
       </div>
 
@@ -363,10 +376,10 @@
         <div id="apill" class="pill"><img src="assets/img/icon-chat.png" alt="" /><div id="askT"></div><div id="caret"></div><div id="askBtn">Ask</div></div>
         <div id="ans">
           <div class="q">What is missing to qualify?</div>
-          <div class="a">Nothing is missing; the patient meets the inclusion criterion for elective endoscopy and does not have the exclusion criterion of poor clinical condition.</div>
-          <div class="cite"><div class="n">1</div><div><span class="c">Elective endoscopy: </span><span class="qq">“comes to the clinic for recent unintentional weight loss”</span></div></div>
-          <div class="cite"><div class="n">2</div><div><span class="c">Poor clinical condition: </span><span class="qq">“He has no known medical problems and takes no medications.”</span></div></div>
-          <div id="ansFoot"><b>Grounded in 2 quoted sentences</b>·<span>Nemotron Super 120B</span>·<span>5 agent steps</span>·<span>$0.0015</span>·<span>7.2 s</span></div>
+          <div class="a">All criteria are satisfied; nothing is missing to qualify.</div>
+          <div class="cite"><div class="n">1</div><div><span class="c">Elective endoscopy: </span><span class="qq">“Upper endoscopy showed a lesion in the stomach with typical features of diffuse-type adenocarcinoma”</span></div></div>
+          <div class="cite"><div class="n">2</div><div><span class="c">Poor clinical condition: </span><span class="qq">“She has no known medical problems and takes no medications.”</span></div></div>
+          <div id="ansFoot"><b>Grounded in 2 quoted sentences</b>·<span>Nemotron Super 120B</span>·<span>4 agent steps</span>·<span>$0.0010</span>·<span>4.0 s</span></div>
         </div>
       </div>
 
@@ -381,35 +394,36 @@
       <!-- S9 numbers -->
       <div id="s9" class="layer">
         <svg id="ribbons" viewBox="0 0 1920 1080"><g id="ribG"></g></svg>
-        <div id="k10" class="kwrap"><div id="l10" class="kline" style="top: 250px"><span class="w">54%</span><span class="w">better</span><span class="w">than</span><span class="w">no</span><span class="w">model.</span></div></div>
-        <div id="k11" class="kwrap"><div id="l11" class="kline" style="top: 250px"><span class="w">A</span><span class="w">third</span><span class="w">of</span><span class="w">a</span><span class="w">cent</span><span class="w">per</span><span class="w">patient.</span></div></div>
-        <div id="npill"><div id="costV"><img src="assets/img/icon-coin.png" alt="" />$0.0034</div></div>
-        <div id="cap10" class="ncap" style="top: 652px">Macro-F1 0.403 with no model → 0.621 with Nemotron Super</div>
-        <div id="cap11" class="ncap" style="top: 652px">per patient screened · 2.9 s median · open models on Nebius Token Factory</div>
+        <div id="k10" class="kwrap"><div id="l10" class="kline" style="top: 250px"><span class="w">81%</span><span class="w">better</span><span class="w">than</span><span class="w">no</span><span class="w">model.</span></div></div>
+        <div id="k11" class="kwrap"><div id="l11" class="kline" style="top: 250px"><span class="w">Half</span><span class="w">a</span><span class="w">cent</span><span class="w">per</span><span class="w">patient.</span></div></div>
+        <div id="npill"><div id="costV"><img src="assets/img/icon-coin.png" alt="" />$0.0049</div></div>
+        <div id="cap10" class="ncap" style="top: 652px">Macro-F1 0.403 with no AI → 0.729 with Nemotron Super, demo configuration · details: matchlab-app.pages.dev/eval</div>
+        <div id="cap11" class="ncap" style="top: 652px">per patient · measured on a 50-patient production run · open models on Nebius Token Factory</div>
       </div>
 
       <!-- S9b batch -->
       <div id="s9b" class="layer">
-        <div id="k11b" class="kwrap"><div id="l11b" class="kline" style="top: 130px; font-size: 56px"><span class="w">50</span><span class="w">patients</span><span class="w">in</span><span class="w">[TODO:</span><span class="w">measured</span><span class="w">batch</span><span class="w">time</span><span class="w">and</span><span class="w">cost]</span></div></div>
-        <div id="k11c" class="kwrap"><div id="l11c" class="kline" style="top: 130px; font-size: 64px"><span class="w">Instead</span><span class="w">of</span><span class="w">hours</span><span class="w">of</span><span class="w">chart</span><span class="w">review.</span></div></div>
+        <div id="k11b" class="kwrap"><div id="l11b" class="kline" style="top: 130px; font-size: 60px"><span class="w">50</span><span class="w">patients</span><span class="w">in</span><span class="w">under</span><span class="w">2.5</span><span class="w">minutes,</span><span class="w">for</span><span class="w">25</span><span class="w">cents.</span></div></div>
+        <div id="k11c" class="kwrap"><div id="l11c" class="kline" style="top: 130px; font-size: 60px"><span class="w">Instead</span><span class="w">of</span><span class="w">about</span><span class="w">an</span><span class="w">hour</span><span class="w">of</span><span class="w">chart</span><span class="w">review.</span></div></div>
         <div id="grid"></div>
         <div id="bpills">
-          <div class="pill"><img src="assets/img/icon-check.png" alt="" />[TODO] min<small>for 50 patients</small></div>
-          <div class="pill"><img src="assets/img/icon-coin.png" alt="" />$[TODO]<small>total</small></div>
-          <div class="pill" style="color: var(--ink2)">By hand: hours</div>
+          <div class="pill"><img src="assets/img/icon-check.png" alt="" />145 s<small>for 50 patients</small></div>
+          <div class="pill"><img src="assets/img/icon-coin.png" alt="" />$0.25<small>total</small></div>
+          <div class="pill" style="color: var(--ink2)">By hand: about 1 hour</div>
         </div>
-        <div id="src9b" class="src" style="top: 840px; color: rgba(255, 255, 255, 0.92)">Manual screening of 50 patients: about 1 hour (Beck et al. 2020, JCO Clin Cancer Inform, doi:10.1200/CCI.19.00079) up to 12-17 hours (vendor estimate, 15-20 min per chart)</div>
+        <div id="src9b" class="src" style="top: 840px; color: rgba(255, 255, 255, 0.92)">MatchLab: measured 50-patient batch on production, demo config · Manual: about 1 hour for 50 patients (Beck et al. 2020, JCO Clin Cancer Inform, doi:10.1200/CCI.19.00079)</div>
       </div>
 
       <!-- S10 compare -->
       <div id="s10" class="layer">
-        <div id="k12" class="kwrap"><div id="l12" class="kline" style="top: 100px; font-size: 62px"><span class="w">Measured</span><span class="w">on</span><span class="w">300</span><span class="w">real</span><span class="w">patient-trial</span><span class="w">pairs.</span></div></div>
+        <div id="k12" class="kwrap"><div id="l12" class="kline" style="top: 70px; font-size: 62px"><span class="w">On</span><span class="w">par</span><span class="w">with</span><span class="w">Claude</span><span class="w">Opus,</span><span class="w">at</span><span class="w">1/30</span><span class="w">of</span><span class="w">the</span><span class="w">cost.</span></div></div>
         <div id="chart" class="glass">
-          <div class="brow"><div class="lb">No model<small>BM25 keyword match</small></div><div class="tr"><div class="bar" style="width: 40.3%; background: #b8c0cc"></div></div><div class="vv" style="color: #6b7384">0.403</div></div>
-          <div class="brow"><div class="lb">gpt-oss-120b<small>open comparison</small></div><div class="tr"><div class="bar" style="width: 61.5%; background: #8fb0f0"></div></div><div class="vv" style="color: #3b5fa8">0.615</div></div>
-          <div class="brow hl"><div class="lb">Nemotron Super<small>live in MatchLab</small></div><div class="tr"><div class="bar" style="width: 62.1%; background: linear-gradient(90deg, #2257d6, #4f86f0)"></div></div><div class="vv" style="color: #2257d6">0.621</div></div>
-          <div class="brow"><div class="lb">Nemotron Ultra 550B<small>larger Nemotron</small></div><div class="tr"><div class="bar" style="width: 63.4%; background: #8fb0f0"></div></div><div class="vv" style="color: #3b5fa8">0.634</div></div>
-          <div id="chartFoot">TREC Clinical Trials 2022 · 50 unseen patients · macro-F1, higher is better</div>
+          <div class="brow"><div class="lb"><i class="md" style="background: #c9ced6"></i>No AI<small>BM25 keyword match</small></div><div class="tr"><div class="bar" style="width: 40.3%; background: #c9ced6"></div></div><div class="vv" style="color: #6b7384">0.403</div></div>
+          <div class="brow"><div class="lb"><i class="md hollow" style="border-color: #2b2f36"></i>GPT-6.2 Sol<small>closed · comparison only</small></div><div class="tr"><div class="bar" style="width: 62.2%; background: #2b2f36"></div></div><div class="vv" style="color: #2b2f36">0.622</div></div>
+          <div class="brow"><div class="lb"><i class="md hollow" style="border-color: #d4875f"></i>Claude Sonnet 5.5<small>closed · comparison only</small></div><div class="tr"><div class="bar" style="width: 70.1%; background: #e3a27f"></div></div><div class="vv" style="color: #b0603a">0.701</div></div>
+          <div class="brow"><div class="lb"><i class="md hollow" style="border-color: #c15f3c"></i>Claude Opus 5.5<small>closed · $0.049 per patient</small></div><div class="tr"><div class="bar" style="width: 72.8%; background: #c15f3c"></div></div><div class="vv" style="color: #a24e2f">0.728</div></div>
+          <div class="brow hl"><div class="lb"><i class="md" style="background: #76b900"></i>Nemotron Super<small>demo configuration · $0.0017 per patient</small></div><div class="tr"><div class="bar" style="width: 72.9%; background: linear-gradient(90deg, #5e9c00, #8cc919)"></div></div><div class="vv" style="color: #4c8a00">0.729</div></div>
+          <div id="chartFoot">Macro-F1 · 300 TREC CT 2022 pairs, 95% CI ±5-6 pts · all configs tried: matchlab-app.pages.dev/eval</div>
         </div>
       </div>
 
@@ -417,14 +431,25 @@
       <div id="washWhite"></div>
       <div id="s11" class="layer">
         <div id="lockup"><div class="gtile"><svg><use href="#mark" /></svg></div><div class="word">Match<span>Lab</span></div></div>
-        <div id="k13" class="kwrap"><div id="l13" class="kline" style="top: 560px; font-size: 48px; font-weight: 550"><span class="w">Powered</span><span class="w">by</span><span class="w">NVIDIA</span><span class="w">Nemotron</span><span class="w">on</span><span class="w">Nebius</span><span class="w">Token</span><span class="w">Factory</span></div></div>
+        <div id="k13" class="kwrap"><div id="l13" class="kline" style="top: 410px; font-size: 48px; font-weight: 550"><span class="w">Powered</span><span class="w">by</span><span class="w">NVIDIA</span><span class="w">Nemotron</span><span class="w">on</span><span class="w">Nebius</span><span class="w">Token</span><span class="w">Factory</span></div></div>
         <div id="url">matchlab-app.pages.dev</div>
+        <!-- Credits: the landing's logo bar. Official logo files, unmodified; sources and terms in assets/logos/SOURCES.md. Nominative use only, no partnership implied. -->
+        <div id="credits">
+          <div class="clabel">Built on open models and open data</div>
+          <ul class="crow">
+            <li><span class="cslot"><span class="cmono" role="img" aria-label="NVIDIA" style="--logo: url(assets/logos/nvidia.svg)"></span></span><small>Nemotron</small></li>
+            <li><span class="cslot"><img src="assets/logos/nebius.svg" alt="Nebius" style="height: 38px" /></span><small>Token Factory</small></li>
+            <li><span class="cslot"><span class="cmono" role="img" aria-label="Qwen" style="--logo: url(assets/logos/qwen.svg)"></span></span><small>Qwen3 Embedding</small></li>
+            <li><span class="cslot"><img src="assets/logos/clinicaltrials-gov.svg" alt="ClinicalTrials.gov" style="height: 42px" /></span><small>ClinicalTrials.gov API</small></li>
+            <li><span class="cslot"><span class="cword">TREC</span></span><small>TREC CT 2022</small></li>
+          </ul>
+        </div>
       </div>
 
       <div id="flash"></div>
       <svg id="cursor" viewBox="0 0 76 76"><path d="M6 4.5 L66 30 Q71 32.5 66 35 L39.5 41.5 L33 67 Q30.5 72 28 67 Z" fill="rgba(255,255,255,0.78)" stroke="#2257d6" stroke-width="3" stroke-linejoin="round" /></svg>
 
-      <audio id="soundtrack" src="assets/soundtrack.m4a" data-start="0" data-duration="79" data-track-index="9" data-volume="1"></audio>
+      <audio id="soundtrack" src="assets/soundtrack.m4a" data-start="0" data-duration="82.3" data-track-index="9" data-volume="1"></audio>
     </div>
 
     <script>
@@ -511,9 +536,9 @@
       const A = 38.8;           // agent chat scene start (child clock)
       const B = A + 5.6;        // numbers scene start
       const T = B + 5.7;        // batch / time-saved scene start
-      const C = T + 7.8;        // comparison scene start
-      const F = C + 4.6;        // finale start
-      const END = F + 8.1;
+      const C = T + 9.4;        // comparison scene start
+      const F = C + 5.0;        // finale start
+      const END = F + 9.4;
       // opening on the main clock
       const O = { a: 0.5, b: 4.5, c: 6.6, h: 8.5 };
       window.__cues = { D0, O, S, A, B, T, C, F, END, TOTAL: D0 + END };
@@ -689,10 +714,12 @@
         /* ---------- S6 orchestrator orbs (VO 21.8) ---------- */
         const v7 = S.vo7;
         const ORB = [960, 440];
+        // Anna's real production screening (2026-12-02): one eligible, two "please check" (direct verdict and criterion check disagree), three not relevant
         const CARDS = [
-          ["NCT01492296", "Endoscopy, short fasting", "el", 330, 230], ["NCT03631615", "Chemoradiation + PD-1", "el", 330, 450], ["NCT00525785", "Preoperative chemo", "el", 330, 670],
-          ["NCT00911131", "PillCam ESO", "el", 1590, 230], ["NCT04289961", "PDAC vein sampling", "nr", 1590, 450], ["NCT00361777", "Cushing's screening", "nr", 1590, 670],
+          ["NCT01492296", "Endoscopy, short fasting", "el", 330, 230], ["NCT00525785", "Preoperative chemo, gastric", "un", 330, 450], ["NCT03631615", "Chemoradiation + PD-1", "un", 330, 670],
+          ["NCT00911131", "PillCam ESO", "nr", 1590, 230], ["NCT01388192", "Pancreaticoduodenectomy", "nr", 1590, 450], ["NCT04289961", "PDAC vein sampling", "nr", 1590, 670],
         ];
+        const VD = { el: "Eligible", un: "? Please check", nr: "Not relevant" };
         const cardsEl = document.getElementById("cards"), sorbsEl = document.getElementById("sorbs"), conn = document.getElementById("conn");
         tl.fromTo("#orbWrap", { opacity: 0, scale: 0.3, filter: "blur(16px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.8, ease: "back.out(1.4)" }, 21.15);
         tl.fromTo("#orbLabel", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 21.9);
@@ -706,7 +733,7 @@
           card.className = "tcard";
           card.style.left = `${cx - 180}px`;
           card.style.top = `${cy - 70}px`;
-          card.innerHTML = `<div class="shim"></div><div class="nct">${nct}</div><div class="tt">${title}</div><div class="vd ${vd}"><i></i>${vd === "el" ? "Eligible" : "Not relevant"}</div>`;
+          card.innerHTML = `<div class="shim"></div><div class="nct">${nct}</div><div class="tt">${title}</div><div class="vd ${vd}"><i></i>${VD[vd]}</div>`;
           cardsEl.appendChild(card);
           tl.fromTo(card, { opacity: 0, x: cx < CX ? -60 : 60, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, CIN[i]);
           const ex = cx < CX ? cx + 180 : cx - 180;
@@ -818,7 +845,7 @@
         const STEPS = [];
         for (let f = 0; f <= Math.round((P1 - P0) * 30); f++) {
           const t = P0 + f / 30;
-          const val = Math.round(54 * ease(Math.min(1, f / ((P1 - P0) * 30))));
+          const val = Math.round(81 * ease(Math.min(1, f / ((P1 - P0) * 30))));
           if (val === last) continue;
           const el = cells(`+${val}%`, "nval");
           np.appendChild(el);
@@ -831,14 +858,14 @@
         tl.to(np, { scale: 1.04, duration: 0.18, ease: "power2.out", yoyo: true, repeat: 1 }, P1);
         tl.fromTo("#cap10", { opacity: 0, y: 12 }, { opacity: 0.95, y: 0, duration: 0.5, ease: "power3.out" }, B + 1.3);
         drift("#k10", B, B + 2.8, -20);
-        const k10 = kinetic("l10", seq([B + 0.3, B + 1.22, B + 1.48, B + 1.74, B + 1.92]), { from: "rgba(255,255,255,0.4)", to: "#ffffff" });
+        const k10 = kinetic("l10", seq([B + 0.3, B + 1.14, B + 1.4, B + 1.66, B + 1.82]), { from: "rgba(255,255,255,0.4)", to: "#ffffff" });
         k10.out(B + 2.55, 0.3);
         tl.to("#cap10", { opacity: 0, filter: "blur(10px)", duration: 0.3, ease: "power2.in" }, B + 2.55);
         tl.to(prevEl, { opacity: 0, filter: "blur(12px)", duration: 0.3, ease: "power2.in" }, B + 2.55);
         const COST = B + 2.85;
         tl.fromTo("#costV", { opacity: 0, scale: 0.8, filter: "blur(12px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.5, ease: "back.out(1.5)" }, COST);
         tl.fromTo("#cap11", { opacity: 0, y: 12 }, { opacity: 0.95, y: 0, duration: 0.5, ease: "power3.out" }, B + 3.6);
-        const k11 = kinetic("l11", seq([B + 3.0, B + 3.14, B + 3.46, B + 3.66, B + 3.74, B + 3.96, B + 4.26]), { from: "rgba(255,255,255,0.4)", to: "#ffffff" });
+        const k11 = kinetic("l11", seq([B + 3.0, B + 3.24, B + 3.4, B + 4.17, B + 4.4]), { from: "rgba(255,255,255,0.4)", to: "#ffffff" });
         k11.out(B + 5.15, 0.35);
         tl.to("#cap11", { opacity: 0, filter: "blur(10px)", duration: 0.35, ease: "power2.in" }, B + 5.15);
         tl.to(np, { opacity: 0, x: 240, filter: "blur(14px)", duration: 0.4, ease: "power2.in" }, B + 5.15);
@@ -856,21 +883,21 @@
         const BP = [T + 1.7, T + 3.4, T + 5.5];
         [...document.querySelectorAll("#bpills .pill")].forEach((p, i) => popIn(p, BP[i], 0.5));
         tl.fromTo("#src9b", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, T + 5.6);
-        const k11b = kinetic("l11b", seq([T + 0.3, T + 0.6, T + 1.0, T + 1.4, T + 1.68, T + 2.8, T + 3.0, T + 3.25, T + 3.6]), { from: "rgba(255,255,255,0.4)", to: "#ffffff" });
-        k11b.out(T + 4.75, 0.3);
-        const k11c = kinetic("l11c", seq([T + 5.1, T + 5.45, T + 5.6, T + 5.92, T + 6.18, T + 6.4]), { from: "rgba(255,255,255,0.4)", to: "#ffffff" });
-        k11c.out(T + 7.3, 0.35);
-        ["#grid", "#bpills", "#src9b"].forEach((s) => blurOut(s, T + 7.3, 0.4, { y: -30 }));
+        const k11b = kinetic("l11b", seq([T + 0.3, T + 0.64, T + 1.1, T + 1.52, T + 1.72, T + 2.4, T + 3.62, T + 3.8, T + 4.3]), { from: "rgba(255,255,255,0.4)", to: "#ffffff" });
+        k11b.out(T + 5.7, 0.3);
+        const k11c = kinetic("l11c", seq([T + 6.28, T + 6.5, T + 6.72, T + 6.94, T + 7.12, T + 7.5, T + 7.88, T + 8.04]), { from: "rgba(255,255,255,0.4)", to: "#ffffff" });
+        k11c.out(T + 9.0, 0.35);
+        ["#grid", "#bpills", "#src9b"].forEach((s) => blurOut(s, T + 9.0, 0.4, { y: -30 }));
 
         /* ---------- S10 compare (C) ---------- */
         tl.fromTo("#chart", { opacity: 0, y: 60, scale: 0.94, filter: "blur(12px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.7, ease: "power3.out" }, C + 0.1);
-        const BARS = [C + 0.6, C + 0.85, C + 1.1, C + 1.35];
+        const BARS = [C + 0.5, C + 0.72, C + 0.94, C + 1.16, C + 1.38];
         [...document.querySelectorAll(".brow")].forEach((r, i) => {
           tl.fromTo(r.querySelector(".bar"), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.out" }, BARS[i]);
           tl.fromTo(r.querySelector(".vv"), { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, BARS[i] + 0.5);
         });
-        tl.to(".brow.hl", { scale: 1.03, duration: 0.3, ease: "power2.out", yoyo: true, repeat: 1, transformOrigin: "0% 50%" }, C + 2.2);
-        const k12 = kinetic("l12", seq([C + 0.3, C + 0.56, C + 0.88, C + 1.7, C + 2.12, C + 2.92], { 2: ["#8fb0f0", "#2257d6"] }), { from: "#8fb0f0", to: "#101828" });
+        tl.to(".brow.hl", { scale: 1.03, duration: 0.3, ease: "power2.out", yoyo: true, repeat: 1, transformOrigin: "0% 50%" }, C + 2.7);
+        const k12 = kinetic("l12", seq([C + 0.3, C + 0.48, C + 0.74, C + 1.0, C + 1.26, C + 2.48, C + 2.66, C + 3.42, C + 3.5, C + 3.6], { 6: ["#8fb0f0", "#2257d6"] }), { from: "#8fb0f0", to: "#101828" });
         k12.out(F - 0.4, 0.35);
         blurOut("#chart", F - 0.4, 0.4, { y: -30 });
 
@@ -883,6 +910,11 @@
         tl.fromTo("#lockup", { y: 0 }, { y: -8, duration: 6.0, ease: "sine.inOut" }, LOCK + 0.7);
         const k13 = kinetic("l13", seq([F + 1.3, F + 2.1, F + 2.46, F + 2.92, F + 3.66, F + 3.76, F + 4.66, F + 5.06], { 2: ["#b6e05a", "#4c8a00"], 3: ["#b6e05a", "#4c8a00"] }), { from: "#b8c2d4", to: "#5a6577" });
         tl.fromTo("#url", { opacity: 0, y: 14, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: "power3.out" }, F + 5.6);
+        const CRED = F + 6.0;
+        tl.fromTo("#credits .clabel", { opacity: 0, y: 12, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, CRED);
+        gsap.utils.toArray("#credits li").forEach((li, i) => {
+          tl.fromTo(li, { opacity: 0, y: 16, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.55, ease: "power3.out" }, CRED + 0.25 + i * 0.12);
+        });
         tl.set({}, {}, END);
 
         window.__cues.extra = { DIM, CHIPS, TAP3, DIVE, FL3, SHUT, SCAN0, ROWS, RED, SHIELD, CIN, OUT0, IN0, VERD, FN, FT, FX, TYPE0, TYPED, TAP8, ANS, CITE, STEPS, P0, P1, COST, BARS, LOCK };
