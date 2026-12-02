@@ -1,0 +1,59 @@
+# Modal runbook: serve and score the TrialMatch LoRA
+
+Run from the repo root. `M=.venv/bin/modal`. Workspace/profile `thewingthewong`. App `trialmatch-specialist`,
+1x H100, scales to zero after 10 idle minutes, at most one container (about $4.29/h while up).
+
+The secret `trialmatch-vllm` (VLLM_API_KEY) exists. The same key lives only in `data/serve_secrets.env` (gitignored).
+Load it into the shell without printing it: `set -a; . data/serve_secrets.env; set +a`.
+
+## 0. Once: base weights into the Volume (CPU only, ~65.5 GB, about $0.05)
+
+```bash
+$M run serve/modal_app.py::fetch_weights --repo nvidia/Qwen3-Nemotron-32B-RLBFF --revision 9e794640bdb13ee1424f418b317fd10ac93683e4
+```
+
+Skips files already cached, so it is safe to re-run. Without it the first GPU start downloads the weights itself.
+
+## a. Upload the LoRA adapter
+
+```bash
+.venv/bin/python scripts/download_checkpoint.py --download     # final checkpoint -> data/checkpoints/<job_id>/ (job must be succeeded)
+$M run serve/modal_app.py::upload --job-id <job_id>            # adapter files + serving.json -> Volume trialmatch-lora
+```
+
+`upload` needs `data/runs/train_job.json` for the same job id (it reads `from_checkpoint` to pick the base weights).
+The server reads `serving.json` only when a container starts: if one is running, stop the app (d) and deploy again.
+With no adapter on the Volume the server still starts and serves only `base`.
+
+## b. Deploy
+
+```bash
+$M deploy serve/modal_app.py
+```
+
+It prints the URL (expected `https://thewingthewong--trialmatch-specialist-specialist.modal.run`). Deploying starts
+nothing; the first request starts the H100 and waits through the cold start (up to 30 min `startup_timeout`).
+
+## c. Score
+
+```bash
+set -a; . data/serve_secrets.env; set +a
+URL=https://thewingthewong--trialmatch-specialist-specialist.modal.run   # use the one deploy printed
+.venv/bin/python scripts/run_model.py --testset matchlab300 --system student --thinking off \
+  --base-url $URL/v1 --api-key-env VLLM_API_KEY --model trialmatch --tag nemo32_lora --budget 5 --concurrency 16
+.venv/bin/python scripts/run_model.py --split dev --system student --thinking off \
+  --base-url $URL/v1 --api-key-env VLLM_API_KEY --model trialmatch --tag nemo32_lora --budget 5 --concurrency 16
+```
+
+`--model base` scores the untrained base on the same server. `--thinking off` sends `enable_thinking: false`; the
+Nemotron chat template then inserts an empty `<think></think>` block, so the answer is the JSON directly.
+The Meter prices these models at its default rate; the real cost is GPU time.
+
+## d. Stop
+
+```bash
+$M app stop trialmatch-specialist -y     # containers gone, GPU billing stops; weights stay in the Volume
+$M app list                              # check: state "stopped"
+```
+
+To serve again later, run (b) again.

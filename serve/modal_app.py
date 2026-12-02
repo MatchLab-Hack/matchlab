@@ -85,9 +85,10 @@ def vllm_command(cfg, port=PORT, fast_boot=FAST_BOOT, fp8=FP8):
     cmd = ["vllm", "serve", cfg["base_model"], "--revision", cfg["revision"], "--served-model-name", "base",
            "--host", "0.0.0.0", "--port", str(port),
            "--max-model-len", str(MAX_MODEL_LEN), "--gpu-memory-utilization", "0.92",
-           "--enable-lora", "--lora-modules", f"{cfg['lora_name']}={cfg['adapter_path']}",
-           "--max-lora-rank", str(MAX_LORA_RANK), "--max-loras", "1",
+           "--enable-lora", "--max-lora-rank", str(MAX_LORA_RANK), "--max-loras", "1",
            "--max-logprobs", "20", "--enable-prefix-caching", "--uvicorn-log-level", "warning"]
+    if cfg.get("adapter_path"):  # no adapter uploaded yet: serve "base" only (LoRA support stays on)
+        cmd += ["--lora-modules", f"{cfg['lora_name']}={cfg['adapter_path']}"]
     cmd.append("--enforce-eager" if fast_boot else "--no-enforce-eager")
     if fp8:
         cmd += ["--quantization", "fp8"]
@@ -154,9 +155,14 @@ class Specialist:
         import subprocess
 
         cfg_path = Path("/adapters/serving.json")
-        if not cfg_path.exists():
-            raise RuntimeError("no /adapters/serving.json: run `modal run serve/modal_app.py::upload` first")
-        cfg = json.loads(cfg_path.read_text())
+        if cfg_path.exists():
+            cfg = json.loads(cfg_path.read_text())
+            if not Path(cfg["adapter_path"], "adapter_config.json").exists():
+                print("serving.json names", cfg["adapter_path"], "but it holds no adapter: serving base only", flush=True)
+                cfg["adapter_path"] = None
+        else:  # no adapter uploaded yet: plain Nemotron base under the name "base"
+            print("no /adapters/serving.json: serving the base model only", flush=True)
+            cfg = {"base_model": NEMOTRON[0], "revision": NEMOTRON[1], "lora_name": LORA_NAME, "adapter_path": None}
         cmd = vllm_command(cfg)
         print("starting:", " ".join(cmd), flush=True)
         self.process = subprocess.Popen(cmd)

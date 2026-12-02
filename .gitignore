@@ -8,3 +8,4 @@ data/sft/
 __pycache__/
 *.pyc
 .DS_Store
+data/serve_secrets.env

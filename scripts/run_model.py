@@ -139,6 +139,7 @@ async def main():
     ap.add_argument("--testset-path", help="local trec2022_300.jsonl (default: data/cache copy, else gh download)")
     ap.add_argument("--model", default="deepseek-ai/DeepSeek-V4.1-Flash-1017")
     ap.add_argument("--base-url", default="https://api.tokenfactory.nebius.com/v1/")
+    ap.add_argument("--api-key-env", default="NEBIUS_API_KEY", help="env var holding the bearer token (VLLM_API_KEY for Modal)")
     ap.add_argument("--system", choices=["teacher", "student"], default="teacher")
     ap.add_argument("--thinking", choices=["on", "off", "default"], default="on")
     ap.add_argument("--temperature", type=float, default=0.3)
@@ -162,7 +163,7 @@ async def main():
         ap.error("--hint is only for --split train/train2/dev with the teacher system, without --retry-misses")
 
     load_env()
-    client = AsyncOpenAI(base_url=a.base_url, api_key=os.environ["NEBIUS_API_KEY"], timeout=300, max_retries=4)
+    client = AsyncOpenAI(base_url=a.base_url, api_key=os.environ[a.api_key_env], timeout=300, max_retries=4)
     if a.testset:
         a.split = a.testset
         pairs, trials, topics = testsets.load(a.testset_path)
