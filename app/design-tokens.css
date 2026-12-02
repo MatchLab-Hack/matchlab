@@ -1,0 +1,65 @@
+/* MatchLab design tokens: one source for the landing, the app pages and the agent chat.
+   Measured visual language: see data/hh-landing/reference/spec.md (outside the repo).
+   Use these variables directly (var(--ml-...)) or through the Tailwind theme in globals.css
+   (bg-canvas, text-ink, text-muted, bg-surface, shadow-card, rounded-2xl, ...).
+   Fonts come from app/fonts.ts (next/font) as --ml-serif, --ml-sans, --ml-mono on <html>. */
+:root {
+  /* Neutrals */
+  --ml-paper: #f5f6f1;
+  --ml-paper-dark: #1a1614;
+  --ml-ink: #1a1614;
+  --ml-ink-dark: #fafbf7;
+  --ml-ink-prose: #514e4b;   /* ink mixed with 25% paper: body copy */
+  --ml-ink-muted: #726f6c;   /* ink mixed with 40% paper: secondary text (4.7:1 on paper) */
+  --ml-ink-subtle: #8c8985;  /* ink mixed with 55% paper: hints, never body text */
+  --ml-line: rgb(26 22 20 / 0.1);
+  --ml-line-strong: rgb(26 22 20 / 0.2);
+  --ml-surface: rgb(255 255 255 / 0.74);       /* glass card on paper */
+  --ml-surface-solid: #fcfcfa;
+  --ml-surface-sunken: rgb(26 22 20 / 0.035);
+
+  /* Accents (light theme values) */
+  --ml-copper: #c96726;
+  --ml-copper-deep: #7d4f35;
+  --ml-mauve: #4e3a5a;
+  --ml-greige: #574a3f;
+  --ml-sage: #6d8352;
+  --ml-slate: #7790a2;
+  --ml-nv: #76b900;
+
+  /* Verdict and criterion status */
+  --ml-met: #55703e;
+  --ml-met-soft: #e8eddd;
+  --ml-viol: #a3412f;
+  --ml-viol-soft: #f5e3dd;
+  --ml-unc: #87601a;
+  --ml-unc-soft: #f5ead3;
+
+  /* Type */
+  --ml-font-serif: var(--ml-serif), Georgia, serif;
+  --ml-font-sans: var(--ml-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ml-font-mono: var(--ml-mono), ui-monospace, monospace;
+
+  /* Shape and depth */
+  --ml-radius-sm: 4px;   /* frames, tags */
+  --ml-radius-md: 6px;   /* cards, rows, inputs */
+  --ml-radius-lg: 8px;   /* header pills, panels */
+  --ml-radius-xl: 12px;  /* large product windows */
+  --ml-shadow-card: 0 0 0 1px rgb(26 22 20 / 0.06), 0 1px 2px rgb(26 22 20 / 0.04), 0 10px 28px -16px rgb(26 22 20 / 0.16);
+  --ml-shadow-raised: 0 0 0 1px rgb(26 22 20 / 0.07), 0 2px 4px rgb(26 22 20 / 0.05), 0 18px 44px -18px rgb(26 22 20 / 0.24);
+
+  /* Motion */
+  --ml-ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+  --ml-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ml-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ml-ease-text: cubic-bezier(0.16, 1, 0.3, 1);
+  --ml-dur-hover: 0.15s;
+  --ml-dur-reveal: 0.8s;
+  --ml-dur-theme: 0.5s;
+
+  /* Background light: the warm haze behind hero areas */
+  --ml-haze: radial-gradient(48vw 34vw at -8vw 30vh, rgb(87 74 63 / 0.22), transparent 70%),
+    radial-gradient(44vw 32vw at 104vw 36vh, rgb(125 79 53 / 0.18), transparent 70%),
+    radial-gradient(60vw 26vw at 50vw 112vh, rgb(78 58 90 / 0.1), transparent 70%);
+  --ml-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
