@@ -568,7 +568,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={screening || !!reading}
-              placeholder={session ? (focusTrial && agent === "orchestrator" ? `Message MatchLab about ${focusTrial.nctId}` : `Message ${active.name}`) : screening ? "Screening the trials..." : "Describe a patient to screen, or press + to attach a document"}
+              placeholder={screening ? "Screening the trials..." : agent === "orchestrator" ? (session ? "Message MatchLab" : "Message MatchLab - describe a patient, or press + for a document") : `Message ${active.name}`}
               className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--ac-ink)] placeholder:text-[var(--ac-faint)]"
               id="ac-message"
               name="message"
@@ -589,8 +589,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
       {panel && (
         <aside className="hidden min-h-0 flex-col border-l border-[var(--ac-line)] bg-[var(--ac-mid)] min-[1100px]:flex" aria-label="Live panel">
           <div className="flex items-center justify-end gap-[10px] px-[16px] pt-[16px]">
-            <Link href="/screen" className="mr-auto rounded-full px-[6px] text-[13.5px] font-medium text-[var(--ac-sub)] underline-offset-4 hover:text-[var(--ac-ink)] hover:underline" title="The same screening as a form, without the chat">Classic view</Link>
-            <Link href="/models" className="ac-btn-round" title="How the models work" aria-label="How the models work"><Icon d="M12 8h.01M11 12h1v5h1M12 21a9 9 0 100-18 9 9 0 000 18z" /></Link>
+            <Link href="/how-it-works" className="ac-btn-round" title="How it works" aria-label="How it works"><Icon d="M12 8h.01M11 12h1v5h1M12 21a9 9 0 100-18 9 9 0 000 18z" /></Link>
             <button type="button" onClick={() => setPanel(false)} className="ac-btn-round" title="Hide panel" aria-label="Hide panel"><Icon d={I.close} /></button>
           </div>
           <div className="ac-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-[18px] pb-[18px]">
