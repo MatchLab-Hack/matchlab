@@ -1,0 +1,495 @@
+"use client";
+/**
+ * Ask MatchLab agent chat: three panes. Left: the agents (orchestrator + specialists) as contacts.
+ * Middle: the conversation with the orchestrator, answers as bubbles plus structured cards.
+ * Right: the agent's live view (orb trace, steps, evidence).
+ * The conversation lives only in this tab: it is sent with every turn and never stored on the server.
+ */
+import "./agent-chat.css";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { MatchResult, MatchTrial } from "@/engine";
+import type { AgentReply, Card, TraceStep } from "@/engine/agent-chat";
+import { Orb } from "./Orb";
+import { OrbTrace } from "./OrbTrace";
+import { ChoiceCard, CriteriaCard, FollowupsCard, RecheckCard, SpecialistCard, TrialsCard, VerdictDot, WhatIfCard } from "./Cards";
+import { AGENTS, ORB, STORAGE_KEY, VERDICT_LABEL, type AgentId } from "./tokens";
+
+export type Session = { note: string; result: MatchResult; patientLabel: string };
+
+/** Mount point for an optional composer accessory (e.g. a voice button). */
+export type ComposerApi = { send: (text: string) => void; setAudioLevel: (level: number) => void; busy: boolean };
+
+type Choice = { title: string; options: { label: string; value: string | null; hint?: string }[] };
+type Msg = {
+  id: number;
+  role: "user" | "assistant";
+  text: string;
+  /** What the model sees for this turn (user turns may carry a routing prefix). */
+  apiText?: string;
+  cards?: Card[];
+  choice?: Choice;
+  meta?: { grounded: boolean; costUsd: number; latencyMs: number; model: string; stub: boolean };
+  pending?: boolean;
+  error?: string;
+  intro?: boolean;
+};
+
+const fmtUsd = (x: number) => (x === 0 ? "$0" : x < 0.01 ? `$${x.toFixed(4)}` : `$${x.toFixed(3)}`);
+const clock = (d: Date) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+
+function Icon({ d, size = 20, stroke = 1.9 }: { d: string; size?: number; stroke?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={d} />
+    </svg>
+  );
+}
+const I = {
+  back: "M15 5l-7 7 7 7",
+  plus: "M12 5v14M5 12h14",
+  close: "M6 6l12 12M18 6L6 18",
+  panel: "M4 5h16v14H4zM15 5v14",
+  send: "M12 19V5M5.5 11.5L12 5l6.5 6.5",
+  user: "M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 20a7.5 7.5 0 0115 0",
+  mic: "M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3zM6 11a6 6 0 0012 0M12 17v3",
+};
+
+function introMessages(s: Session): Msg[] {
+  const trials = s.result.trials;
+  const elig = trials.filter((t) => t.verdict === "eligible");
+  const excl = trials.filter((t) => t.verdict === "excluded");
+  const best = elig[0] ?? trials[0];
+  const rows = trials.map((t) => ({ nctId: t.nctId, title: t.title, verdict: t.verdict, score: t.score, met: t.criteria.filter((c) => c.status === "met").length, violated: t.criteria.filter((c) => c.status === "violated").length, unclear: t.criteria.filter((c) => c.status === "unclear").length }));
+  const unclear = best?.criteria.find((c) => c.status === "unclear" && c.question);
+  const options: Choice["options"] = best
+    ? [
+        { label: `Why is ${best.nctId} ${best.verdict === "eligible" ? "the best match" : "ranked first"}?`, value: `Why is ${best.nctId} ${best.verdict === "eligible" ? "the best match" : "ranked first"}?` },
+        { label: `What is missing to qualify for ${best.nctId}?`, value: `What is missing to qualify for ${best.nctId}?` },
+        ...(excl[0] ? [{ label: `Why is ${excl[0].nctId} excluded?`, value: `Why is ${excl[0].nctId} excluded?` }] : []),
+        { label: `Ask the eligibility judge for a second opinion on ${best.nctId}`, value: `Re-run the eligibility judge specialist on ${best.nctId}` },
+        ...(unclear ? [{ label: `What if: ${unclear.question}`, value: `For "${unclear.question}": `, hint: "Type the answer, I check it hypothetically" }] : []),
+        { label: "Something else...", value: null },
+      ]
+    : [{ label: "Something else...", value: null }];
+  return [
+    { id: 1, role: "assistant", intro: true, text: `I screened ${trials.length} trials for this patient. ${elig.length} look likely eligible${excl.length ? `, ${excl.length} ${excl.length === 1 ? "is" : "are"} excluded` : ""}. Every verdict comes with the quoted evidence from the note.`, cards: [{ type: "trials", rows }] },
+    { id: 2, role: "assistant", intro: true, text: "", choice: { title: "What would you like to check?", options } },
+  ];
+}
+
+export default function AgentChat({ composerAccessory }: { composerAccessory?: (api: ComposerApi) => ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [patients, setPatients] = useState<{ id: string; text: string }[]>([]);
+  const [screening, setScreening] = useState(false);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [trace, setTrace] = useState<TraceStep[]>([]);
+  const [focus, setFocus] = useState<string | undefined>();
+  const [agent, setAgent] = useState<AgentId>("orchestrator");
+  const [tab, setTab] = useState<"details" | "trace" | "advanced">("trace");
+  const [panel, setPanel] = useState(true);
+  const [level, setLevel] = useState(0);
+  const [cost, setCost] = useState(0);
+  const [started] = useState(() => new Date());
+  const [err, setErr] = useState<string | null>(null);
+  const idRef = useRef(10);
+  const scroller = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const start = useCallback((s: Session) => {
+    setSession(s);
+    setMsgs(introMessages(s));
+    const best = s.result.trials.find((t) => t.verdict === "eligible") ?? s.result.trials[0];
+    setFocus(best?.nctId);
+    setTrace([]);
+    setCost(s.result.costUsd);
+  }, []);
+
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const s = JSON.parse(raw) as Session;
+        if (s?.result?.trials?.length) start(s);
+      }
+    } catch { /* ignore broken storage */ }
+    setLoaded(true);
+    fetch("/api/patients").then((r) => r.json()).then((d) => setPatients((d.patients ?? []).slice(0, 4))).catch(() => {});
+  }, [start]);
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [msgs]);
+
+  async function screenPatient(p: { id: string; text: string }, label: string) {
+    setScreening(true); setErr(null);
+    const t0 = performance.now();
+    setTrace([{ step: "screen", agent: "orchestrator", model: "pipeline", startedMs: 0, endedMs: 0, costUsd: 0, status: "running", summary: "Screening candidate trials" }]);
+    try {
+      const r = await fetch("/api/match", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ patientId: p.id }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error ?? "Screening failed");
+      const s: Session = { note: d.meta?.note ?? p.text, result: d, patientLabel: label };
+      try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch { /* quota */ }
+      start(s);
+      setTrace([{ step: "screen", agent: "orchestrator", model: d.models?.join(", ") ?? "", startedMs: 0, endedMs: Math.round(performance.now() - t0), costUsd: d.costUsd, status: "done", summary: `Screened ${d.trials.length} trials` }]);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+      setTrace([]);
+    } finally { setScreening(false); }
+  }
+
+  const send = useCallback(async (raw: string) => {
+    const text = raw.trim();
+    if (!text || busy || !session) return;
+    const to = AGENTS.find((a) => a.id === agent)!;
+    const apiText = agent === "orchestrator" ? text : `Ask the ${to.name.toLowerCase()} (${agent}) specialist: ${text}`;
+    const user: Msg = { id: ++idRef.current, role: "user", text, apiText };
+    const pendingId = ++idRef.current;
+    const history = [...msgs.filter((m) => !m.pending && !m.error && !m.intro && (m.text || m.apiText)), user].map((m) => ({ role: m.role, content: m.apiText ?? m.text }));
+    setMsgs((m) => [...m, user, { id: pendingId, role: "assistant", text: "", pending: true }]);
+    setInput("");
+    setBusy(true);
+    try {
+      const r = await fetch("/api/agent-chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: history, result: { trials: session.result.trials }, note: session.note, focusNctId: focus }) });
+      if (!r.ok || !r.body) throw new Error((await r.json().catch(() => ({}))).error ?? `Request failed (${r.status})`);
+      const reader = r.body.getReader();
+      const dec = new TextDecoder();
+      let buf = "";
+      let reply: AgentReply | null = null;
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let nl;
+        while ((nl = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (!line) continue;
+          const ev = JSON.parse(line);
+          if (ev.type === "trace") setTrace((t) => [...t, ev.step as TraceStep].slice(-60));
+          else if (ev.type === "reply") reply = ev.reply as AgentReply;
+          else if (ev.type === "error") throw new Error(ev.error);
+        }
+      }
+      if (!reply) throw new Error("No reply");
+      const rep = reply;
+      setMsgs((m) => m.map((x) => (x.id === pendingId ? { id: pendingId, role: "assistant", text: rep.text, cards: rep.cards, meta: { grounded: rep.grounded, costUsd: rep.costUsd, latencyMs: rep.latencyMs, model: rep.model, stub: rep.stub } } : x)));
+      if (rep.focusNctId) setFocus(rep.focusNctId);
+      setCost((c) => c + rep.costUsd);
+      if (rep.updatedTrial) {
+        const upd = rep.updatedTrial;
+        setSession((s) => {
+          if (!s) return s;
+          const next = { ...s, result: { ...s.result, trials: s.result.trials.map((t) => (t.nctId === upd.nctId ? upd : t)) } };
+          try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* quota */ }
+          return next;
+        });
+      }
+    } catch (e) {
+      setMsgs((m) => m.map((x) => (x.id === pendingId ? { id: pendingId, role: "assistant", text: "", error: e instanceof Error ? e.message : String(e) } : x)));
+    } finally {
+      setBusy(false);
+    }
+  }, [agent, busy, focus, msgs, session]);
+
+  function pick(v: string | null) {
+    if (v === null) { inputRef.current?.focus(); return; }
+    if (v.endsWith(": ")) { setInput(v); requestAnimationFrame(() => { const el = inputRef.current; if (el) { el.focus(); el.setSelectionRange(v.length, v.length); } }); return; }
+    send(v);
+  }
+
+  const trials = useMemo(() => session?.result.trials ?? [], [session]);
+  const focusTrial = trials.find((t) => t.nctId === focus);
+  const lastReply = [...msgs].reverse().find((m) => m.role === "assistant" && !m.pending && !m.intro && m.text);
+  const waiting = [...msgs].reverse().find((m) => m.role === "assistant" && !m.pending)?.cards?.find((c) => c.type === "followups");
+  const running = trace.filter((s) => s.status === "running" && !trace.some((d) => d.status !== "running" && d.step === s.step && d.startedMs === s.startedMs && d.trialId === s.trialId));
+  const lastBy = (id: AgentId) => [...trace].reverse().find((s) => (id === "orchestrator" ? s.agent === "orchestrator" : s.step.endsWith(`:${id}`)) && s.status !== "running");
+  const active = AGENTS.find((a) => a.id === agent)!;
+  const evidence = useMemo(() => {
+    const out: { text: string; ev: string; status: string }[] = [];
+    for (const m of [...msgs].reverse()) {
+      for (const c of m.cards ?? []) if (c.type === "criteria") for (const it of c.items) if (it.evidence && out.length < 4 && !out.some((o) => o.ev === it.evidence)) out.push({ text: it.text, ev: it.evidence, status: it.status });
+      if (out.length) break;
+    }
+    return out;
+  }, [msgs]);
+  const api: ComposerApi = { send: (t) => void send(t), setAudioLevel: (l) => setLevel(Math.max(0, Math.min(1, l))), busy };
+
+  function preview(id: AgentId): { text: string; amber?: boolean } {
+    if (id === "orchestrator") {
+      if (busy) return { text: "Working on it..." };
+      if (waiting && waiting.type === "followups") return { text: `Waiting for you: ${waiting.items[0]?.question ?? ""}`, amber: true };
+      return { text: lastReply?.text || (session ? "Ask me about this screening" : "Pick a patient to start") };
+    }
+    const s = lastBy(id);
+    return { text: s ? s.summary : AGENTS.find((a) => a.id === id)!.role };
+  }
+
+  return (
+    <div className={`ac-root fixed inset-0 z-50 grid grid-cols-1 bg-[var(--ac-mid)] md:grid-cols-[300px_1fr] ${panel ? "xl:grid-cols-[330px_1fr_370px]" : "xl:grid-cols-[330px_1fr]"}`}>
+      {/* Left: agents */}
+      <aside className="hidden min-h-0 flex-col bg-[var(--ac-left)] md:flex" aria-label="Agents">
+        <div className="flex items-center justify-between px-[16px] pb-[10px] pt-[16px]">
+          <Link href="/" className="rounded-full px-1 text-[17px] font-semibold tracking-[-0.01em] text-[var(--ac-ink)]">
+            Match<span style={{ color: "#2257d6" }}>Lab</span>
+          </Link>
+          <div className="flex gap-[10px]">
+            <Link href="/" className="ac-btn-round" title="Back to the result page" aria-label="Back to the result page"><Icon d={I.back} /></Link>
+            <button type="button" className="ac-btn-round" title="New screening" aria-label="New screening" onClick={() => { try { sessionStorage.removeItem(STORAGE_KEY); } catch {} setSession(null); setMsgs([]); setTrace([]); setAgent("orchestrator"); }}><Icon d={I.plus} /></button>
+          </div>
+        </div>
+        <nav className="ac-scroll flex min-h-0 flex-1 flex-col gap-[2px] overflow-y-auto px-[14px] pt-[8px]">
+          {AGENTS.map((a, i) => {
+            const p = preview(a.id);
+            const isRunning = a.id === "orchestrator" ? busy || screening : running.some((s) => s.step.endsWith(`:${a.id}`));
+            return (
+              <div key={a.id}>
+                {i === 1 && <p className="px-[12px] pb-[6px] pt-[14px] text-[13px] text-[var(--ac-faint)]">Specialist subagents</p>}
+                <button type="button" aria-current={agent === a.id} onClick={() => setAgent(a.id)} className="ac-contact flex w-full items-center gap-[12px] rounded-[14px] px-[12px] py-[10px] text-left">
+                  <span className="relative">
+                    <Orb tint={a.tint} size={a.id === "orchestrator" ? 40 : 34} thinking={isRunning} level={a.id === "orchestrator" ? level : 0} className={a.id === "orchestrator" ? "" : "mx-[3px]"} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="truncate text-[16px] font-medium text-[var(--ac-ink)]">{a.name}</span>
+                      {isRunning ? <span className="pulse-dot h-[8px] w-[8px] shrink-0 rounded-full" style={{ background: a.tint }} /> : p.amber ? <span className="h-[8px] w-[8px] shrink-0 rounded-full bg-[#e8930c]" /> : null}
+                    </span>
+                    <span className={`block truncate text-[14.5px] ${p.amber ? "text-[#b26a00]" : "text-[var(--ac-sub)]"}`}>{p.text}</span>
+                  </span>
+                </button>
+              </div>
+            );
+          })}
+          {trials.length > 0 && (
+            <>
+              <p className="px-[12px] pb-[6px] pt-[14px] text-[13px] text-[var(--ac-faint)]">Trials in this screening</p>
+              {trials.map((t) => (
+                <button key={t.nctId} type="button" onClick={() => setFocus(t.nctId)} aria-current={focus === t.nctId} className="ac-contact flex w-full items-center gap-[12px] rounded-[12px] px-[12px] py-[7px] text-left">
+                  <span className="flex w-[40px] shrink-0 justify-center"><VerdictDot v={t.verdict} size={10} /></span>
+                  <span className="min-w-0">
+                    <span className="block text-[14.5px] font-medium text-[var(--ac-ink)]">{t.nctId}</span>
+                    <span className="block truncate text-[13px] text-[var(--ac-sub)]">{VERDICT_LABEL[t.verdict]} · {t.title}</span>
+                  </span>
+                </button>
+              ))}
+            </>
+          )}
+        </nav>
+        <div className="flex items-center gap-[10px] px-[16px] pb-[16px] pt-[10px]">
+          <span className="ac-btn-round shrink-0" aria-hidden title="Study nurse"><Icon d={I.user} /></span>
+          <Link href="/" className="ac-pill flex h-[40px] min-w-0 flex-1 items-center justify-center gap-2 px-4 text-[15px] font-medium text-[var(--ac-ink)]">
+            <span className="truncate">{session ? session.patientLabel : "Screen a patient"}</span>
+            <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#76b900]" />
+          </Link>
+        </div>
+      </aside>
+
+      {/* Middle: conversation */}
+      <section className="relative flex min-h-0 flex-col" aria-label="Conversation">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center bg-[linear-gradient(to_bottom,var(--ac-mid)_62%,transparent)] pb-[22px] pt-[14px]">
+          <div className="ac-pill pointer-events-auto flex h-[46px] items-center gap-[10px] pl-[12px] pr-[18px]">
+            <Orb tint={active.tint} size={24} thinking={busy} level={agent === "orchestrator" ? level : 0} />
+            <span className="text-[16px] font-medium text-[var(--ac-ink)]">{active.name}</span>
+          </div>
+        </div>
+        {!panel && (
+          <button type="button" onClick={() => setPanel(true)} className="ac-btn-round absolute right-[16px] top-[17px] z-10 hidden xl:inline-flex" title="Show the live panel" aria-label="Show the live panel"><Icon d={I.panel} /></button>
+        )}
+        <div ref={scroller} className="ac-scroll min-h-0 flex-1 overflow-y-auto px-[20px] pb-[24px] pt-[78px] lg:px-[24px]">
+          <p className="pb-[18px] text-center text-[14px] text-[var(--ac-faint)]">Today {clock(started)}</p>
+          {!session && loaded && (
+            <div className="flex flex-col items-start gap-[8px]">
+              <div className="ac-bubble ac-in max-w-[640px] px-[14px] py-[9px] text-[16px] leading-[1.5]">Hi, I&rsquo;m MatchLab. Pick a demo patient and I will screen the open trials, then you can ask me anything about the result.</div>
+              <ChoiceCard
+                title={screening ? "Screening the trials..." : "Which patient should I screen?"}
+                disabled={screening}
+                options={[...patients.map((p, i) => ({ label: `Demo patient ${i + 1}`, value: p.id, hint: p.text.length > 120 ? `${p.text.slice(0, 120).replace(/\s\S*$/, "")}...` : p.text })), { label: "Something else: upload a document on the Screen page", value: null }]}
+                onPick={(v) => { if (v === null) { window.location.href = "/"; return; } const i = patients.findIndex((p) => p.id === v); screenPatient(patients[i], `Demo patient ${i + 1}`); }}
+              />
+              {err && <p className="text-[15px] font-medium text-[#b42a22]">{err}</p>}
+            </div>
+          )}
+          <ol className="flex flex-col gap-[8px]">
+            {msgs.map((m, i) => {
+              const prev = msgs[i - 1];
+              const gap = prev && prev.role !== m.role ? "mt-[16px]" : "";
+              if (m.role === "user") return (
+                <li key={m.id} className={`ac-in flex justify-end ${gap}`}>
+                  <p className="ac-user max-w-[min(680px,75%)] px-[16px] py-[9px] text-[16px] leading-[1.5]">{m.text}</p>
+                </li>
+              );
+              return (
+                <li key={m.id} className={`flex flex-col items-start gap-[8px] ${gap}`}>
+                  {m.pending && (
+                    <div className="ac-bubble ac-in flex items-center gap-3 px-[14px] py-[11px] text-[15px] text-[var(--ac-sub)]" aria-busy="true">
+                      <span className="ac-typing flex gap-1"><span className="h-[7px] w-[7px] rounded-full bg-[#9a9ea4]" /><span className="h-[7px] w-[7px] rounded-full bg-[#9a9ea4]" /><span className="h-[7px] w-[7px] rounded-full bg-[#9a9ea4]" /></span>
+                      {running.at(-1)?.summary ?? "Thinking"}
+                    </div>
+                  )}
+                  {m.error && (
+                    <div className="ac-bubble flex items-center gap-3 px-[14px] py-[10px] text-[15px] text-[#b42a22]">
+                      Could not answer: {m.error}
+                    </div>
+                  )}
+                  {m.text && <div className="ac-bubble ac-in max-w-[min(760px,80%)] whitespace-pre-wrap px-[14px] py-[9px] text-[16px] leading-[1.5]">{m.text}</div>}
+                  {m.cards?.map((c, k) => <CardView key={k} c={c} onAsk={(t) => send(t)} onAnswer={(q) => pick(q ? `For "${q}": ` : null)} busy={busy} />)}
+                  {m.choice && <ChoiceCard title={m.choice.title} options={m.choice.options} onPick={pick} disabled={busy} />}
+                  {m.meta && (
+                    <p className="tnum px-[4px] text-[12.5px] text-[var(--ac-faint)]">
+                      {m.meta.grounded ? "Grounded in the screening data" : "Not in the data"} · {(m.meta.latencyMs / 1000).toFixed(1)} s · {fmtUsd(m.meta.costUsd)}{m.meta.stub ? " · demo mode" : ""}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+        <form className="px-[20px] pb-[16px] lg:px-[24px]" onSubmit={(e) => { e.preventDefault(); if (input.trim()) send(input); else inputRef.current?.focus(); }}>
+          <div className="ac-composer flex h-[54px] items-center gap-[10px] pl-[9px] pr-[8px]">
+            <button type="button" className="inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[#f1f2f3] text-[#5d6168] transition-colors duration-150 hover:bg-[#e8e9eb]" title="Ask a what-if" aria-label="Ask a what-if" onClick={() => { setInput((v) => v || "What if "); inputRef.current?.focus(); }}><Icon d={I.plus} size={18} /></button>
+            <input
+              ref={inputRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              disabled={!session}
+              placeholder={session ? (focusTrial && agent === "orchestrator" ? `Message MatchLab about ${focusTrial.nctId}` : `Message ${active.name}`) : "Pick a patient first"}
+              className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--ac-ink)] placeholder:text-[#9a9ea4]"
+              aria-label="Message"
+            />
+            {composerAccessory && !input.trim() ? composerAccessory(api) : (
+              <button type="submit" disabled={busy || !session} title={input.trim() ? "Send" : "Type a message"} className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-[var(--ac-blue)] text-white transition-[background-color,opacity,transform] duration-150 hover:bg-[var(--ac-blue-strong)] active:scale-95 disabled:opacity-45" aria-label="Send">
+                <Icon d={input.trim() ? I.send : I.mic} size={19} stroke={2.1} />
+              </button>
+            )}
+          </div>
+        </form>
+      </section>
+
+      {/* Right: the agent's live view */}
+      {panel && (
+        <aside className="hidden min-h-0 flex-col border-l border-[var(--ac-line)] bg-[var(--ac-mid)] xl:flex" aria-label="Live panel">
+          <div className="flex justify-end gap-[10px] px-[16px] pt-[16px]">
+            <Link href="/models" className="ac-btn-round" title="How the models work" aria-label="How the models work"><Icon d="M12 8h.01M11 12h1v5h1M12 21a9 9 0 100-18 9 9 0 000 18z" /></Link>
+            <button type="button" onClick={() => setPanel(false)} className="ac-btn-round" title="Hide panel" aria-label="Hide panel"><Icon d={I.close} /></button>
+          </div>
+          <div className="ac-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-[18px] pb-[18px]">
+            <div className="flex flex-col items-center pt-[6px]">
+              <Orb tint={active.tint} size={68} thinking={busy || screening} level={agent === "orchestrator" ? level : 0} />
+              <p className="mt-[14px] text-[19px] font-medium text-[var(--ac-ink)]">{active.name}</p>
+              <p className="mt-[2px] text-[13.5px] text-[var(--ac-sub)]">{active.model}</p>
+              <div role="tablist" className="mt-[14px] flex gap-[4px]">
+                {(["details", "trace", "advanced"] as const).map((t) => (
+                  <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className="ac-seg px-[12px] py-[5px] text-[14.5px] capitalize">{t}</button>
+                ))}
+              </div>
+            </div>
+            {tab === "trace" && (
+              <div className="mt-[16px] flex flex-col gap-[14px]">
+                <figure>
+                  <div className="overflow-hidden rounded-[18px] bg-[#0c0f13] p-[8px] shadow-[0_8px_24px_rgb(0_0_0/0.18)]">
+                    <OrbTrace trials={trials} trace={trace} focus={focus} thinking={busy || screening} level={level} />
+                    <div className="flex justify-center gap-[6px] pb-[4px] pt-[2px]">
+                      {AGENTS.map((a) => <span key={a.id} className="h-[6px] w-[14px] rounded-full" style={{ background: a.tint, opacity: agent === a.id ? 1 : 0.45 }} />)}
+                    </div>
+                  </div>
+                  <figcaption className="mt-[8px] text-center text-[13.5px] text-[var(--ac-sub)]">MatchLab&rsquo;s live trace</figcaption>
+                </figure>
+                <PanelSection title="Steps">
+                  {trace.filter((s) => s.status !== "running").length === 0 ? <p className="text-[14px] text-[var(--ac-faint)]">Steps appear here while the agents work.</p> : (
+                    <ul className="flex flex-col gap-[8px]">
+                      {trace.filter((s) => s.status !== "running").slice(-7).map((s, i) => (
+                        <li key={i} className="flex items-start gap-[10px] text-[14px] leading-snug">
+                          <span className="mt-[5px] h-[8px] w-[8px] shrink-0 rounded-full" style={{ background: s.status === "error" ? ORB.excluded : s.agent === "specialist" ? (s.step.endsWith("triage") ? ORB.triage : ORB.judge) : ORB.orchestrator }} />
+                          <span className="min-w-0 flex-1 text-[var(--ac-ink)]">{s.summary}</span>
+                          {s.costUsd > 0 && <span className="tnum shrink-0 text-[12.5px] text-[var(--ac-faint)]">{fmtUsd(s.costUsd)}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </PanelSection>
+                {evidence.length > 0 && (
+                  <PanelSection title="Evidence from the note">
+                    <ul className="flex flex-col gap-[10px]">
+                      {evidence.map((e, i) => (
+                        <li key={i} className="border-l-2 pl-[10px] text-[14px] leading-[1.45]" style={{ borderColor: e.status === "met" ? ORB.eligible : e.status === "violated" ? ORB.excluded : ORB.unclear }}>
+                          <span className="italic text-[var(--ac-ink)]">&ldquo;{e.ev}&rdquo;</span>
+                          <span className="mt-[2px] block truncate text-[12.5px] text-[var(--ac-faint)]">{e.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </PanelSection>
+                )}
+              </div>
+            )}
+            {tab === "details" && (
+              <div className="mt-[16px] flex flex-col gap-[14px]">
+                <PanelSection title="Role"><p className="text-[14.5px] leading-[1.5] text-[var(--ac-ink)]">{active.role}.</p></PanelSection>
+                {agent === "orchestrator" ? (
+                  <PanelSection title="Tools">
+                    <ul className="flex flex-col gap-[6px] text-[14px] text-[var(--ac-ink)]">
+                      {[["Read result", "trials, criteria, evidence"], ["Re-run specialist", "second opinion per trial"], ["Re-check criteria", "fresh criterion check"], ["What if", "hypothetical, never saved"]].map(([a, b]) => <li key={a} className="flex justify-between gap-3"><span>{a}</span><span className="text-right text-[var(--ac-sub)]">{b}</span></li>)}
+                    </ul>
+                  </PanelSection>
+                ) : (
+                  <PanelSection title="How to use"><p className="text-[14.5px] leading-[1.5] text-[var(--ac-ink)]">Message it about a trial (it uses the trial in focus) and it screens that trial again; when it disagrees with MatchLab the trial is marked &ldquo;unclear, please check&rdquo;.</p></PanelSection>
+                )}
+                {focusTrial && (
+                  <PanelSection title="Trial in focus">
+                    <p className="text-[14.5px] font-medium text-[var(--ac-ink)]">{focusTrial.nctId}</p>
+                    <p className="text-[14px] text-[var(--ac-sub)]">{focusTrial.title}</p>
+                    <p className="mt-[6px] flex items-center gap-2 text-[14px] text-[var(--ac-ink)]"><VerdictDot v={focusTrial.verdict} />{VERDICT_LABEL[focusTrial.verdict]} · confidence {Math.round(focusTrial.score * 100)}%</p>
+                  </PanelSection>
+                )}
+              </div>
+            )}
+            {tab === "advanced" && (
+              <div className="mt-[16px] flex flex-col gap-[14px]">
+                <PanelSection title="Session">
+                  <Row k="Cost so far" v={fmtUsd(cost)} />
+                  <Row k="Messages" v={String(msgs.filter((m) => m.role === "user").length)} />
+                  <Row k="Models" v={(session?.result.models ?? []).length ? `${(session?.result.models ?? []).length} in this screening` : "-"} />
+                </PanelSection>
+                <PanelSection title="Privacy">
+                  <p className="text-[14px] leading-[1.5] text-[var(--ac-ink)]">Personal data is removed before every model call. The conversation lives only in this browser tab; nothing is stored on the server. Decision support only, the physician decides.</p>
+                </PanelSection>
+              </div>
+            )}
+          </div>
+        </aside>
+      )}
+    </div>
+  );
+}
+
+function PanelSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <p className="px-[4px] pb-[6px] text-[13px] text-[var(--ac-faint)]">{title}</p>
+      <div className="rounded-[14px] border border-[#ececec] bg-white px-[14px] py-[12px]">{children}</div>
+    </section>
+  );
+}
+
+function Row({ k, v }: { k: string; v: string }) {
+  return <p className="tnum flex justify-between py-[2px] text-[14px]"><span className="text-[var(--ac-ink)]">{k}</span><span className="text-[var(--ac-sub)]">{v}</span></p>;
+}
+
+function CardView({ c, onAsk, onAnswer, busy }: { c: Card; onAsk: (t: string) => void; onAnswer: (q: string) => void; busy: boolean }) {
+  if (c.type === "trials") return <TrialsCard rows={c.rows} onAsk={onAsk} />;
+  if (c.type === "criteria") return <CriteriaCard card={c} />;
+  if (c.type === "followups") return <FollowupsCard card={c} onAnswer={onAnswer} disabled={busy} />;
+  if (c.type === "whatif") return <WhatIfCard card={c} />;
+  if (c.type === "recheck") return <RecheckCard card={c} />;
+  if (c.type === "specialist") {
+    const a = AGENTS.find((x) => x.id === c.specialist)!;
+    return <SpecialistCard card={c} name={a.name} tint={a.tint} />;
+  }
+  return null;
+}
+
+export type { MatchTrial };

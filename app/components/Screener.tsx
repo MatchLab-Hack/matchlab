@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { VERDICT_NAME, type MatchCriterion, type MatchResponse, type MatchTrial } from "./types";
 import AskPanel from "./AskPanel";
+import { openAgentChat } from "./agent-chat/open";
 import DocumentIntake from "./DocumentIntake";
 import { Card, ModelBadge, Spinner, StatusChip, StatusIcon, VerdictPill, usd, type Status } from "./ui";
 
@@ -251,7 +252,7 @@ function label(p: Patient) {
 
 const SELECT = "ml-select press rounded-xl bg-surface py-2.5 pl-4 pr-11 text-ink shadow-card hover:shadow-raised disabled:opacity-50";
 
-export default function Screener() {
+export default function Screener({ agentChat = false }: { agentChat?: boolean }) {
   const [criteriaModel, setCriteriaModel] = useState(DEFAULT_CRITERIA_MODEL);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [text, setText] = useState("");
@@ -385,6 +386,12 @@ export default function Screener() {
           </button>
           <span className="h-5 w-px bg-line-strong" aria-hidden />
           <span className="text-[1.15rem] font-semibold text-ink">{patientId ? `Patient ${patientId}` : docSource ? `From document: ${docSource}` : "Custom note"}</span>
+          {agentChat && res && !busy && (
+            <button type="button" onClick={() => openAgentChat({ note: res.meta?.note ?? text, result: res, patientLabel: patientId ? `Patient ${patientId}` : docSource ? `From ${docSource}` : "Custom note" })} className="press inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-strong">
+              <span className="h-2 w-2 rounded-full bg-nv" aria-hidden />
+              Open in agent chat
+            </button>
+          )}
           {patients.length > 0 && (
             <select disabled={busy} value="" onChange={(e) => { const p = patients.find((x) => x.id === e.target.value); if (p) pick(p); }} name="switch-patient" aria-label="Switch demo patient" className={`${SELECT} ml-auto w-[24rem]`}>
               <option value="">Switch to another demo patient</option>
