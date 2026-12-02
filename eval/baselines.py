@@ -31,9 +31,10 @@ PROVIDERS = {  # model prefix -> (base_url, key env); frontier slots use OpenAI-
 PRICES = {
     "nvidia/Nemotron-3_5-Lightning": (0.06, 0.24), "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B": (0.06, 0.24),
     "nvidia/nemotron-3-super-120b-a12b": (0.3, 0.9), "nvidia/Nemotron-3-Ultra-550b-a55b": (1.0, 3.0),
-    "openai/gpt-oss-120b": (0.15, 0.6), "Qwen/Qwen3.8-27B": (0.45, 3.0),
+    "openai/gpt-oss-120b": (0.15, 0.6), "Qwen/Qwen3.8-27B": (0.45, 3.0), "nvidia/Nemotron-3.5-Super-VL": (0.3, 0.9),
 }
 DEFAULT_MODELS = list(PRICES)
+ADAPT = {}  # model -> request changes a provider forced (dropped temperature, max_completion_tokens); recorded in the summary
 
 
 def load_env():
@@ -77,8 +78,14 @@ def call(client, model, msgs, max_tokens, extra=None, tries=6):
     err = None
     for i in range(tries):
         t0 = time.perf_counter()
+        kw = {"temperature": 0, "max_tokens": max_tokens}
+        for change in ADAPT.get(model, ()):
+            if change == "no_temperature":
+                kw.pop("temperature", None)
+            if change == "max_completion_tokens" and "max_tokens" in kw:
+                kw["max_completion_tokens"] = kw.pop("max_tokens")
         try:
-            r = client.chat.completions.create(model=model, messages=msgs, temperature=0, max_tokens=max_tokens, extra_body=extra)
+            r = client.chat.completions.create(model=model, messages=msgs, extra_body=extra, **kw)
             ms = (time.perf_counter() - t0) * 1000
             ch = r.choices[0]
             u = r.usage
@@ -87,6 +94,12 @@ def call(client, model, msgs, max_tokens, extra=None, tries=6):
         except Exception as e:  # noqa
             err = f"{type(e).__name__}: {str(e)[:200]}"
             status = getattr(e, "status_code", None)
+            msg = str(e).lower()
+            fix = "no_temperature" if "temperature" in msg else "max_completion_tokens" if "max_completion_tokens" in msg else None
+            if status == 400 and fix:  # provider rejects a parameter: adapt (once per model, any thread), retry now
+                if fix not in ADAPT.setdefault(model, []):
+                    ADAPT[model].append(fix)
+                continue
             if status is not None and status < 500 and status not in (408, 409, 429):
                 break  # 400/401/404: not retryable
             time.sleep(min(60, 2 ** i * 2) + random.random())
@@ -199,7 +212,8 @@ LABELS = {
     "nvidia/Nemotron-3_5-Lightning": "Nemotron 3.5 Lightning", "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B": "Nemotron 3 Nano 30B-A3B",
     "nvidia/nemotron-3-super-120b-a12b": "Nemotron 3 Super 120B-A12B", "nvidia/Nemotron-3-Ultra-550b-a55b": "Nemotron 3 Ultra 550B-A55B",
     "openai/gpt-oss-120b": "gpt-oss-120b", "Qwen/Qwen3.8-27B": "Qwen3.8 27B",
-    "nvidia/Nemotron-3_5-Lightning+nothink": "Nemotron 3.5 Lightning, thinking off",
+    "nvidia/Nemotron-3_5-Lightning+nothink": "Nemotron 3.5 Lightning, thinking off", "nvidia/Nemotron-3.5-Super-VL": "Nemotron 3.5 Super VL",
+    "claude-opus-5-5": "Claude Opus 5.5", "gpt-5.5": "GPT-5.5",
 }
 
 
@@ -209,7 +223,8 @@ def write_external(s):
     pr = s["price_usd_per_1m"] or {"input": 0, "output": 0}
     rid = f"zs-{slug(s['model'])}"
     with open(os.path.join(EXT, f"{rid}.jsonl"), "w", encoding="utf-8") as f:
-        for r in read_jsonl(os.path.join(OUT, "pairs", f"{slug(s['model'])}.jsonl")):
+        latest = {(r["patient_id"], r["nct_id"]): r for r in read_jsonl(os.path.join(OUT, "pairs", f"{slug(s['model'])}.jsonl"))}  # retried rows: last wins
+        for r in latest.values():
             ti, to = r.get("tokens_in", 0), r.get("tokens_out", 0)
             row = {"patientId": r["patient_id"], "nctId": r["nct_id"], "pred": vid.get(r["pred"], -1), "latencyMs": r.get("latency_ms", 0),
                    "costUsd": (ti * pr["input"] + to * pr["output"]) / 1e6, "inputTokens": ti, "outputTokens": to}
@@ -262,6 +277,10 @@ def main():
         s = summarize(tag, rows, price, live[2] if live else None)
         s["settings"]["max_tokens"] = a.max_tokens
         s["settings"]["thinking"] = "off (chat_template_kwargs.enable_thinking=false)" if a.no_thinking else "model default"
+        if ADAPT.get(model):
+            s["settings"]["provider_adaptations"] = ADAPT[model]  # e.g. temperature omitted because the API rejects it
+            if "no_temperature" in ADAPT[model]:
+                s["settings"]["temperature"] = None
         if not a.limit:  # pilots only print; their rows stay in the per-pair log and are reused by the full run
             json.dump(s, open(os.path.join(OUT, f"{slug(tag)}.json"), "w"), indent=1)
         print(json.dumps({k: s[k] for k in ("model", "n", "accuracy", "macro_f1", "invalid", "latency_ms", "usd_per_1000_pairs")}), flush=True)

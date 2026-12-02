@@ -18,10 +18,12 @@ What a trained model has to beat. Every model below gets the **same prompt and t
 
 ## Results
 
-Run 2026-12-02, Token Factory, 300 pairs per model, 0 API errors. Sorted by macro-F1.
+Run 2026-12-02, Token Factory, 300 pairs per model, 0 API errors. Sorted by macro-F1. Nemotron 3.5 Super VL (the hero model) added at 12:00 CET, text input only.
 
 | Model | Acc % (95% CI) | Macro-F1 % (95% CI) | Eligible P / R | Excluded P / R | Not-rel. P / R | Invalid % | p50 / p95 latency (s) | $ / 1,000 pairs |
 |---|---|---|---|---|---|---|---|---|
+| `claude-opus-5-5` | 75.7 (70.0-81.0) | 75.4 (69.6-81.0) | 78.1 / 75.0 | 72.2 / 65.0 | 76.3 / 87.0 | 0.0 | 8.8 / 19.4 | 31.365 |
+| `nvidia/Nemotron-3.5-Super-VL` | 68.7 (62.3-74.3) | 70.5 (64.4-75.9) | 75.3 / 73.0 | 66.3 / 61.0 | 75.8 / 72.0 | 5.3 | 35.0 / 81.4 | 6.839 |
 | `nvidia/Nemotron-3-Ultra-550b-a55b` | 67.7 (61.3-73.0) | 67.6 (61.3-73.0) | 77.3 / 68.0 | 60.5 / 52.0 | 67.5 / 83.0 | 1.0 | 7.6 / 20.2 | 11.616 |
 | `nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B` | 67.7 (61.7-73.3) | 67.4 (61.1-73.0) | 77.3 / 58.0 | 58.8 / 60.0 | 69.7 / 85.0 | 0.3 | 25.0 / 67.1 | 1.142 |
 | `Qwen/Qwen3.8-27B` | 67.3 (61.0-72.7) | 67.2 (60.5-72.9) | 80.2 / 69.0 | 67.1 / 47.0 | 62.3 / 86.0 | 2.0 | 11.7 / 25.2 | 20.555 |
