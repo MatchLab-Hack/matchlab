@@ -5,8 +5,9 @@ Source: data/test/trec2022_300.jsonl in MatchLab-Hack/matchlab (50 unseen 2022 p
 
 Where the file comes from, first match wins:
   1. an explicit path (--testset-path, or the MATCHLAB300_PATH environment variable)
-  2. the local copy data/cache/trec2022_300.jsonl (git-ignored)
-  3. a download from the private matchlab repo with the GitHub CLI (`gh auth login` first), saved to 2.
+  2. the matchlab repo's own copy, when this code lives inside it (training/specialist/ -> ../../data/test/)
+  3. the local copy data/cache/trec2022_300.jsonl (git-ignored)
+  4. a download from the private matchlab repo with the GitHub CLI (`gh auth login` first), saved to 2.
 
 Rows are converted to this repo's pair / trial / topic shapes so run_model.py and evaluate.py work unchanged:
 the raw eligibility text is split into numbered I1..In / E1..Em with the same parser as data/trials.jsonl.
@@ -27,6 +28,7 @@ NAME = "matchlab300"
 REPO = "MatchLab-Hack/matchlab"
 REPO_PATH = "data/test/trec2022_300.jsonl"
 CACHE = ROOT / "data/cache/trec2022_300.jsonl"
+IN_REPO = ROOT.parents[1] / REPO_PATH  # matchlab/training/specialist -> matchlab/data/test/trec2022_300.jsonl
 YEAR = "2022"  # every patient in the set is a TREC CT 2022 topic; patient_id is the 2022 topic number
 
 
@@ -51,6 +53,8 @@ def resolve_path(path: str | os.PathLike | None = None) -> Path:
         if not p.exists():
             raise SystemExit(f"matchlab300 file not found: {p}")
         return p
+    if IN_REPO.exists():
+        return IN_REPO
     if not CACHE.exists():
         _download(CACHE)
     return CACHE
