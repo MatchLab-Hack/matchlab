@@ -18,6 +18,8 @@ import { AGENTS, DEMO_PATIENTS, ORB, STORAGE_KEY, VERDICT_LABEL, type AgentId } 
 import { decodeSession, encodeSession, type AgentSession } from "./open";
 import { agentStepToChat, screeningBody, screenWithAgent, screenWithPipeline } from "./screening";
 import { ReasoningBlock } from "./ReasoningBlock";
+import { rankForDisplay, shownVerdict } from "./verdict";
+import type { Verdict } from "@/engine";
 import type { TraceStep as AgentStep } from "@/engine/orchestrator/types";
 import { ACCEPT, prepareDocument } from "@/app/components/docImage";
 
@@ -58,7 +60,11 @@ type Msg = {
   meta?: { grounded: boolean; costUsd: number; latencyMs: number; model: string; stub: boolean };
   pending?: boolean;
   error?: string;
+  /** Text to send again from the error's Retry button. */
+  retry?: string;
   intro?: boolean;
+  /** Whose chat this message belongs to (orchestrator when unset). */
+  agent?: AgentId;
 };
 
 const fmtUsd = (x: number) => (x === 0 ? "$0" : x < 0.01 ? `$${x.toFixed(4)}` : `$${x.toFixed(3)}`);
@@ -82,11 +88,13 @@ const I = {
 };
 
 function introMessages(s: Session): Msg[] {
-  const trials = s.result.trials;
-  const elig = trials.filter((t) => t.verdict === "eligible");
+  // Display order and wording: an "eligible" verdict that violates a criterion reads "please check" (verdict.ts).
+  const trials = rankForDisplay(s.result.trials);
+  const elig = trials.filter((t) => shownVerdict(t) === "eligible");
+  const check = trials.filter((t) => shownVerdict(t) === "unclear");
   const excl = trials.filter((t) => t.verdict === "excluded");
-  const best = elig[0] ?? trials[0];
-  const rows = trials.map((t) => ({ nctId: t.nctId, title: t.title, verdict: t.verdict, score: t.score, met: t.criteria.filter((c) => c.status === "met").length, violated: t.criteria.filter((c) => c.status === "violated").length, unclear: t.criteria.filter((c) => c.status === "unclear").length }));
+  const best = elig[0] ?? check[0] ?? trials[0];
+  const rows = trials.map((t) => ({ nctId: t.nctId, title: t.title, verdict: shownVerdict(t) as Verdict, score: t.score, met: t.criteria.filter((c) => c.status === "met").length, violated: t.criteria.filter((c) => c.status === "violated").length, unclear: t.criteria.filter((c) => c.status === "unclear").length }));
   const unclear = best?.criteria.find((c) => c.status === "unclear" && c.question);
   const options: Choice["options"] = best
     ? [
@@ -98,9 +106,9 @@ function introMessages(s: Session): Msg[] {
         { label: "Something else...", value: null },
       ]
     : [{ label: "Something else...", value: null }];
+  void options; // no prepared questions in the chat: the nurse asks freely
   return [
-    { id: 1, role: "assistant", intro: true, text: `I screened ${trials.length} trials for this patient. ${elig.length} look likely eligible${excl.length ? `, ${excl.length} ${excl.length === 1 ? "is" : "are"} excluded` : ""}. Every verdict comes with the quoted evidence from the note.`, cards: [{ type: "trials", rows }] },
-    { id: 2, role: "assistant", intro: true, text: "", choice: { title: "What would you like to check?", options } },
+    { id: Date.now(), role: "assistant", intro: true, text: `I screened ${trials.length} trials for this patient. ${elig.length} look likely eligible${check.length ? `, ${check.length} need a check (a criterion conflicts)` : ""}${excl.length ? `, ${excl.length} ${excl.length === 1 ? "is" : "are"} excluded` : ""}. Every verdict comes with the quoted evidence from the note. Ask me anything about it.`, cards: [{ type: "trials", rows }] },
   ];
 }
 
@@ -128,6 +136,9 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   const [readNote, setReadNote] = useState<string | null>(null);
   const [screenLabel, setScreenLabel] = useState("");
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  const [reasonAnchor, setReasonAnchor] = useState<number | null>(null);
+  /** Last real model calls per agent chat (for the live panel). */
+  const [talkLog, setTalkLog] = useState<{ agent: AgentId; model?: string; label?: string; latencyMs?: number; costUsd?: number; at: number }[]>([]);
   const idRef = useRef(10);
   const scroller = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -144,10 +155,10 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
     return () => clearInterval(id);
   }, [screening, screenT0]);
 
-  const start = useCallback((s: Session, lead: Msg[] = [], keepTrace = false) => {
+  const start = useCallback((s: Session, lead: Msg[] = [], keepTrace = false, append = false) => {
     setSession(s);
-    setMsgs([...lead, ...introMessages(s)]);
-    const best = s.result.trials.find((t) => t.verdict === "eligible") ?? s.result.trials[0];
+    setMsgs((m) => (append ? [...m, ...introMessages(s)] : [...lead, ...introMessages(s)]));
+    const best = rankForDisplay(s.result.trials)[0];
     setFocus(best?.nctId);
     if (!keepTrace) setTrace([]);
     setCost(s.result.costUsd);
@@ -174,15 +185,21 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   }, [msgs]);
 
   /** Live screening: the orchestrator (specialists advise, Nemotron decides), plain pipeline as the fallback. */
-  async function runScreening(input: { patientId?: string; text?: string }, label: string, shown: string): Promise<{ note: string; result: MatchResult } | null> {
+  /**
+   * Live screening, appended to the conversation. `shown` adds a user bubble (chips, attachments); without it the
+   * reasoning block hangs under the last message (the orchestrator decided to screen what the nurse typed).
+   */
+  async function runScreening(input: { patientId?: string; text?: string }, label: string, shown?: string): Promise<{ note: string; result: MatchResult } | null> {
     if (screening) return null;
     const b = screeningBody(input);
-    if ("error" in b) { setErr(b.error); draftRef.current?.focus(); return null; }
-    setScreening(true); setErr(null); setScreenLabel(label);
+    if ("error" in b) { setErr(b.error); return null; }
+    setScreening(true); setErr(null); setScreenLabel(label); setAgent("orchestrator");
     stepsRef.current = new Map();
     setTrace([]);
-    const lead: Msg = { id: ++idRef.current, role: "user", text: shown, intro: true };
-    setMsgs([lead]);
+    const lead: Msg | null = shown ? { id: ++idRef.current, role: "user", text: shown, intro: true } : null;
+    const anchor = lead ? lead.id : ++idRef.current;
+    setMsgs((m) => [...m, lead ?? { id: anchor, role: "assistant", text: "", intro: true }]);
+    setReasonAnchor(anchor);
     const t0 = performance.now();
     setScreenT0(t0); setScreenMs(0); setRawSteps([]);
     try {
@@ -205,14 +222,14 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
       }
       setScreenMs(performance.now() - t0);
       if (!d.trials?.length) throw new Error("No open trials matched this patient. Add more detail (diagnosis, age, key findings) and try again.");
-      const s: Session = { note: d.meta?.note ?? b.body.text ?? shown, result: d, patientLabel: label };
+      const s: Session = { note: d.meta?.note ?? b.body.text ?? shown ?? "", result: d, patientLabel: label };
       try { sessionStorage.setItem(STORAGE_KEY, encodeSession(s)); } catch { /* quota */ }
-      start(s, [lead], true);
+      start(s, [], true, true);
       setDraft(""); setDocSource(null); setReadNote(null);
       return { note: s.note, result: s.result };
     } catch (e) {
-      setErr(e instanceof Error ? e.message : String(e));
-      setMsgs([]);
+      const msg = e instanceof Error ? e.message : String(e);
+      setMsgs((m) => [...m, { id: ++idRef.current, role: "assistant", text: "", error: `the screening did not finish (${msg})`, retry: input.text ?? undefined }]);
       setTrace([]);
       setRawSteps([]);
       return null;
@@ -269,13 +286,34 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
 
   const send = useCallback(async (raw: string): Promise<AgentReply | null> => {
     const text = raw.trim();
-    if (!text || busy) return null;
-    if (!session) { setInput(""); runScreening({ text }, "Typed patient", text); return null; }
-    const to = AGENTS.find((a) => a.id === agent)!;
-    const apiText = agent === "orchestrator" ? text : `Ask the ${to.name.toLowerCase()} (${agent}) specialist: ${text}`;
+    if (!text || busy || screening) return null;
+    // Free conversation with a real model on Token Factory: specialists always, the orchestrator until a patient is open.
+    if (agent !== "orchestrator" || !session) {
+      const who = agent;
+      const user: Msg = { id: ++idRef.current, role: "user", text, agent: who };
+      const pendingId = ++idRef.current;
+      const thread = [...msgs.filter((m) => (m.agent ?? "orchestrator") === who && !m.pending && !m.error && m.text && !(m.intro && m.role === "assistant" && !m.text)), user].map((m) => ({ role: m.role, content: m.text }));
+      setMsgs((m) => [...m, user, { id: pendingId, role: "assistant", text: "", pending: true, agent: who }]);
+      setInput(""); setBusy(true);
+      try {
+        const ft = focusTrial ?? session?.result.trials[0];
+        const trialCtx = ft ? `${ft.nctId}: ${ft.title}\nVerdict: ${ft.verdict}\n${ft.criteria.slice(0, 30).map((c) => `- [${c.kind}] ${c.text.slice(0, 220)} -> ${c.status}${c.evidence ? ` (evidence: "${c.evidence.slice(0, 160)}")` : ""}`).join("\n")}` : "";
+        const r = await fetch("/agent/talk", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ agent: who, messages: thread, context: session ? { note: session.note, trial: trialCtx } : undefined }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || typeof d.reply !== "string") throw new Error(d.error ?? `request failed (${r.status})`);
+        setMsgs((m) => m.map((x) => (x.id === pendingId ? { id: pendingId, role: "assistant", agent: who, text: d.reply, meta: { grounded: !!session, costUsd: d.costUsd ?? 0, latencyMs: d.latencyMs ?? 0, model: d.label ?? d.model, stub: !!d.stub } } : x)));
+        setCost((c) => c + (d.costUsd ?? 0));
+        setTalkLog((l) => [...l.slice(-19), { agent: who, model: d.model, label: d.label, latencyMs: d.latencyMs, costUsd: d.costUsd, at: Date.now() }]);
+        if (d.action === "screen" && d.patientSummary) void runScreening({ text: d.patientSummary }, "Described patient");
+      } catch (e) {
+        setMsgs((m) => m.map((x) => (x.id === pendingId ? { id: pendingId, role: "assistant", agent: who, text: "", error: e instanceof Error ? e.message : String(e), retry: text } : x)));
+      } finally { setBusy(false); }
+      return null;
+    }
+    const apiText = text;
     const user: Msg = { id: ++idRef.current, role: "user", text, apiText };
     const pendingId = ++idRef.current;
-    const history = [...msgs.filter((m) => !m.pending && !m.error && !m.intro && (m.text || m.apiText)), user].map((m) => ({ role: m.role, content: m.apiText ?? m.text }));
+    const history = [...msgs.filter((m) => (m.agent ?? "orchestrator") === "orchestrator" && !m.pending && !m.error && !m.intro && (m.text || m.apiText)), user].map((m) => ({ role: m.role, content: m.apiText ?? m.text }));
     setMsgs((m) => [...m, user, { id: pendingId, role: "assistant", text: "", pending: true }]);
     setInput("");
     setBusy(true);
@@ -317,7 +355,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
       }
       return rep;
     } catch (e) {
-      setMsgs((m) => m.map((x) => (x.id === pendingId ? { id: pendingId, role: "assistant", text: "", error: e instanceof Error ? e.message : String(e) } : x)));
+      setMsgs((m) => m.map((x) => (x.id === pendingId ? { id: pendingId, role: "assistant", text: "", error: e instanceof Error ? e.message : String(e), retry: text } : x)));
       return null;
     } finally {
       setBusy(false);
@@ -330,7 +368,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
     send(v);
   }
 
-  const trials = useMemo(() => session?.result.trials ?? [], [session]);
+  const trials = useMemo(() => rankForDisplay(session?.result.trials ?? []), [session]);
   // While the orchestrator works, the live orbs follow the trials its subagents are visiting.
   const liveTrials = useMemo<MatchTrial[]>(() => {
     if (session || !screening) return trials;
@@ -340,11 +378,8 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   }, [session, screening, trace, trials]);
   const focusTrial = trials.find((t) => t.nctId === focus);
   const lastReply = [...msgs].reverse().find((m) => m.role === "assistant" && !m.pending && !m.intro && m.text);
-  // Prepared questions stay on offer under the latest answer until each one is used.
-  const introChoice = msgs.find((m) => m.intro && m.choice)?.choice;
-  const asked = new Set(msgs.filter((m) => m.role === "user").map((m) => m.text.trim()));
-  const remaining = introChoice ? introChoice.options.filter((o) => o.value === null || !asked.has(o.value.trim())) : [];
-  const lastAnswerId = [...msgs].reverse().find((m) => m.role === "assistant" && !m.intro)?.id;
+  // Each agent in the left list is its own chat: show only the selected agent's thread.
+  const shownMsgs = msgs.filter((m) => (m.agent ?? "orchestrator") === agent);
   const waiting = [...msgs].reverse().find((m) => m.role === "assistant" && !m.pending)?.cards?.find((c) => c.type === "followups");
   const running = trace.filter((s) => s.status === "running" && !trace.some((d) => d.status !== "running" && d.step === s.step && d.startedMs === s.startedMs && d.trialId === s.trialId));
   const lastBy = (id: AgentId) => [...trace].reverse().find((s) => (id === "orchestrator" ? s.agent === "orchestrator" : s.step.endsWith(`:${id}`)) && s.status !== "running");
@@ -415,10 +450,10 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               <p className="px-[12px] pb-[6px] pt-[14px] text-[13px] text-[var(--ac-faint)]">Trials in this screening</p>
               {trials.map((t) => (
                 <button key={t.nctId} type="button" onClick={() => setFocus(t.nctId)} aria-current={focus === t.nctId} className="ac-contact flex w-full items-center gap-[12px] rounded-[12px] px-[12px] py-[7px] text-left">
-                  <span className="flex w-[40px] shrink-0 justify-center"><VerdictDot v={t.verdict} size={10} /></span>
+                  <span className="flex w-[40px] shrink-0 justify-center"><VerdictDot v={shownVerdict(t)} size={10} /></span>
                   <span className="min-w-0">
                     <span className="block text-[14.5px] font-medium text-[var(--ac-ink)]">{t.nctId}</span>
-                    <span className="block truncate text-[13px] text-[var(--ac-sub)]" title={`${VERDICT_LABEL[t.verdict]} · ${t.title}`}>{VERDICT_LABEL[t.verdict]} · {t.title}</span>
+                    <span className="block truncate text-[13px] text-[var(--ac-sub)]" title={`${VERDICT_LABEL[shownVerdict(t)]} · ${t.title}`}>{VERDICT_LABEL[shownVerdict(t)]} · {t.title}</span>
                   </span>
                 </button>
               ))}
@@ -447,69 +482,32 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
         )}
         <div ref={scroller} className="ac-scroll min-h-0 flex-1 overflow-y-auto px-[20px] pb-[24px] pt-[78px] lg:px-[24px]">
           <p className="min-h-[21px] pb-[18px] text-center text-[14px] text-[var(--ac-faint)]">{started ? `Today ${clock(started)}` : ""}</p>
-          {!session && !screening && loaded && (
-            <div className="flex flex-col items-start gap-[8px]">
-              <div className="ac-bubble ac-in max-w-[680px] px-[14px] py-[9px] text-[16px] leading-[1.5]">Hi, I&rsquo;m MatchLab. Tell me about a patient: type or paste a summary, or upload a doctor&rsquo;s letter or lab report. I screen the open trials live, then you can ask me anything about the result.</div>
-              <div className="ac-bubble ac-in w-full max-w-[680px] px-[14px] pb-[12px] pt-[12px]">
-                <label htmlFor="ac-patient" className="block pb-[8px] text-[15px] font-semibold text-[var(--ac-ink)]">Patient summary</label>
-                <textarea
-                  id="ac-patient"
-                  name="patient"
-                  ref={draftRef}
-                  value={draft}
-                  onChange={(e) => { setDraft(e.target.value); if (!e.target.value) { setDocSource(null); setReadNote(null); } }}
-                  onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); screenDraft(); } }}
-                  rows={3}
-                  disabled={!!reading}
-                  placeholder="e.g. 58-year-old woman with type 2 diabetes for 9 years, HbA1c 8.4% on metformin, BMI 33, no insulin, eGFR 72."
-                  className="block w-full resize-y rounded-[12px] bg-[#fafbf7] px-[12px] py-[10px] text-[15.5px] leading-[1.5] text-[var(--ac-ink)] shadow-[0_0_0_1px_var(--ac-line)] placeholder:text-[var(--ac-faint)] focus:shadow-[0_0_0_2px_var(--ac-blue)] focus:outline-none disabled:opacity-60"
-                />
-                {readNote && <p className="pt-[6px] text-[13.5px] text-[var(--ac-sub)]">{readNote}</p>}
-                <div className="flex flex-wrap items-center gap-[8px] pt-[10px]">
-                  <button type="button" onClick={screenDraft} disabled={!!reading || draft.trim().length < 20} className="inline-flex h-[38px] items-center gap-2 rounded-full bg-[var(--ac-blue)] px-[16px] text-[15px] font-semibold text-white transition-[background-color,opacity,transform] duration-150 hover:bg-[var(--ac-blue-strong)] active:scale-[0.97] disabled:opacity-45">
-                    Screen this patient
-                  </button>
-                  <input ref={fileRef} id="ac-document" name="document" type="file" accept={ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) readDocument(f); }} />
-                  <button type="button" onClick={() => fileRef.current?.click()} disabled={!!reading} className="inline-flex h-[38px] items-center gap-2 rounded-full bg-[#fafbf7] px-[14px] text-[15px] font-medium text-[var(--ac-ink)] shadow-[0_0_0_1px_var(--ac-line)] transition-colors duration-150 hover:bg-[var(--ac-active)] disabled:opacity-60">
-                    {reading ? <><span className="pulse-dot h-[8px] w-[8px] rounded-full" style={{ background: ORB.orchestrator }} />Reading {reading}...</> : "Upload photo or PDF"}
-                  </button>
-                  {!reading && (
-                    <button type="button" onClick={tryExampleLetter} title="A fictional clinic letter: Nemotron 3.5 Super VL reads it, then MatchLab screens the patient" className="inline-flex h-[38px] items-center rounded-full px-[10px] text-[15px] font-medium text-[var(--ac-blue)] transition-colors duration-150 hover:bg-[var(--ac-active)]">
-                      Try: Doctor&rsquo;s letter
-                    </button>
-                  )}
-                  <span className="text-[13px] text-[var(--ac-faint)]">{reading ? "Nemotron 3.5 Super VL reads the page" : "Cmd/Ctrl + Enter to screen"}</span>
+          {!session && !screening && loaded && agent === "orchestrator" && (
+            <div className="flex flex-col items-stretch gap-[8px]">
+              {msgs.length === 0 && (
+                <div className="mx-auto flex max-w-[520px] flex-col items-center pt-[12vh] text-center">
+                  <Orb tint={ORB.orchestrator} size={56} />
+                  <p className="ac-serif mt-[14px] text-[26px] text-[var(--ac-ink)]">Talk to MatchLab</p>
+                  <p className="mt-[6px] text-[15px] leading-[1.5] text-[var(--ac-sub)]">Describe a patient, ask anything, or press + to attach a doctor&rsquo;s letter. Every answer comes live from NVIDIA Nemotron on Nebius Token Factory.</p>
                 </div>
-                {patients.length > 0 && (
-                  <div className="mt-[12px] border-t border-[var(--ac-line)] pt-[10px]">
-                    <p className="pb-[6px] text-[13.5px] font-medium text-[var(--ac-sub)]">Or pick an example patient</p>
-                    <div className="grid grid-cols-2 gap-[6px]">
-                      {patients.map((p) => (
-                        <button key={p.id} type="button" disabled={!!reading} title={p.text} onClick={() => runScreening({ patientId: p.id }, `Patient ${p.id}`, p.text)} className="flex min-w-0 items-center gap-[8px] rounded-[12px] bg-[#fafbf7] px-[10px] py-[7px] text-left text-[14px] leading-snug text-[var(--ac-ink)] shadow-[0_0_0_1px_var(--ac-line)] transition-colors duration-150 hover:bg-[var(--ac-active)] disabled:opacity-60">
-                          <span className="shrink-0 text-[12.5px] font-semibold text-[var(--ac-blue)]">P{p.id}</span>
-                          <span className="truncate">{demoLabel(p.id)}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                <p className="pt-[8px] text-[13px] text-[var(--ac-faint)]">Upload synthetic or de-identified documents only. Personal data is removed from patient text before every model call.</p>
-              </div>
+              )}
               {err && <p role="alert" className="max-w-[680px] text-[15px] font-medium text-[var(--ac-viol)]">{err}</p>}
             </div>
           )}
           <ol className="flex flex-col gap-[8px]">
-            {msgs.map((m, i) => {
-              const prev = msgs[i - 1];
+            {shownMsgs.map((m, i) => {
+              const prev = shownMsgs[i - 1];
               const gap = prev && prev.role !== m.role ? "mt-[16px]" : "";
+              const reasoning = m.id === reasonAnchor && (screening || rawSteps.length > 0) ? <ReasoningBlock steps={rawSteps} running={screening} elapsedMs={screenMs} /> : null;
               if (m.role === "user") return (
                 <li key={m.id} className={`flex flex-col gap-[14px] ${gap}`}>
                   <div className="ac-in flex justify-end">
                     <p className="ac-user max-w-[min(680px,75%)] whitespace-pre-wrap px-[16px] py-[9px] text-[16px] leading-[1.5]" title={m.intro ? m.text : undefined}><span className={m.intro ? "line-clamp-5" : ""}>{m.text}</span></p>
                   </div>
-                  {m.intro && i === 0 && (screening || rawSteps.length > 0) && <ReasoningBlock steps={rawSteps} running={screening} elapsedMs={screenMs} />}
+                  {reasoning}
                 </li>
               );
+              if (m.intro && !m.text && !m.cards) return <li key={m.id} className="mt-[6px]">{reasoning}</li>;
               return (
                 <li key={m.id} className={`flex flex-col items-start gap-[8px] ${gap}`}>
                   {m.pending && (
@@ -519,25 +517,41 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
                     </div>
                   )}
                   {m.error && (
-                    <div className="ac-bubble flex items-center gap-3 px-[14px] py-[10px] text-[15px] text-[var(--ac-viol)]">
-                      Could not answer: {m.error}
+                    <div role="alert" className="ac-bubble flex items-center gap-3 px-[14px] py-[10px] text-[15px] text-[var(--ac-ink)]">
+                      <span>Sorry, that did not work: {m.error}</span>
+                      {m.retry && (
+                        <button type="button" disabled={busy || screening} onClick={() => { const t = m.retry!; setMsgs((all) => all.filter((x) => x.id !== m.id && !(x.role === "user" && x.text === t && all.indexOf(x) === all.findIndex((y) => y.id === m.id) - 1))); void send(t); }} className="shrink-0 rounded-full bg-[var(--ac-blue)] px-[12px] py-[4px] text-[14px] font-semibold text-white hover:bg-[var(--ac-blue-strong)] disabled:opacity-45">Retry</button>
+                      )}
                     </div>
                   )}
                   {m.text && <div className="ac-bubble ac-in max-w-[min(760px,80%)] whitespace-pre-wrap px-[14px] py-[9px] text-[16px] leading-[1.5]">{m.text}</div>}
                   {m.cards?.map((c, k) => <CardView key={k} c={c} onAsk={(t) => send(t)} onAnswer={(q) => pick(q ? `For "${q}": ` : null)} busy={busy} />)}
                   {m.choice && <ChoiceCard title={m.choice.title} options={m.choice.options} onPick={pick} disabled={busy} />}
-                  {m.id === lastAnswerId && !m.pending && remaining.some((o) => o.value !== null) && <ChoiceCard title="Ask next" options={remaining} onPick={pick} disabled={busy} />}
                   {m.meta && (
                     <p className="tnum px-[4px] text-[12.5px] text-[var(--ac-faint)]">
-                      {m.meta.grounded ? "Grounded in the screening data" : "Not in the data"} · {(m.meta.latencyMs / 1000).toFixed(1)} s · {fmtUsd(m.meta.costUsd)}{m.meta.stub ? " · demo mode" : ""}
+                      {m.agent ? m.meta.model : m.meta.grounded ? "Grounded in the screening data" : "Not in the data"} · {(m.meta.latencyMs / 1000).toFixed(1)} s · {fmtUsd(m.meta.costUsd)}{m.meta.stub ? " · demo mode" : ""}
                     </p>
                   )}
+                  {reasoning}
                 </li>
               );
             })}
           </ol>
         </div>
         <form className="px-[20px] pb-[16px] lg:px-[24px]" onSubmit={(e) => { e.preventDefault(); if (input.trim()) send(input); else inputRef.current?.focus(); }}>
+          {agent === "orchestrator" && !screening && (
+            <div className="mb-[8px] flex flex-wrap items-center gap-[6px]">
+              {reading ? (
+                <span className="inline-flex items-center gap-2 px-[4px] text-[13.5px] text-[var(--ac-sub)]"><span className="pulse-dot h-[8px] w-[8px] rounded-full" style={{ background: ORB.orchestrator }} />Nemotron 3.5 Super VL is reading {reading}...</span>
+              ) : (
+                <>
+                  <button type="button" onClick={tryExampleLetter} disabled={busy} title="A fictional clinic letter: Nemotron 3.5 Super VL reads it, then MatchLab screens the patient" className="rounded-full bg-[var(--ac-bubble)] px-[11px] py-[4px] text-[13.5px] font-medium text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)] hover:text-[var(--ac-ink)] disabled:opacity-50">Try: doctor&rsquo;s letter</button>
+                  {patients[0] && <button type="button" disabled={busy} title={patients[0].text} onClick={() => runScreening({ patientId: patients[0].id }, `Patient ${patients[0].id}`, patients[0].text)} className="rounded-full bg-[var(--ac-bubble)] px-[11px] py-[4px] text-[13.5px] font-medium text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)] hover:text-[var(--ac-ink)] disabled:opacity-50">Try: example patient</button>}
+                  <span className="text-[12.5px] text-[var(--ac-faint)]">Synthetic or de-identified data only.</span>
+                </>
+              )}
+            </div>
+          )}
           {voiceNote && (
             <p role="status" className="ac-in mb-[8px] flex items-center justify-center gap-2 text-center text-[13.5px] text-[var(--ac-sub)]">
               {voiceNote}
@@ -545,7 +559,8 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
             </p>
           )}
           <div className="ac-composer flex h-[54px] items-center gap-[10px] pl-[9px] pr-[8px]">
-            <button type="button" className="inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[var(--ac-bubble)] text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)]" title={session ? "Ask a what-if" : "Attach a photo or PDF"} aria-label={session ? "Ask a what-if" : "Attach a photo or PDF"} disabled={screening || !!reading} onClick={() => { if (!session) { fileRef.current?.click(); return; } setInput((v) => v || "What if "); inputRef.current?.focus(); }}><Icon d={I.plus} size={18} /></button>
+            <button type="button" className="inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[var(--ac-bubble)] text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)]" title="Attach a photo or PDF" aria-label="Attach a photo or PDF" disabled={screening || !!reading} onClick={() => fileRef.current?.click()}><Icon d={I.plus} size={18} /></button>
+            <input ref={fileRef} id="ac-document" name="document" type="file" accept={ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) { setAgent("orchestrator"); void readDocument(f, true); } }} />
             <input
               ref={inputRef}
               value={input}
