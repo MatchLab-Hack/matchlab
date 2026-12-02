@@ -44,6 +44,25 @@ function wait(ms: number, signal?: AbortSignal | null) {
   });
 }
 
+/** A streamed recording (NDJSON) re-emitted chunk by chunk at its recorded arrival times. */
+function replayStream(rec: NonNullable<DemoEntry["stream"]>, status: number, signal?: AbortSignal | null): Response {
+  const enc = new TextEncoder();
+  const timers: ReturnType<typeof setTimeout>[] = [];
+  const body = new ReadableStream<Uint8Array>({
+    start(ctrl) {
+      const stop = () => { timers.forEach(clearTimeout); try { ctrl.error(new DOMException("Aborted", "AbortError")); } catch {} };
+      signal?.addEventListener("abort", stop, { once: true });
+      rec.chunks.forEach((c, i) => timers.push(setTimeout(() => {
+        ctrl.enqueue(enc.encode(c.text));
+        if (i === rec.chunks.length - 1) ctrl.close();
+      }, c.t)));
+      if (!rec.chunks.length) ctrl.close();
+    },
+    cancel() { timers.forEach(clearTimeout); },
+  });
+  return new Response(body, { status, headers: { "content-type": rec.contentType, "x-matchlab-replay": "1" } });
+}
+
 function install() {
   const w = window as Window & { __matchlabDemoSafe?: boolean };
   if (w.__matchlabDemoSafe || !readFlag()) return;
@@ -59,6 +78,7 @@ function install() {
       if (typeof init?.body === "string") { try { body = JSON.parse(init.body); } catch { body = init.body; } }
       const hit = (await loadStore(live)).get(demoKey(method, url.pathname, body));
       if (!hit) return live(input, init);
+      if (hit.stream) return replayStream(hit.stream, hit.status, init?.signal);
       await wait(hit.latencyMs, init?.signal);
       return new Response(JSON.stringify(hit.body), { status: hit.status, headers: { "content-type": "application/json", "x-matchlab-replay": "1" } });
     } catch (e) {

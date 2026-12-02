@@ -4,7 +4,7 @@ import { VERDICT_NAME, type MatchCriterion, type MatchResponse, type MatchTrial 
 import AskPanel from "./AskPanel";
 import { openAgentChat } from "./agent-chat/open";
 import DocumentIntake from "./DocumentIntake";
-import { TIME_SAVED } from "./demo";
+import { TIME_SAVED, demoOrder } from "./demo";
 import { Card, ModelBadge, Spinner, StatusChip, StatusIcon, VerdictPill, usd, type Status } from "./ui";
 
 type Patient = { id: string; text: string };
@@ -378,7 +378,7 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
             </div>
             <Card className="grid grid-cols-3 gap-1 p-2">
               {patients.length === 0 && [0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="px-4 py-3.5"><div className="shimmer h-4 w-20 rounded" /><div className="shimmer mt-2.5 h-4 w-11/12 rounded" /></div>)}
-              {patients.slice(0, 6).map((p) => (
+              {demoOrder(patients).slice(0, 6).map((p) => (
                 <button key={p.id} onClick={() => pick(p)} className="press group rounded-xl px-4 py-3.5 text-left hover:bg-canvas">
                   <span className="text-[0.9rem] font-semibold text-accent">Patient {p.id}</span>
                   <span className="mt-1 block leading-snug text-body group-hover:text-ink">{label(p)}</span>
