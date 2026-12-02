@@ -56,8 +56,8 @@ export async function extractIntake(pages: string[] | string) {
       });
       break;
     } catch (e) {
-      // Token Factory answers 429/503/529 under load: back off and retry while the request still fits the 120 s route budget.
-      if (i >= 3 || Date.now() - t0 > 60_000 || !/\b(429|503|529)\b|overloaded|rate limit/i.test(String(e))) throw e;
+      // Token Factory answers 429/503/529 under load: one backed-off retry (engine call() already tries twice), within the 120 s route budget.
+      if (i >= 1 || Date.now() - t0 > 60_000 || !/\b(429|503|529)\b|overloaded|rate limit/i.test(String(e))) throw e;
       await new Promise((ok) => setTimeout(ok, 2000 * 2 ** i));
     }
   }

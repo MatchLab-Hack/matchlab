@@ -13,3 +13,10 @@ describe("POST /api/intake input validation", () => {
     expect((await post({ images: ["https://example.com/a.png"] })).status).toBe(400);
   });
 });
+
+describe("POST /api/intake size guard", () => {
+  it("rejects an oversized body before parsing", async () => {
+    const r = await POST(new Request("http://x/api/intake", { method: "POST", headers: { "content-length": "999999999" }, body: "{}" }));
+    expect(r.status).toBe(413);
+  });
+});
