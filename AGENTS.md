@@ -1,9 +1,14 @@
-<!-- BEGIN:nextjs-agent-rules -->
+Before any work, read VISION.md and TEAM-TASKS.md completely; they are the source of truth.
 
-## This is NOT the Next.js you know
+# MatchLab agent rules
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
+- One flow only. Do not add a second one.
+- Folder ownership follows VISION.md and TEAM-TASKS.md. Stay in your own folders; for anything else, message the owner.
+- Never break the `MatchResult` contract in `engine/` (`matchPatient(note, opts?) => Promise<MatchResult>`).
+- NVIDIA Nemotron runs the live product (pre-filter and criterion check) on Nebius Token Factory.
+- Never commit keys or `.env.local`. Use your own `NEBIUS_API_KEY` in `.env.local`.
+- No real patient data, anywhere.
+- Everything in English. The only exception is the German doctor's letter as input on `app/de`.
+- Code freeze is 14:15 CET.
+- Never force-push. Work on your own branch and open a PR to `main`.
+- If anything conflicts with VISION.md, stop and ask the owner.

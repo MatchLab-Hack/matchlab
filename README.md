@@ -1,5 +1,7 @@
 # MatchLab
 
+Agents: start with AGENTS.md.
+
 Matches patient summaries to clinical trials with criterion-by-criterion reasoning on open NVIDIA Nemotron models (Nebius Token Factory).
 See `VISION.md` for the product, scoring criteria and ownership.
 
