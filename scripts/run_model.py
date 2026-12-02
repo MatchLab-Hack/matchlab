@@ -5,6 +5,12 @@
   python scripts/run_model.py --split test --model moonshotai/Kimi-K3.1-Pro --system student --tag kimi
   python scripts/run_model.py --testset matchlab300 --model moonshotai/Kimi-K3.1-Pro --system student --tag kimi
   python scripts/run_model.py --testset matchlab300 --model nvidia/Nemotron-3.5-Super-VL --system student --fewshot 2 --rules-file data/rules.txt --tag vl_taught
+  python scripts/run_model.py --split train --hint --only-misses "data/runs/teacher*_train*.jsonl" \
+      --model deepseek-ai/DeepSeek-V4.1-Flash-1017-fast --tag hinted     # hard cases: teacher sees the physicians' label
+
+--hint (training/dev splits only, never a test set) appends the physicians' label to the user message and asks the
+teacher to name the deciding criterion; it has its own cache key. Rows it produces carry "hinted": true, and
+build_sft.py keeps them only when they pass validate() and agree with the physicians.
 
 --testset matchlab300 runs the shared 300-pair TREC 2022 headline set from MatchLab-Hack/matchlab
 (see trialmatch/testsets.py for where the file is read from) and writes data/runs/<tag>_matchlab300.jsonl.
@@ -46,6 +52,37 @@ PRICES = {
     "nvidia/Nemotron-3-Ultra-550b-a55b": (1.00, 0.10, 3.00),
     "Qwen/Qwen3-30B-A3B-Instruct-2507": (0.10, 0.01, 0.30),
 }
+# -fast variant: price not looked up; the Meter's conservative default (1.00, 0.10, 3.00) applies.
+
+# Label-specific hints, written from the error analysis of the unhinted teacher (docs/JOURNEY.md): relevance in both
+# directions, "unknown" where physicians inferred a failure, over-exclusion on thin evidence, and truncation.
+HINT_BY_LABEL = {
+    "eligible": "the patient HAS the trial's target condition (relevant=true) and fails no criterion. A criterion "
+                "fails only if the note clearly shows it: inclusion not_met, or exclusion met. Anything the note "
+                "does not settle is unknown, which does not exclude.",
+    "excluded": "the patient HAS the trial's target condition (relevant=true) but fails at least one criterion: an "
+                "inclusion the note contradicts, or an exclusion the note shows applies. Physicians use reasonable "
+                "clinical inference from stated diagnoses, stage, treatments, age and sex; a criterion that such "
+                "inference settles is not unknown.",
+    "not_relevant": "the patient does NOT have the condition or population this trial targets (relevant=false); a "
+                    "related, nearby or past condition is not enough.",
+}
+HINT = ("\n\nREVIEWER HINT: the physicians who judged this pair labelled it \"{gold}\": {why} Find the criterion (or "
+        "the relevance question) that decides this, re-read the patient note for it, and give your full answer. "
+        "Every verdict must still be justified by the note. The label is known, so keep your reasoning short and "
+        "focused on the deciding point. Add \"deciding\": \"<criterion id, or relevance>\" to the JSON object.")
+
+
+def matched_pairs(pattern):
+    """(year, topic, nct_id) of every pair that some run file matching the glob(s) already got right."""
+    done = set()
+    for pat in pattern.split(","):
+        for f in sorted(ROOT.glob(pat.strip())):
+            for line in open(f):
+                r = json.loads(line)
+                if r.get("match"):
+                    done.add((r["year"], r["topic"], r["nct_id"]))
+    return done
 
 
 def load_env():
@@ -114,10 +151,15 @@ async def main():
     ap.add_argument("--fewshot", type=int, default=0, help="student only: k verified DeepSeek examples per case")
     ap.add_argument("--bank", default="data/bank.jsonl")
     ap.add_argument("--rules-file", default="", help="student only: learned rules appended to the system prompt")
+    ap.add_argument("--hint", action="store_true", help="teacher sees the physicians' label (train/dev hard cases only)")
+    ap.add_argument("--only-misses", default="", help="glob(s), comma-separated: skip pairs any of these runs matched")
+    ap.add_argument("--retry-errors-of", default="", help="run file: only pairs whose row there is an API error")
     ap.add_argument("--tag", required=True)
     a = ap.parse_args()
     if bool(a.split) == bool(a.testset):
         ap.error("give exactly one of --split or --testset")
+    if a.hint and (a.testset or a.split not in ("train", "train2", "dev") or a.system != "teacher" or a.retry_misses):
+        ap.error("--hint is only for --split train/train2/dev with the teacher system, without --retry-misses")
 
     load_env()
     client = AsyncOpenAI(base_url=a.base_url, api_key=os.environ["NEBIUS_API_KEY"], timeout=300, max_retries=4)
@@ -126,9 +168,11 @@ async def main():
         pairs, trials, topics = testsets.load(a.testset_path)
     else:
         trials = {}
-        for line in open(ROOT / "data/trials.jsonl"):
-            t = json.loads(line)
-            trials[t["nct_id"]] = t
+        for name in ("trials.jsonl", "trials_extra.jsonl"):  # extra = trials parsed for pairs_train2
+            if (ROOT / "data" / name).exists():
+                for line in open(ROOT / "data" / name):
+                    t = json.loads(line)
+                    trials[t["nct_id"]] = t
         topics = json.loads((ROOT / "data/topics.json").read_text())
         pairs = [json.loads(l) for l in open(ROOT / f"data/pairs_{a.split}.jsonl")]
     pairs = [p for p in pairs if p["nct_id"] in trials]
@@ -139,6 +183,16 @@ async def main():
         for v in by.values():
             random.Random(0).shuffle(v)
         pairs = [p for trio in zip(*by.values()) for p in trio][: a.limit]
+    if a.retry_errors_of:
+        errs = {(r["year"], r["topic"], r["nct_id"]) for r in map(json.loads, open(ROOT / a.retry_errors_of))
+                if str(r.get("why_invalid") or "").startswith("error:")}
+        pairs = [p for p in pairs if (p["year"], p["topic"], p["nct_id"]) in errs]
+        print(f"--retry-errors-of: {len(pairs)} pairs had an API error", flush=True)
+    if a.only_misses:
+        done = matched_pairs(a.only_misses)
+        before = len(pairs)
+        pairs = [p for p in pairs if (p["year"], p["topic"], p["nct_id"]) not in done]
+        print(f"--only-misses: {before - len(pairs)} pairs already matched, {len(pairs)} left", flush=True)
 
     system = TEACHER_SYSTEM if a.system == "teacher" else STUDENT_SYSTEM
     if a.system == "teacher" and (a.rules_file or a.fewshot):
@@ -160,12 +214,13 @@ async def main():
         trial = trials[p["nct_id"]]
         note = topics[p["year"]][p["topic"]]
         if a.system == "teacher":
-            messages = [{"role": "system", "content": system}, {"role": "user", "content": user_message(note, trial)}]
+            user = user_message(note, trial) + (HINT.format(gold=p["gold"], why=HINT_BY_LABEL[p["gold"]]) if a.hint else "")
+            messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         else:
             exs = bank.search(note, trial, a.fewshot, exclude_topic=(p["year"], p["topic"])) if bank else []
             messages = build_messages(note, trial, rules, exs)
         temp = a.temperature if attempt == 0 else 0.8
-        key = hashlib.sha256(json.dumps([a.model, a.base_url, messages, temp, extra, a.max_tokens, attempt]).encode()).hexdigest()
+        key = hashlib.sha256(json.dumps([a.model, a.base_url, messages, temp, extra, a.max_tokens, attempt] + (["hint"] if a.hint else [])).encode()).hexdigest()
         hit = cache.get(key)
         if hit is None:
             if meter.over():
@@ -184,7 +239,7 @@ async def main():
             meter.cached_hits += 1
         obj = parse_output(hit["content"])
         ok, why = validate(obj, trial)
-        return {**p, "attempt": attempt, "valid": ok, "why_invalid": None if ok else why,
+        return {**p, "attempt": attempt, "hinted": a.hint, "valid": ok, "why_invalid": None if ok else why,
                 "pred": obj.get("label") if isinstance(obj, dict) else None,
                 "match": ok and obj["label"] == p["gold"], "output": obj, "finish": hit["finish"],
                 "latency": hit["latency"], "usage": hit["usage"]}

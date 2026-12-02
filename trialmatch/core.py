@@ -132,16 +132,29 @@ def user_message(patient_note: str, trial: dict) -> str:
 _JSON = re.compile(r"\{.*\}", re.S)
 
 
+_LABEL_AT_END = re.compile(r'"label"\s*:\s*"(eligible|excluded|not_relevant)"\s*$')
+
+
 def parse_output(text: str) -> dict | None:
+    """First JSON object in the text. Two safe repairs, nothing else:
+    1. trailing text after the object (even with braces) is ignored (raw_decode from the first "{");
+    2. an object whose only defect is the missing final "}" right after a complete "label" field is closed.
+    Truncated answers (cut by max_tokens mid-criteria) stay unparseable: no verdict or label is ever invented."""
     if not text:
         return None
-    m = _JSON.search(text)
-    if not m:
+    i = text.find("{")
+    if i < 0:
         return None
     try:
-        obj = json.loads(m.group(0))
+        obj, _ = json.JSONDecoder().raw_decode(text[i:])
     except json.JSONDecodeError:
-        return None
+        tail = text[i:].rstrip()
+        if not _LABEL_AT_END.search(tail):
+            return None
+        try:
+            obj = json.loads(tail + "}")
+        except json.JSONDecodeError:
+            return None
     return obj if isinstance(obj, dict) else None
 
 
