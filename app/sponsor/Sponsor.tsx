@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { MatchResponse } from "@/app/components/types";
 import { Card, ModelBadge, Spinner, StatusChip, StatusIcon, VerdictPill, usd } from "@/app/components/ui";
 import { rankPatients, reduceResult, trialIndex, type Pair, type Snapshot, type TrialSummary } from "./lib";
@@ -8,12 +8,12 @@ import { rankPatients, reduceResult, trialIndex, type Pair, type Snapshot, type 
 type CatalogTrial = { nctId: string; title: string };
 type Live = { running: boolean; done: number; total: number; failed: number; wallMs: number; error?: string };
 
-const DOT: Record<Pair["verdict"] | "none", string> = { eligible: "bg-met", excluded: "bg-viol", not_relevant: "bg-muted/45", none: "bg-line-strong" };
+const DOT: Record<Pair["verdict"] | "none", string> = { eligible: "bg-met", excluded: "bg-viol", not_relevant: "bg-[#8a94a6]", none: "border-[1.5px] border-[#8a94a6]" };
 const VERDICT_WORD = { eligible: "likely eligible", excluded: "excluded", not_relevant: "not relevant", none: "not a candidate" } as const;
 const SHOWN_ISSUES = 3;
 
 const empty = (t: CatalogTrial): TrialSummary => ({ ...t, screened: 0, eligible: 0, excluded: 0, notRelevant: 0, questions: 0, costUsd: 0 });
-const when = (iso: string) => (iso ? new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
+const when = (iso: string) => (iso ? `${new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" })} CET` : "");
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 function ExternalIcon() {
@@ -32,7 +32,13 @@ export default function Sponsor({ snapshot, catalog, initialTrial }: { snapshot:
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [showNR, setShowNR] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => {
+    // Deep link: bring the preselected trial into view inside the list without scrolling the page.
+    const ul = listRef.current, on = ul?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (ul && on) ul.scrollTop = on.offsetTop - ul.clientHeight / 2;
+  }, []);
 
   const index = useMemo(() => trialIndex(snap.pairs), [snap.pairs]);
   const current = selected || index[0]?.nctId || "";
@@ -49,6 +55,17 @@ export default function Sponsor({ snapshot, catalog, initialTrial }: { snapshot:
     const byId = new Map(index.map((t) => [t.nctId, t]));
     return catalog.filter((t) => t.nctId.toLowerCase().includes(q) || t.title.toLowerCase().includes(q)).map((t) => byId.get(t.nctId) ?? empty(t)).sort((a, b) => b.eligible - a.eligible || b.screened - a.screened);
   }, [query, index, catalog]);
+
+  function onListKey(e: KeyboardEvent<HTMLUListElement>) {
+    const btns = [...(listRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? [])];
+    const i = btns.indexOf(document.activeElement as HTMLButtonElement);
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: btns.length - 1 }[e.key];
+    if (to === undefined || !btns.length) return;
+    e.preventDefault();
+    const b = btns[Math.max(0, Math.min(btns.length - 1, to))];
+    b.focus();
+    b.click();
+  }
 
   function pick(id: string) {
     setSelected(id);
@@ -115,7 +132,7 @@ export default function Sponsor({ snapshot, catalog, initialTrial }: { snapshot:
   const notCandidates = snap.patients.length - ranked.length;
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex min-h-screen flex-col gap-7">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-[60rem]">
           <h1 className="text-[2rem] font-bold leading-tight sm:text-[2.6rem]">Find the patients for your trial.</h1>
@@ -133,7 +150,7 @@ export default function Sponsor({ snapshot, catalog, initialTrial }: { snapshot:
             </button>
           )}
           <p className="text-[0.9rem] text-muted">
-            {mode === "cached" ? (snap.createdAt ? `Cached run of ${snap.patients.length} patients, ${when(snap.createdAt)}. Instant.` : "No cached run yet.") : "Live run on Nebius Token Factory, about a minute."}
+            {mode === "cached" ? (snap.createdAt ? `Cached run of ${snap.patients.length} patients, ${when(snap.createdAt)}. Instant.` : "No cached run yet.") : "Live run on Nebius Token Factory: about 3 minutes and $0.20 for 50 patients."}
           </p>
         </div>
       </div>
@@ -142,7 +159,7 @@ export default function Sponsor({ snapshot, catalog, initialTrial }: { snapshot:
         <Card className="fade-up px-6 py-5 sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-2">
             <p className="flex items-center gap-2.5 text-[1.1rem] font-semibold text-ink" aria-live="polite">
-              {live.running ? <><span className="text-accent"><Spinner size={18} /></span>Screening patient {Math.min(live.done + 1, live.total || 1)} of {live.total || "..."} live</> : live.error ? <span className="text-viol">{live.error}</span> : `Live run finished: ${live.done - live.failed} of ${live.total} patients screened.`}
+              {live.running ? <><span className="text-accent"><Spinner size={18} /></span>Screening live, 4 patients at a time: {live.done} of {live.total || "..."} done</> : live.error ? <span className="text-viol">{live.error}</span> : `Live run finished: ${live.done - live.failed} of ${live.total} patients screened.`}
             </p>
             <p className="tnum text-muted">
               {(live.wallMs / 1000).toFixed(1)} s · {usd(liveCost)} so far{live.failed > 0 && <span className="font-semibold text-viol"> · {plural(live.failed, "patient")} failed</span>}
@@ -162,17 +179,18 @@ export default function Sponsor({ snapshot, catalog, initialTrial }: { snapshot:
               <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"><SearchIcon /></span>
               <input id="trial-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="NCT id or trial title" autoComplete="off" className="w-full rounded-xl border border-line-strong bg-surface py-2.5 pl-11 pr-3 text-[1rem] text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20" />
             </div>
-            <p className="mt-2.5 px-1 text-[0.85rem] text-muted" aria-live="polite">
-              {query.trim() ? `${plural(listed.length, "cached trial")} match` : `${plural(index.length, "trial")} with screened patients, most eligible first`}
+            <p className="mt-2.5 px-1 text-[0.85rem] text-muted">
+              {query.trim() ? `${plural(listed.length, "cached trial")} ${listed.length === 1 ? "matches" : "match"}` : `${plural(index.length, "trial")} with screened patients, most eligible first. Arrow keys move through the list.`}
             </p>
           </div>
           {listed.length ? (
-            <ul className="pane max-h-[20rem] overflow-y-auto p-2 lg:max-h-[calc(100vh-15rem)]" aria-label="Trials">
-              {listed.map((t) => {
+            <ul ref={listRef} onKeyDown={onListKey} className="pane relative max-h-[20rem] overflow-y-auto p-2 lg:max-h-[calc(100vh-15rem)]" aria-label="Trials">
+              {listed.map((t, i) => {
                 const on = t.nctId === current;
+                const tabbable = on || (i === 0 && !listed.some((x) => x.nctId === current));
                 return (
                   <li key={t.nctId}>
-                    <button onClick={() => pick(t.nctId)} aria-current={on ? "true" : undefined} className={`press w-full rounded-xl px-3.5 py-3 text-left ${on ? "bg-accent-soft" : "hover:bg-canvas"}`}>
+                    <button onClick={() => pick(t.nctId)} tabIndex={tabbable ? 0 : -1} aria-current={on ? "true" : undefined} className={`press w-full rounded-xl px-3.5 py-3 text-left ${on ? "bg-accent-soft" : "hover:bg-canvas"}`}>
                       <span className="flex items-baseline justify-between gap-3">
                         <span className={`tnum text-[0.95rem] font-semibold ${on ? "text-accent" : "text-ink"}`}>{t.nctId}</span>
                         <span className="tnum shrink-0 text-[0.85rem] text-muted">
@@ -188,7 +206,7 @@ export default function Sponsor({ snapshot, catalog, initialTrial }: { snapshot:
           ) : (
             <div className="px-5 py-8 text-center">
               <p className="font-semibold text-ink">{query.trim() ? `No cached trial matches "${query.trim()}".` : live?.running ? "Waiting for the first patients..." : "No screened trials yet."}</p>
-              <p className="mt-1 text-[0.92rem] text-muted">{query.trim() ? "Try an NCT id such as NCT01234567 or a condition word." : live?.running ? "Trials appear here as patients finish screening." : "Run the screening live to fill this list."}</p>
+              <p className="mt-1 text-[0.92rem] text-muted">{query.trim() ? `Try an NCT id such as ${index[0]?.nctId ?? catalog[0]?.nctId ?? "NCT00361777"} or a condition word.` : live?.running ? "Trials appear here as patients finish screening." : "Run the screening live to fill this list."}</p>
               {live?.running && !query.trim() && <div className="mt-5 flex flex-col gap-2" aria-hidden>{[0, 1, 2].map((i) => <div key={i} className="shimmer h-12 rounded-xl" />)}</div>}
             </div>
           )}
@@ -213,21 +231,26 @@ export default function Sponsor({ snapshot, catalog, initialTrial }: { snapshot:
                       <span className="tnum text-met">{summary.eligible}</span> of {total} patients likely eligible
                     </p>
                     <p className="tnum mt-1 text-muted">
-                      {plural(summary.excluded, "excluded", "excluded")} · {summary.notRelevant} not relevant · {plural(Math.max(0, notCandidates), "patient")} not retrieved as candidates
+                      {plural(summary.excluded, "excluded", "excluded")} · {summary.notRelevant} not relevant · {Math.max(0, notCandidates)} not retrieved as {notCandidates === 1 ? "a candidate" : "candidates"}
                       {live?.running && mode === "live" ? ` · ${Math.max(0, total - snap.patients.length)} still screening` : ""}
                     </p>
                   </>
                 ) : (
                   <p className="mt-5 text-[1.15rem] font-semibold text-ink">{knownTrial ? (live?.running && mode === "live" ? "No patient screened against this trial yet." : `None of the ${total} demo patients was retrieved as a candidate for this trial.`) : "This NCT id is not in the cached trials."}</p>
                 )}
-                {snap.patients.length > 0 && (
+                {knownTrial && snap.patients.length > 0 && (
                   <div className="mt-5 flex flex-wrap gap-[5px]" role="img" aria-label={`One dot per demo patient: ${summary.eligible} likely eligible, ${summary.excluded} excluded, ${summary.notRelevant} not relevant, ${Math.max(0, notCandidates)} not a candidate.`}>
                     {dots.map((d, i) => (
                       <span key={d.id} title={`Patient #${d.id}: ${VERDICT_WORD[d.v]}`} className={`fade-up h-3.5 w-3.5 rounded-full ${DOT[d.v]}`} style={{ animationDelay: `${Math.min(i, 49) * 10}ms` }} />
                     ))}
                   </div>
                 )}
-                <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-4">
+                {!knownTrial && index[0] && (
+                  <button onClick={() => pick(index[0].nctId)} className="press mt-4 rounded-xl border border-line-strong bg-surface px-5 py-2.5 font-semibold text-ink hover:bg-canvas">
+                    Show the trial with the most eligible patients
+                  </button>
+                )}
+                {knownTrial && <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-4">
                   <p className="tnum text-ink">
                     <span className="font-semibold">{usd(summary.costUsd)}</span> <span className="text-muted">model cost to screen these patients for this trial</span>
                     {summary.eligible > 0 && <span className="text-muted"> · {usd(summary.costUsd / summary.eligible)} per eligible patient</span>}
@@ -236,7 +259,8 @@ export default function Sponsor({ snapshot, catalog, initialTrial }: { snapshot:
                     {snap.models.map((m) => <ModelBadge key={m} id={m} withRole={false} />)}
                     {stub && <span className="rounded-full bg-unc-soft px-3 py-1 text-[0.85rem] font-semibold text-unc">canned demo outputs</span>}
                   </div>
-                </div>
+                </div>}
+                <p className="sr-only" aria-live="polite">{summary.title ? `${current}: ${summary.eligible} of ${total} patients likely eligible.` : ""}</p>
               </Card>
 
               {relevant.length > 0 && (
@@ -279,7 +303,7 @@ function PatientRow({ rank, p, snippet, open, toggle }: { rank: number; p: Pair;
   const shown = open ? issues : issues.slice(0, SHOWN_ISSUES);
   const hidden = issues.length - shown.length;
   return (
-    <li className="fade-up grid grid-cols-[2.25rem_1fr] gap-x-3 border-b border-line px-4 py-4 last:border-0 sm:grid-cols-[2.5rem_1fr_auto] sm:px-6">
+    <li className="fade-up grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 border-b border-line px-4 py-4 last:border-0 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] sm:px-6">
       <span className="tnum pt-0.5 text-[1.05rem] font-semibold text-muted"><span className="sr-only">Rank </span>{rank}</span>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -312,7 +336,7 @@ function PatientRow({ rank, p, snippet, open, toggle }: { rank: number; p: Pair;
         )}
       </div>
       <div className="col-start-2 mt-3 flex flex-wrap items-center gap-2 sm:col-start-3 sm:mt-0 sm:flex-col sm:items-end">
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           <StatusChip status="met" count={p.met} />
           {p.violated.length > 0 && <StatusChip status="violated" count={p.violated.length} />}
           {p.questions.length > 0 && <StatusChip status="unclear" count={p.questions.length} />}

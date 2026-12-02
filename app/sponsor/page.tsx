@@ -9,5 +9,5 @@ export const metadata: Metadata = { title: "Sponsor view - MatchLab", descriptio
 export default async function SponsorPage({ searchParams }: { searchParams: Promise<{ trial?: string | string[] }> }) {
   const { trial } = await searchParams;
   const catalog = listLocalTrials().map((t) => ({ nctId: t.nctId, title: t.title }));
-  return <Sponsor snapshot={snapshot as Snapshot} catalog={catalog} initialTrial={typeof trial === "string" ? trial.toUpperCase() : undefined} />;
+  return <Sponsor snapshot={snapshot as Snapshot} catalog={catalog} initialTrial={typeof trial === "string" ? trial.trim().toUpperCase() : undefined} />;
 }

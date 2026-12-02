@@ -39,7 +39,7 @@ export function reduceResult(patientId: string, text: string, res: MatchResult):
       verdict: t.verdict,
       met: t.criteria.filter((c) => c.status === "met").length,
       violated: t.criteria.filter((c) => c.status === "violated").map((c) => ({ text: c.text, evidence: c.evidence })),
-      questions: t.criteria.filter((c) => c.status === "unclear").map((c) => c.question || `Check: ${c.text}`),
+      questions: [...new Set(t.criteria.filter((c) => c.status === "unclear").map((c) => c.question || `Check: ${c.text}`))],
       costUsd: share,
     })),
   };
