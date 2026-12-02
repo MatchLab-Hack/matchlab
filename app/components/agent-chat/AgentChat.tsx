@@ -27,7 +27,18 @@ const demoLabel = (id: string) => DEMO_PATIENTS.find((x) => x.id === String(id))
 export type Session = AgentSession;
 
 /** Mount point for an optional composer accessory (e.g. a voice button). */
-export type ComposerApi = { send: (text: string) => void; setAudioLevel: (level: number) => void; busy: boolean };
+export type ComposerApi = {
+  /** Sends a chat turn; resolves to the orchestrator's reply (null when busy or failed). */
+  send: (text: string) => Promise<AgentReply | null>;
+  setAudioLevel: (level: number) => void;
+  busy: boolean;
+  /** The screening the chat has open (note + result), null before the first screening. */
+  session: { note: string; result: MatchResult } | null;
+  /** Runs a live screening in the chat (typed or spoken patient, or a demo patient id). */
+  screen: (input: { patientId?: string; text?: string }) => Promise<{ note: string; result: MatchResult } | null>;
+  /** One-line notice above the composer (voice status, microphone problems); null clears it. */
+  notify: (text: string | null) => void;
+};
 
 type Choice = { title: string; options: { label: string; value: string | null; hint?: string }[] };
 type Msg = {
@@ -110,6 +121,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   const [reading, setReading] = useState<string | null>(null);
   const [readNote, setReadNote] = useState<string | null>(null);
   const [screenLabel, setScreenLabel] = useState("");
+  const [voiceNote, setVoiceNote] = useState<string | null>(null);
   const idRef = useRef(10);
   const scroller = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -156,10 +168,10 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   }, [msgs]);
 
   /** Live screening: the orchestrator (specialists advise, Nemotron decides), plain pipeline as the fallback. */
-  async function runScreening(input: { patientId?: string; text?: string }, label: string, shown: string) {
-    if (screening) return;
+  async function runScreening(input: { patientId?: string; text?: string }, label: string, shown: string): Promise<{ note: string; result: MatchResult } | null> {
+    if (screening) return null;
     const b = screeningBody(input);
-    if ("error" in b) { setErr(b.error); draftRef.current?.focus(); return; }
+    if ("error" in b) { setErr(b.error); draftRef.current?.focus(); return null; }
     setScreening(true); setErr(null); setScreenLabel(label);
     stepsRef.current = new Map();
     setTrace([]);
@@ -192,11 +204,13 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
       try { sessionStorage.setItem(STORAGE_KEY, encodeSession(s)); } catch { /* quota */ }
       start(s, [lead], true);
       setDraft(""); setDocSource(null); setReadNote(null);
+      return { note: s.note, result: s.result };
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
       setMsgs([]);
       setTrace([]);
       setRawSteps([]);
+      return null;
     } finally { setScreening(false); }
   }
 
@@ -229,10 +243,10 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
     requestAnimationFrame(() => draftRef.current?.focus());
   }
 
-  const send = useCallback(async (raw: string) => {
+  const send = useCallback(async (raw: string): Promise<AgentReply | null> => {
     const text = raw.trim();
-    if (!text || busy) return;
-    if (!session) { setInput(""); runScreening({ text }, "Typed patient", text); return; }
+    if (!text || busy) return null;
+    if (!session) { setInput(""); runScreening({ text }, "Typed patient", text); return null; }
     const to = AGENTS.find((a) => a.id === agent)!;
     const apiText = agent === "orchestrator" ? text : `Ask the ${to.name.toLowerCase()} (${agent}) specialist: ${text}`;
     const user: Msg = { id: ++idRef.current, role: "user", text, apiText };
@@ -277,8 +291,10 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
           return next;
         });
       }
+      return rep;
     } catch (e) {
       setMsgs((m) => m.map((x) => (x.id === pendingId ? { id: pendingId, role: "assistant", text: "", error: e instanceof Error ? e.message : String(e) } : x)));
+      return null;
     } finally {
       setBusy(false);
     }
@@ -312,7 +328,14 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
     }
     return out;
   }, [msgs]);
-  const api: ComposerApi = { send: (t) => void send(t), setAudioLevel: (l) => setLevel(Math.max(0, Math.min(1, l))), busy };
+  const api: ComposerApi = {
+    send: (t) => send(t),
+    setAudioLevel: (l) => setLevel(Math.max(0, Math.min(1, l))),
+    busy,
+    session: session ? { note: session.note, result: session.result } : null,
+    screen: (i) => (i.patientId ? runScreening({ patientId: i.patientId }, `Patient ${i.patientId}`, patients.find((p) => String(p.id) === i.patientId)?.text ?? `Patient ${i.patientId}`) : runScreening({ text: i.text }, "Spoken patient", i.text ?? "")),
+    notify: setVoiceNote,
+  };
 
   function preview(id: AgentId): { text: string; amber?: boolean } {
     if (id === "orchestrator") {
@@ -474,6 +497,12 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
           </ol>
         </div>
         <form className="px-[20px] pb-[16px] lg:px-[24px]" onSubmit={(e) => { e.preventDefault(); if (input.trim()) send(input); else inputRef.current?.focus(); }}>
+          {voiceNote && (
+            <p role="status" className="ac-in mb-[8px] flex items-center justify-center gap-2 text-center text-[13.5px] text-[var(--ac-sub)]">
+              {voiceNote}
+              <button type="button" onClick={() => setVoiceNote(null)} className="text-[var(--ac-faint)] hover:text-[var(--ac-ink)]" aria-label="Dismiss"><Icon d={I.close} size={13} /></button>
+            </p>
+          )}
           <div className="ac-composer flex h-[54px] items-center gap-[10px] pl-[9px] pr-[8px]">
             <button type="button" className="inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[var(--ac-bubble)] text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)]" title={session ? "Ask a what-if" : "Attach a photo or PDF"} aria-label={session ? "Ask a what-if" : "Attach a photo or PDF"} disabled={screening || !!reading} onClick={() => { if (!session) { fileRef.current?.click(); return; } setInput((v) => v || "What if "); inputRef.current?.focus(); }}><Icon d={I.plus} size={18} /></button>
             <input
