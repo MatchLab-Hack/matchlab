@@ -129,3 +129,14 @@ can rationalise the label, so its share of the training set is reported.
 | Split | Hard cases | Recovered | eligible | excluded | not_relevant | Cost |
 |---|---|---|---|---|---|---|
 | dev | 54 | **43 (80%)** | 15/18 | 17/25 | 11/11 | $0.72 |
+| train | 1,217 | **937 (77%)** | 282/387 | 377/533 | 278/297 | $5.05 + $4.85 |
+
+The `-fast` variant answered only 374 of 1,217 train calls (843 failed with `529 System is overloaded`); the errored pairs were
+re-run once on the base Flash model (`--retry-errors-of`), so every hard case got exactly one hinted answer.
+
+## 5. The from_checkpoint job failed (13:11)
+Wave 1 on NVIDIA's weights (`ftjob-aba1ed18...`) processed both datasets, then failed with `500 Internal error` at 0 trained
+tokens. Batu's earlier probe also never trained a token. We checked the obvious causes: the Hugging Face repo is public and not
+gated, and its config is identical to Qwen3-32B (only `transformers_version` differs; the tokenizer config adds an empty
+`extra_special_tokens`). Per the plan we relaunched at once on plain Qwen3-32B with the same data, and in parallel retried
+NVIDIA's weights with the revision pinned, which costs nothing if it fails before training.

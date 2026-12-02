@@ -43,6 +43,9 @@ def main():
     ap.add_argument("--rank", type=int, default=16)
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--context-length", type=int, default=8192)
+    ap.add_argument("--revision", default="9e794640bdb13ee1424f418b317fd10ac93683e4",
+                    help="pinned HF revision of the Nemotron checkpoint ('' = let the API pick)")
+    ap.add_argument("--suffix", default="", help="job name suffix (default by start weights)")
     a = ap.parse_args()
 
     train, val = ROOT / "data/sft/train.jsonl", ROOT / "data/sft/val.jsonl"
@@ -57,7 +60,8 @@ def main():
           "n_epochs": a.epochs, "batch_size": a.batch_size, "learning_rate": a.lr,
           "warmup_ratio": 0.05, "weight_decay": 0.0, "max_grad_norm": 1.0,
           "packing": True, "context_length": a.context_length}
-    extra = {} if a.plain_qwen else {"from_checkpoint": {"type": "hf", "repo": NEMOTRON}}
+    ckpt = {"type": "hf", "repo": NEMOTRON, **({"revision": a.revision} if a.revision else {})}
+    extra = {} if a.plain_qwen else {"from_checkpoint": ckpt}
     print(f"train {nt} rows (~{tt / 1e6:.1f}M tokens), val {nv} rows; ~{tt * a.epochs / 1e6:.1f}M trained tokens")
     print("model:", BASE, "| start weights:", "Qwen3-32B" if a.plain_qwen else NEMOTRON)
     print("hyperparameters:", json.dumps(hp))
@@ -72,7 +76,7 @@ def main():
     fv = client.files.create(file=open(val, "rb"), purpose="fine-tune")
     job = client.fine_tuning.jobs.create(
         model=BASE, training_file=ft.id, validation_file=fv.id,
-        suffix="trialmatch-qwen32" if a.plain_qwen else "trialmatch-nemotron32",
+        suffix=a.suffix or ("trialmatch-qwen32" if a.plain_qwen else "trialmatch-nemotron32"),
         hyperparameters=hp, extra_body=extra or None)
     rec = {"job_id": job.id, "model": BASE, "from_checkpoint": extra.get("from_checkpoint"),
            "files": [ft.id, fv.id], "hyperparameters": hp, "created": time.strftime("%Y-%m-%d %H:%M:%S")}
