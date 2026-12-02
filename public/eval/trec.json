@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T11:43:59.211Z",
+  "generatedAt": "2026-12-02T12:11:03.551Z",
   "stub": false,
   "source": "eval/bench (npm run bench), shared protocol A; the full report is public/eval/bench.json",
   "dataset": {
@@ -881,8 +881,74 @@
       }
     },
     {
+      "id": "ensemble-vote-3",
+      "label": "Voting ensemble: Super 120B no-think + Nano 30B + Super VL no-think (selected on 2021)",
+      "kind": "open-cascade",
+      "models": [
+        "nvidia/nemotron-3-super-120b-a12b",
+        "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B",
+        "nvidia/Nemotron-3.5-Super-VL"
+      ],
+      "note": "Plurality vote of three protocol-A leaderboard rows run in parallel (their stored answers, no new calls); invalid answer abstains; ties go to the member ranked higher on 2021. Members and rule frozen on TREC 2021 calibration (eval/ensemble/rule.json, commit c37a5c6) before 2022 was scored (7d9f063). Caveat: the candidate pool was fixed by speed and cost, which were known from the test-set runs. Cost = sum of members, latency = max of members.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.7467,
+          "lo": 0.6967,
+          "hi": 0.8
+        },
+        "macroF1": {
+          "value": 0.7461,
+          "lo": 0.6943,
+          "hi": 0.7996
+        },
+        "eligiblePrecision": 0.8161,
+        "eligibleRecall": 0.71,
+        "eligibleF1": 0.7594,
+        "costPerPairUsd": 0.000657,
+        "costPerPatientUsd": 0.003941920000000001,
+        "latencyP50Ms": 1401,
+        "latencyP95Ms": 3451,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
+      "id": "triage-8b-v2",
+      "label": "Triage specialist v2 alone (Qwen3-8B, fine-tuned on Token Factory, selected on 2021)",
+      "kind": "open-model",
+      "models": [
+        "Qwen/Qwen3-8B + MatchLab LoRA v2"
+      ],
+      "note": "Specialist A v2 alone: same prompt and serving as v1 (one call per pair, temperature 0, verdict from label-token log-probabilities, vLLM on one Modal L40S); LoRA on Token Factory with lr 2e-5, 1 epoch on 3,540 TREC 2021 judgments, chosen over v1 on held-out 2021 data, not on the test set. Cost = GPU time / pairs, training excluded.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.68,
+          "lo": 0.6233,
+          "hi": 0.7333
+        },
+        "macroF1": {
+          "value": 0.6741,
+          "lo": 0.6182,
+          "hi": 0.7309
+        },
+        "eligiblePrecision": 0.7079,
+        "eligibleRecall": 0.63,
+        "eligibleF1": 0.6667,
+        "costPerPairUsd": 0.000042,
+        "costPerPatientUsd": 0.00025216575428469264,
+        "latencyP50Ms": 1095,
+        "latencyP95Ms": 3507,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
       "id": "triage-8b",
-      "label": "Triage specialist alone (Qwen3-8B, fine-tuned on Token Factory)",
+      "label": "Triage specialist v1 alone (Qwen3-8B, fine-tuned on Token Factory)",
       "kind": "open-model",
       "models": [
         "Qwen/Qwen3-8B + MatchLab LoRA"

@@ -83,7 +83,9 @@ const CHART: Record<string, [string, string]> = {
   "pipe-hybrid": ["MatchLab hybrid check", "MatchLab system"],
   "system-full": ["MatchLab agent system", "MatchLab system"],
   "pipe-cascade-demo": ["Per-criterion pipeline", "Previous pipeline"],
-  "triage-8b": ["Triage specialist 8B, fine-tuned", "Fine-tuned specialist"],
+  "ensemble-vote-3": ["Vote of 3 Nemotron models", "Open weights"],
+  "triage-8b-v2": ["Triage specialist 8B, fine-tuned", "Fine-tuned specialist"],
+  "triage-8b": ["Triage specialist 8B v1 (superseded)", "Fine-tuned specialist"],
   "triage-8b-base": ["Qwen3-8B, untuned", "Open weights"],
 };
 
@@ -379,7 +381,7 @@ export default function EvalPage() {
         <Card className="p-7">
           <h2 className="text-[1.2rem] font-semibold">Where closed models win, and why we still run open</h2>
           <p className="mt-2 leading-relaxed text-body">
-            Closed models are shown for comparison only. {opus?.metrics && ref?.metrics && <>Claude Opus 5.5 reaches {f3(opus.metrics.macroF1.value)} macro-F1 against {f3(ref.metrics.macroF1.value)} for the demo model{cOpus && !cOpus.pending && (cOpus.significant ? "; the difference is significant" : "; the difference is not significant on 300 pairs")}, at {usd(opus.metrics.costPerPatientUsd)} instead of {usd(ref.metrics.costPerPatientUsd)} per patient.</>} Open weights on Nebius Token Factory keep patient notes inside a provider with zero data retention, can be self-hosted in a hospital, and cost a fraction per patient.
+            Closed models are shown for comparison only. {opus?.metrics && ref?.metrics && <>Claude Opus 5.5 reaches {f3(opus.metrics.macroF1.value)} macro-F1 against {f3(ref.metrics.macroF1.value)} for the demo model{cOpus && !cOpus.pending && (cOpus.significant ? "; the difference is significant" : "; the difference is not significant on 300 pairs")}, at {usd(opus.metrics.costPerPatientUsd)} instead of {usd(ref.metrics.costPerPatientUsd)} per patient.</>} Open weights on Nebius Token Factory see patient text only after personal data is removed, can be self-hosted in a hospital, and cost a fraction per patient.
           </p>
           <h3 className="mt-5 font-semibold">Protocol B: the criteria-first prompt</h3>
           <p className="mt-1 text-[0.95rem] leading-relaxed text-body">Same models, the fine-tune prompt (every criterion with a verbatim quote, then the verdict). It explains the earlier Ultra gap (PR #3 67.6 vs 63.4): a different prompt, not noise.</p>

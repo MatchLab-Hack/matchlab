@@ -444,7 +444,7 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
             <Card className="fade-up sticky top-[5.5rem] flex max-h-[calc(100vh-7.5rem)] flex-col">
               <div className="flex items-baseline justify-between px-7 pb-1 pt-6">
                 <h2 className="text-[1.2rem] font-semibold">Patient note</h2>
-                <span className="text-[0.85rem] text-muted">personal data removed</span>
+                <span className="text-[0.85rem] text-muted">personal data removed before every model call</span>
               </div>
               <div ref={noteBox} className="pane overflow-y-auto px-7 py-4 text-[1.15rem] leading-[1.8] text-body">
                 <p className="whitespace-pre-wrap"><Highlighted note={note} spans={spans} active={active} /></p>

@@ -19,6 +19,9 @@
 .pb-stat { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: var(--ml-radius-md); background: var(--ml-surface); box-shadow: var(--ml-shadow-card); }
 .pb-stat b { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--ml-ink); font-variant-numeric: tabular-nums; }
 .pb-stat span { font-size: 13px; line-height: 1.4; color: var(--ml-ink-muted); }
+.pb-models { margin-top: 72px; }
+.pb-models h2 { font-family: var(--ml-font-serif); font-weight: 400; font-size: 32px; line-height: 1.2; margin: 10px 0 12px; }
+.pb-models .pb-lead { margin-bottom: 28px; font-size: 16px; }
 .pb-foot { margin: 28px 0 24px; font-size: 13px; color: var(--ml-ink-muted); }
 .pb-foot a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 860px) { .pb-item { grid-template-columns: 1fr; gap: 16px; } }
