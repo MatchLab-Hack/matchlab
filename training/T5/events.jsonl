@@ -1,0 +1,1 @@
+{"id": "42c51381-57a1-49f6-8419-69a5ed6f6b74", "created_at": 1796206327, "level": "info", "message": "Job is submitted", "object": "fine_tuning.job.event", "data": null, "type": null, "source": "api", "job_uuid": "ftjob-d454e191f6534b0091b302d8930e27a5"}

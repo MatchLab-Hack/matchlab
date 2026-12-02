@@ -1,0 +1,29 @@
+{
+ "job_id": "ftjob-d454e191f6534b0091b302d8930e27a5",
+ "model": "unsloth/gpt-oss-20b-BF16",
+ "files": [
+  "file-01a2363d-5461-7b10-b621-96d5cf4440d3",
+  "file-01a2363d-68cb-7a93-9fd1-60a6fbbe7ba8"
+ ],
+ "request": {
+  "model": "unsloth/gpt-oss-20b-BF16",
+  "training_file": "file-01a2363d-5461-7b10-b621-96d5cf4440d3",
+  "validation_file": "file-01a2363d-68cb-7a93-9fd1-60a6fbbe7ba8",
+  "suffix": "matchlab-t5",
+  "hyperparameters": {
+   "batch_size": 16,
+   "learning_rate": 5e-05,
+   "n_epochs": 2,
+   "warmup_ratio": 0.05,
+   "weight_decay": 0.0,
+   "lora": true,
+   "lora_r": 16,
+   "lora_alpha": 32,
+   "lora_dropout": 0.05,
+   "packing": true,
+   "max_grad_norm": 1.0,
+   "context_length": 8192
+  },
+  "seed": 42
+ }
+}

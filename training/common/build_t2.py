@@ -9,6 +9,7 @@ corpus text is the fallback.
 Leak rules: drop any trial that is in the TREC 2022 test pairs (300) or anywhere in the 2022 qrels; drop any SIGIR
 patient whose note is a near duplicate (5-gram Jaccard >= 0.5) of a 2022 topic. Counts are printed and asserted.
 Usage: build_t2.py --sigir /tmp/hht/sigir --raw /tmp/hht/raw
+T5 mode: --nr-ratio 1.5 (not_relevant = R x max(eligible, excluded)) --out T5/sigir (also writes <split>_pairs.jsonl).
 """
 import argparse, json, os, random, re, sys
 from collections import Counter, defaultdict
@@ -16,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from matchlab_common import *  # noqa
-from build_data import fetch, parse_topics, DATA  # noqa
+from build_data import fetch, prefetch, parse_topics, DATA  # noqa
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEED = 20160001
@@ -32,6 +33,8 @@ def main():
     ap.add_argument("--sigir", required=True)
     ap.add_argument("--raw", required=True, help="dir with topics2021.xml (for the patient overlap report)")
     ap.add_argument("--n-not-relevant", type=int, default=650)
+    ap.add_argument("--nr-ratio", type=float, default=0, help="if set, n_not_relevant = R x max(eligible, excluded)")
+    ap.add_argument("--out", default="T2", help="output folder under training/")
     ap.add_argument("--val-patients", type=int, default=6)
     ap.add_argument("--max-tokens", type=int, default=7000)
     a = ap.parse_args()
@@ -74,10 +77,12 @@ def main():
         by[x[2]].append(x)
     rnd = random.Random(SEED)
     rnd.shuffle(by[0])
-    sel = by[2] + by[1] + by[0][: a.n_not_relevant]
+    n_nr = int(a.nr_ratio * max(len(by[2]), len(by[1]))) if a.nr_ratio else a.n_not_relevant
+    sel = by[2] + by[1] + by[0][:n_nr]
     cache = "/tmp/matchlab_trials_cache"
     os.makedirs(cache, exist_ok=True)
     ncts = sorted({n for _, n, _ in sel})
+    prefetch(ncts, cache)
     with ThreadPoolExecutor(4) as ex:
         trials = dict(zip(ncts, ex.map(lambda n: fetch(n, cache), ncts)))
 
@@ -105,9 +110,12 @@ def main():
     assert not ({r["patient_id"] for r in rows} & leak_pat)
     assert not ({r["patient_id"] for r in tr} & {r["patient_id"] for r in va})
 
-    os.makedirs(f"{HERE}/T2", exist_ok=True)
+    od = f"{HERE}/{a.out}"
+    os.makedirs(od, exist_ok=True)
     for name, part in (("train", tr), ("val", va)):
-        write_jsonl(f"{HERE}/T2/{name}.jsonl", [
+        if a.out != "T2":
+            write_jsonl(f"{od}/{name}_pairs.jsonl", [{k: r[k] for k in ("patient_id", "nct_id", "label")} for r in part])
+        write_jsonl(f"{od}/{name}.jsonl", [
             {"messages": r["messages"] + [{"role": "assistant", "content": answer_json([], LABEL2VERDICT[r["label"]])}]} for r in part])
     meta = {"source": "ncbi-nlp/TrialGPT dataset/sigir (mirror of CSIRO csiro:17152, CC BY-SA 4.0)", "dropped": dict(dropped),
             "excluded_trials_in_2022_qrels": len(overlap_all), "trial_overlap_with_2022_test_pairs": len(overlap_test),
@@ -116,7 +124,7 @@ def main():
     for name, part in (("train", tr), ("val", va)):
         meta[name] = {"n": len(part), "labels": dict(Counter(LABEL2VERDICT[r["label"]] for r in part)),
                       "patients": len({r["patient_id"] for r in part}), "tokens": sum(msgs_tokens(r["messages"]) for r in part)}
-    json.dump(meta, open(f"{HERE}/T2/build_meta.json", "w"), indent=1)
+    json.dump(meta, open(f"{od}/build_meta.json", "w"), indent=1)
     print(json.dumps(meta, indent=1))
 
 
