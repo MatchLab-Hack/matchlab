@@ -23,8 +23,9 @@ export const SPECIALIST_MODEL = SCREEN_MODEL;
 export type SpecialistId = "triage" | "judge";
 /** The two specialists (VISION.md): triage sorts relevant / not relevant, the judge decides eligible / excluded. */
 export const SPECIALISTS: Record<SpecialistId, { name: string; base: string; job: string }> = {
-  triage: { name: "Triage specialist", base: "Qwen3-8B fine-tuned", job: "relevant vs not relevant" },
-  judge: { name: "Eligibility judge", base: "Qwen3-32B fine-tuned", job: "eligible vs excluded" },
+  // Honest labels: the chat's specialists always run on the Nemotron 3.5 Lightning stand-in (SPECIALIST_MODEL).
+  triage: { name: "Triage specialist", base: "Nemotron 3.5 Lightning", job: "relevant vs not relevant" },
+  judge: { name: "Eligibility judge", base: "Nemotron 3.5 Lightning", job: "eligible vs excluded" },
 };
 
 export function agentChatEnabled(env: Record<string, string | undefined> = process.env): boolean {

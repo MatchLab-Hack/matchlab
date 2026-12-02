@@ -32,8 +32,11 @@ export function useAgentRun() {
   /** Resolves once availability is known: true when agent mode is available and switched on. */
   const ready = useCallback(async () => !!(await loadInfo()) && onRef.current, []);
 
-  /** Run the orchestrator; resolves with the result (MatchResult + trace) or throws. */
-  const run = useCallback(async (body: { patientId?: string; text?: string }): Promise<OrchestratedResult> => {
+  /**
+   * Run the orchestrator; resolves with the final result (MatchResult + trace) or throws.
+   * onPartial (advisory mode): Nemotron's result as soon as it is ready, while the specialist orbs finish.
+   */
+  const run = useCallback(async (body: { patientId?: string; text?: string }, onPartial?: (r: OrchestratedResult) => void): Promise<OrchestratedResult> => {
     abort.current?.abort();
     const ac = new AbortController();
     abort.current = ac;
@@ -54,9 +57,10 @@ export function useAgentRun() {
         const line = buf.slice(0, i).trim();
         buf = buf.slice(i + 1);
         if (!line) continue;
-        const msg = JSON.parse(line) as { type: "step"; step: TraceStep } | { type: "result"; result: OrchestratedResult } | { type: "error"; error: string };
+        const msg = JSON.parse(line) as { type: "step"; step: TraceStep } | { type: "partial" | "result"; result: OrchestratedResult } | { type: "error"; error: string };
         if (msg.type === "step") { pending.push(msg.step); if (!raf) raf = requestAnimationFrame(flush); }
         else if (msg.type === "error") throw new Error(msg.error);
+        else if (msg.type === "partial") onPartial?.(msg.result);
         else { if (raf) cancelAnimationFrame(raf); setTrace(msg.result.trace); setDone(true); return msg.result; }
       }
       if (end) break;
