@@ -1,5 +1,5 @@
 {
-  "name": "health-hack",
+  "name": "matchlab",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -13,7 +13,7 @@
     "pretest": "node scripts/bundle-data.mjs",
     "preview:cf": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy:cf": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "deploy:pages": "cd deploy/pages-proxy && wrangler pages deploy --project-name eligo-app --branch main --commit-dirty=true"
+    "deploy:pages": "cd deploy/pages-proxy && wrangler pages deploy --project-name matchlab-app --branch main --commit-dirty=true"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.19",

@@ -3,6 +3,7 @@ import { chatJSON, isStubMode } from "./llm";
 import { CRITERIA_MODEL, SCREEN_MODEL } from "./models";
 import { pool } from "./pool";
 import { scrubPII } from "./pii";
+import { clip } from "./text";
 import { formatExamples, selectExamples, type Example } from "./fewshot";
 import { decide, type CriterionResult, type DecideParams, type Label } from "./ranking";
 import { parseCriteria, tokens, trialToPrompt, type Trial } from "./trials";
@@ -21,7 +22,7 @@ Status values:
 - "unclear": the patient text does not say enough.
 "evidence": the exact sentence or phrase copied VERBATIM from the patient text that supports the status ("" if the text says nothing relevant). Never invent or paraphrase evidence.
 "reason": one short sentence explaining the decision.
-"question": only for "unclear": one concrete question or missing data point for the study nurse (e.g. "HbA1c value missing"); otherwise "".
+"question": only for "unclear": ONE short, specific question the study nurse can ask or check in the chart, written as a question (e.g. "Is the patient pregnant?", "What is the latest HbA1c value?"). Never copy the criterion text. Otherwise "".
 Never guess: when the patient text does not say enough, answer "unclear".
 Reply ONLY with JSON: {"criteria":[{"id":<number>,"status":"met"|"violated"|"unclear","evidence":"...","reason":"...","question":"..."}]} covering every id.`;
 
@@ -76,7 +77,7 @@ export function stubCriteria(patient: string, items: { type: string; text: strin
     criteria: items.map((c, i) => {
       const hits = [...new Set(tokens(c.text).filter((w) => pt.has(w)))];
       const quote = hits.length ? sentenceWith(patient, hits) : "";
-      const ask = `Please confirm: ${c.text.slice(0, 90)}`;
+      const ask = `Does the patient meet this: "${clip(c.text, 80)}"?`;
       if (c.type === "exclusion") {
         if (hits.length >= 3 && quote) return { id: i, status: "violated", evidence: quote, reason: "The patient note matches this exclusion.", question: "" };
         if (hits.length) return { id: i, status: "met", evidence: "", reason: "Exclusion does not appear to apply.", question: "" };
@@ -108,7 +109,7 @@ export async function checkCriteria(patient: string, t: Trial, model = CRITERIA_
     const m = byId.get(i);
     const evidence = m && m.evidence && np.includes(norm(m.evidence)) ? m.evidence.trim() : ""; // reject non-verbatim evidence
     const status = m?.status ?? "unclear";
-    return { type: c.type, text: c.text, status, reason: m?.reason || "No answer from model.", evidence, question: status === "unclear" ? m?.question || `Is this met: ${c.text.slice(0, 100)}?` : "" };
+    return { type: c.type, text: c.text, status, reason: m?.reason || "No answer from model.", evidence, question: status === "unclear" ? m?.question?.trim() || `Does the patient meet this: "${clip(c.text, 80)}"?` : "" };
   });
   return { ...r, criteria, model: r.model, fallbackUsed: r.fallbackUsed };
 }

@@ -1,4 +1,4 @@
-# Eligo - Vision (read this first, every agent)
+# MatchLab - Vision (read this first, every agent)
 
 Accel AI Innovate Berlin, 2026-12-02.
 Submission closes 15:00 CET.
@@ -7,7 +7,7 @@ Nothing ships after 14:15 except bug fixes approved by the integrator.
 
 ## One sentence
 
-Eligo matches patients to the right clinical trials in seconds, privacy-safe on open NVIDIA Nemotron models, at a fraction of the cost.
+MatchLab matches patients to the right clinical trials in seconds, privacy-safe on open NVIDIA Nemotron models, at a fraction of the cost.
 Nemotron is the model that does the real work: it powers the screening agent end to end.
 
 ## Problem

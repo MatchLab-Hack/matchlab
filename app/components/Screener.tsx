@@ -287,7 +287,7 @@ export default function Screener() {
         <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 pt-6">
           <div>
             <h1 className="text-[3.2rem] font-bold leading-[1.08]">Find the right trial for this patient.</h1>
-            <p className="mt-3 max-w-[48rem] text-[1.35rem] text-muted">Paste a patient summary. Eligo checks every inclusion and exclusion criterion, quotes the evidence from the note and tells you what to ask next.</p>
+            <p className="mt-3 max-w-[48rem] text-[1.35rem] text-muted">Paste a patient summary. MatchLab checks every inclusion and exclusion criterion, quotes the evidence from the note and tells you what to ask next.</p>
           </div>
           <Card className="p-6">
             <label htmlFor="note" className="text-[1.05rem] font-semibold text-ink">Patient summary</label>
