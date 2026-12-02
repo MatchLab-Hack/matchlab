@@ -24,6 +24,7 @@ import type { TraceStep as AgentStep } from "@/engine/orchestrator/types";
 import { ACCEPT, prepareDocumentPages } from "@/app/components/docImage";
 
 import { AGENT_LETTER, DEMO_PATIENT_IDS, demoOrder } from "@/app/components/demo";
+import Dictation from "./Dictation";
 
 /** Fictional example letters, first one listed in public/demo-docs/index.json wins (the clinic letter for patient 12 once it lands there). */
 const EXAMPLE_LETTERS = [AGENT_LETTER.file, "/demo-docs/doctor-letter.png"];
@@ -597,6 +598,8 @@ export default function AgentChat({ composerAccessory, composerBar }: { composer
               autoComplete="off"
               aria-label="Message"
             />
+            {/* Dictation: grey mic, types into the field and never sends; hidden without Web Speech support. */}
+            <Dictation disabled={screening || !!reading} onText={(t) => { setInput((v) => (v.trim() ? `${v.trimEnd()} ${t}` : t)); inputRef.current?.focus(); }} />
             {/* Right slot: the voice accessory (only mounted when voice is on) while empty, the send button once there is text. Never a dead control. */}
             {input.trim() ? (
               <button type="submit" disabled={busy || screening} title={session ? "Send" : "Screen this patient"} className="ac-in inline-flex h-[44px] w-[44px] shrink-0 md:h-[38px] md:w-[38px] items-center justify-center rounded-full bg-[var(--ac-blue)] text-white transition-[background-color,opacity,transform] duration-150 hover:bg-[var(--ac-blue-strong)] active:scale-95 disabled:opacity-45" aria-label="Send">
@@ -630,7 +633,7 @@ export default function AgentChat({ composerAccessory, composerBar }: { composer
             {tab === "trace" && (
               <div className="mt-[16px] flex flex-col gap-[14px]">
                 <figure>
-                  <div className="overflow-hidden rounded-[18px] bg-[#1a1614] p-[8px] shadow-[0_8px_24px_rgb(0_0_0/0.18)]">
+                  <div className="overflow-hidden rounded-[18px] bg-[linear-gradient(180deg,#ffffff_0%,#f3f4f7_100%)] p-[8px] ring-1 ring-[var(--ac-line)] shadow-[0_6px_20px_rgb(16_24_40/0.07)]">
                     <AgentCarousel agents={AGENTS} selected={agent} reading={!!reading} working={busy || screening} level={level} />
                   </div>
                   <figcaption className="mt-[8px] text-center text-[13.5px] text-[var(--ac-sub)]">MatchLab&rsquo;s live trace</figcaption>

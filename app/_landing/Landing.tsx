@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { mono, sans, serif } from "@/app/fonts";
 import { fmtScore, shortName, usd, type ConfigStat, type LandingStats } from "./format";
 import HeroBackdrop from "@/app/components/hero-stage/HeroBackdrop";
+import { GITHUB_URL, GitHubIcon } from "@/app/components/GitHubLink";
 import { HERO_VIDEO, HeroVideo } from "./HeroVideo";
 import TrySample from "./TrySample";
 import { HeroFloat, HeroStage, Mark, StepCriteria, StepEvidence, StepIntake, StepRetrieval } from "./visuals";
@@ -214,6 +215,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
             <span className="ml-nav-sep ml-nav-hide" />
             <Link className="ml-nav-link" href="/eval">Results</Link>
             <Link className="ml-nav-link ml-nav-hide" href="/how-it-works">How it&apos;s built</Link>
+            <a className="ml-nav-link ml-nav-hide" href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="Code on GitHub" title="MatchLab on GitHub" style={{ gap: 6 }}><GitHubIcon />Code</a>
             <Link className="ml-btn ml-nav-cta" href={DEMO}>{CTA}</Link>
           </nav>
         </div>
@@ -228,7 +230,10 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
             <p className="ml-lead ml-intro" style={v({ "--intro-delay": "0.55s" })}>
               MatchLab reads a patient&apos;s letter or summary, checks every inclusion and exclusion criterion, quotes the evidence and asks what is missing. On open NVIDIA Nemotron models, in seconds.
             </p>
-            <Link className="ml-btn ml-intro" href={DEMO} style={v({ "--intro-delay": "0.8s" })}>{CTA}</Link>
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", columnGap: 12 }}>
+              <Link className="ml-btn ml-intro" href={DEMO} style={v({ "--intro-delay": "0.8s" })}>{CTA}</Link>
+              <a className="ml-btn ml-btn-ghost ml-intro" href={GITHUB_URL} target="_blank" rel="noopener noreferrer" style={v({ "--intro-delay": "0.9s" })}><GitHubIcon />View on GitHub</a>
+            </div>
           </div>
           <div className="ml-wide">
             {HERO_VIDEO ? (

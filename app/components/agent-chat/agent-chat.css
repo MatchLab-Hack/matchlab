@@ -30,7 +30,8 @@
 .ac-composer { background: #fafbf7; border: 1px solid color-mix(in oklab, var(--ac-ink) 12%, transparent); border-radius: 9999px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.03); transition: border-color 160ms ease, box-shadow 200ms ease; }
 .ac-composer:focus-within { border-color: color-mix(in oklab, var(--ac-blue) 40%, transparent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--ac-blue) 10%, transparent); }
 .ac-card { background: var(--ml-surface); border-radius: var(--ml-radius-lg); box-shadow: var(--ml-shadow-card); }
-.ac-composer input:focus-visible { outline: none; }
+/* One focus ring: the composer's own (focus-within above). !important because the global :focus-visible outline is unlayered. */
+.ac-composer input:focus-visible { outline: none !important; }
 
 .ac-option { transition: background-color 140ms ease; }
 .ac-option:hover:not(:disabled) { background: rgb(0 0 0 / 0.035); }
