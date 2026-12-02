@@ -157,8 +157,8 @@ async def main():
     a = ap.parse_args()
     if bool(a.split) == bool(a.testset):
         ap.error("give exactly one of --split or --testset")
-    if a.hint and (a.testset or a.split not in ("train", "dev") or a.system != "teacher" or a.retry_misses):
-        ap.error("--hint is only for --split train/dev with the teacher system, without --retry-misses")
+    if a.hint and (a.testset or a.split not in ("train", "train2", "dev") or a.system != "teacher" or a.retry_misses):
+        ap.error("--hint is only for --split train/train2/dev with the teacher system, without --retry-misses")
 
     load_env()
     client = AsyncOpenAI(base_url=a.base_url, api_key=os.environ["NEBIUS_API_KEY"], timeout=300, max_retries=4)
@@ -167,9 +167,11 @@ async def main():
         pairs, trials, topics = testsets.load(a.testset_path)
     else:
         trials = {}
-        for line in open(ROOT / "data/trials.jsonl"):
-            t = json.loads(line)
-            trials[t["nct_id"]] = t
+        for name in ("trials.jsonl", "trials_extra.jsonl"):  # extra = trials parsed for pairs_train2
+            if (ROOT / "data" / name).exists():
+                for line in open(ROOT / "data" / name):
+                    t = json.loads(line)
+                    trials[t["nct_id"]] = t
         topics = json.loads((ROOT / "data/topics.json").read_text())
         pairs = [json.loads(l) for l in open(ROOT / f"data/pairs_{a.split}.jsonl")]
     pairs = [p for p in pairs if p["nct_id"] in trials]

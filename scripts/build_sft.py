@@ -91,7 +91,12 @@ def main():
     ap.add_argument("--max-tokens", type=int, default=MAX_TOKENS, help="drop examples longer than this (approx tokens)")
     a = ap.parse_args()
     topics = json.loads((ROOT / "data/topics.json").read_text())
-    trials = {json.loads(l)["nct_id"]: json.loads(l) for l in open(ROOT / "data/trials.jsonl")}
+    trials = {}
+    for name in ("trials.jsonl", "trials_extra.jsonl"):
+        if (ROOT / "data" / name).exists():
+            for l in open(ROOT / "data" / name):
+                t = json.loads(l)
+                trials[t["nct_id"]] = t
     (ROOT / "data/sft").mkdir(exist_ok=True)
     for name, path, bal in (("train", a.train_run, True), ("val", a.val_run, False)):
         rows, stats = build(path, topics, trials, bal, a.drop_longest, a.max_tokens)

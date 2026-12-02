@@ -9,7 +9,7 @@ data/topics.json (this repo's own 450-pair test set is 2022 too). For every trai
   1. the patient id: a pair row with year 2022, or a matchlab-style row whose patient_id is a 2022 topic;
   2. the normalised patient text (HTML entities decoded, case folded, whitespace collapsed), exact match;
   3. near-copies: 8-word shingle containment >= 0.5 against any test patient note.
-Files checked: data/pairs_train.jsonl, data/pairs_dev.jsonl, data/sft/*.jsonl, data/runs/*_train.jsonl,
+Files checked: data/pairs_train.jsonl, pairs_train2.jsonl, pairs_dev.jsonl, data/sft/*.jsonl, data/runs/*_train*.jsonl,
 data/runs/*_dev.jsonl, plus any paths given. Trial (NCT) overlap is reported for information only: the same
 trial with a different patient is not a leak. Exit code 1 on any patient overlap, 0 when clean.
 """
@@ -41,9 +41,9 @@ def shingles(text):
 
 def default_files():
     data = ROOT / "data"
-    files = [data / "pairs_train.jsonl", data / "pairs_dev.jsonl"]
+    files = [data / "pairs_train.jsonl", data / "pairs_train2.jsonl", data / "pairs_dev.jsonl"]
     files += sorted((data / "sft").glob("*.jsonl"))
-    files += sorted((data / "runs").glob("*_train.jsonl")) + sorted((data / "runs").glob("*_dev.jsonl"))
+    files += sorted((data / "runs").glob("*_train*.jsonl")) + sorted((data / "runs").glob("*_dev.jsonl"))
     return [f for f in files if f.exists()]
 
 
