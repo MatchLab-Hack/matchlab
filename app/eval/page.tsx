@@ -38,6 +38,7 @@ function Kind({ k }: { k: string }) {
     "open-model": ["Open weights", "bg-met-soft text-met"],
     "open-cascade": ["Open weights", "bg-met-soft text-met"],
     "closed-model": ["Closed model", "bg-ink/[0.05] text-muted"],
+    teacher: ["Teacher", "bg-ink/[0.05] text-muted"],
   };
   const x = m[k];
   return x ? <span className={`rounded-full px-2.5 py-0.5 text-[0.8rem] font-medium ${x[1]}`}>{x[0]}</span> : null;
@@ -49,31 +50,32 @@ export default function EvalPage() {
   const cal = r.calibration;
   const cfgs: any[] = r.configs;
   const by = (id: string) => cfgs.find((c) => c.id === id)?.summary;
-  const casc = by("cascade"), oss = by("gpt-oss-120b"), claude = by("claude"), sup = by("nemotron-super"), base = by("bm25");
+  const bpCfg = cfgs.find((c) => c.id === r.bestProduct);
+  const casc = bpCfg?.summary, oss = by("gpt-oss-120b"), claude = by("claude"), sup = by("nemotron-super"), base = by("bm25");
   const ratio = (a?: number, b?: number) => (a && b ? b / a : null);
   const pub = r.published;
   const measured = cfgs.filter((c) => c.summary);
   const pending = cfgs.filter((c) => !c.summary);
   const maxAcc = Math.min(1, Math.max(0.6, ...measured.map((c) => c.summary.accuracy.hi + 0.05)));
   const maxCost = Math.max(...measured.map((c) => c.summary.costPerPatientUsd), 1e-9);
-  const ranked = [...measured].sort((a, b) => b.summary.accuracy.value - a.summary.accuracy.value);
+  const ranked = [...measured].sort((a, b) => b.summary.macroF1.value - a.summary.macroF1.value || a.summary.costPerPatientUsd - b.summary.costPerPatientUsd);
 
   const hl: { big: string; text: string }[] = [];
   const rOss = ratio(casc?.costPerPatientUsd, oss?.costPerPatientUsd);
-  if (casc && oss && rOss && rOss >= 1.05) hl.push({ big: `${rOss.toFixed(1)}x`, text: "cheaper per patient than gpt-oss-120b alone" });
+  if (casc && oss && rOss && rOss >= 1.05) hl.push({ big: `${rOss.toFixed(1)}x`, text: "cheaper per patient than gpt-oss-120b alone (best Nemotron configuration)" });
   const rCl = ratio(casc?.costPerPatientUsd, claude?.costPerPatientUsd);
   if (casc && claude && rCl && rCl >= 1.05) hl.push({ big: `${rCl.toFixed(1)}x`, text: "cheaper per patient than Claude" });
   const rSup = ratio(casc?.costPerPatientUsd, sup?.costPerPatientUsd);
   if (casc && sup && rSup && rSup >= 1.05) hl.push({ big: `${rSup.toFixed(1)}x`, text: "cheaper per patient than Nemotron Super alone" });
   if (casc && base && casc.accuracy.value > base.accuracy.value) hl.push({ big: `+${((casc.accuracy.value - base.accuracy.value) * 100).toFixed(1)} pts`, text: "accuracy over the no-model keyword baseline" });
-  if (casc) hl.push({ big: pct(casc.accuracy.value), text: `cascade accuracy on 3 classes, chance is 33%` });
+  if (casc) hl.push({ big: pct(casc.accuracy.value), text: `accuracy of the best Nemotron configuration (${bpCfg.label}), chance is 33%` });
 
   return (
     <div className="fade-up flex flex-col gap-8 pt-4">
       <div>
         <h1 className="text-[2.4rem] font-semibold leading-tight">Model advantage, measured.</h1>
         <p className="mt-3 max-w-[62rem] text-[1.15rem] leading-relaxed text-muted">
-          {r.dataset.test}: {r.dataset.pairs} patient-trial pairs from {r.dataset.patients} patients, three classes (eligible, excluded, not relevant). Bars show accuracy with 95% confidence intervals ({r.dataset.bootstrap}).
+          {r.dataset.test}: {r.dataset.pairs} patient-trial pairs from {r.dataset.patients} patients, three classes (eligible, excluded, not relevant). Ranked by macro-F1 (cost as tie-breaker). Bars show accuracy with 95% confidence intervals ({r.dataset.bootstrap}).
         </p>
         {r.stub && <p role="alert" className="mt-4 inline-block rounded-full bg-unc-soft px-4 py-1.5 text-[0.9rem] font-medium text-unc">Stub mode: these numbers are NOT real. Set NEBIUS_API_KEY and re-run the eval.</p>}
       </div>
@@ -109,7 +111,7 @@ export default function EvalPage() {
           <tbody>
             {ranked.map((c, i) => {
               const s = c.summary;
-              const strong = c.id === "cascade";
+              const strong = c.id === r.bestProduct;
               return (
                 <tr key={c.id} className={`border-b border-line align-middle transition-colors duration-150 ${strong ? "bg-accent-soft/70" : "hover:bg-canvas/70"}`}>
                   <td className="max-w-[26rem] px-7 py-4">
@@ -157,6 +159,8 @@ export default function EvalPage() {
           <p className="mt-3 leading-relaxed text-body">
             Macro-F1 on 2021 went from {cal.cascade.defaultMacroF1.toFixed(3)} to {cal.cascade.macroF1.toFixed(3)}. On unseen 2022: {by("cascade-default") && <>{pct(by("cascade-default").accuracy.value)} accuracy before, </>}{casc && <>{pct(casc.accuracy.value)} after.</>}
           </p>
+          {by("cascade-default") && by("cascade") && <p className="mt-3 text-[1.1rem] text-body"><b className="text-ink">Calibration jump:</b> macro-F1 {pct(by("cascade-default").macroF1.value)} to {pct(by("cascade").macroF1.value)} on unseen 2022 pairs, from settings found in {cal.wallClockMinutes} minutes on 2021.</p>}
+          {by("cascade-nothink") && by("cascade-nothink-fewshot") && <p className="mt-3 text-[1.1rem] text-body"><b className="text-ink">Dynamic few-shot</b> (3 similar labelled 2021 cases in the prompt, no training): macro-F1 {pct(by("cascade-nothink").macroF1.value)} to {pct(by("cascade-nothink-fewshot").macroF1.value)}, {usd(by("cascade-nothink").costPerPatientUsd)} to {usd(by("cascade-nothink-fewshot").costPerPatientUsd)} per patient, p50 latency {ms(by("cascade-nothink").latencyP50Ms)} to {ms(by("cascade-nothink-fewshot").latencyP50Ms)}.{by("nemotron-super") && by("super-fewshot") && <> Super alone: {pct(by("nemotron-super").macroF1.value)} to {pct(by("super-fewshot").macroF1.value)}.</>}</p>}
           <p className="mt-3 break-all text-[0.95rem] text-muted">Frozen settings: <code>{JSON.stringify(cal.cascade.params)}</code></p>
         </Card>
         <Card className="p-7">
