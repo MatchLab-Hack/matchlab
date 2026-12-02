@@ -1,80 +1,149 @@
 "use client";
-import { useState } from "react";
+import Link from "next/link";
+import { useMemo, useRef, useState } from "react";
 import type { MatchResponse } from "./types";
+import { Card, ModelBadge, Spinner, StatusIcon, usd } from "./ui";
 
-interface Row { id: string; snippet: string; res?: MatchResponse; err?: string }
+interface Row { id: string; snippet: string; state: "queued" | "running" | "done" | "error"; res?: MatchResponse; err?: string }
+
+function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div>
+      <p className="text-[0.9rem] font-semibold uppercase tracking-wider text-muted">{label}</p>
+      <p className="tnum text-[2.6rem] font-bold leading-tight text-ink">{value}</p>
+      {sub && <p className="tnum text-muted">{sub}</p>}
+    </div>
+  );
+}
 
 export default function Batch() {
   const [rows, setRows] = useState<Row[]>([]);
   const [running, setRunning] = useState(false);
-  const [t0, setT0] = useState(0);
   const [wall, setWall] = useState(0);
+  const [onlyElig, setOnlyElig] = useState(false);
+  const tick = useRef<ReturnType<typeof setInterval> | null>(null);
 
   async function go() {
     setRunning(true);
     const { patients } = (await (await fetch("/api/patients")).json()) as { patients: { id: string; text: string }[] };
     const start = Date.now();
-    setT0(start); setWall(0);
-    const init: Row[] = patients.map((p) => ({ id: p.id, snippet: p.text.slice(0, 70) }));
-    setRows(init);
+    setWall(0);
+    tick.current = setInterval(() => setWall(Date.now() - start), 100);
+    setRows(patients.map((p) => ({ id: p.id, snippet: p.text.replace(/\s+/g, " ").slice(0, 80).replace(/\s\S*$/, "") + "...", state: "queued" })));
     let next = 0;
+    const patch = (i: number, r: Partial<Row>) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, ...r } : x)));
     const worker = async () => {
       while (next < patients.length) {
         const i = next++;
+        patch(i, { state: "running" });
         try {
           const r = await fetch("/api/match", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ patientId: patients[i].id }) });
           const d = await r.json();
-          setRows((rs) => rs.map((x, j) => (j === i ? (r.ok ? { ...x, res: d } : { ...x, err: d.error ?? "failed" }) : x)));
-        } catch (e) {
-          setRows((rs) => rs.map((x, j) => (j === i ? { ...x, err: String(e) } : x)));
-        }
-        setWall(Date.now() - start);
+          patch(i, r.ok ? { state: "done", res: d } : { state: "error", err: d.error ?? "failed" });
+        } catch (e) { patch(i, { state: "error", err: String(e) }); }
       }
     };
     await Promise.all(Array.from({ length: 4 }, worker));
+    if (tick.current) clearInterval(tick.current);
     setWall(Date.now() - start);
     setRunning(false);
   }
 
-  const done = rows.filter((r) => r.res || r.err);
+  const done = rows.filter((r) => r.state === "done" || r.state === "error").length;
   const cost = rows.reduce((a, r) => a + (r.res?.costUsd ?? 0), 0);
   const eligibleTotal = rows.reduce((a, r) => a + (r.res?.trials.filter((t) => t.verdict === "eligible").length ?? 0), 0);
-  void t0;
+  const withMatch = rows.filter((r) => r.res?.trials.some((t) => t.verdict === "eligible")).length;
+  const stub = rows.some((r) => r.res?.meta?.stub);
+  const pct = rows.length ? (done / rows.length) * 100 : 0;
+  const shown = useMemo(() => (onlyElig ? rows.filter((r) => r.res?.trials.some((t) => t.verdict === "eligible")) : rows), [rows, onlyElig]);
+  const finished = rows.length > 0 && !running;
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Batch screening</h1>
-      <p className="text-stone-600">Runs the same two-stage pipeline for every sample patient against their candidate trials and builds a shortlist. Results are cached server-side, repeat runs are free and fast.</p>
-      <div className="flex flex-wrap items-center gap-6">
-        <button onClick={go} disabled={running} className="rounded-lg bg-stone-900 px-6 py-3 text-lg font-semibold text-white disabled:opacity-40">{running ? "Running..." : "Screen all patients"}</button>
-        {rows.length > 0 && <>
-          <span className="text-xl font-bold">${cost.toFixed(4)} total</span>
-          <span>{(wall / 1000).toFixed(1)} s</span>
-          <span className="text-stone-600">{done.length}/{rows.length} patients - {eligibleTotal} eligible matches</span>
-          {rows.some((r) => r.res?.meta?.stub) && <span className="rounded bg-amber-100 px-2 text-amber-800">stub outputs</span>}
-        </>}
+    <div className="flex flex-col gap-7">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <h1 className="text-[2.6rem] font-bold leading-tight">Screen the whole waiting list.</h1>
+          <p className="mt-2 max-w-[56rem] text-[1.25rem] text-muted">The same pipeline runs for all demo patients in parallel. Each row is a patient with their best trial matches.</p>
+        </div>
+        <button onClick={go} disabled={running} className="flex items-center gap-3 rounded-xl bg-accent px-9 py-3.5 text-[1.2rem] font-semibold text-white shadow-sm transition hover:bg-accent-strong active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-slate-300">
+          {running && <Spinner />}{running ? "Screening..." : rows.length ? "Run again" : "Screen all patients"}
+        </button>
       </div>
+
       {rows.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+        <Card className="fade-up px-8 py-6">
+          <div className="flex flex-wrap items-center gap-x-16 gap-y-4">
+            <Kpi label="Patients screened" value={`${done} / ${rows.length}`} />
+            <Kpi label="Total cost" value={usd(cost)} sub={done ? `${usd(cost / done)} per patient` : undefined} />
+            <Kpi label="Wall time" value={`${(wall / 1000).toFixed(1)} s`} sub={done ? `${(wall / 1000 / done).toFixed(2)} s per patient` : undefined} />
+            <Kpi label="Eligible matches" value={String(eligibleTotal)} sub={`${withMatch} patients with at least one`} />
+            <div className="ml-auto flex flex-col items-end gap-2">
+              <div className="flex gap-2"><ModelBadge id="nvidia/Nemotron-3_5-Lightning" withRole={false} /><ModelBadge id="nvidia/nemotron-3-super-120b-a12b" withRole={false} /></div>
+              {stub && <span className="rounded-full bg-unc-soft px-3 py-1 text-[0.9rem] font-semibold text-unc">canned demo outputs</span>}
+            </div>
+          </div>
+          <div className="mt-5 h-3 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${pct}%` }} />
+          </div>
+        </Card>
+      )}
+
+      {rows.length > 0 && (
+        <Card className="overflow-hidden">
+          <div className="flex items-center justify-between border-b border-line px-6 py-4">
+            <h2 className="text-xl font-semibold">Shortlist per patient</h2>
+            <label className="flex cursor-pointer items-center gap-3 font-semibold text-ink">
+              <input type="checkbox" checked={onlyElig} onChange={(e) => setOnlyElig(e.target.checked)} className="h-5 w-5 accent-[#1f5bd6]" />
+              Only patients with an eligible match
+            </label>
+          </div>
           <table className="w-full text-left">
-            <thead><tr className="border-b border-stone-300"><th className="p-2">Patient</th><th className="p-2">Shortlist (eligible, best first)</th><th className="p-2">Excluded</th><th className="p-2">Cost</th><th className="p-2">Time</th></tr></thead>
+            <thead>
+              <tr className="border-b border-line bg-canvas text-[0.9rem] uppercase tracking-wider text-muted">
+                <th className="w-28 px-6 py-3">Patient</th>
+                <th className="px-3 py-3">Best match</th>
+                <th className="w-32 px-3 py-3 text-right">Eligible</th>
+                <th className="w-32 px-3 py-3 text-right">Excluded</th>
+                <th className="w-32 px-3 py-3 text-right">Cost</th>
+                <th className="w-28 px-6 py-3 text-right">Time</th>
+              </tr>
+            </thead>
             <tbody>
-              {rows.map((r) => {
-                const elig = r.res?.trials.filter((t) => t.verdict === "eligible").slice(0, 3) ?? [];
+              {shown.map((r) => {
+                const elig = r.res?.trials.filter((t) => t.verdict === "eligible") ?? [];
                 const excl = r.res?.trials.filter((t) => t.verdict === "excluded").length ?? 0;
+                const best = elig[0];
                 return (
-                  <tr key={r.id} className="border-b border-stone-100 align-top">
-                    <td className="p-2"><b>{r.id}</b> <span className="text-sm text-stone-500">{r.snippet}...</span></td>
-                    <td className="p-2 text-sm">{r.err ? <span className="text-red-700">{r.err}</span> : !r.res ? <span className="text-stone-400">waiting...</span> : elig.length ? elig.map((t) => <div key={t.nctId}><a className="text-blue-700 underline" href={`https://clinicaltrials.gov/study/${t.nctId}`} target="_blank" rel="noreferrer">{t.nctId}</a> {t.title.slice(0, 70)} <span className="text-stone-500">({t.score.toFixed(2)})</span></div>) : "none"}</td>
-                    <td className="p-2">{r.res ? excl : ""}</td>
-                    <td className="p-2">{r.res ? `$${r.res.costUsd.toFixed(4)}` : ""}</td>
-                    <td className="p-2">{r.res ? `${(r.res.latencyMs / 1000).toFixed(1)} s` : ""}</td>
+                  <tr key={r.id} className="border-b border-line align-top last:border-0 hover:bg-accent-soft/40">
+                    <td className="px-6 py-3.5 align-middle">
+                      <Link href={`/?patient=${r.id}`} className="text-[1.1rem] font-bold text-accent hover:underline">#{r.id}</Link>
+                    </td>
+                    <td className="px-3 py-3.5">
+                      <p className="line-clamp-1 text-muted">{r.snippet}</p>
+                      {r.state === "queued" && <p className="font-medium text-muted">Queued</p>}
+                      {r.state === "running" && <p className="flex items-center gap-2 font-semibold text-accent"><Spinner size={16} />Screening...</p>}
+                      {r.state === "error" && <p className="font-semibold text-viol">{r.err}</p>}
+                      {r.state === "done" && (best ? (
+                        <p className="mt-0.5 text-ink">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-met"><StatusIcon status="met" size={16} /></span>{" "}
+                          <a className="font-semibold text-accent hover:underline" href={`https://clinicaltrials.gov/study/${best.nctId}`} target="_blank" rel="noreferrer">{best.nctId}</a>{" "}
+                          {best.title.length > 95 ? best.title.slice(0, 95) + "..." : best.title}{" "}
+                          <span className="tnum text-muted">({best.score.toFixed(2)})</span>
+                          {elig.length > 1 && <span className="ml-2 rounded-full bg-slate-100 px-2.5 py-0.5 text-[0.9rem] font-semibold text-ink">+{elig.length - 1} more</span>}
+                        </p>
+                      ) : <p className="text-muted">No eligible trial found</p>)}
+                    </td>
+                    <td className="tnum px-3 py-3.5 text-right text-[1.1rem] font-semibold text-ink">{r.res ? elig.length : ""}</td>
+                    <td className="tnum px-3 py-3.5 text-right text-[1.1rem] text-muted">{r.res ? excl : ""}</td>
+                    <td className="tnum px-3 py-3.5 text-right text-ink">{r.res ? usd(r.res.costUsd) : ""}</td>
+                    <td className="tnum px-6 py-3.5 text-right text-ink">{r.res ? `${(r.res.latencyMs / 1000).toFixed(1)} s` : ""}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
-        </div>
+          {finished && <p className="border-t border-line bg-canvas px-6 py-3 text-muted">Click a patient number to open the full criterion-by-criterion view.</p>}
+        </Card>
       )}
     </div>
   );
