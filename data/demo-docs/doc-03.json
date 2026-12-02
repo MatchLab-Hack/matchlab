@@ -1,0 +1,45 @@
+{
+  "id": "doc-03",
+  "kind": "discharge_letter",
+  "language": "de",
+  "capture": "photo",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 71,
+    "sex": "female",
+    "diagnoses": [
+      "heart failure",
+      "atrial fibrillation",
+      "chronic kidney disease"
+    ],
+    "labs": [
+      {
+        "name": "NT-proBNP",
+        "value": "2350",
+        "unit": "pg/ml"
+      },
+      {
+        "name": "eGFR",
+        "value": "52",
+        "unit": "ml/min/1.73m²"
+      },
+      {
+        "name": "potassium",
+        "value": "4.8",
+        "unit": "mmol/l"
+      }
+    ],
+    "medications": [
+      "sacubitril",
+      "bisoprolol",
+      "apixaban",
+      "torasemide"
+    ],
+    "key_findings": [
+      "LVEF 30%",
+      "NYHA III"
+    ]
+  },
+  "notes": "Phone photo of the printed page: perspective, shadow, blur. German doctor's letter."
+}
