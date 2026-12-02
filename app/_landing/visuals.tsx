@@ -104,12 +104,11 @@ export function HeroStage() {
           ))}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span className="ml-chip"><span className="ml-dot-live" />Screened in {(SAMPLE.latencyMs / 1000).toFixed(1)} s</span>
-          <span className="ml-chip">${SAMPLE.costUsd.toFixed(4)} model cost</span>
+          <span className="ml-chip"><span className="ml-dot-live" />Screening done</span>
           <span className="ml-chip" style={{ color: "#a9c08a" }}>NVIDIA Nemotron</span>
         </div>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "340px minmax(0, 1fr)", minHeight: 640 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "320px minmax(0, 1fr) 360px", minHeight: 640 }}>
         <aside style={{ borderRight: "1px solid var(--ui-line)", padding: "20px 20px 24px", display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <b style={{ fontWeight: 500, fontSize: 14 }}>Patient {SAMPLE.patientId}</b>
@@ -137,7 +136,7 @@ export function HeroStage() {
                   <span className="ml-ui-mono" style={{ width: 14 }}>{i + 1}</span>
                   <span className="ml-ui-mono" style={{ width: 92 }}>{t.nctId}</span>
                   <span style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: i === 0 ? "var(--ui-ink)" : "var(--ui-muted)" }}>{t.title}</span>
-                  <div className="ml-bar" style={{ width: 80 }}><i style={v({ "--w": Math.max(0.03, t.score), "--i": i, "--base": "1900ms" })} /></div>
+                  <div className="ml-bar" style={{ width: 52, flex: "none" }}><i style={v({ "--w": Math.max(0.03, t.score), "--i": i, "--base": "1900ms" })} /></div>
                   <span className="ml-chip" data-s={t.verdict} style={{ width: 98, justifyContent: "center" }}>{VERDICT_LABEL[t.verdict]}</span>
                 </div>
               ))}
@@ -149,7 +148,7 @@ export function HeroStage() {
                 <span className="ml-dot-live" />
                 <b style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}><RevealText text={TOP.title} base={2100} /></b>
               </span>
-              <span className="ml-ui-mono">{met} of {TOP.criteria.length} met · {unclear.length} to ask</span>
+              <span className="ml-ui-mono" style={{ whiteSpace: "nowrap", flex: "none" }}>{met} of {TOP.criteria.length} met · {unclear.length} to ask</span>
             </div>
             {TOP.criteria.map((c, i) => (
               <div key={i} className="ml-ui-row ml-a" style={v({ "--i": i, "--base": "2400ms", alignItems: "flex-start" })}>
@@ -164,6 +163,22 @@ export function HeroStage() {
             ))}
           </div>
         </section>
+        {/* Quiet summary column: the floating follow-up card sits over its lower part, never over the ranked list. */}
+        <aside style={{ borderLeft: "1px solid var(--ui-line)", padding: "20px 20px 24px", display: "flex", flexDirection: "column", gap: 10 }}>
+          <b style={{ fontWeight: 500, fontSize: 14 }}>This screening</b>
+          {[
+            ["Time", `${(SAMPLE.latencyMs / 1000).toFixed(1)} s`],
+            ["Model cost", `$${SAMPLE.costUsd.toFixed(4)}`],
+            ["Trials ranked", String(TRIALS.length)],
+            ["Likely eligible", String(TRIALS.filter((t) => t.verdict === "eligible").length)],
+          ].map(([k, val], i) => (
+            <div key={k} className="ml-a" style={v({ "--i": i, "--base": "1800ms", display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingBottom: 8, borderBottom: "1px solid var(--ui-line)" })}>
+              <span style={{ color: "var(--ui-muted)" }}>{k}</span>
+              <span style={{ color: "var(--ui-ink)", fontSize: 15, fontVariantNumeric: "tabular-nums" }}>{val}</span>
+            </div>
+          ))}
+          <span className="ml-ui-mono" style={{ marginTop: "auto" }}>Decision support only. The physician decides.</span>
+        </aside>
       </div>
     </div>
   );
