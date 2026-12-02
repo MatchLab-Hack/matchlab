@@ -17,11 +17,11 @@ export const DEMO_DOCS = [
 export const DEMO_PATIENT_COUNT = 3;
 
 /**
- * Time-saved line on the result page (sources from the pitch worker, 2026-12-02).
- * The MatchLab figure waits for the builder's measured 50-patient production batch run.
+ * Time-saved line on the result page. MatchLab figure: measured production batch run, 2026-12-02
+ * (hybrid demo config, 50/50 patients, 145 s wall, $0.247 total). Manual figures from the pitch worker.
  */
 export const TIME_SAVED = {
-  claim: "50 patients in [TODO: measured batch] instead of hours of manual chart review",
+  claim: "50 patients screened in about 2.5 minutes for about 25 cents, instead of about 1 hour of manual chart review",
   manual: "Manual chart review: about 1 hour",
   source: "Beck et al. 2020, JCO Clinical Cancer Informatics",
   url: "https://doi.org/10.1200/CCI.19.00079",
