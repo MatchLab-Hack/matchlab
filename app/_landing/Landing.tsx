@@ -7,6 +7,7 @@ import { mono, sans, serif } from "@/app/fonts";
 import { fmtScore, shortName, usd, type ConfigStat, type LandingStats } from "./format";
 import HeroBackdrop from "@/app/components/hero-stage/HeroBackdrop";
 import { HERO_VIDEO, HeroVideo } from "./HeroVideo";
+import TrySample from "./TrySample";
 import { HeroFloat, HeroStage, Mark, StepCriteria, StepEvidence, StepIntake, StepRetrieval } from "./visuals";
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
@@ -277,6 +278,8 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
             <p className="ml-stack-more" data-reveal><Link className="ml-link" href="/partners">How MatchLab is built, with the numbers <Arrow /></Link></p>
           </div>
         </section>
+
+        <TrySample />
 
         <section id="how" className="ml-section" data-theme-section="dark">
           <div className="ml-container">
