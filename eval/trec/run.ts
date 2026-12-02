@@ -6,6 +6,7 @@ import { loadSplit, type Pair, type Split } from "./data";
 import { accuracy, macroF1, percentile, summarize, type Sample, type Summary } from "./metrics";
 import { Cache, CASCADE_PROMPT_HASH, DEFAULT_CASCADE, cascadeDecide, makeCtx, sha, stages, type CascadeParams, type CritOut, type Ctx, type Variant } from "./pipeline";
 import { closedKeyPresent } from "./closed";
+import { runPairOrchestrated, type OrchPairConfig } from "../../engine/orchestrator";
 import { CLAUDE_MODEL, GPT_OSS_MODEL, isStubMode, MODELS, pool, SCREEN_MODEL, SUPER_MODEL, SUPER_VL, TEACHER_DEEPSEEK, TEACHER_ULTRA, getModel } from "./deps";
 
 const ROOT = path.resolve(__dirname, "../..");
@@ -207,6 +208,26 @@ function closedDefs(ctx: Ctx, test: Split): { rep: ConfigReport; run?: PairRun }
   if (!out.length) out.push({ rep: { id: "claude", label: "Closed model (Claude / GPT)", kind: "skipped", models: [], note: "Skipped: no closed rows enabled (set ELIGO_CLOSED)." } });
   return out;
 }
+// Agent mode rows (engine/orchestrator): only with ELIGO_AGENT=triage,specialists,orchestrated (or "all"), so routine reruns cost nothing extra.
+const AGENT_ROWS: [OrchPairConfig, string, string][] = [
+  ["triage", "MatchLab triage specialist alone (Qwen3-8B, fine-tuned on Token Factory)", "Specialist A, one call per pair, its 3-class label (the product reads it as relevant / not relevant). Stand-in Nemotron Lightning when MATCHLAB_TRIAGE_URL is unset."],
+  ["specialists", "Specialists only: triage -> eligibility judge", "Triage drops not-relevant pairs (confidence >= 0.9), the judge decides eligible vs excluded on the rest; no Nemotron."],
+  ["nemotron", "Nemotron check alone, agent-mode code path (baseline for the row below)", "The deep_check tool alone on every pair: the product's Nemotron logic (hybrid: Super 120B direct verdict + criterion breakdown), no specialists."],
+  ["orchestrated", "Orchestrator + subagents: triage -> judge -> Nemotron check (agent mode)", "Exactly the agent-mode decision logic: triage gate, judge, then the product's Nemotron check (hybrid: Super 120B direct verdict + criterion breakdown) decides; disagreements only add a nurse question."],
+];
+function agentDefs(test: Split): { rep: ConfigReport; run?: PairRun; product?: boolean }[] {
+  const on = (process.env.ELIGO_AGENT ?? "").split(",").filter(Boolean);
+  return AGENT_ROWS.filter(([c]) => on.includes(c) || on.includes("all")).map(([config, label, note]) => ({
+    rep: { id: `agent-${config}`, label, kind: "open-cascade" as const, models: [], note },
+    product: config === "orchestrated",
+    run: async (p: Pair) => {
+      const r = await runPairOrchestrated(config, test.patients.get(p.patientId)!, test.trials.get(p.nctId)!);
+      if (r.error && r.score === 0 && r.costUsd === 0) throw new Error(r.error);
+      return { pred: r.label, costUsd: r.costUsd, latencyMs: r.latencyMs, inputTokens: 0, outputTokens: 0, stub: r.stub };
+    },
+  }));
+}
+
 const OPUS_MODEL = process.env.ANTHROPIC_OPUS_MODEL || "claude-opus-5-5";
 function ensureClaudeModel(id: string, inPer1M: number, outPer1M: number): string {
   if (!getModel(id)) { const base = getModel(CLAUDE_MODEL)!; MODELS.push({ ...base, provider: id.startsWith("claude") ? "anthropic" : "openai", id, label: `${id} (closed, comparison only)`, inputPer1M: inPer1M, outputPer1M: outPer1M }); }
@@ -254,6 +275,7 @@ export async function runEval(opts: Options) {
     { rep: { id: "cascade-nothink-fewshot", label: "Embedding + Lightning (reasoning off) + Super + dynamic few-shot", kind: "open-cascade", models: OPEN_CASCADE, note: "Same as above, plus the 3 most similar labelled TREC 2021 cases in the criterion prompt (no training)." }, run: cascadeRun(ctx, test, ND, true), product: true },
     { rep: { id: "embed-only", label: "Embedding gate + Super (no Lightning)", kind: "open-cascade", models: ["Qwen/Qwen3-Embedding-8B", SUPER_MODEL], note: "Qwen3-Embedding similarity gate (threshold calibrated on 2021) removes clear misses, Super checks the rest.", extra: { params: calibration.embedOnly.params } }, run: cascadeRun(ctx, test, calibration.embedOnly.params), product: true },
     { rep: { id: "cascade", label: "Calibrated pipeline (best settings found on TREC 2021)", kind: "open-cascade", models: OPEN_CASCADE, note: "Gate, pre-filter mode, prompt and thresholds frozen from the 2021 search.", extra: { params: frozen } }, run: cascadeRun(ctx, test, frozen), product: true },
+    ...agentDefs(test),
     ...closedDefs(ctx, test),
     { rep: { id: "trialgpt", label: "TrialGPT (GPT-4), published", kind: "published", models: ["gpt-4-0613"], note: "Published reference, different task and metrics (see caveat). Not re-run by us." } },
     { rep: { id: "student-ft", label: "Student: Qwen3-Nemotron-32B-RLBFF fine-tuned (teacher DeepSeek-V4.1-Flash)", kind: "pending", models: [], note: "Pending: results file from the training track (see eval/README.md, Adding external results)." } },
