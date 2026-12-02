@@ -22,7 +22,7 @@ Full design and decisions: [docs/PLAN.md](docs/PLAN.md).
 Native Nemotron 3 / 3.5 models are not fine-tunable on Token Factory. `nvidia/Qwen3-Nemotron-32B-RLBFF` uses the Qwen3-32B
 architecture, which is. The fine-tuning API accepts `from_checkpoint: {"type": "hf", "repo": ...}`, so the job names
 `Qwen/Qwen3-32B` as base and starts from NVIDIA's weights. `scripts/test_nemotron_ft.py` checks this with 20 tiny rows
-and cancels the job.
+and cancels the job; `scripts/train_nemotron.py` launches the real run the same way.
 
 ## Data (in `data/`)
 | File | Content |
@@ -51,8 +51,12 @@ echo "NEBIUS_API_KEY=..." > .env                      # never commit this file
 # SFT files (keeps only teacher answers that agree with the physicians)
 .venv/bin/python scripts/build_sft.py
 
-# can we train from NVIDIA's weights?
+# can we train from NVIDIA's weights? (20-row probe, cancels itself)
 .venv/bin/python scripts/test_nemotron_ft.py
+
+# real fine-tune via the from_checkpoint workaround (dry run first; --go spends credits)
+.venv/bin/python scripts/train_nemotron.py
+.venv/bin/python scripts/train_nemotron.py --go          # --plain-qwen for the Qwen3-32B fallback
 
 # baselines and scoring on unseen 2022 patients
 .venv/bin/python scripts/run_model.py --split test --system student --thinking off --model moonshotai/Kimi-K3.1-Pro --tag kimi
