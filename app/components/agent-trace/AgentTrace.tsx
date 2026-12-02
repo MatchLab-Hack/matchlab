@@ -42,9 +42,16 @@ export default function AgentTrace({ trace, done = false, elapsedMs, costUsd, cl
           <h2 className="flex items-center gap-2.5 text-[1.2rem] font-semibold">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: ORB_COLORS.nemotron.core, boxShadow: `0 0 8px ${ORB_COLORS.nemotron.glow}` }} aria-hidden />
             Agent trace
+            {m.advisory && (
+              <span className="ml-1.5 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[0.85rem] font-semibold leading-none" style={{ background: "rgba(118,185,0,0.12)", color: ORB_COLORS.nemotron.deep }}>
+                Specialists advise, Nemotron decides
+              </span>
+            )}
           </h2>
           <p className="mt-1 text-[0.95rem] text-muted">
-            <span className="font-semibold text-ink">Specialists advise, Nemotron decides.</span> Nemotron orchestrates {tri || "the"} triage{jud ? ` and ${jud} eligibility-judge` : ""} subagents in parallel, then checks the top trials criterion by criterion.
+            {m.advisory
+              ? `${tri || "The"} triage${jud ? ` and ${jud} eligibility-judge` : ""} subagents rank the trials and flag doubts in parallel; Nemotron checks the top trials criterion by criterion and gives every verdict.`
+              : `Nemotron orchestrates ${tri || "the"} triage${jud ? ` and ${jud} eligibility-judge` : ""} subagents in parallel, then checks the top trials criterion by criterion.`}
           </p>
         </div>
         <div className="tnum flex items-baseline gap-6 text-right">
@@ -56,7 +63,7 @@ export default function AgentTrace({ trace, done = false, elapsedMs, costUsd, cl
       <div className="px-4 pt-3">
         <OrbStage model={m} />
       </div>
-      <ol className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-4 border-t border-line px-7 py-5">
+      <ol className="grid grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-4 border-t border-line px-7 py-5">
         {m.phases.map((p) => <PhaseChip key={p.step} p={p} />)}
       </ol>
       {(m.orchestrator.answer || m.orchestrator.plan) && (
