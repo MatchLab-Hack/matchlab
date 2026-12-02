@@ -15,6 +15,20 @@ Production: https://matchlab-app.pages.dev. Vercel mirror: https://matchlab-heal
 - `pitch/` - captain's material.
 - `lib/` - compatibility re-exports of `engine/` for eval code.
 
+## Shared test set
+`data/test/trec2022_300.jsonl`: 300 TREC CT 2022 patient-trial pairs, labels 0 not_relevant / 1 excluded / 2 eligible. Never train on it (see `data/test/README.md`).
+```python
+import json
+rows = [json.loads(l) for l in open("data/test/trec2022_300.jsonl")]
+print(len(rows), rows[0]["label_name"], rows[0]["nct_id"])
+```
+```ts
+import fs from "fs";
+const rows = fs.readFileSync("data/test/trec2022_300.jsonl", "utf8").trim().split("\n").map((l) => JSON.parse(l));
+console.log(rows.length, rows[0].label_name, rows[0].nct_id);
+```
+Training lives in https://github.com/MatchLab-Hack/nemotron-training (see `training/README.md`).
+
 ## Run
 ```
 npm install
