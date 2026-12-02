@@ -1,0 +1,13 @@
+{
+ "id": "icl-super-vl-rationale12",
+ "model": "nvidia/Nemotron-3.5-Super-VL",
+ "k_per_class": 4,
+ "order": "reason",
+ "thinking": false,
+ "temperature": 0,
+ "max_tokens": 16000,
+ "prompt": "eval/bench Protocol A (VERDICT_SYSTEM + verdictUserPrompt, trialToPrompt 5000 chars); 12 demos prepended as user/assistant turns",
+ "demos": "4 per class, most TF-IDF-similar TREC 2021 pairs (45 non-calib patients, test NCTs dropped), answer {reason, label}; reasons from Nemotron 3 Super 120B shown the physician label, kept only if a blind re-read of the reason alone gives the same label (2,013 of 2,200)",
+ "selectedOn": "TREC CT 2021 calibration only (150 pairs, 30 patients): k=0 .580 (bench), k=1 .676, k=2 .683, k=3 .711, k=4 .728, k=5 .713, k=6 .726 macro-F1; votes with Super/Nano lower (.719, .673, .701). Rule: highest 2021 macro-F1. No 2022 answer read before this file was committed.",
+ "frozenAt": "2026-12-02T12:45:42Z"
+}
