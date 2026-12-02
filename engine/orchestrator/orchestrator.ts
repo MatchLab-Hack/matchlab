@@ -10,6 +10,7 @@ import { createClient, isStubMode } from "../llm";
 import { costUsd, CRITERIA_MODEL, getModel, SUPER_120B, SUPER_VL } from "../models";
 import { VERDICT_MODEL } from "../verdict";
 import { scrubPII } from "../pii";
+import { getTrial } from "../trials";
 import { combine, UNCLEAR_PLEASE_CHECK } from "./reconcile";
 import { specialistConfig, specialistModelId } from "./specialist";
 import { disagreements, endStep, fanOut, now, recommendedDeep, relevantTrials, runTool, startStep, TOOL_SCHEMAS, toolAskNurse, toolDeepCheck, toolJudgeTrial, toolReadDocument, toolScreenTrial, toolSearchTrials, verdictMode, type DocumentReader, type RunState } from "./tools";
@@ -94,14 +95,65 @@ function fallbackExplanation(trials: AgentTrial[], checked: number, candidates: 
   return head + mid + tail;
 }
 
-export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOptions = {}): Promise<OrchestratedResult> {
+function initState(input: OrchestrateInput, opts: OrchestrateOptions): RunState {
   const cfg = { ...DEFAULT_COMBINE, ...(opts.cfg ?? {}) };
   const sc = scrubPII(input.note ?? "");
-  const s: RunState = {
+  return {
     t0: performance.now(), cfg, patient: sc.text, images: input.images ?? [], trials: new Map(), order: [], retrievalSource: "cache", embedCostUsd: 0, embedded: false,
     triage: new Map(), judge: new Map(), deep: new Map(), questions: new Map(), trace: [], used: new Set(), fallbacks: new Set(), errors: 0,
     onStep: opts.onStep, readDocument: opts.readDocument, scrub: scrubPII, redactions: sc.redactions,
   };
+}
+
+/** One specialist fan-out with its parent summary (used by advisory mode and chat follow-ups). */
+async function specialistFan(s: RunState, kind: SpecialistKind, ids: string[]) {
+  const { parent, cost } = await fanOut(s, kind, ids);
+  const n = kind === "triage" ? ids.filter((id) => s.triage.get(id)?.verdict !== "not_relevant").length : ids.filter((id) => s.judge.get(id)?.verdict === "eligible").length;
+  endStep(s, parent, { costUsd: cost, summary: kind === "triage" ? `${ids.length} triage subagents: ${n} relevant, ${ids.length - n} not relevant` : `${ids.length} judge subagents: ${n} eligible, ${ids.length - n} excluded` });
+}
+
+export type RerunKind = "triage" | "judge" | "deep";
+export interface RerunInput {
+  /** The patient note as it stands now (for a what-if: the note plus the changed fact). */
+  note: string;
+  nctId: string;
+  /** Which agents to run again (default: all three). */
+  kinds?: RerunKind[];
+}
+
+/**
+ * Chat follow-up: run only the affected subagents again for ONE trial (e.g. after a what-if changed the note),
+ * concurrently, with the same trace / event stream as a full run. Returns an orchestrated result with that one trial.
+ */
+export async function rerunTrial(input: RerunInput, opts: Pick<OrchestrateOptions, "onStep" | "cfg"> = {}): Promise<OrchestratedResult> {
+  const s = initState({ note: input.note }, opts);
+  if (!s.patient.trim()) throw new Error("Provide the patient note");
+  const t = await getTrial(input.nctId);
+  if (!t) throw new Error(`Unknown trial ${input.nctId}`);
+  s.trials.set(t.nctId, t);
+  s.order.push(t.nctId);
+  const kinds: RerunKind[] = input.kinds?.length ? [...new Set(input.kinds)] : ["triage", "judge", "deep"];
+  const plan = startStep(s, { step: "plan", agent: "orchestrator", model: "controller", summary: "Planning the follow-up", mode: s.cfg.gate > 1 ? "advisory" : "gate" });
+  endStep(s, plan, { summary: `Follow-up on ${t.nctId}: running ${kinds.map((k) => (k === "deep" ? "the Nemotron check" : `the ${k === "triage" ? "triage" : "judge"} subagent`)).join(", ")} again` });
+  await Promise.all([
+    ...(kinds.includes("triage") ? [specialistFan(s, "triage", [t.nctId])] : []),
+    ...(kinds.includes("judge") && s.cfg.judge ? [specialistFan(s, "judge", [t.nctId])] : []),
+    ...(kinds.includes("deep") ? [toolDeepCheck(s, { nct_ids: [t.nctId] })] : []),
+  ]);
+  await toolAskNurse(s, {});
+  const d = s.deep.get(t.nctId), tri = s.triage.get(t.nctId), jud = s.judge.get(t.nctId), q = s.questions.get(t.nctId);
+  const parts = [
+    d && !d.error ? `Nemotron: ${NAME[d.verdict]}` : d?.error ? "Nemotron check failed" : "",
+    tri && tri.confidence > 0 ? `triage: ${tri.verdict === "not_relevant" ? "not relevant" : "relevant"}` : "",
+    jud && jud.confidence > 0 ? `judge: ${NAME[jud.verdict]}` : "",
+  ].filter(Boolean);
+  const explanation = `${t.nctId}: ${parts.join("; ")}.${q ? ` Unclear, please check: ${q}` : ""}`;
+  return assemble(s, { usePlanner: false, plannerError: "", planText: plan.summary, explanation, turns: 0, orchCost: 0, planCostUsd: 0, completed: [], lastToolEnd: -1, final: true });
+}
+
+export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOptions = {}): Promise<OrchestratedResult> {
+  const s = initState(input, opts);
+  const { cfg } = s;
   if (!s.patient.trim() && !s.images.length) throw new Error("Provide a patient note or document images");
 
   const usePlanner = opts.planner !== false && (!!plannerOverride || !isStubMode(ORCHESTRATOR_MODEL));
@@ -169,12 +221,7 @@ async function orchestrateAdvisory(s: RunState, opts: OrchestrateOptions, planne
   await toolSearchTrials(s, { k: cfg.maxDeep });
   if (!s.order.length) throw new Error("No candidate trials found");
   const ids = [...s.order];
-  const fan = async (kind: SpecialistKind) => {
-    const { parent, cost } = await fanOut(s, kind, ids);
-    const n = kind === "triage" ? ids.filter((id) => s.triage.get(id)?.verdict !== "not_relevant").length : ids.filter((id) => s.judge.get(id)?.verdict === "eligible").length;
-    endStep(s, parent, { costUsd: cost, summary: kind === "triage" ? `${ids.length} triage subagents: ${n} relevant, ${ids.length - n} not relevant` : `${ids.length} judge subagents: ${n} eligible, ${ids.length - n} excluded` });
-  };
-  const specialists = Promise.all([fan("triage"), ...(cfg.judge ? [fan("judge")] : [])]).catch(() => { s.errors++; });
+  const specialists = Promise.all([specialistFan(s, "triage", ids), ...(cfg.judge ? [specialistFan(s, "judge", ids)] : [])]).catch(() => { s.errors++; });
   await toolDeepCheck(s, { nct_ids: ids });
   const base = { usePlanner: false, plannerError: "", planText: plan.summary, explanation: "", turns: 0, orchCost: 0, planCostUsd: 0, completed: [] as string[], lastToolEnd: -1 };
   opts.onPartial?.(assemble(s, { ...base, final: false }));

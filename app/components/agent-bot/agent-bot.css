@@ -1,0 +1,152 @@
+/* MatchLab agent bots (AgentBot.tsx). Timings mirror BOT_TIMINGS in tokens.ts. */
+.ab {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  line-height: 0;
+  vertical-align: middle;
+}
+.ab-body,
+.ab-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ab-body {
+  transform-origin: 50% 85%;
+  will-change: transform;
+}
+.ab-shadow {
+  position: absolute;
+  left: 23%;
+  right: 23%;
+  top: 86%;
+  height: 10%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(20, 24, 40, 0.3), rgba(20, 24, 40, 0));
+  transform-origin: 50% 50%;
+}
+.ab-halo {
+  position: absolute;
+  left: 14%;
+  top: 16%;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--ab-c), 0 0 14px 2px var(--ab-glow);
+  opacity: 0;
+  pointer-events: none;
+}
+.ab-eyes {
+  transform-box: view-box;
+}
+.ab-eye {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.ab-badge {
+  position: absolute;
+  right: 2%;
+  top: 4%;
+  display: grid;
+  place-items: center;
+  width: 36%;
+  height: 36%;
+  min-width: 12px;
+  min-height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px #b87a00, 0 1px 3px rgba(0, 0, 0, 0.18);
+  color: #8a5600;
+  font: 700 clamp(8px, calc(var(--ab-size, 40px) * 0.26), 16px) / 1 system-ui, sans-serif;
+  line-height: 1;
+}
+
+/* idle: breathe, look around, blink */
+.ab-idle .ab-body,
+.ab-done .ab-body,
+.ab-disagree .ab-body {
+  animation: ab-breathe 4.2s ease-in-out infinite;
+  animation-delay: var(--ab-d);
+}
+.ab-idle .ab-eyes {
+  animation: ab-look 9s ease-in-out infinite;
+  animation-delay: var(--ab-d);
+}
+.ab-idle .ab-eye,
+.ab-done .ab-eye,
+.ab-disagree .ab-eye,
+.ab-thinking .ab-eye {
+  animation: ab-blink 5.6s linear infinite;
+  animation-delay: var(--ab-d);
+}
+
+/* thinking: hop with squash and stretch, shadow follows, halo pulses, eyes look up */
+.ab-thinking .ab-body {
+  animation: ab-hop 0.98s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation-delay: calc(var(--ab-d) / 10);
+}
+.ab-thinking .ab-shadow {
+  animation: ab-shadow 0.98s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation-delay: calc(var(--ab-d) / 10);
+}
+.ab-thinking .ab-halo {
+  animation: ab-pulse 1.6s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+.ab-thinking .ab-eyes {
+  transform: translate(1.2px, -2.2px);
+}
+
+/* asleep (not relevant / failed): slow, shallow breathing */
+.ab-asleep .ab-body {
+  animation: ab-breathe-slow 6.4s ease-in-out infinite;
+  animation-delay: var(--ab-d);
+}
+
+@keyframes ab-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.025, 0.975); }
+}
+@keyframes ab-breathe-slow {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.015, 0.985); }
+}
+@keyframes ab-look {
+  0%, 16% { transform: translate(0, 0); }
+  22%, 40% { transform: translate(2.6px, -0.6px); }
+  46%, 62% { transform: translate(-2.4px, 0.5px); }
+  68%, 100% { transform: translate(0, 0); }
+}
+@keyframes ab-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  96.5% { transform: scaleY(0.12); }
+}
+@keyframes ab-hop {
+  0% { transform: translateY(0) scale(1.07, 0.93); }
+  20% { transform: translateY(-7%) scale(0.95, 1.06); }
+  45% { transform: translateY(-12%) scale(1, 1); }
+  72% { transform: translateY(-2%) scale(0.98, 1.03); }
+  84% { transform: translateY(0) scale(1.07, 0.93); }
+  100% { transform: translateY(0) scale(1.07, 0.93); }
+}
+@keyframes ab-shadow {
+  0%, 84%, 100% { transform: scale(1); opacity: 1; }
+  45% { transform: scale(0.72); opacity: 0.55; }
+}
+@keyframes ab-pulse {
+  0% { transform: scale(0.92); opacity: 0.55; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab *,
+  .ab *::before,
+  .ab *::after {
+    animation: none !important;
+  }
+  .ab-halo {
+    opacity: 0.5;
+  }
+}
