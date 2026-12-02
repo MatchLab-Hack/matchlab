@@ -124,10 +124,10 @@ export default function Batch() {
                       {r.state === "running" && <p className="flex items-center gap-2 font-semibold text-accent"><Spinner size={16} />Screening...</p>}
                       {r.state === "error" && <p className="font-semibold text-viol">{r.err}</p>}
                       {r.state === "done" && (best ? (
-                        <p className="mt-0.5 text-ink">
+                        <p className="mt-0.5 line-clamp-2 text-ink">
                           <span className="inline-flex items-center gap-1.5 font-semibold text-met"><StatusIcon status="met" size={16} /></span>{" "}
                           <a className="font-semibold text-accent hover:underline" href={`https://clinicaltrials.gov/study/${best.nctId}`} target="_blank" rel="noreferrer">{best.nctId}</a>{" "}
-                          {best.title.length > 95 ? best.title.slice(0, 95) + "..." : best.title}{" "}
+                          {best.title}{" "}
                           <span className="tnum text-muted">({best.score.toFixed(2)})</span>
                           {elig.length > 1 && <span className="ml-2 rounded-full bg-slate-100 px-2.5 py-0.5 text-[0.9rem] font-semibold text-ink">+{elig.length - 1} more</span>}
                         </p>

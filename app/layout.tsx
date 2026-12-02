@@ -15,8 +15,8 @@ function Logo() {
   return (
     <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden>
       <rect width="34" height="34" rx="9" fill="#1f5bd6" />
-      <circle cx="17" cy="17" r="8" stroke="#fff" strokeWidth="2.6" fill="none" />
-      <path d="M13.2 17.2l2.9 2.9 5-5.6" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <circle cx="13.5" cy="17" r="7" stroke="#fff" strokeWidth="2.6" fill="none" />
+      <circle cx="20.5" cy="17" r="7" stroke="#fff" strokeWidth="2.6" fill="none" opacity=".6" />
     </svg>
   );
 }
@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="mx-auto flex max-w-[1760px] items-center gap-10 px-10 py-3.5">
             <Link href="/" className="flex items-center gap-3 text-[1.55rem] font-bold tracking-tight text-ink">
               <Logo />
-              {APP_NAME}
+              <span>Match<span className="text-accent">Lab</span></span>
             </Link>
             <Nav />
             <div className="ml-auto flex items-center gap-3">
