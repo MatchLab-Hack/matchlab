@@ -9,9 +9,9 @@
  */
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { DEMO_DOCS, DEMO_PATIENT_COUNT, SUGGEST, demoDocName, demoKey, type DemoEntry, type DemoFixture, type DemoIndex } from "../app/components/demo";
+import { DEMO_AGENT, DEMO_DOCS, DEMO_PATIENT_COUNT, SUGGEST, agentPrepared, demoDocName, demoKey, type DemoEntry, type DemoFixture, type DemoIndex } from "../app/components/demo";
 
-type Trial = { nctId: string; title: string; criteria: unknown[]; screen?: { verdict: string } };
+type Trial = { nctId: string; title: string; verdict: string; criteria: unknown[]; screen?: { verdict: string } };
 type Match = { trials: Trial[]; meta?: { note?: string } };
 
 const arg = (name: string) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : undefined; };
@@ -29,6 +29,51 @@ async function call(entries: DemoEntry[], method: "GET" | "POST", path: string, 
   entries.push({ key: demoKey(method, path, body), method, path, status: r.status, latencyMs, body: json });
   console.log(`  ${method} ${path} ${r.status} ${(latencyMs / 1000).toFixed(1)} s`);
   return json;
+}
+
+/** A streamed (NDJSON) POST: keeps every chunk with its arrival time, returns the parsed events. */
+async function callStream(entries: DemoEntry[], path: string, body: unknown): Promise<Record<string, unknown>[]> {
+  const t0 = performance.now();
+  const r = await fetch(`${BASE}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(240_000) });
+  if (!r.ok || !r.body) throw new Error(`POST ${path}: ${r.status} ${(await r.text()).slice(0, 200)}`);
+  const reader = r.body.getReader();
+  const dec = new TextDecoder();
+  const chunks: { t: number; text: string }[] = [];
+  let all = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    const text = dec.decode(value, { stream: true });
+    if (!text) continue;
+    chunks.push({ t: Math.round(performance.now() - t0), text });
+    all += text;
+  }
+  const events = all.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => JSON.parse(l) as Record<string, unknown>);
+  const err = events.find((e) => e.type === "error");
+  if (err) throw new Error(`POST ${path}: stream error ${String(err.error)}`);
+  const latencyMs = Math.round(performance.now() - t0);
+  entries.push({ key: demoKey("POST", path, body), method: "POST", path, status: r.status, latencyMs, body: null, stream: { contentType: r.headers.get("content-type") ?? "application/x-ndjson; charset=utf-8", chunks } });
+  console.log(`  POST ${path} ${r.status} ${(latencyMs / 1000).toFixed(1)} s, ${chunks.length} chunks`);
+  return events;
+}
+
+/** Agent chat: the page's prepared questions for one demo patient, asked in order with the page's history. */
+async function recordAgent(m: Match, text: string): Promise<DemoEntry[]> {
+  const entries: DemoEntry[] = [];
+  const note = m.meta?.note ?? text;
+  let trials = m.trials;
+  let { focus, questions } = agentPrepared(trials);
+  const history: { role: "user" | "assistant"; content: string }[] = [];
+  for (const q of questions) {
+    history.push({ role: "user", content: q });
+    const events = await callStream(entries, "/api/agent-chat", { messages: [...history], result: { trials }, note, focusNctId: focus });
+    const reply = events.find((e) => e.type === "reply")?.reply as { text?: string; focusNctId?: string; updatedTrial?: Trial } | undefined;
+    if (!reply) throw new Error("agent-chat: no reply event");
+    history.push({ role: "assistant", content: reply.text ?? "" });
+    if (reply.focusNctId) focus = reply.focusNctId;
+    if (reply.updatedTrial) { const u = reply.updatedTrial; trials = trials.map((t) => (t.nctId === u.nctId ? u : t)); }
+  }
+  return entries;
 }
 
 /** The trial the UI opens first, and the note it sends with Ask. */
@@ -50,12 +95,27 @@ async function main() {
   const { patients } = (await call(common, "GET", "/api/patients")) as { patients: { id: string; text: string }[] };
   fixtures.push({ scenario: "patients", label: "Demo patient list", recordedAt, base: BASE, entries: common });
 
+  const matched: { p: { id: string; text: string }; m: Match }[] = [];
   for (const p of patients.slice(0, DEMO_PATIENT_COUNT)) {
     console.log(`Patient ${p.id}`);
     const entries: DemoEntry[] = [];
     const m = (await call(entries, "POST", "/api/match", { patientId: p.id })) as Match;
+    matched.push({ p, m });
     await askPrepared(entries, m, p.text);
     fixtures.push({ scenario: `patient-${p.id}`, label: `Patient ${p.id}`, recordedAt, base: BASE, entries });
+  }
+
+  // Agent chat (skipped when the deployment has no /api/agent-chat yet). Reuses the recorded match,
+  // so the trials and note match what the page replays from the patient fixture.
+  const demo = matched[DEMO_AGENT.patientIndex];
+  if (demo) {
+    console.log(`Agent chat, patient ${demo.p.id}`);
+    try {
+      const entries = await recordAgent(demo.m, demo.p.text);
+      fixtures.push({ scenario: `agent-patient-${demo.p.id}`, label: `Agent chat, patient ${demo.p.id}`, recordedAt, base: BASE, entries });
+    } catch (e) {
+      console.log(`  skipped: ${e instanceof Error ? e.message : e}`);
+    }
   }
 
   for (const d of DEMO_DOCS) {

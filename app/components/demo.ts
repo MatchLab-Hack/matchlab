@@ -56,11 +56,37 @@ export function demoKey(method: string, path: string, body: unknown): string {
   if (path === "/api/match") return b.patientId ? `match:p:${b.patientId}` : `match:t:${hash(String(b.text ?? "").trim())}`;
   if (path === "/api/ask") return `ask:${b.nctId}:${hash(String(b.note ?? ""))}:${normQ(String(b.question ?? ""))}`;
   if (path === "/api/document") return `document:${b.filename}`;
+  if (path === "/api/agent-chat") {
+    const msgs = Array.isArray(b.messages) ? (b.messages as { role?: string; content?: string }[]) : [];
+    const last = [...msgs].reverse().find((x) => x.role === "user")?.content ?? "";
+    return `agent:${hash(String(b.note ?? ""))}:${b.focusNctId ?? ""}:${normQ(String(last))}`;
+  }
   return `${m} ${path}:${hash(stable(body))}`;
 }
 
-/** One recorded response. */
-export type DemoEntry = { key: string; method: string; path: string; status: number; latencyMs: number; body: unknown };
+/** One recorded response. Streamed responses (agent chat, NDJSON) keep their chunks with arrival times. */
+export type DemoEntry = { key: string; method: string; path: string; status: number; latencyMs: number; body: unknown; stream?: { contentType: string; chunks: { t: number; text: string }[] } };
+
+/** Which demo patient's agent chat is recorded, and how many of its prepared questions. */
+export const DEMO_AGENT = { patientIndex: 0, questions: 3 } as const;
+
+/**
+ * The agent chat's prepared questions for a screening result: the first options of its intro
+ * choice card (mirrors introMessages in app/components/agent-chat/AgentChat.tsx), and the trial it focuses.
+ */
+export function agentPrepared(trials: { nctId: string; verdict: string }[]): { focus?: string; questions: string[] } {
+  const elig = trials.filter((t) => t.verdict === "eligible");
+  const excl = trials.filter((t) => t.verdict === "excluded");
+  const best = elig[0] ?? trials[0];
+  if (!best) return { questions: [] };
+  const q = [
+    `Why is ${best.nctId} ${best.verdict === "eligible" ? "the best match" : "ranked first"}?`,
+    `What is missing to qualify for ${best.nctId}?`,
+    ...(excl[0] ? [`Why is ${excl[0].nctId} excluded?`] : []),
+    `Re-run the eligibility judge specialist on ${best.nctId}`,
+  ];
+  return { focus: best.nctId, questions: q.slice(0, DEMO_AGENT.questions) };
+}
 /** public/demo-cache/<scenario>.json */
 export type DemoFixture = { scenario: string; label: string; recordedAt: string; base: string; entries: DemoEntry[] };
 /** public/demo-cache/index.json */
