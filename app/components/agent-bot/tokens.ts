@@ -40,6 +40,14 @@ export const BOT_FAMILIES = {
 
 export type BotFamilyId = keyof typeof BOT_FAMILIES;
 
+/** Job accessories per agent role (the eval's comparison bots and the Nemotron check bots have none). */
+export function accessoriesFor(role: "orchestrator" | "triage" | "judge" | "nemotron" | "comparison"): ("quiff" | "glasses" | "hardHat" | "judgeWig")[] {
+  if (role === "orchestrator") return ["quiff", "glasses"];
+  if (role === "triage") return ["hardHat"];
+  if (role === "judge") return ["judgeWig"];
+  return [];
+}
+
 /** Honest bot for a specialist: Qwen colours only when the fine-tuned endpoint ran, else the Lightning stand-in. */
 export function specialistFamily(kind: "triage" | "judge", model?: string): BotFamilyId {
   const standin = !model || /nemotron|lightning/i.test(model);

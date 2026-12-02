@@ -9,7 +9,8 @@ import { isIrrelevant, specialistName, type TraceModel, type TraceStep, type Tri
 import styles from "./orbs.module.css";
 import { AgentBot } from "../../agent-bot/AgentBot";
 import { useBots } from "../../agent-bot/flag";
-import { BOT_FAMILIES, specialistFamily, type BotFamilyId, type BotState, type BotTone } from "../../agent-bot/tokens";
+import type { BotAccessory } from "../../agent-bot/BotSvg";
+import { accessoriesFor, BOT_FAMILIES, specialistFamily, type BotFamilyId, type BotState, type BotTone } from "../../agent-bot/tokens";
 import { ORB_COLORS, ORB_HIGHLIGHT, ORB_LABELS, ORB_SIZES, ORB_TIMINGS, orbShadow, toneFor, type OrbTone } from "./tokens";
 
 const ROW_H = 40;
@@ -46,7 +47,7 @@ function botLook(tone: OrbTone, thinking: boolean): { state: BotState; tone?: Bo
   return { state: thinking ? "thinking" : "idle" };
 }
 
-function Orb({ x, y, size, tone, thinking, from, delay = 0, phase = 0, badge, label, onTip, bot }: { x: number; y: number; size: number; tone: OrbTone; thinking: boolean; from?: { x: number; y: number }; delay?: number; phase?: number; badge?: string; label: string; onTip: (on: boolean) => void; bot?: { family: BotFamilyId; seed: string } }) {
+function Orb({ x, y, size, tone, thinking, from, delay = 0, phase = 0, badge, label, onTip, bot }: { x: number; y: number; size: number; tone: OrbTone; thinking: boolean; from?: { x: number; y: number }; delay?: number; phase?: number; badge?: string; label: string; onTip: (on: boolean) => void; bot?: { family: BotFamilyId; seed: string; accessories?: BotAccessory[] } }) {
   const c = ORB_COLORS[tone];
   const style = {
     left: x, top: y, width: size, height: size,
@@ -64,7 +65,7 @@ function Orb({ x, y, size, tone, thinking, from, delay = 0, phase = 0, badge, la
     <button type="button" aria-label={label} className={`${styles.orb} ${thinking && !bot ? styles.thinking : ""} ${bot ? styles.botHost : ""}`} style={style}
       onMouseEnter={() => onTip(true)} onMouseLeave={() => onTip(false)} onFocus={() => onTip(true)} onBlur={() => onTip(false)}>
       {bot ? (
-        <AgentBot family={bot.family} seed={bot.seed} size={Math.round(size * 1.45)} {...botLook(tone, thinking)} className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+        <AgentBot family={bot.family} seed={bot.seed} accessories={bot.accessories} size={Math.round(size * 1.45)} {...botLook(tone, thinking)} className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
       ) : badge && <span className={styles.badge} aria-hidden>{badge}</span>}
     </button>
   );
@@ -152,7 +153,7 @@ export default function OrbStage({ model, bots: botsProp }: { model: TraceModel;
 
           {/* orchestrator */}
           <Orb x={ox} y={oy} size={ORB_SIZES.orchestrator} tone={orchTone} thinking={model.running} label={`${ORB_LABELS.orchestrator}: ${model.running ? "working" : "done"}`}
-            onTip={show({ x: ox, y: oy - ORB_SIZES.orchestrator / 2 + 6, who: "orchestrator", note: model.orchestrator.answer ?? model.orchestrator.plan })} bot={bots ? { family: "nemotron", seed: "orchestrator" } : undefined} />
+            onTip={show({ x: ox, y: oy - ORB_SIZES.orchestrator / 2 + 6, who: "orchestrator", note: model.orchestrator.answer ?? model.orchestrator.plan })} bot={bots ? { family: "nemotron", seed: "orchestrator", accessories: accessoriesFor("orchestrator") } : undefined} />
           <div className="pointer-events-none absolute -translate-x-1/2 text-center" style={{ left: ox, top: oy + ORB_SIZES.orchestrator / 2 + 10 }}>
             <p className="whitespace-nowrap text-[0.85rem] font-semibold text-ink">Nemotron 3.5 Super VL</p>
             <p className="whitespace-nowrap text-[0.8rem] text-muted">Orchestrator</p>
@@ -168,13 +169,13 @@ export default function OrbStage({ model, bots: botsProp }: { model: TraceModel;
                   <Orb x={xT} y={y} size={ORB_SIZES.specialist} from={{ x: ox, y: oy }} delay={d} phase={(i * 137) % ORB_TIMINGS.pulseMs}
                     tone={toneFor({ agent: "triage", status: r.triage.status, verdict: r.triage.verdict })} thinking={r.triage.status === "running"}
                     label={`Triage subagent for ${r.nctId}: ${r.triage.status === "running" ? "working" : r.triage.verdict === "not_relevant" ? "not relevant" : "relevant"}`}
-                    onTip={show({ x: xT, y: y - 13, who: "triage", step: r.triage, row: r })} bot={bots ? { family: specialistFamily("triage", r.triage.model), seed: `t${r.nctId}` } : undefined} />
+                    onTip={show({ x: xT, y: y - 13, who: "triage", step: r.triage, row: r })} bot={bots ? { family: specialistFamily("triage", r.triage.model), seed: `t${r.nctId}`, accessories: accessoriesFor("triage") } : undefined} />
                 )}
                 {r.judge && (
                   <Orb x={xJ} y={y} size={ORB_SIZES.specialist} from={{ x: xT, y }} phase={(i * 211) % ORB_TIMINGS.pulseMs}
                     tone={toneFor({ agent: "judge", status: r.judge.status, verdict: r.judge.verdict })} thinking={r.judge.status === "running"}
                     label={`Eligibility judge for ${r.nctId}: ${r.judge.status === "running" ? "working" : VERDICT[r.judge.verdict ?? ""] ?? ""}`}
-                    onTip={show({ x: xJ, y: y - 13, who: "judge", step: r.judge, row: r })} bot={bots ? { family: specialistFamily("judge", r.judge.model), seed: `j${r.nctId}` } : undefined} />
+                    onTip={show({ x: xJ, y: y - 13, who: "judge", step: r.judge, row: r })} bot={bots ? { family: specialistFamily("judge", r.judge.model), seed: `j${r.nctId}`, accessories: accessoriesFor("judge") } : undefined} />
                 )}
                 {r.deep && (
                   <Orb x={xD} y={y} size={ORB_SIZES.deep} from={{ x: r.judge ? xJ : xT, y }} phase={(i * 97) % ORB_TIMINGS.pulseMs} badge={r.disagree ? "?" : undefined}
