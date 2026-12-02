@@ -24,8 +24,8 @@ function Flight({ to, tint, done }: { to: { x: number; y: number }; tint: string
   const there = out && !done;
   return (
     <g className="ac-fly" style={{ transform: there ? `translate(${to.x - CX}px, ${to.y - CY}px)` : "translate(0px, 0px)", opacity: done ? 0 : 1 }}>
-      <circle cx={CX} cy={CY} r={6.5} fill={tint} />
-      <circle cx={CX} cy={CY} r={6.5} fill="none" stroke={tint} strokeOpacity=".5" className="ac-halo" />
+      <circle cx={CX} cy={CY} r={6.5} style={{ fill: tint }} />
+      <circle cx={CX} cy={CY} r={6.5} fill="none" style={{ stroke: tint }} strokeOpacity=".5" className="ac-halo" />
     </g>
   );
 }
@@ -53,12 +53,12 @@ export function OrbTrace({ trials, trace, focus, thinking, level = 0 }: { trials
         <radialGradient id="ac-core" cx="36%" cy="30%" r="75%">
           <stop offset="0%" stopColor="#ffffff" />
           <stop offset="28%" stopColor="#c8ef7a" />
-          <stop offset="70%" stopColor={ORB.orchestrator} />
+          <stop offset="70%" style={{ stopColor: ORB.orchestrator }} />
           <stop offset="100%" stopColor="#3f6600" />
         </radialGradient>
         <radialGradient id="ac-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor={ORB.orchestrator} stopOpacity=".45" />
-          <stop offset="100%" stopColor={ORB.orchestrator} stopOpacity="0" />
+          <stop offset="0%" style={{ stopColor: ORB.orchestrator, stopOpacity: 0.45 }} />
+          <stop offset="100%" style={{ stopColor: ORB.orchestrator, stopOpacity: 0 }} />
         </radialGradient>
       </defs>
       {shown.map((t, i) => (
@@ -68,7 +68,7 @@ export function OrbTrace({ trials, trace, focus, thinking, level = 0 }: { trials
       <g className={thinking ? "ac-orb-think" : ""} style={{ transformOrigin: `${CX}px ${CY}px` }}>
         <circle cx={CX} cy={CY} r={r0} fill="url(#ac-core)" />
       </g>
-      {thinking && <circle cx={CX} cy={CY} r={r0} fill="none" stroke={ORB.orchestrator} strokeOpacity=".6" className="ac-halo" />}
+      {thinking && <circle cx={CX} cy={CY} r={r0} fill="none" style={{ stroke: ORB.orchestrator }} strokeOpacity=".6" className="ac-halo" />}
       {shown.map((t, i) => {
         const s = state.get(t.nctId);
         const v = s?.verdict === "unclear" ? "unclear" : (s?.verdict ?? t.verdict);
@@ -79,11 +79,11 @@ export function OrbTrace({ trials, trace, focus, thinking, level = 0 }: { trials
           <g key={t.nctId}>
             <title>{`${t.nctId}: ${VERDICT_LABEL[v]} · confidence ${Math.round(t.score * 100)}%${s ? ` · ${s.summary}${s.costUsd ? ` · $${s.costUsd.toFixed(4)}` : ""}${s.endedMs > s.startedMs ? ` · ${((s.endedMs - s.startedMs) / 1000).toFixed(1)} s` : ""}` : ""}`}</title>
             {isFocus && <circle cx={pos[i].x} cy={pos[i].y} r={15} fill="none" stroke="#ffffff" strokeOpacity=".55" strokeWidth="1.2" />}
-            <circle cx={pos[i].x} cy={pos[i].y} r={10} fill={tint} />
+            <circle cx={pos[i].x} cy={pos[i].y} r={10} style={{ fill: tint }} />
             <circle cx={pos[i].x - 3} cy={pos[i].y - 3.5} r={3} fill="#ffffff" fillOpacity=".55" />
-            {running && <circle cx={pos[i].x} cy={pos[i].y} r={10} fill="none" stroke={tint} className="ac-halo" />}
-            {v === "unclear" && <text x={pos[i].x} y={pos[i].y + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#3b2600">?</text>}
-            <text x={pos[i].x} y={pos[i].y + (pos[i].y > CY ? 26 : -17)} textAnchor="middle" fontSize="9.5" fill="#ffffff" fillOpacity={isFocus ? 0.9 : 0.5} fontFamily="var(--font-sans)">{t.nctId.slice(-4)}</text>
+            {running && <circle cx={pos[i].x} cy={pos[i].y} r={10} fill="none" style={{ stroke: tint }} className="ac-halo" />}
+            {v === "unclear" && <text x={pos[i].x} y={pos[i].y + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#fafbf7">?</text>}
+            <text x={pos[i].x} y={pos[i].y + (pos[i].y > CY ? 26 : -17)} textAnchor="middle" fontSize="9.5" fill="#ffffff" fillOpacity={isFocus ? 0.9 : 0.5} style={{ fontFamily: "var(--ml-font-sans)" }}>{t.nctId.slice(-4)}</text>
           </g>
         );
       })}
