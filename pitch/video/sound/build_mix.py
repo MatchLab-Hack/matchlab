@@ -24,9 +24,9 @@ S = dict(vo1=0.45, vo2=3.6, vo3=9.2, vo4=11.9, vo5=14.7, vo6=18.9, vo7=21.8, vo8
 A = 38.8
 B = A + 5.6
 T = B + 5.7
-C = T + 7.8
-F = C + 4.6
-END = F + 8.1
+C = T + 9.4
+F = C + 5.0
+END = F + 9.4
 
 m = Mix(duration=D0 + END)
 rng = m.rng
@@ -73,11 +73,11 @@ WORDS = (
     + [v8 + d for d in (0, 0.28, 0.72, 1.32, 2.52, 2.86)]
     + [v9, v9 + 0.44, v9 + 1.02]
     + [A + d for d in (0.2, 0.46, 0.7, 0.84, 1.16, 1.76, 1.96, 2.22)]
-    + [B + d for d in (0.3, 1.22, 1.48, 1.74, 1.92)]
-    + [B + d for d in (3.0, 3.14, 3.46, 3.66, 3.74, 3.96, 4.26)]
-    + [T + d for d in (0.3, 0.6, 1.0, 1.4, 1.68, 2.8, 3.0, 3.25, 3.6)]
-    + [T + d for d in (5.1, 5.45, 5.6, 5.92, 6.18, 6.4)]
-    + [C + d for d in (0.3, 0.56, 0.88, 1.7, 2.12, 2.92)]
+    + [B + d for d in (0.3, 1.14, 1.4, 1.66, 1.82)]
+    + [B + d for d in (3.0, 3.24, 3.4, 4.17, 4.4)]
+    + [T + d for d in (0.3, 0.64, 1.1, 1.52, 1.72, 2.4, 3.62, 3.8, 4.3)]
+    + [T + d for d in (6.28, 6.5, 6.72, 6.94, 7.12, 7.5, 7.88, 8.04)]
+    + [C + d for d in (0.3, 0.48, 0.74, 1.0, 1.26, 2.48, 2.66, 3.42, 3.5, 3.6)]
     + [F + d for d in (1.3, 2.1, 2.46, 2.92, 3.66, 3.76, 4.66, 5.06)]
 )
 for t in WORDS:
@@ -159,7 +159,7 @@ for i in range(50):
         m.add(m.tick(2600 + i * 24, 0.025, 0.5), T + 0.6 + 2.7 * i / 49, gain=0.03, pan=-0.5 + i / 49)
 for t in (T + 1.7, T + 3.4, T + 5.5):
     m.add(m.pop(rng.uniform(280, 340), rng.uniform(700, 820), 0.16), t, gain=0.14)
-m.add(m.chime([1046.5, 1568.0], 1.2), T + 3.35, gain=0.06)
+m.add(m.chime([1046.5, 1568.0], 1.2), T + 3.3, gain=0.06)
 
 # S9 numbers: pill, ratchet with the counter ease, chime at +54 %; coin.
 m.add(m.pop(220, 520, 0.2), B + 0.1, gain=0.16, pan=-0.3)
@@ -167,32 +167,33 @@ P0, P1 = B + 0.3, B + 1.85
 last = 0
 for f in range(int((P1 - P0) * 300) + 1):
     t = P0 + f / 300
-    v = 54 * (1 - (1 - min(1.0, (t - P0) / (P1 - P0))) ** 3)
-    step = int(v // 3)
+    v = 81 * (1 - (1 - min(1.0, (t - P0) / (P1 - P0))) ** 3)
+    step = int(v // 4)
     if step > last:
         last = step
-        m.add(m.tick(1500 + step * 30, 0.03, 0.9), t, gain=0.05 + 0.03 * step / 18, pan=-0.2 + 0.4 * step / 18)
+        m.add(m.tick(1500 + step * 26, 0.03, 0.9), t, gain=0.05 + 0.03 * step / 20, pan=-0.2 + 0.4 * step / 20)
 m.add(m.chime([1046.5, 1568.0], 1.6), P1, gain=0.1)
 m.add(m.pop(260, 640, 0.2), B + 2.88, gain=0.18)
 m.add(m.chime([1567.98], 0.8), B + 2.95, gain=0.04)
 
 # S10 compare: chart lands, four bars, highlight.
 m.add(m.pop(220, 520, 0.2), C + 0.15, gain=0.14)
-for i in range(4):
-    m.add(m.tick(1800 + i * 220, 0.04, 0.7), C + 0.6 + i * 0.25, gain=0.06, pan=-0.3 + i * 0.2)
-m.add(m.chime([1318.51], 0.7), C + 2.2, gain=0.04)
+for i in range(5):
+    m.add(m.tick(1800 + i * 200, 0.04, 0.7), C + 0.5 + i * 0.22, gain=0.06, pan=-0.3 + i * 0.15)
+m.add(m.chime([1318.51], 0.7), C + 2.7, gain=0.045)
 
 # Finale: lockup chord, URL tick.
 m.add(m.chime([523.25, 659.25, 783.99, 1046.5], 2.4), F + 0.3, gain=0.16)
 m.add(m.pop(260, 600, 0.2), F + 0.35, gain=0.16)
 m.add(m.tick(2400, 0.04, 0.4), F + 5.6, gain=0.05)
+for i in range(5):  # credits logos settle in
+    m.add(m.tick(2000 + 120 * i, 0.035, 0.35), F + 6.25 + i * 0.12, gain=0.035)
 
 # ---------------- voice-over (file name in assets/vo, start second) ----------------
 
 VO = [("02-problem", v2), ("03-intro", v3), ("04-upload", v4), ("05-read", v5), ("06-private", v6),
       ("07-roles", v7), ("08-criteria", v8), ("09-ask", v9), ("09b-agents", A + 0.2), ("10-better", B + 0.3), ("11-cost", B + 3.0),
-      ("12-measured", C + 0.3), ("13-lockup", F + 0.3)]
-# 11b-batch (time saved) waits for the measured 50-patient production run; add ("11b-batch", T + 0.3) back with the new take.
+      ("11b-batch", T + 0.3), ("12-opus", C + 0.3), ("13-lockup", F + 0.3)]
 for name, t in VO:
     m.voice(os.path.join(VO_DIR, f"{name}.wav"), t)
 
