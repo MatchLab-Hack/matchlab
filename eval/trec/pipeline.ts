@@ -50,7 +50,7 @@ function stubDirect(model: string, patient: string, t: Trial) {
 
 export async function directStage(model: string, patient: string, t: Trial): Promise<Stage<Label>> {
   const user = `PATIENT:\n${patient}\n\nTRIAL:\n${trialToPrompt(t, 5000)}`;
-  const r = await chatJSON([{ role: "system", content: DIRECT_SYSTEM }, { role: "user", content: user }], directSchema, { model, temperature: 0, maxTokens: 4000, timeoutMs: 120_000, noCache: true, stubJson: () => stubDirect(model, patient, t) });
+  const r = await chatJSON([{ role: "system", content: DIRECT_SYSTEM }, { role: "user", content: user }], directSchema, { model, temperature: 0, maxTokens: 10000, timeoutMs: 180_000, noCache: true, stubJson: () => stubDirect(model, patient, t) });
   return { out: LABEL_OF[r.output.label], costUsd: r.costUsd, latencyMs: r.latencyMs, inputTokens: r.usage.inputTokens, outputTokens: r.usage.outputTokens, stub: r.stub };
 }
 
@@ -73,7 +73,7 @@ export async function embedStage(patient: string, t: Trial): Promise<Stage<numbe
 
 export async function screenStage(patient: string, t: Trial, model = SCREEN_MODEL): Promise<Stage<"likely" | "unlikely">> {
   const user = `PATIENT:\n${patient}\n\nTRIAL:\n${trialToPrompt(t, 2500)}`;
-  const r = await chatJSON([{ role: "system", content: SCREEN_SYSTEM }, { role: "user", content: user }], screenSchema, { model, temperature: 0, maxTokens: 1500, timeoutMs: 60_000, noCache: true, stubJson: () => stubScreen(patient, t) });
+  const r = await chatJSON([{ role: "system", content: SCREEN_SYSTEM }, { role: "user", content: user }], screenSchema, { model, temperature: 0, maxTokens: 8000, timeoutMs: 120_000, noCache: true, stubJson: () => stubScreen(patient, t) });
   return { out: r.output.verdict, costUsd: r.costUsd, latencyMs: r.latencyMs, inputTokens: r.usage.inputTokens, outputTokens: r.usage.outputTokens, stub: r.stub };
 }
 
@@ -86,7 +86,7 @@ export async function criteriaStage(patient: string, t: Trial, model: string, va
     if (variant === "absence") s.criteria = s.criteria.map((c, i) => (items[i].type === "exclusion" && c.status === "unknown" ? { ...c, status: "met" } : c));
     return s;
   };
-  const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM + VARIANT_SUFFIX[variant] }, { role: "user", content: user }], criteriaSchema, { model, temperature: 0, maxTokens: 6000, timeoutMs: 120_000, noCache: true, stubJson });
+  const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM + VARIANT_SUFFIX[variant] }, { role: "user", content: user }], criteriaSchema, { model, temperature: 0, maxTokens: 16000, timeoutMs: 240_000, noCache: true, stubJson });
   const byId = new Map(r.output.criteria.map((c) => [c.id, c.status]));
   const out = items.map((c, i) => ({ type: c.type, status: (byId.get(i) ?? "unknown") as CritStatus }));
   return { out, costUsd: r.costUsd, latencyMs: r.latencyMs, inputTokens: r.usage.inputTokens, outputTokens: r.usage.outputTokens, stub: r.stub };

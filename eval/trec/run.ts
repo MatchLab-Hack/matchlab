@@ -62,6 +62,7 @@ export interface Calibration {
   wallClockMinutes: number;
   llmCostUsd: number;
   calibPairs: number;
+  calibFailedPairs: number;
   calibPatients: number;
   stub: boolean;
   cachedStageCalls: number;
@@ -94,12 +95,16 @@ async function calibrate(opts: Options, ctx: Ctx): Promise<Calibration> {
   const split = loadSplit("trec2021", opts.limitPatients);
   const hits0 = ctx.cache.hits;
   let cost = 0;
-  const raws: Raw[] = await pool(split.pairs, opts.concurrency, async (p) => {
+  let failed = 0;
+  const raws0 = await pool(split.pairs, opts.concurrency, async (p): Promise<Raw | null> => {
+    try {
     const s = stages(ctx, split.name, p.patientId, split.patients.get(p.patientId)!, split.trials.get(p.nctId)!);
     const [e, sc, cb, ca] = await Promise.all([s.embed(), s.screen(SCREEN_MODEL), s.criteria(SUPER_MODEL, "base"), s.criteria(SUPER_MODEL, "absence")]);
     cost += e.costUsd + sc.costUsd + cb.costUsd + ca.costUsd;
     return { label: p.label, cos: e.out, verdict: sc.out, crit: { base: cb.out, absence: ca.out } };
+    } catch (err) { failed++; console.warn(`calibration pair ${p.patientId}/${p.nctId} failed: ${err instanceof Error ? err.message : err}`); return null; }
   });
+  const raws = raws0.filter((r): r is Raw => !!r);
   const bm = tuneBm25(split);
   const grid = candidateGrid(raws.map((r) => r.cos));
   const scored = pickBest(raws, grid);
@@ -114,7 +119,7 @@ async function calibrate(opts: Options, ctx: Ctx): Promise<Calibration> {
     startedAt: new Date().toISOString(),
     wallClockSeconds: Math.round(secs * 10) / 10, wallClockMinutes: Math.round((secs / 60) * 100) / 100,
     llmCostUsd: cost,
-    calibPairs: split.pairs.length, calibPatients: split.patients.size,
+    calibPairs: raws.length, calibFailedPairs: failed, calibPatients: split.patients.size,
     stub: [SCREEN_MODEL, SUPER_MODEL].some(isStubMode),
     cachedStageCalls: ctx.cache.hits - hits0,
     searchSpace: `${grid.length} cascade settings (embedding gate x pre-filter on/off x 2 criterion prompts x met-fraction x inclusion-fail label) + BM25 threshold grid; selection = macro-F1 on 2021 only`,

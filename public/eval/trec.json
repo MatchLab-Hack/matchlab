@@ -1,118 +1,119 @@
 {
-  "generatedAt": "2026-12-02T09:41:26.714Z",
-  "stub": true,
+  "generatedAt": "2026-12-02T09:52:14.435Z",
+  "stub": false,
   "dataset": {
     "test": "TREC CT 2022",
-    "pairs": 300,
+    "pairs": 60,
     "patients": 50,
     "classes": [
       "not_relevant",
       "excluded",
       "eligible"
     ],
-    "bootstrap": "1000 patient-cluster resamples, seeded"
+    "bootstrap": "500 patient-cluster resamples, seeded"
   },
   "settings": {
     "temperature": 0,
     "seed": 0,
     "output": "json_schema (zod), one retry",
-    "concurrency": 6,
+    "concurrency": 8,
     "cache": "results cached by (stage, model, pair, prompt hash, stub flag)",
-    "latencyNote": "Latency = sum of API call times per pair (retries included), measured with up to 6 pairs in flight."
+    "latencyNote": "Latency = sum of API call times per pair (retries included), measured with up to 8 pairs in flight."
   },
   "calibration": {
     "split": "TREC CT 2021",
     "testedOn": "TREC CT 2022",
     "trainingUsed": false,
-    "startedAt": "2026-12-02T09:41:26.481Z",
-    "wallClockSeconds": 0.1,
-    "wallClockMinutes": 0,
-    "llmCostUsd": 0.16936184999999995,
-    "calibPairs": 150,
+    "startedAt": "2026-12-02T09:47:50.719Z",
+    "wallClockSeconds": 179.9,
+    "wallClockMinutes": 3,
+    "llmCostUsd": 0.24668262999999999,
+    "calibPairs": 50,
+    "calibFailedPairs": 0,
     "calibPatients": 30,
-    "stub": true,
-    "cachedStageCalls": 300,
+    "stub": false,
+    "cachedStageCalls": 52,
     "searchSpace": "160 cascade settings (embedding gate x pre-filter on/off x 2 criterion prompts x met-fraction x inclusion-fail label) + BM25 threshold grid; selection = macro-F1 on 2021 only",
     "bm25": {
       "params": {
-        "relMin": 0.0227455056222842,
-        "excMin": 0.012627192627748533
+        "relMin": 0.0232211686380894,
+        "excMin": 0.00500806518469886
       },
-      "macroF1": 0.5132324808835563,
-      "accuracy": 0.5133333333333333
+      "macroF1": 0.5153699153699154,
+      "accuracy": 0.52
     },
     "cascade": {
       "params": {
-        "embedTau": 0.1683958419822369,
-        "useScreen": true,
+        "embedTau": 0.3247335618969749,
+        "useScreen": false,
         "variant": "base",
-        "minMetFrac": 0.5,
+        "minMetFrac": 0,
         "inclViolatedLabel": 1
       },
-      "macroF1": 0.5164186669563015,
-      "accuracy": 0.52,
-      "defaultMacroF1": 0.4198432564515168,
-      "defaultAccuracy": 0.43333333333333335,
+      "macroF1": 0.5770562770562772,
+      "accuracy": 0.58,
+      "defaultMacroF1": 0.367003367003367,
+      "defaultAccuracy": 0.44,
       "variantMacroF1": {
-        "base": 0.5164186669563015,
-        "absence": 0.5164186669563015
+        "base": 0.5770562770562772,
+        "absence": 0.5578703703703703
       }
     },
     "topGrid": [
       {
         "params": {
-          "embedTau": 0.1683958419822369,
-          "useScreen": true,
+          "embedTau": 0.3247335618969749,
+          "useScreen": false,
           "variant": "base",
-          "minMetFrac": 0.5,
+          "minMetFrac": 0,
           "inclViolatedLabel": 1
         },
-        "macroF1": 0.5164186669563015,
-        "accuracy": 0.52
+        "macroF1": 0.5770562770562772,
+        "accuracy": 0.58
       },
       {
         "params": {
-          "embedTau": 0.1683958419822369,
-          "useScreen": true,
+          "embedTau": 0.2655292898458517,
+          "useScreen": false,
+          "variant": "base",
+          "minMetFrac": 0,
+          "inclViolatedLabel": 1
+        },
+        "macroF1": 0.5769800569800569,
+        "accuracy": 0.58
+      },
+      {
+        "params": {
+          "embedTau": 0.2928685578242723,
+          "useScreen": false,
+          "variant": "base",
+          "minMetFrac": 0,
+          "inclViolatedLabel": 1
+        },
+        "macroF1": 0.561998361998362,
+        "accuracy": 0.56
+      },
+      {
+        "params": {
+          "embedTau": 0.2655292898458517,
+          "useScreen": false,
           "variant": "absence",
-          "minMetFrac": 0.5,
-          "inclViolatedLabel": 1
+          "minMetFrac": 0,
+          "inclViolatedLabel": 0
         },
-        "macroF1": 0.5164186669563015,
-        "accuracy": 0.52
+        "macroF1": 0.5578703703703703,
+        "accuracy": 0.56
       },
       {
         "params": {
-          "embedTau": 0.21327646718989116,
-          "useScreen": true,
+          "embedTau": 0.3247335618969749,
+          "useScreen": false,
           "variant": "base",
-          "minMetFrac": 0.5,
-          "inclViolatedLabel": 1
+          "minMetFrac": 0,
+          "inclViolatedLabel": 0
         },
-        "macroF1": 0.4940653594771242,
-        "accuracy": 0.5066666666666667
-      },
-      {
-        "params": {
-          "embedTau": 0.21327646718989116,
-          "useScreen": true,
-          "variant": "absence",
-          "minMetFrac": 0.5,
-          "inclViolatedLabel": 1
-        },
-        "macroF1": 0.4940653594771242,
-        "accuracy": 0.5066666666666667
-      },
-      {
-        "params": {
-          "embedTau": 0.19598237397554633,
-          "useScreen": true,
-          "variant": "base",
-          "minMetFrac": 0.5,
-          "inclViolatedLabel": 1
-        },
-        "macroF1": 0.4934454191033138,
-        "accuracy": 0.5
+        "macroF1": 0.5437209302325581,
+        "accuracy": 0.56
       }
     ]
   },
@@ -124,25 +125,25 @@
       "models": [],
       "note": "Okapi BM25 of the patient note against the trial text; two thresholds tuned on TREC 2021 (relevance, exclusion-section overlap).",
       "summary": {
-        "n": 300,
-        "patients": 50,
+        "n": 60,
+        "patients": 10,
         "accuracy": {
-          "value": 0.41,
-          "lo": 0.36333333333333334,
-          "hi": 0.45666666666666667
+          "value": 0.4,
+          "lo": 0.3,
+          "hi": 0.5333333333333333
         },
         "macroF1": {
-          "value": 0.4031733963746144,
-          "lo": 0.35331661063966435,
-          "hi": 0.44973030845123874
+          "value": 0.3954248366013071,
+          "lo": 0.27907177363699104,
+          "hi": 0.5324473975636765
         },
-        "eligiblePrecision": 0.33663366336633666,
-        "eligibleRecall": 0.34,
-        "eligibleF1": 0.3383084577114428,
+        "eligiblePrecision": 0.42857142857142855,
+        "eligibleRecall": 0.3,
+        "eligibleF1": 0.3529411764705882,
         "costPerPairUsd": 0,
         "costPerPatientUsd": 0,
-        "latencyP50Ms": 0.0731670000000122,
-        "latencyP95Ms": 0.23879199999998946,
+        "latencyP50Ms": 0.07458399998722598,
+        "latencyP95Ms": 0.217333000007784,
         "errors": 0,
         "stub": false
       }
@@ -156,27 +157,27 @@
       ],
       "note": "One call, direct 3-class label, no criterion reasoning.",
       "summary": {
-        "n": 300,
-        "patients": 50,
+        "n": 60,
+        "patients": 10,
         "accuracy": {
-          "value": 0.4033333333333333,
-          "lo": 0.3466666666666667,
-          "hi": 0.4633333333333333
+          "value": 0.6666666666666666,
+          "lo": 0.5,
+          "hi": 0.85
         },
         "macroF1": {
-          "value": 0.38022837041793456,
-          "lo": 0.3205020775156868,
-          "hi": 0.4402554085376195
+          "value": 0.6549012914604313,
+          "lo": 0.4507936507936508,
+          "hi": 0.8493092634969065
         },
-        "eligiblePrecision": 0.39855072463768115,
+        "eligiblePrecision": 1,
         "eligibleRecall": 0.55,
-        "eligibleF1": 0.4621848739495798,
-        "costPerPairUsd": 0.000043495,
-        "costPerPatientUsd": 0.00026097,
-        "latencyP50Ms": 0,
-        "latencyP95Ms": 0,
+        "eligibleF1": 0.7096774193548387,
+        "costPerPairUsd": 0.0003922183333333332,
+        "costPerPatientUsd": 0.0023533099999999995,
+        "latencyP50Ms": 7146,
+        "latencyP95Ms": 26628,
         "errors": 0,
-        "stub": true
+        "stub": false
       }
     },
     {
@@ -188,27 +189,27 @@
       ],
       "note": "One call, direct 3-class label, no criterion reasoning.",
       "summary": {
-        "n": 300,
-        "patients": 50,
+        "n": 60,
+        "patients": 10,
         "accuracy": {
-          "value": 0.39,
-          "lo": 0.32666666666666666,
-          "hi": 0.44666666666666666
+          "value": 0.6666666666666666,
+          "lo": 0.5333333333333333,
+          "hi": 0.8
         },
         "macroF1": {
-          "value": 0.37598567717205383,
-          "lo": 0.31667053106493154,
-          "hi": 0.43174712352825756
+          "value": 0.6645933278191343,
+          "lo": 0.5138283418985173,
+          "hi": 0.8036175710594314
         },
-        "eligiblePrecision": 0.3560606060606061,
-        "eligibleRecall": 0.47,
-        "eligibleF1": 0.4051724137931035,
-        "costPerPairUsd": 0.00017398,
-        "costPerPatientUsd": 0.00104388,
-        "latencyP50Ms": 0,
-        "latencyP95Ms": 0,
+        "eligiblePrecision": 1,
+        "eligibleRecall": 0.55,
+        "eligibleF1": 0.7096774193548387,
+        "costPerPairUsd": 0.0004167533333333334,
+        "costPerPatientUsd": 0.00250052,
+        "latencyP50Ms": 2506,
+        "latencyP95Ms": 6331,
         "errors": 0,
-        "stub": true
+        "stub": false
       }
     },
     {
@@ -220,27 +221,27 @@
       ],
       "note": "One call, direct 3-class label.",
       "summary": {
-        "n": 300,
-        "patients": 50,
+        "n": 60,
+        "patients": 10,
         "accuracy": {
-          "value": 0.39,
-          "lo": 0.3233333333333333,
-          "hi": 0.46
+          "value": 0.65,
+          "lo": 0.55,
+          "hi": 0.75
         },
         "macroF1": {
-          "value": 0.3789057201287998,
-          "lo": 0.3120338559138948,
-          "hi": 0.4502320314727199
+          "value": 0.6474993107251172,
+          "lo": 0.533172330515784,
+          "hi": 0.75
         },
-        "eligiblePrecision": 0.3543307086614173,
-        "eligibleRecall": 0.45,
-        "eligibleF1": 0.3964757709251101,
-        "costPerPairUsd": 0.000130485,
-        "costPerPatientUsd": 0.0007829099999999999,
-        "latencyP50Ms": 0,
-        "latencyP95Ms": 0,
+        "eligiblePrecision": 1,
+        "eligibleRecall": 0.55,
+        "eligibleF1": 0.7096774193548387,
+        "costPerPairUsd": 0.00021809749999999992,
+        "costPerPatientUsd": 0.0013085849999999997,
+        "latencyP50Ms": 1179,
+        "latencyP95Ms": 2433,
         "errors": 0,
-        "stub": true
+        "stub": false
       }
     },
     {
@@ -254,27 +255,27 @@
       ],
       "note": "Production defaults: pre-filter on, base criterion prompt, no embedding gate.",
       "summary": {
-        "n": 300,
-        "patients": 50,
+        "n": 60,
+        "patients": 10,
         "accuracy": {
-          "value": 0.41333333333333333,
-          "lo": 0.35,
-          "hi": 0.47333333333333333
+          "value": 0.5166666666666667,
+          "lo": 0.43333333333333335,
+          "hi": 0.6
         },
         "macroF1": {
-          "value": 0.3958551030386938,
-          "lo": 0.33513392650248996,
-          "hi": 0.4556324607475502
+          "value": 0.4252450980392157,
+          "lo": 0.3238095238095238,
+          "hi": 0.5046296296296297
         },
-        "eligiblePrecision": 0.3624161073825503,
-        "eligibleRecall": 0.54,
-        "eligibleF1": 0.4337349397590362,
-        "costPerPairUsd": 0.0003563816666666667,
-        "costPerPatientUsd": 0.00213829,
-        "latencyP50Ms": 0,
-        "latencyP95Ms": 0,
+        "eligiblePrecision": 0.9166666666666666,
+        "eligibleRecall": 0.55,
+        "eligibleF1": 0.6874999999999999,
+        "costPerPairUsd": 0.0008296099999999999,
+        "costPerPatientUsd": 0.00497766,
+        "latencyP50Ms": 7284,
+        "latencyP95Ms": 20967,
         "errors": 0,
-        "stub": true
+        "stub": false
       }
     },
     {
@@ -289,35 +290,35 @@
       "note": "Embedding gate -> Lightning pre-filter -> Super per-criterion check, settings frozen from the 2021 search.",
       "extra": {
         "params": {
-          "embedTau": 0.1683958419822369,
-          "useScreen": true,
+          "embedTau": 0.3247335618969749,
+          "useScreen": false,
           "variant": "base",
-          "minMetFrac": 0.5,
+          "minMetFrac": 0,
           "inclViolatedLabel": 1
         }
       },
       "summary": {
-        "n": 300,
-        "patients": 50,
+        "n": 60,
+        "patients": 10,
         "accuracy": {
-          "value": 0.3933333333333333,
-          "lo": 0.3433333333333333,
-          "hi": 0.44666666666666666
+          "value": 0.6166666666666667,
+          "lo": 0.5333333333333333,
+          "hi": 0.7166666666666667
         },
         "macroF1": {
-          "value": 0.3786126018684158,
-          "lo": 0.32438122744076137,
-          "hi": 0.43709399684682143
+          "value": 0.6173901173901174,
+          "lo": 0.5332171893147503,
+          "hi": 0.7072720561092655
         },
-        "eligiblePrecision": 0.4117647058823529,
-        "eligibleRecall": 0.28,
-        "eligibleF1": 0.3333333333333333,
-        "costPerPairUsd": 0.0002577525000000002,
-        "costPerPatientUsd": 0.0015465150000000011,
-        "latencyP50Ms": 0,
-        "latencyP95Ms": 0,
+        "eligiblePrecision": 0.6842105263157895,
+        "eligibleRecall": 0.65,
+        "eligibleF1": 0.6666666666666667,
+        "costPerPairUsd": 0.0013146033333333333,
+        "costPerPatientUsd": 0.00788762,
+        "latencyP50Ms": 7135,
+        "latencyP95Ms": 20004,
         "errors": 0,
-        "stub": true
+        "stub": false
       }
     },
     {
