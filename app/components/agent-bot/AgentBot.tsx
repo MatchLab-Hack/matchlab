@@ -1,0 +1,62 @@
+/**
+ * <AgentBot family="nemotron" size={40} state="thinking" />: the MatchLab agent avatar.
+ * Data in, no global state. Layers: contact shadow, thinking halo, body (the only element that moves for breathe
+ * and hop, so the fur filter is rasterized once), eyes (own SVG, so blinking never re-runs the filter), "?" badge.
+ * prefers-reduced-motion: completely static.
+ */
+import type { CSSProperties } from "react";
+import "./agent-bot.css";
+import { BotBody, BotEyes, detailFor, hashSeed, isAsleep } from "./BotSvg";
+import { BOT_FAMILIES, botColor, botShades, type BotFamilyId, type BotState, type BotTone } from "./tokens";
+
+export interface AgentBotProps {
+  family: BotFamilyId;
+  /** Box size in px (the body fills about two thirds of it). */
+  size?: number;
+  state?: BotState;
+  /** Verdict colour when state is "done". */
+  tone?: BotTone;
+  /** Any stable id (trial id, agent id): desyncs the idle motion and the fur pattern between bots. */
+  seed?: string | number;
+  /** Accessible label; without it the bot is decorative. */
+  title?: string;
+  className?: string;
+}
+
+export function AgentBot({ family, size = 40, state = "idle", tone, seed, title, className = "" }: AgentBotProps) {
+  const color = botColor(family, state, tone);
+  const h = hashSeed(seed ?? family);
+  const asleep = isAsleep(state, tone);
+  const style = {
+    width: size,
+    height: size,
+    "--ab-size": `${size}px`,
+    "--ab-c": color,
+    "--ab-glow": `${botShades(color).light}`,
+    "--ab-d": `${-(h % 97) / 10}s`,
+  } as CSSProperties;
+  return (
+    <span
+      className={`ab ab-${asleep ? "asleep" : state} ${className}`}
+      style={style}
+      role={title ? "img" : undefined}
+      aria-label={title}
+      aria-hidden={title ? undefined : true}
+      data-family={family}
+    >
+      <span className="ab-shadow" />
+      {state === "thinking" && <span className="ab-halo" />}
+      <span className="ab-body">
+        <svg viewBox="0 0 100 100" className="ab-svg" aria-hidden>
+          <BotBody family={family} state={state} tone={tone} seed={seed} detail={detailFor(size)} />
+        </svg>
+        <svg viewBox="0 0 100 100" className="ab-svg ab-face" aria-hidden>
+          <BotEyes family={family} state={state} tone={tone} detail={detailFor(size)} />
+        </svg>
+      </span>
+      {state === "disagree" && <span className="ab-badge" aria-hidden>?</span>}
+    </span>
+  );
+}
+
+export { BOT_FAMILIES };
