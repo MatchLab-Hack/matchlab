@@ -1,0 +1,286 @@
+{
+ "frozenAt": "2026-12-02T12:06:55.863Z",
+ "selectedOn": "TREC CT 2021 calibration only (150 pairs, 30 patients); no 2022 per-pair answer was read before this file was committed",
+ "criterion": "highest 2021 macro-F1, then accuracy, then lower cost; only odd-size (3, 5) plurality ensembles that include Nemotron 3.5 Super VL",
+ "members": [
+  "super-120b-nothink",
+  "nano",
+  "super-vl-nothink"
+ ],
+ "rule": "plurality vote of the members' protocol-A labels; an invalid answer abstains; a tie goes to the earliest member in `members` order (2021 single-model macro-F1 rank) that voted for a tied class; all members abstain = invalid",
+ "calibration2021": {
+  "members": [
+   "super-120b-nothink",
+   "nano",
+   "super-vl-nothink"
+  ],
+  "rule": "plurality",
+  "accuracy": {
+   "value": 0.64,
+   "lo": 0.5466666666666666,
+   "hi": 0.7333333333333333
+  },
+  "macroF1": {
+   "value": 0.6395617491123109,
+   "lo": 0.5486868686868687,
+   "hi": 0.7360749212596565
+  },
+  "costPerPatientUsd": 0.0035,
+  "latencyP50Ms": 2133,
+  "latencyP95Ms": 5462,
+  "errors": 0
+ },
+ "candidatePool": [
+  "super-120b-nothink",
+  "super-vl-nothink",
+  "nano",
+  "lightning-nothink",
+  "gpt-oss-120b"
+ ],
+ "excludedAPriori": {
+  "super-120b-nothink-fewshot": "its 3 examples are retrieved from TREC 2021, so it cannot be calibrated on 2021",
+  "super-120b": "thinking on, p50 2.2 s: slower than Opus alone",
+  "super-vl": "thinking on, p50 3.9 s: slower than Opus alone",
+  "ultra / deepseek-v4.1-flash / qwen3.8-27b / lightning": "p50 above 0.9 s and cost 2-10x the pool members; kept out to stay fast and cheap"
+ },
+ "singleMembers2021": {
+  "super-120b-nothink": {
+   "accuracy": {
+    "value": 0.6533333333333333,
+    "lo": 0.5666666666666667,
+    "hi": 0.7466666666666667
+   },
+   "macroF1": {
+    "value": 0.6503221750746503,
+    "lo": 0.5603026969363603,
+    "hi": 0.746364263755568
+   },
+   "costPerPatientUsd": 0.0015,
+   "latencyP50Ms": 871,
+   "latencyP95Ms": 1610,
+   "errors": 0
+  },
+  "nano": {
+   "accuracy": {
+    "value": 0.6133333333333333,
+    "lo": 0.5333333333333333,
+    "hi": 0.6933333333333334
+   },
+   "macroF1": {
+    "value": 0.6155427451495643,
+    "lo": 0.5349799320361358,
+    "hi": 0.6953216374269005
+   },
+   "costPerPatientUsd": 0.0006,
+   "latencyP50Ms": 2119,
+   "latencyP95Ms": 5333,
+   "errors": 0
+  },
+  "gpt-oss-120b": {
+   "accuracy": {
+    "value": 0.6133333333333333,
+    "lo": 0.5533333333333333,
+    "hi": 0.68
+   },
+   "macroF1": {
+    "value": 0.5979086659475009,
+    "lo": 0.5297214812678731,
+    "hi": 0.6645436457539582
+   },
+   "costPerPatientUsd": 0.0013,
+   "latencyP50Ms": 1192,
+   "latencyP95Ms": 2935,
+   "errors": 0
+  },
+  "super-vl-nothink": {
+   "accuracy": {
+    "value": 0.5933333333333334,
+    "lo": 0.5266666666666666,
+    "hi": 0.66
+   },
+   "macroF1": {
+    "value": 0.5804136604136604,
+    "lo": 0.5031615607231862,
+    "hi": 0.6555561646839537
+   },
+   "costPerPatientUsd": 0.0014,
+   "latencyP50Ms": 787,
+   "latencyP95Ms": 1348,
+   "errors": 0
+  },
+  "lightning-nothink": {
+   "accuracy": {
+    "value": 0.56,
+    "lo": 0.48,
+    "hi": 0.6466666666666666
+   },
+   "macroF1": {
+    "value": 0.5518492760774122,
+    "lo": 0.4559268575078852,
+    "hi": 0.644916344916345
+   },
+   "costPerPatientUsd": 0.0003,
+   "latencyP50Ms": 923,
+   "latencyP95Ms": 3162,
+   "errors": 0
+  }
+ },
+ "configsTried": [
+  {
+   "members": [
+    "super-120b-nothink",
+    "nano",
+    "super-vl-nothink"
+   ],
+   "rule": "plurality",
+   "accuracy": {
+    "value": 0.64,
+    "lo": 0.5466666666666666,
+    "hi": 0.7333333333333333
+   },
+   "macroF1": {
+    "value": 0.6395617491123109,
+    "lo": 0.5486868686868687,
+    "hi": 0.7360749212596565
+   },
+   "costPerPatientUsd": 0.0035,
+   "latencyP50Ms": 2133,
+   "latencyP95Ms": 5462,
+   "errors": 0
+  },
+  {
+   "members": [
+    "super-120b-nothink",
+    "gpt-oss-120b",
+    "super-vl-nothink"
+   ],
+   "rule": "plurality",
+   "accuracy": {
+    "value": 0.6333333333333333,
+    "lo": 0.5533333333333333,
+    "hi": 0.7133333333333334
+   },
+   "macroF1": {
+    "value": 0.6293153033571152,
+    "lo": 0.5442852484058941,
+    "hi": 0.7132631762995989
+   },
+   "costPerPatientUsd": 0.0041,
+   "latencyP50Ms": 1264,
+   "latencyP95Ms": 3078,
+   "errors": 0
+  },
+  {
+   "members": [
+    "nano",
+    "gpt-oss-120b",
+    "super-vl-nothink"
+   ],
+   "rule": "plurality",
+   "accuracy": {
+    "value": 0.6266666666666667,
+    "lo": 0.56,
+    "hi": 0.6933333333333334
+   },
+   "macroF1": {
+    "value": 0.616,
+    "lo": 0.545151018618632,
+    "hi": 0.6835097001763669
+   },
+   "costPerPatientUsd": 0.0033,
+   "latencyP50Ms": 2246,
+   "latencyP95Ms": 5333,
+   "errors": 0
+  },
+  {
+   "members": [
+    "super-120b-nothink",
+    "super-vl-nothink",
+    "lightning-nothink"
+   ],
+   "rule": "plurality",
+   "accuracy": {
+    "value": 0.6133333333333333,
+    "lo": 0.5333333333333333,
+    "hi": 0.7
+   },
+   "macroF1": {
+    "value": 0.6139624290083006,
+    "lo": 0.5301829411252453,
+    "hi": 0.702844766123664
+   },
+   "costPerPatientUsd": 0.0032,
+   "latencyP50Ms": 1107,
+   "latencyP95Ms": 3244,
+   "errors": 0
+  },
+  {
+   "members": [
+    "super-120b-nothink",
+    "nano",
+    "gpt-oss-120b",
+    "super-vl-nothink",
+    "lightning-nothink"
+   ],
+   "rule": "plurality",
+   "accuracy": {
+    "value": 0.6133333333333333,
+    "lo": 0.5333333333333333,
+    "hi": 0.6933333333333334
+   },
+   "macroF1": {
+    "value": 0.6094444444444443,
+    "lo": 0.5273745861981155,
+    "hi": 0.6905716452690065
+   },
+   "costPerPatientUsd": 0.0051,
+   "latencyP50Ms": 2314,
+   "latencyP95Ms": 6730,
+   "errors": 0
+  },
+  {
+   "members": [
+    "gpt-oss-120b",
+    "super-vl-nothink",
+    "lightning-nothink"
+   ],
+   "rule": "plurality",
+   "accuracy": {
+    "value": 0.6066666666666667,
+    "lo": 0.5333333333333333,
+    "hi": 0.6866666666666666
+   },
+   "macroF1": {
+    "value": 0.5944145402453218,
+    "lo": 0.5141928896314861,
+    "hi": 0.6779385397395727
+   },
+   "costPerPatientUsd": 0.003,
+   "latencyP50Ms": 1454,
+   "latencyP95Ms": 3747,
+   "errors": 0
+  },
+  {
+   "members": [
+    "nano",
+    "super-vl-nothink",
+    "lightning-nothink"
+   ],
+   "rule": "plurality",
+   "accuracy": {
+    "value": 0.58,
+    "lo": 0.49333333333333335,
+    "hi": 0.66
+   },
+   "macroF1": {
+    "value": 0.5752344465215752,
+    "lo": 0.4892434834477819,
+    "hi": 0.6552828575598975
+   },
+   "costPerPatientUsd": 0.0024,
+   "latencyP50Ms": 2298,
+   "latencyP95Ms": 6586,
+   "errors": 0
+  }
+ ]
+}
