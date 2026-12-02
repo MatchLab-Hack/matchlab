@@ -32,19 +32,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* The landing at "/" renders its own chrome; AppChrome drops this header, main wrapper and footer there. */}
         <AppChrome header={
         <header className="sticky top-0 z-30">
-          <div className="mx-auto flex max-w-[1760px] items-center justify-between gap-6 px-10 py-3">
-            <div className={PILL}>
-              <Link href="/" className="flex items-center gap-2.5 rounded-lg py-2 pl-3 pr-5 text-[1rem] font-medium tracking-[-0.01em] text-ink">
+          <div className="mx-auto flex max-w-[1760px] items-center justify-between gap-3 px-3 py-3 sm:gap-6 sm:px-10">
+            <div className={`${PILL} shrink-0`}>
+              <Link href="/" aria-label="MatchLab home" className="flex items-center gap-2.5 rounded-lg py-2 pl-2 pr-2 text-[1rem] font-medium tracking-[-0.01em] text-ink sm:pl-3 sm:pr-5">
                 <Logo />
-                <span>MatchLab</span>
+                <span className="hidden sm:inline">MatchLab</span>
               </Link>
             </div>
-            <div className="flex items-center gap-3">
-              {stub && <span title="NEBIUS_API_KEY not set: deterministic canned outputs" className="rounded-full bg-unc-soft px-3 py-1 text-[0.8rem] font-medium text-unc">Demo mode: canned outputs</span>}
-              <div className={PILL}>
+            {/* min-w-0 + overflow-x-auto: on phones the nav scrolls inside its pill instead of widening the page */}
+            <div className="flex min-w-0 items-center gap-3">
+              {stub && <span title="NEBIUS_API_KEY not set: deterministic canned outputs" className="hidden rounded-full bg-unc-soft px-3 py-1 text-[0.8rem] font-medium text-unc lg:inline">Demo mode: canned outputs</span>}
+              <div className={`${PILL} min-w-0 overflow-x-auto [scrollbar-width:none]`}>
                 <Nav />
-                <span className="mx-1.5 h-4 w-px bg-line-strong" aria-hidden />
-                <span className="inline-flex items-center gap-2 px-3 py-2 text-[0.85rem] font-medium text-muted">
+                <span className="mx-1.5 hidden h-4 w-px bg-line-strong md:block" aria-hidden />
+                <span className="hidden items-center gap-2 whitespace-nowrap px-3 py-2 text-[0.85rem] font-medium text-muted md:inline-flex">
                   <span className="h-2 w-2 rounded-full bg-nv" />
                   NVIDIA Nemotron
                 </span>
@@ -54,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         } footer={
         <footer className="mt-6 border-t border-dashed border-line">
-          <div className="mx-auto flex max-w-[1760px] items-center justify-between gap-6 px-10 py-6 text-[0.85rem] text-muted">
+          <div className="mx-auto flex max-w-[1760px] flex-col items-start justify-between gap-3 px-4 py-6 text-[0.85rem] sm:flex-row sm:items-center sm:gap-6 sm:px-10 text-muted">
             <span className="max-w-[1100px]">{DISCLAIMER} {PRIVACY}</span>
             <span className="flex items-center gap-6">
               <Link href="/partners" className="hover:text-ink">How MatchLab is built</Link>
