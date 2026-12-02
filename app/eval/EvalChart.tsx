@@ -76,7 +76,7 @@ export function EvalChart({ rows, opusRatio }: { rows: ChartRow[]; opusRatio: nu
 }
 
 function Legend() {
-  const items: [string, string][] = [["Nemotron", "#76B900"], ["Claude", "#A9482A"], ["GPT", "#1F2328"], ["DeepSeek", "#2F62C8"], ["gpt-oss", "#5E9C8A"], ["Qwen", "#9A6BD0"], ["No AI", "#B8BEC8"]];
+  const items: [string, string][] = [["Nemotron", "#2A2D33"], ["Claude", "#A9482A"], ["GPT", "#1F2328"], ["DeepSeek", "#2F62C8"], ["gpt-oss", "#5E9C8A"], ["Qwen", "#9A6BD0"], ["No AI", "#B8BEC8"]];
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8rem] text-muted">
       {items.map(([n, c]) => <span key={n} className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: c }} />{n}</span>)}
@@ -171,9 +171,9 @@ function Cost({ rows, m, metricName, sel, liveId, setHover, opusRatio }: { rows:
       {[0.5, 0.6, 0.7, 0.8].map((v) => <g key={v}><line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} stroke="var(--color-line)" /><text x={L - 10} y={Y(v) + 4} textAnchor="end" fontSize={12} fill="var(--color-muted)">{v * 100}%</text></g>)}
       {xt.map((t) => <g key={t}><line x1={X(t)} x2={X(t)} y1={T} y2={H - B} stroke="var(--color-line)" /><text x={X(t)} y={H - B + 20} textAnchor="middle" fontSize={12} fill="var(--color-muted)">{t >= 0.01 ? `$${t}` : `$${t.toFixed(4).replace(/0+$/, "")}`}</text></g>)}
       <text x={(L + W - R) / 2} y={H - 14} textAnchor="middle" fontSize={13} fill="var(--color-muted)">USD per patient (6 trial checks), log scale. Cheaper to the left.</text>
-      <text x={L + 8} y={H - B - 10} fontSize={12} fill="var(--color-muted)">Green line: Pareto front (nothing is both cheaper and better). Unlabelled dots: other configurations of the same models, hover for details. BM25 costs $0 and is not drawn.</text>
+      <text x={L + 8} y={H - B - 10} fontSize={12} fill="var(--color-muted)">Blue line: Pareto front (nothing is both cheaper and better). Unlabelled dots: other configurations of the same models, hover for details. BM25 costs $0 and is not drawn.</text>
       <text x={18} y={(T + H - B) / 2} textAnchor="middle" fontSize={13} fill="var(--color-muted)" transform={`rotate(-90 18 ${(T + H - B) / 2})`}>{metricName}</text>
-      <polyline points={front.map((p) => `${X(p.costPerPatient)},${Y(m(p).value)}`).join(" ")} fill="none" stroke="#76B900" strokeWidth={2} opacity={0.55} />
+      <polyline points={front.map((p) => `${X(p.costPerPatient)},${Y(m(p).value)}`).join(" ")} fill="none" stroke="#2257D6" strokeWidth={2} opacity={0.55} />
       {liveRow && opus && opusRatio && (
         <g>
           <line x1={X(liveRow.costPerPatient) + 10} x2={X(opus.costPerPatient) - 10} y1={Y(m(liveRow).value) - 30} y2={Y(m(liveRow).value) - 30} stroke="var(--color-ink)" strokeWidth={1.25} markerEnd="url(#arr)" markerStart="url(#arr)" />

@@ -3,7 +3,7 @@ import type { StippleShape } from "./StippleMorph";
 
 const INK = "#1a1614";
 /** verdict tones: met / violated from design-tokens.css, uncertain a brighter amber than --ml-unc so tiny dots still read amber */
-export const VERDICT = { met: "#55703e", viol: "#a3412f", unc: "#c48a1e" };
+export const VERDICT = { met: "#1d1f22", viol: "#a3412f", unc: "#c48a1e" };
 
 /** A letter page: outline, a heading bar and ragged text lines. */
 export const documentPage: StippleShape = (c, w, h) => {

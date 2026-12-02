@@ -1,80 +1,107 @@
-# MatchLab
+<p align="center">
+  <img src="docs/assets/matchlab-bot.png" width="150" alt="MatchLab orchestrator bot">
+</p>
 
-Agents: start with AGENTS.md.
-Teammates: open TEAM-TASKS.md and paste your Run this prompt into your agent.
+<h1 align="center">MatchLab</h1>
 
-Matches patient summaries to clinical trials with criterion-by-criterion reasoning on open NVIDIA Nemotron models (Nebius Token Factory).
-See `VISION.md` for the product, scoring criteria and ownership.
+<p align="center"><b>About 80% of clinical trials miss their enrollment target, and study nurses still screen patients by hand.</b><br>
+MatchLab reads a patient letter, finds the matching trials and checks every criterion with the evidence quoted.</p>
 
-Production: https://matchlab-app.pages.dev. Vercel mirror: https://matchlab-health.vercel.app (`/`, `/batch`, `/eval`, `/models`)
+<p align="center"><b>0.729 macro-F1 (demo configuration): on par with Claude Opus 5.5 at about 1/30 of the cost, $0.0017 per patient.</b></p>
 
-## Layout
-- `engine/` - pipeline. `matchPatient(note, opts?) => MatchResult` (`engine/index.ts`). Retrieval, pre-filter, criterion check, PII scrubber, cost tracking, LLM client, model registry.
-- `app/` - Next.js UI (App Router): single flow `/`, batch `/batch`, `/models`, `/eval`, API routes.
-- `eval/` - benchmark runner (owned by the eval builder).
-- `data/` - TREC CT 2022 patients and pairs, TREC CT 2021 calibration split, 449 cached trials.
-- `pitch/` - captain's material.
-- `lib/` - compatibility re-exports of `engine/` for eval code.
+<p align="center">
+  <a href="#results"><img src="https://img.shields.io/badge/model-NVIDIA%20Nemotron-1f2937" alt="NVIDIA Nemotron"></a>
+  <a href="#partners"><img src="https://img.shields.io/badge/served%20on-Nebius%20Token%20Factory-2563eb" alt="Nebius Token Factory"></a>
+  <a href="#results"><img src="https://img.shields.io/badge/macro--F1-0.729-0b3d91" alt="0.729 macro-F1"></a>
+  <a href="#results"><img src="https://img.shields.io/badge/cost-%240.0017%20per%20patient-374151" alt="$0.0017 per patient"></a>
+  <a href="#quickstart"><img src="https://img.shields.io/badge/tests-151%20passing-1d4ed8" alt="151 tests passing"></a>
+</p>
 
-## Shared test set
-`data/test/trec2022_300.jsonl`: 300 TREC CT 2022 patient-trial pairs, labels 0 not_relevant / 1 excluded / 2 eligible. Never train on it (see `data/test/README.md`).
-```python
-import json
-rows = [json.loads(l) for l in open("data/test/trec2022_300.jsonl")]
-print(len(rows), rows[0]["label_name"], rows[0]["nct_id"])
+<p align="center">
+  <a href="#problem">Problem</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#results">Results</a> ·
+  <a href="#partners">Partners</a> ·
+  <a href="#training">Training</a> ·
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#responsible-design">Responsible design</a> ·
+  <a href="https://matchlab-app.pages.dev"><b>Live demo</b></a>
+</p>
+
+<p align="center">
+  <img src="docs/assets/matchlab-demo.gif" width="760" alt="MatchLab demo: a patient note goes in, the agents screen every trial, and the answer shows each criterion with its evidence">
+</p>
+
+## Problem
+
+- Every day a drug trial runs late costs its sponsor about $500,000 in lost sales ([Tufts CSDD, 2024](https://pubmed.ncbi.nlm.nih.gov/38773058)).
+- Study nurses read patient records by hand against long inclusion and exclusion criteria: 110 minutes for 90 patients and 3 trials in one study ([Beck et al., 2020](https://doi.org/10.1200/CCI.19.00079)).
+- European hospitals cannot send patient data to a closed US model API. MatchLab runs on open weights that can move to an EU endpoint or on-prem.
+
+On production, MatchLab screened 50 patients in under 2.5 minutes for 25 cents. The study nurse decides; MatchLab is decision support.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["Document or note<br/>letter photo, scan or text"] --> B["PII removed"]
+  B --> C["Retrieve trials<br/>Qwen3-Embedding-8B"]
+  C --> D["Nemotron agents check<br/>every criterion"]
+  D --> E["Answer with evidence<br/>met / violated / unclear"]
 ```
-```ts
-import fs from "fs";
-const rows = fs.readFileSync("data/test/trec2022_300.jsonl", "utf8").trim().split("\n").map((l) => JSON.parse(l));
-console.log(rows.length, rows[0].label_name, rows[0].nct_id);
-```
-Training lives in https://github.com/MatchLab-Hack/nemotron-training (see `training/README.md`).
 
-## Run
-```
+Nemotron 3.5 Super VL reads and orchestrates, Nemotron Super 120B judges, and specialists advise while Nemotron decides. "Unclear" becomes a follow-up question for the nurse.
+
+## Results
+
+TREC Clinical Trials 2022, 300 balanced patient-trial pairs from 50 patients, macro-F1, never trained on. n=300, 95% CI about ±5-6 points.
+
+| System | Macro-F1 | Cost per patient |
+|---|---:|---:|
+| **MatchLab live (Nemotron Super 120B, demo configuration)** | **0.729** | **$0.0017** |
+| Claude Opus 5.5 (closed, comparison only) | 0.728 | $0.049 |
+| Claude Sonnet 5.5 (closed, comparison only) | 0.701 | $0.021 |
+| GPT-6.2 Sol (closed, comparison only) | 0.622 | $0.011 |
+| No model (BM25 keyword match) | 0.403 | $0 |
+
+On par with Claude Opus 5.5 at about 1/30 of the cost, and significantly better than GPT-6.2 Sol. 0.729 is the demo configuration, not calibration-selected; every configuration we tried is on [/eval](https://matchlab-app.pages.dev/eval) and described in [`eval/README.md`](eval/README.md).
+
+## Partners
+
+| Partner | What for |
+|---|---|
+| NVIDIA Nemotron | The agents: document reading and orchestration (3.5 Super VL), criterion checks (Super 120B) |
+| Nebius Token Factory | Serves every Nemotron call (OpenAI-compatible API) |
+| Qwen3-Embedding-8B | Trial retrieval, served on Token Factory |
+| Anthropic, OpenAI | Comparison baselines (Claude, GPT); OpenAI Realtime voice layer (on, optional; speech only) |
+| Cloudflare | Hosting |
+| ClinicalTrials.gov, TREC Clinical Trials | Open trial and patient data |
+
+## Training
+
+An 8B specialist fine-tuned on Token Factory scored 0.674 vs 0.635 untuned. The gain is not significant, and it costs about 1/7 as much per check. It is not used in the live verdict.
+
+## Quickstart
+
+```bash
 npm install
-cp .env.example .env.local    # optional; without NEBIUS_API_KEY the app runs in stub mode
+cp .env.example .env.local   # then set NEBIUS_API_KEY in .env.local
 npm run dev
-npm test
-npm run build
 ```
 
-## Env vars (never commit keys; `.env*` is gitignored)
-- `NEBIUS_API_KEY` - Token Factory key. Missing = stub mode (deterministic canned outputs, visible badge).
-- `NEBIUS_BASE_URL` - default `https://api.tokenfactory.nebius.com/v1/`.
-- `ANTHROPIC_API_KEY` - optional closed baseline for the eval (OpenAI-compatible endpoint, `ANTHROPIC_BASE_URL` to override).
-- `OPENAI_API_KEY`, `OPENAI_BASE_URL` - optional.
+Open http://localhost:3000. `npm test` runs the test suite.
 
-## Models (see `/models`)
-Retrieval `Qwen/Qwen3-Embedding-8B`, pre-filter `nvidia/Nemotron-3_5-Lightning`, criterion check `nvidia/nemotron-3-super-120b-a12b`.
-Fallbacks: Lightning -> Nemotron 3 Nano 30B A3B; Super -> Nemotron 3 Ultra 550B -> gpt-oss-120b (labelled in the UI).
-Comparison only: gpt-oss-120b, Claude.
-Ids and prices in `engine/models.ts` are placeholders until verified against the Token Factory catalog (TODO).
+## Team
 
-## Reliability and privacy
-Temperature 0, seed 0, json_schema output (json_object fallback), zod validation with one retry, 2 attempts per model then fallback chain, in-memory response cache, per-call timeouts.
-PII scrubber runs before every model call (including embeddings). Nothing is stored.
+Batu, Youssef, Ansor Juraev. Built at Accel AI Innovate Berlin, December 2, 2026.
 
-## Deploy
-Production: https://matchlab-app.pages.dev (Cloudflare Pages proxy `deploy/pages-proxy/`, service-bound to the OpenNext worker `eligo`; deploy the proxy with `npm run deploy:pages`, the worker with `npm run deploy:cf`). Vercel mirror: https://matchlab-health.vercel.app.
-```
-npm run deploy:cf      # opennextjs-cloudflare build + deploy
-npm run preview:cf     # local workerd preview
-```
-Secrets later (do not commit): `npx wrangler secret put NEBIUS_API_KEY` (same for `OPENAI_API_KEY`), then no redeploy needed.
-Data (`data/`, `public/eval/latest.json`) is bundled at build time by `scripts/bundle-data.mjs` (runs via `predev`/`prebuild`/`pretest`, output `lib/generated/` is git-ignored), so Workers need no fs. Changing data means redeploying. `ELIGO_DATA_DIR` still opts into live fs reads on Node.
+## Responsible design
 
-Vercel (parallel):
-```
-vercel deploy --prod
-```
-Set secrets later with `vercel env add NEBIUS_API_KEY production`, then redeploy.
+- PII is removed from text before every model call.
+- Document photos are read by Nemotron 3.5 Super VL first, and the summary is scrubbed before matching.
+- Decision support only: the physician decides.
+- Synthetic and public TREC demo patients only.
 
-## Eval (TREC CT, model advantage)
-Re-run for real numbers (needs `NEBIUS_API_KEY`; add `ANTHROPIC_API_KEY` for the Claude row, `ANTHROPIC_MODEL` to override `claude-sonnet-5-5`):
-```
-node scripts/bundle-data.mjs && npx tsx eval/trec/run.ts --recalibrate --concurrency 5
-```
-Without a key it runs in stub mode (deterministic fake outputs, flagged on `/eval`). Flags: `--limit-patients N` (smoke), `--only bm25,cascade`, `--concurrency 6`, `--out public/eval`.
-Calibration runs on TREC CT 2021 only (150 pairs), its wall clock is recorded in `public/eval/calibration.json`, the frozen settings are then tested once on TREC CT 2022 (300 pairs). Stub calibration is never reused for real runs. Results are cached in `eval/results/trec-cache.jsonl` by stage, model, pair, prompt hash and stub flag.
-Outputs in `public/eval/`: `trec.json` (report), `trec-summary.csv`, `trec-pairs.csv|jsonl` (raw per-pair), `calibration.json`. Code: `eval/trec/`, page `app/eval/page.tsx`, data `data/` (+ `eval/datasets/trialgpt.json`).
+## Live links
+
+[matchlab-app.pages.dev](https://matchlab-app.pages.dev) · [/agent](https://matchlab-app.pages.dev/agent) · [/eval](https://matchlab-app.pages.dev/eval) · [/pitch](https://matchlab-app.pages.dev/pitch)

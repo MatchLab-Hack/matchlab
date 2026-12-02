@@ -56,9 +56,9 @@ export function OrbTrace({ trials, trace, focus, thinking, level = 0 }: { trials
       <defs>
         <radialGradient id="ac-core" cx="36%" cy="30%" r="75%">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="28%" stopColor="#c8ef7a" />
+          <stop offset="28%" stopColor="#c9ccd3" />
           <stop offset="70%" style={{ stopColor: ORB.orchestrator }} />
-          <stop offset="100%" stopColor="#3f6600" />
+          <stop offset="100%" stopColor="#0b0c0e" />
         </radialGradient>
         <radialGradient id="ac-glow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" style={{ stopColor: ORB.orchestrator, stopOpacity: 0.45 }} />

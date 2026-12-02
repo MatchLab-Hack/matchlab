@@ -105,7 +105,8 @@ export default function StippleMorph({
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       if (!visible) return;
-      const el = now - t0 - paused;
+      // rAF's timestamp can predate t0 on the first frame; a negative time would index clouds[-1].
+      const el = Math.max(0, now - t0 - paused);
       let seg = Math.floor(el / cycle);
       if (!loop && seg >= clouds.length - 1) { draw(last, last, 1); cancelAnimationFrame(raf); return; }
       seg %= clouds.length;

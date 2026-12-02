@@ -6,9 +6,8 @@ import { useEffect, useRef, useState } from "react";
  * Switch it on by filling HERO_VIDEO once the files exist in public/landing/ (fm/hh-video delivers them).
  * Until then the landing keeps the static mock (HeroStage).
  */
-export const HERO_VIDEO: { mp4: string; webm: string; poster: string; aspect: string } | null = null;
-// When the files land, set:
-// export const HERO_VIDEO = { mp4: "/landing/demo-loop.mp4", webm: "/landing/demo-loop.webm", poster: "/landing/poster.jpg", aspect: "16 / 9" };
+// 25 s silent loop of the live /agent flow, 1600x900 (from fm/hh-video). Set to null to fall back to the static mock.
+export const HERO_VIDEO: { mp4: string; webm: string; poster: string; aspect: string } | null = { mp4: "/landing/demo-loop.mp4", webm: "/landing/demo-loop.webm", poster: "/landing/poster.jpg", aspect: "16 / 9" };
 
 export function HeroVideo({ mp4, webm, poster, aspect }: { mp4: string; webm: string; poster: string; aspect: string }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -32,8 +31,10 @@ export function HeroVideo({ mp4, webm, poster, aspect }: { mp4: string; webm: st
     io.observe(el);
     return () => io.disconnect();
   }, [still]);
+  // The recorded loop predates the white bots and still shows NVIDIA-green orbs: render it monochrome
+  // (pearl white / graphite) until it is re-recorded.
   return (
-    <div className="ml-ui" style={{ borderRadius: 12, overflow: "hidden", aspectRatio: aspect, background: "#1a1614" }}>
+    <div className="ml-ui" style={{ borderRadius: 12, overflow: "hidden", aspectRatio: aspect, background: "#1a1614", filter: "grayscale(1)" }}>
       {still ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={poster} alt="MatchLab screening a patient" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />

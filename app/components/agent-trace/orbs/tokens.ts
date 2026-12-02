@@ -2,20 +2,20 @@
  * MatchLab orb language: one source of truth for the Agent trace, the agent chat, the landing page,
  * the demo video and the slide deck. Plain values only (no React), so any renderer can import them.
  *
- * Orchestrator = large NVIDIA-green orb (Nemotron). Specialists = small orbs in their own tint that fly out
+ * Orchestrator = large graphite orb (Nemotron). Specialists = small orbs in their own tint that fly out
  * to their trial (fan-out) and send a pulse back (fan-in). Done orbs take the verdict colour; a disagreement
  * with Nemotron turns amber with a "?".
  */
 
 export const ORB_COLORS = {
-  /** NVIDIA green: the orchestrator and every Nemotron step (deep check). */
-  nemotron: { core: "#76b900", light: "#c7f06a", deep: "#3f6b00", glow: "rgba(118,185,0,0.42)" },
+  /** Graphite: the orchestrator and every Nemotron step (deep check). */
+  nemotron: { core: "#2a2d33", light: "#c9ccd3", deep: "#121418", glow: "rgba(34,87,214,0.28)" },
   /** Specialist A: triage (Qwen3-8B, relevant vs not). */
   triage: { core: "#1aa3c4", light: "#9be7f7", deep: "#0b5f75", glow: "rgba(26,163,196,0.38)" },
   /** Specialist B: eligibility judge (Qwen3-32B, eligible vs excluded). */
   judge: { core: "#7a5af8", light: "#cfc2ff", deep: "#4320b8", glow: "rgba(122,90,248,0.38)" },
   /** Verdicts (match the app's met / violated / unclear palette). */
-  eligible: { core: "#1f9d61", light: "#a7ebc8", deep: "#0f5c38", glow: "rgba(31,157,97,0.38)" },
+  eligible: { core: "#1d1f22", light: "#c9ccd3", deep: "#0b0c0e", glow: "rgba(29,31,34,0.28)" },
   excluded: { core: "#d0453b", light: "#f8b9b3", deep: "#8a1f18", glow: "rgba(208,69,59,0.36)" },
   notRelevant: { core: "#a3acb9", light: "#e6e9ee", deep: "#6b7585", glow: "rgba(107,117,133,0.22)" },
   disagree: { core: "#e8a317", light: "#fde3a0", deep: "#8a5600", glow: "rgba(232,163,23,0.42)" },

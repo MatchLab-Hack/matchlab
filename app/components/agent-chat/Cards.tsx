@@ -45,25 +45,26 @@ export function TrialsCard({ rows, onAsk }: { rows: Extract<Card, { type: "trial
   return (
     <Shell>
       <table className="w-full table-fixed border-collapse text-left text-[15px]">
-        <colgroup><col className="w-[44px]" /><col /><col className="w-[150px]" /><col className="w-[96px]" /></colgroup>
+        {/* Phones: narrower # and verdict columns, counts column dropped, so the trial id never collides with the verdict. */}
+        <colgroup><col className="w-[34px] sm:w-[44px]" /><col /><col className="w-[128px] sm:w-[150px]" /><col className="hidden w-[96px] sm:table-column" /></colgroup>
         <thead>
           <tr className="bg-[#fafbf7] text-[15px] font-semibold text-[var(--ac-ink)]">
-            <th className="py-[11px] pl-[18px] pr-3 font-semibold">#</th>
-            <th className="py-[11px] pr-4 font-semibold">Trial</th>
-            <th className="py-[11px] pr-4 font-semibold">Verdict</th>
-            <th className="whitespace-nowrap py-[11px] pr-[18px] text-right font-semibold" title="Criteria that count for the patient / block the patient / need a check">OK/block/?</th>
+            <th className="py-[11px] pl-[12px] pr-2 font-semibold sm:pl-[18px] sm:pr-3">#</th>
+            <th className="py-[11px] pr-3 font-semibold sm:pr-4">Trial</th>
+            <th className="py-[11px] pr-3 font-semibold sm:pr-4">Verdict</th>
+            <th className="hidden whitespace-nowrap py-[11px] pr-[18px] text-right font-semibold sm:table-cell" title="Criteria that count for the patient / block the patient / need a check">OK/block/?</th>
           </tr>
         </thead>
         <tbody className="tnum">
           {rows.map((r, i) => (
             <tr key={r.nctId} className="cursor-pointer transition-colors duration-150 hover:bg-black/[0.03]" onClick={() => onAsk(`Why is ${r.nctId} ${r.verdict === "eligible" ? "a match" : r.verdict === "excluded" ? "excluded" : "not relevant"}?`)} title={`Ask about ${r.nctId}`}>
-              <td className="py-[10px] pl-[18px] pr-3 align-top text-[var(--ac-sub)]">{i + 1}</td>
-              <td className="min-w-0 py-[10px] pr-4 align-top">
-                <span className="font-medium text-[var(--ac-ink)]">{short(r.nctId)}</span>
+              <td className="py-[10px] pl-[12px] pr-2 align-top text-[var(--ac-sub)] sm:pl-[18px] sm:pr-3">{i + 1}</td>
+              <td className="min-w-0 py-[10px] pr-3 align-top sm:pr-4">
+                <span className="block truncate font-medium text-[var(--ac-ink)]">{short(r.nctId)}</span>
                 <span className="block truncate text-[14px] text-[var(--ac-sub)]" title={r.title}>{r.title}</span>
               </td>
-              <td className="py-[10px] pr-4 align-top text-[var(--ac-ink)]"><VerdictText v={r.verdict} /></td>
-              <td className="whitespace-nowrap py-[10px] pr-[18px] text-right align-top text-[var(--ac-ink)]">
+              <td className="py-[10px] pr-3 align-top text-[var(--ac-ink)] sm:pr-4"><VerdictText v={r.verdict} /></td>
+              <td className="hidden whitespace-nowrap py-[10px] pr-[18px] text-right align-top text-[var(--ac-ink)] sm:table-cell">
                 {r.met} <span className="text-[var(--ac-faint)]">/</span> {r.violated} <span className="text-[var(--ac-faint)]">/</span> {r.unclear}
               </td>
             </tr>
@@ -188,7 +189,7 @@ export function SpecialistCard({ card, name, tint }: { card: Extract<Card, { typ
         Says <span className="font-semibold">{card.says}</span> · current verdict {VERDICT_LABEL[card.current].toLowerCase()}
       </p>
       <p className="mt-1 text-[15px] leading-[1.5] text-[var(--ac-sub)]">{card.reason}</p>
-      <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#fafbf7] px-3 py-1 text-[13px] font-semibold" style={{ color: card.agrees ? "#56703f" : "#8a5a12" }}>
+      <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#fafbf7] px-3 py-1 text-[13px] font-semibold" style={{ color: card.agrees ? "#1d1f22" : "#8a5a12" }}>
         <VerdictDot v={card.agrees ? "eligible" : "unclear"} />
         {card.agrees ? "Agrees with MatchLab" : "Disagrees: unclear, please check"}
       </p>

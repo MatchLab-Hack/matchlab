@@ -6,13 +6,13 @@
  * The conversation lives only in this tab: it is sent with every turn and never stored on the server.
  */
 import { AgentCarousel, PipelineSteps } from "@/app/components/agent-panel/AgentPanel";
+import PatientMorph from "@/app/components/agent-panel/PatientMorph";
 import "./agent-chat.css";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { MatchResult, MatchTrial } from "@/engine";
 import type { AgentReply, Card, TraceStep } from "@/engine/agent-chat";
 import { Orb } from "./Orb";
-import { OrbTrace } from "./OrbTrace";
 import { ChoiceCard, CriteriaCard, FollowupsCard, RecheckCard, SpecialistCard, TrialsCard, VerdictDot, WhatIfCard } from "./Cards";
 import { AGENTS, DEMO_PATIENTS, ORB, STORAGE_KEY, VERDICT_LABEL, type AgentId } from "./tokens";
 import { decodeSession, encodeSession, type AgentSession } from "./open";
@@ -125,6 +125,20 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   const [agent, setAgent] = useState<AgentId>("orchestrator");
   const [tab, setTab] = useState<"details" | "trace" | "advanced">("trace");
   const [panel, setPanel] = useState(true);
+  // Phones: the agent list is a drawer and the live panel a bottom sheet (both hidden by default).
+  const [drawer, setDrawer] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  // iOS Safari: the keyboard shrinks the visual viewport, not the layout viewport, so track it to keep the composer above the keyboard.
+  const [vvh, setVvh] = useState<number | null>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const sync = () => setVvh(vv.height < window.innerHeight - 1 ? Math.round(vv.height) : null);
+    sync();
+    vv.addEventListener("resize", sync);
+    vv.addEventListener("scroll", sync);
+    return () => { vv.removeEventListener("resize", sync); vv.removeEventListener("scroll", sync); };
+  }, []);
   const [level, setLevel] = useState(0);
   const [cost, setCost] = useState(0);
   // Client-only clock: rendering a time on the server mismatches the browser's (React hydration error #418).
@@ -416,12 +430,14 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   }
 
   return (
-    <div className={`ac-root relative grid h-[calc(100dvh-8rem)] min-h-[600px] grid-cols-1 overflow-hidden rounded-2xl bg-[var(--ac-mid)] shadow-card min-[768px]:grid-cols-[260px_minmax(0,1fr)] ${panel ? "min-[1100px]:grid-cols-[250px_minmax(0,1fr)_320px] min-[1440px]:grid-cols-[300px_minmax(0,1fr)_360px]" : "min-[1100px]:grid-cols-[250px_minmax(0,1fr)] min-[1440px]:grid-cols-[300px_minmax(0,1fr)]"}`}>
+    <div style={vvh ? { height: `${Math.max(320, vvh - 72)}px` } : undefined} className={`ac-root relative grid h-[calc(100dvh-6.5rem)] min-h-[480px] grid-cols-1 md:h-[calc(100dvh-8rem)] md:min-h-[600px] overflow-hidden rounded-2xl bg-[var(--ac-mid)] shadow-card min-[768px]:grid-cols-[260px_minmax(0,1fr)] ${panel ? "min-[1100px]:grid-cols-[250px_minmax(0,1fr)_320px] min-[1440px]:grid-cols-[300px_minmax(0,1fr)_360px]" : "min-[1100px]:grid-cols-[250px_minmax(0,1fr)] min-[1440px]:grid-cols-[300px_minmax(0,1fr)]"}`}>
       {/* Left: agents */}
-      <aside className="hidden min-h-0 flex-col bg-[var(--ac-left)] md:flex" aria-label="Agents">
+      {(drawer || sheet) && <button type="button" aria-label="Close" onClick={() => { setDrawer(false); setSheet(false); }} className="fixed inset-0 z-40 bg-black/30 min-[1100px]:hidden" />}
+      <aside className={`${drawer ? "fixed inset-y-0 left-0 z-50 flex w-[min(320px,86vw)] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-[0_8px_40px_rgb(0_0_0/0.25)]" : "hidden"} min-h-0 flex-col bg-[var(--ac-left)] md:static md:z-auto md:flex md:w-auto md:p-0 md:shadow-none`} aria-label="Agents" onClick={(e) => { if (drawer && (e.target as HTMLElement).closest("button.ac-contact")) setDrawer(false); }}>
         <div className="flex items-center justify-between px-[16px] pb-[10px] pt-[16px]">
           <p className="px-1 text-[17px] font-medium tracking-[-0.01em] text-[var(--ac-ink)]">Agents</p>
           <div className="flex gap-[10px]">
+            {drawer && <button type="button" className="ac-btn-round md:hidden" title="Close agents" aria-label="Close agents" onClick={() => setDrawer(false)}><Icon d={I.close} /></button>}
             <button type="button" className="ac-btn-round" title="New screening" aria-label="New screening" disabled={screening} onClick={newScreening}><Icon d={I.plus} /></button>
           </div>
         </div>
@@ -466,7 +482,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
           <span className="ac-btn-round shrink-0" aria-hidden title="Study nurse"><Icon d={I.user} /></span>
           <span className="ac-pill flex h-[40px] min-w-0 flex-1 items-center justify-center gap-2 px-4 text-[15px] font-medium text-[var(--ac-ink)]" title={session ? session.patientLabel : undefined}>
             <span className="truncate">{session ? session.patientLabel : screening ? screenLabel : "No patient yet"}</span>
-            <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#76b900]" />
+            <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#1d1f22]" />
           </span>
         </div>
       </aside>
@@ -479,6 +495,8 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
             <span className="text-[16px] font-medium text-[var(--ac-ink)]">{active.name}</span>
           </div>
         </div>
+        <button type="button" onClick={() => setDrawer(true)} className="ac-btn-round absolute left-[12px] top-[15px] z-10 !h-[44px] !w-[44px] md:hidden" title="Agents" aria-label="Show agents" aria-expanded={drawer}><Icon d="M4 7h16M4 12h16M4 17h16" /></button>
+        <button type="button" onClick={() => { setPanel(true); setSheet(true); }} className="ac-btn-round absolute right-[12px] top-[15px] z-10 !h-[44px] !w-[44px] min-[1100px]:hidden" title="Show the live panel" aria-label="Show the live panel" aria-expanded={sheet}><Icon d={I.panel} /></button>
         {!panel && (
           <button type="button" onClick={() => setPanel(true)} className="ac-btn-round absolute right-[16px] top-[17px] z-10 hidden min-[1100px]:inline-flex" title="Show the live panel" aria-label="Show the live panel"><Icon d={I.panel} /></button>
         )}
@@ -540,15 +558,15 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
             })}
           </ol>
         </div>
-        <form className="px-[20px] pb-[16px] lg:px-[24px]" onSubmit={(e) => { e.preventDefault(); if (input.trim()) send(input); else inputRef.current?.focus(); }}>
+        <form className="px-[12px] pb-[max(12px,env(safe-area-inset-bottom))] sm:px-[20px] md:pb-[16px] lg:px-[24px]" onSubmit={(e) => { e.preventDefault(); if (input.trim()) send(input); else inputRef.current?.focus(); }}>
           {agent === "orchestrator" && !screening && (
             <div className="mb-[8px] flex flex-wrap items-center gap-[6px]">
               {reading ? (
                 <span className="inline-flex items-center gap-2 px-[4px] text-[13.5px] text-[var(--ac-sub)]"><span className="pulse-dot h-[8px] w-[8px] rounded-full" style={{ background: ORB.orchestrator }} />Nemotron 3.5 Super VL is reading {reading}...</span>
               ) : (
                 <>
-                  <button type="button" onClick={tryExampleLetter} disabled={busy} title="A fictional clinic letter: Nemotron 3.5 Super VL reads it, then MatchLab screens the patient" className="rounded-full bg-[var(--ac-bubble)] px-[11px] py-[4px] text-[13.5px] font-medium text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)] hover:text-[var(--ac-ink)] disabled:opacity-50">Try: doctor&rsquo;s letter</button>
-                  {patients[0] && <button type="button" disabled={busy} title={patients[0].text} onClick={() => runScreening({ patientId: patients[0].id }, `Patient ${patients[0].id}`, patients[0].text)} className="rounded-full bg-[var(--ac-bubble)] px-[11px] py-[4px] text-[13.5px] font-medium text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)] hover:text-[var(--ac-ink)] disabled:opacity-50">Try: example patient</button>}
+                  <button type="button" onClick={tryExampleLetter} disabled={busy} title="A fictional clinic letter: Nemotron 3.5 Super VL reads it, then MatchLab screens the patient" className="min-h-[44px] rounded-full bg-[var(--ac-bubble)] px-[11px] py-[4px] text-[13.5px] md:min-h-0 font-medium text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)] hover:text-[var(--ac-ink)] disabled:opacity-50">Try: doctor&rsquo;s letter</button>
+                  {patients[0] && <button type="button" disabled={busy} title={patients[0].text} onClick={() => runScreening({ patientId: patients[0].id }, `Patient ${patients[0].id}`, patients[0].text)} className="min-h-[44px] rounded-full bg-[var(--ac-bubble)] px-[11px] py-[4px] text-[13.5px] md:min-h-0 font-medium text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)] hover:text-[var(--ac-ink)] disabled:opacity-50">Try: example patient</button>}
                   <span className="text-[12.5px] text-[var(--ac-faint)]">Synthetic or de-identified data only.</span>
                 </>
               )}
@@ -561,7 +579,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
             </p>
           )}
           <div className="ac-composer flex h-[54px] items-center gap-[10px] pl-[9px] pr-[8px]">
-            <button type="button" className="inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[var(--ac-bubble)] text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)]" title="Attach a photo or PDF" aria-label="Attach a photo or PDF" disabled={screening || !!reading} onClick={() => fileRef.current?.click()}><Icon d={I.plus} size={18} /></button>
+            <button type="button" className="inline-flex h-[44px] w-[44px] shrink-0 md:h-[36px] md:w-[36px] items-center justify-center rounded-full bg-[var(--ac-bubble)] text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)]" title="Attach a photo or PDF" aria-label="Attach a photo or PDF" disabled={screening || !!reading} onClick={() => fileRef.current?.click()}><Icon d={I.plus} size={18} /></button>
             <input ref={fileRef} id="ac-document" name="document" type="file" accept={ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) { setAgent("orchestrator"); void readDocument(f, true); } }} />
             <input
               ref={inputRef}
@@ -577,7 +595,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
             />
             {/* Right slot: the voice accessory (only mounted when voice is on) while empty, the send button once there is text. Never a dead control. */}
             {input.trim() ? (
-              <button type="submit" disabled={busy || screening} title={session ? "Send" : "Screen this patient"} className="ac-in inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-[var(--ac-blue)] text-white transition-[background-color,opacity,transform] duration-150 hover:bg-[var(--ac-blue-strong)] active:scale-95 disabled:opacity-45" aria-label="Send">
+              <button type="submit" disabled={busy || screening} title={session ? "Send" : "Screen this patient"} className="ac-in inline-flex h-[44px] w-[44px] shrink-0 md:h-[38px] md:w-[38px] items-center justify-center rounded-full bg-[var(--ac-blue)] text-white transition-[background-color,opacity,transform] duration-150 hover:bg-[var(--ac-blue-strong)] active:scale-95 disabled:opacity-45" aria-label="Send">
                 <Icon d={I.send} size={19} stroke={2.1} />
               </button>
             ) : composerAccessory ? composerAccessory(api) : null}
@@ -587,10 +605,10 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
 
       {/* Right: the agent's live view */}
       {panel && (
-        <aside className="hidden min-h-0 flex-col border-l border-[var(--ac-line)] bg-[var(--ac-mid)] min-[1100px]:flex" aria-label="Live panel">
+        <aside className={`${sheet ? "fixed inset-x-0 bottom-0 z-50 flex h-[82dvh] rounded-t-[22px] pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_40px_rgb(0_0_0/0.25)]" : "hidden"} min-h-0 flex-col border-l border-[var(--ac-line)] bg-[var(--ac-mid)] min-[1100px]:static min-[1100px]:z-auto min-[1100px]:flex min-[1100px]:h-auto min-[1100px]:rounded-none min-[1100px]:p-0 min-[1100px]:shadow-none`} aria-label="Live panel">
           <div className="flex items-center justify-end gap-[10px] px-[16px] pt-[16px]">
             <Link href="/how-it-works" className="ac-btn-round" title="How it works" aria-label="How it works"><Icon d="M12 8h.01M11 12h1v5h1M12 21a9 9 0 100-18 9 9 0 000 18z" /></Link>
-            <button type="button" onClick={() => setPanel(false)} className="ac-btn-round" title="Hide panel" aria-label="Hide panel"><Icon d={I.close} /></button>
+            <button type="button" onClick={() => { if (sheet) setSheet(false); else setPanel(false); }} className="ac-btn-round" title="Hide panel" aria-label="Hide panel"><Icon d={I.close} /></button>
           </div>
           <div className="ac-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-[18px] pb-[18px]">
             <div className="flex flex-col items-center pt-[6px]">
@@ -607,15 +625,11 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               <div className="mt-[16px] flex flex-col gap-[14px]">
                 <figure>
                   <div className="overflow-hidden rounded-[18px] bg-[#1a1614] p-[8px] shadow-[0_8px_24px_rgb(0_0_0/0.18)]">
-                    {trace.length === 0 && !busy && !screening ? <AgentCarousel agents={AGENTS} selected={agent} /> : (<>
-                    <OrbTrace trials={liveTrials} trace={trace} focus={focus} thinking={busy || screening} level={level} />
-                    <div className="flex justify-center gap-[6px] pb-[4px] pt-[2px]">
-                      {AGENTS.map((a) => <span key={a.id} className="h-[6px] w-[14px] rounded-full" style={{ background: a.tint, opacity: agent === a.id ? 1 : 0.45 }} />)}
-                    </div>
-                    </>)}
+                    <AgentCarousel agents={AGENTS} selected={agent} reading={!!reading} working={busy || screening} level={level} />
                   </div>
                   <figcaption className="mt-[8px] text-center text-[13.5px] text-[var(--ac-sub)]">MatchLab&rsquo;s live trace</figcaption>
                 </figure>
+                {!screening && <PatientMorph result={session?.result} />}
                 <PanelSection title="Steps">
                   <PipelineSteps trace={trace} working={busy || screening} selected={agent} />
                 </PanelSection>

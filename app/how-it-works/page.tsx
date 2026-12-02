@@ -63,7 +63,7 @@ export default function PartnersPage() {
       </header>
 
       <ul className="pb-list">
-        <Item kicker="Models" name="NVIDIA Nemotron" logos={<Mono src="/logos/nvidia.svg" label="NVIDIA" brand="#76B900" />}
+        <Item kicker="Models" name="NVIDIA Nemotron" logos={<Mono src="/logos/nvidia.svg" label="NVIDIA" brand="#1D1F22" />}
           stats={<>
             <Stat k={`macro-F1, demo verdict model${demo?.metrics?.macroF1 ? ` (95% CI ${f1(demo.metrics.macroF1.lo)} to ${f1(demo.metrics.macroF1.hi)})` : ""}`} v={f1(demo?.metrics?.macroF1?.value)} />
             <Stat k={opus ? `${opus.label}, ${costFraction ?? ""} of the cost${vsOpus && !vsOpus.significant ? ", no significant difference" : ""}` : ""} v={opus ? f1(opus.metrics.macroF1.value) : undefined} />

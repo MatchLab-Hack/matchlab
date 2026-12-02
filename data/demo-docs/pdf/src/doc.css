@@ -1,0 +1,26 @@
+@page { size: A4; margin: 14mm 16mm 16mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 10.2pt/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #22201d; }
+.synth { font-size: 7.5pt; letter-spacing: 0.08em; color: #8a5a2b; font-weight: 700; text-transform: uppercase; border: 0.6pt solid #c9a27c; display: inline-block; padding: 1.5pt 5pt; border-radius: 2pt; }
+header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.4pt solid #2f4b5c; padding-bottom: 8pt; margin-top: 6pt; }
+.brand { display: flex; gap: 8pt; align-items: center; }
+.brand b { display: block; font: 500 16pt/1.1 Georgia, "Times New Roman", serif; color: #2f4b5c; }
+.brand span { font-size: 7.5pt; letter-spacing: 0.06em; text-transform: uppercase; color: #5d6b73; }
+.addr { text-align: right; font-size: 8pt; color: #5d5852; line-height: 1.45; }
+.meta { display: flex; justify-content: space-between; margin-top: 12pt; font-size: 9.5pt; }
+.re { margin-top: 10pt; padding: 6pt 8pt; background: #eef1f3; border-left: 2.4pt solid #2f4b5c; font-size: 9.5pt; }
+h4 { margin: 11pt 0 3pt; font-size: 8pt; letter-spacing: 0.1em; text-transform: uppercase; color: #2f4b5c; }
+p { margin: 0 0 4pt; }
+ol, ul { margin: 0; padding-left: 14pt; }
+li { margin-bottom: 1.5pt; }
+table { width: 100%; border-collapse: collapse; font-size: 9pt; margin-top: 2pt; }
+th { text-align: left; font-weight: 600; color: #5d5852; border-bottom: 0.8pt solid #b9b3a9; padding: 2pt 6pt 3pt 0; }
+td { border-bottom: 0.5pt solid #ddd7cc; padding: 2.5pt 6pt 2.5pt 0; vertical-align: top; }
+td.flag { color: #a3412f; font-weight: 700; }
+.sign { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 14pt; }
+.sig { font: italic 16pt/1 Georgia, serif; color: #213a6b; }
+.stamp { width: 62pt; height: 62pt; border: 1.6pt solid #2a4f8f; border-radius: 50%; color: #2a4f8f; opacity: 0.6; transform: rotate(-12deg); display: grid; place-items: center; text-align: center; font-size: 6.5pt; font-weight: 700; letter-spacing: 0.06em; }
+footer { margin-top: 14pt; padding-top: 5pt; border-top: 0.5pt solid #cfc8bc; font-size: 7.5pt; color: #7a746b; display: flex; justify-content: space-between; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2pt 18pt; font-size: 9.5pt; }
+.k { color: #5d5852; }
+.page-break { break-before: page; }

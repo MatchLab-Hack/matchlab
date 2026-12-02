@@ -23,13 +23,14 @@
   --ml-copper-deep: #7d4f35;
   --ml-mauve: #4e3a5a;
   --ml-greige: #574a3f;
-  --ml-sage: #6d8352;
+  --ml-sage: #5b6068;
   --ml-slate: #7790a2;
-  --ml-nv: #76b900;
+  --ml-nv: #1d1f22;      /* Nemotron / orchestrator: graphite (no NVIDIA green anywhere) */
+  --ml-blue: #2257d6;    /* the one accent: send and voice button */
 
-  /* Verdict and criterion status */
-  --ml-met: #55703e;
-  --ml-met-soft: #e8eddd;
+  /* Verdict and criterion status: met = dark check, violated = red cross, unclear = amber ? */
+  --ml-met: #1d1f22;
+  --ml-met-soft: #e9eaed;
   --ml-viol: #a3412f;
   --ml-viol-soft: #f5e3dd;
   --ml-unc: #87601a;
