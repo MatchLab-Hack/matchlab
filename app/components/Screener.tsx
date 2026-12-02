@@ -50,7 +50,7 @@ function Highlighted({ note, spans, active }: { note: string; spans: { ev: strin
 
 function CriterionRow({ c, activeEv, pinned, onHover, onPin }: { c: MatchCriterion; activeEv: string | null; pinned: boolean; onHover: (e: string | null) => void; onPin: (e: string) => void }) {
   const [more, setMore] = useState(false);
-  const long = c.text.length > 190;
+  const long = c.text.length > 190 || (c.question?.length ?? 0) > 200;
   const isActive = !!c.evidence && c.evidence === activeEv;
   const accent = c.status === "violated" ? "border-l-viol" : c.status === "unclear" ? "border-l-unc" : "border-l-met";
   return (
@@ -66,7 +66,7 @@ function CriterionRow({ c, activeEv, pinned, onHover, onPin }: { c: MatchCriteri
       </div>
       <div className="min-w-0">
         <p className={`text-ink ${more ? "" : "line-clamp-2"}`}>{c.text}</p>
-        {long && <button onClick={(e) => { e.stopPropagation(); setMore(!more); }} className="text-[0.9rem] font-semibold text-accent hover:underline">{more ? "Show less" : "Show full criterion"}</button>}
+        {long && <button onClick={(e) => { e.stopPropagation(); setMore(!more); }} className="text-[0.9rem] font-semibold text-accent hover:underline">{more ? "Show less" : "Show full text"}</button>}
         {c.evidence ? (
           <blockquote className={`mt-2.5 border-l-4 pl-4 italic text-ink ${c.status === "violated" ? "border-viol" : c.status === "unclear" ? "border-unc" : "border-met"}`}>&ldquo;{c.evidence}&rdquo;</blockquote>
         ) : !c.reason ? (
@@ -76,7 +76,7 @@ function CriterionRow({ c, activeEv, pinned, onHover, onPin }: { c: MatchCriteri
         {c.status === "unclear" && c.question && (
           <div className="mt-3 flex gap-3 rounded-lg bg-accent-soft px-4 py-3 text-accent-strong">
             <span className="mt-0.5 shrink-0"><StatusIcon status="unclear" size={22} /></span>
-            <p><b>Ask next:</b> {c.question}</p>
+            <p className={more ? "" : "line-clamp-3"}><b>Ask next:</b> {c.question}</p>
           </div>
         )}
       </div>
@@ -191,7 +191,7 @@ function Summary({ res }: { res: MatchResponse }) {
   const shortlisted = res.trials.filter((t) => t.verdict === "eligible").length;
   return (
     <Card className="fade-up flex flex-wrap items-center gap-x-12 gap-y-4 px-8 py-5">
-      <div><p className="text-[0.9rem] font-semibold uppercase tracking-wider text-muted">Cost of this screening</p><p className="tnum text-4xl font-bold text-ink">${cost.toFixed(4)}</p></div>
+      <div><p className="text-[0.9rem] font-semibold uppercase tracking-wider text-muted">Cost of this screening</p><p className="tnum text-4xl font-bold text-ink">{usd(cost)}</p></div>
       <div><p className="text-[0.9rem] font-semibold uppercase tracking-wider text-muted">Time</p><p className="tnum text-4xl font-bold text-ink">{(lat / 1000).toFixed(1)} s</p></div>
       {m && <div><p className="text-[0.9rem] font-semibold uppercase tracking-wider text-muted">Trials</p><p className="tnum text-4xl font-bold text-ink">{m.candidates} <span className="text-2xl font-semibold text-muted">checked</span> · {shortlisted} <span className="text-2xl font-semibold text-muted">eligible</span></p></div>}
       <div className="ml-auto flex flex-col items-end gap-2">
