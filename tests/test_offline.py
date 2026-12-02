@@ -180,3 +180,15 @@ class LeakCheck(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ParseRepairTest(__import__("unittest").TestCase):
+    def test_safe_repairs_only(self):
+        from trialmatch.core import parse_output
+        full = '{"relevant": true, "criteria": [{"id": "I1", "v": "met", "why": "x"}], "label": "eligible"}'
+        self.assertEqual(parse_output(full)["label"], "eligible")
+        self.assertEqual(parse_output(full + " trailing {note}")["label"], "eligible")   # trailing text with braces
+        self.assertEqual(parse_output(full[:-1])["label"], "eligible")                     # only the final brace missing
+        self.assertIsNone(parse_output('{"relevant": true, "criteria": [{"id": "I1", "v": "met"'))  # truncated: no invention
+        self.assertIsNone(parse_output('{"relevant": true, "label": "elig'))
+        self.assertIsNone(parse_output(""))
