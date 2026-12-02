@@ -7,7 +7,7 @@ Stage computer only, no own laptop, incognito window. Live app https://matchlab-
 - [ ] Open https://matchlab-app.pages.dev/pitch in a second incognito tab, press F for fullscreen, check slide 1 shows.
 - [ ] Open /eval and /screen in two more tabs (no login needed). Notifications off, volume on. Voice: [TODO: on/off per the 13:45 check; if on, test the mic once, 3-minute cap per session].
 - [ ] Sample patient and the letter photo ready: the example buttons on /agent and /screen, German letter on /de. Synthetic data only.
-- [ ] Backup video: [TODO: path on the stage computer / USB / link] - tested once, plays with sound.
+- [ ] Backup video: pitch/video/matchlab-demo.mp4 in the repo (82 s, 1080p, with voice-over; also in the team Google Drive under Content/MatchLab) - copy it to a USB stick or open it from Drive on the stage computer, test once with sound.
 
 ## Fallback if the API or Wi-Fi is slow (switch within 10 seconds)
 - Add `?demo=safe` to the URL: https://matchlab-app.pages.dev/agent?demo=safe and /screen?demo=safe. It replays recorded production responses for the demo patients and documents with their recorded latency (the flag stays for the tab; `?demo=live` switches back).
