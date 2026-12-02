@@ -630,7 +630,7 @@ export default function AgentChat({ composerAccessory, composerBar }: { composer
             {tab === "trace" && (
               <div className="mt-[16px] flex flex-col gap-[14px]">
                 <figure>
-                  <div className="overflow-hidden rounded-[18px] bg-[#1a1614] p-[8px] shadow-[0_8px_24px_rgb(0_0_0/0.18)]">
+                  <div className="overflow-hidden rounded-[18px] bg-[linear-gradient(180deg,#ffffff_0%,#f3f4f7_100%)] p-[8px] ring-1 ring-[var(--ac-line)] shadow-[0_6px_20px_rgb(16_24_40/0.07)]">
                     <AgentCarousel agents={AGENTS} selected={agent} reading={!!reading} working={busy || screening} level={level} />
                   </div>
                   <figcaption className="mt-[8px] text-center text-[13.5px] text-[var(--ac-sub)]">MatchLab&rsquo;s live trace</figcaption>
