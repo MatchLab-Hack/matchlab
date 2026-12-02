@@ -1,60 +1,45 @@
-# Fine-tuned Qwen3-8B LoRA on the /eval benchmark
+# External rows and a 4th voter on the /eval benchmark
 
-Eval only. Runs the shared Protocol A of `eval/bench` (product verdict prompt, temperature 0, thinking off via
-`chat_template_kwargs.enable_thinking=false`, label regex, no retry on a bad answer, no fallback model) against the
-LoRA served by vLLM on Modal (`ft-serve/serve.py`, served name `matchlab-ft`). Prompt, request, parser and scorer are
-imported from `eval/bench`; nothing outside this folder changes until `to-bench.ts` writes the board row.
+Eval only, Token Factory answers. Two scripts; run from the repo root.
 
-## Commands (repo root, Git Bash)
-
-Endpoint: `FT_URL` is the vLLM base URL and must end with `/v1/`. With `FT_URL` set, `bench.sh` sends
-`NEBIUS_API_KEY=dummy` (or `FT_API_KEY`), so the Token Factory key never goes to Modal, and caps `max_tokens` at 2048
-(`FT_MAX_TOKENS`) because vLLM runs with `--max-model-len 8192`.
+## 1. Add a row to the board: `to-bench.ts`
 
 ```bash
-export FT_URL=https://<ws>--matchlab-ft-qwen3-8b-serve.modal.run/v1/
-
-# 1. TREC 2021 calibration split (150 pairs, 30 held-out patients): check the adapter, input for the 4th-voter rule
-eval/finetune/bench.sh matchlab-ft trec2021 ft-2021
-
-# 2. freeze: write eval/finetune/FROZEN.json and commit it (trec2022 refuses to run without it, or for another model)
-#    {"model": "matchlab-ft", "baseModel": "Qwen/Qwen3-8B", "checkpoint": "<checkpoint>", "jobId": "<job id>", "frozenAt": "<ISO time>"}
-
-# 3. 4th-voter rule, chosen on 2021 only -> eval/finetune/ensemble4-rule.json (commit it before step 5)
-npx tsx eval/finetune/ensemble4.ts --calib ft-2021
-
-# 4. TREC 2022 test set, once (300 pairs, 50 patients)
-eval/finetune/bench.sh matchlab-ft trec2022 ft-2022
-
-# 5. score the frozen 4-voter rule on 2022
-npx tsx eval/finetune/ensemble4.ts --score-2022 --test ft-2022
-
-# 6. board row: public/eval/bench.json row "ft-qwen3-8b-rationale" + public/eval/raw/ft-qwen3-8b-rationale.jsonl
-FT_JOB_ID=<job id> FT_GPU_USD_PER_HOUR=3.95 npx tsx eval/finetune/to-bench.ts ft-2022
+npx tsx eval/finetune/to-bench.ts <answers.jsonl> <rowId> <meta.json>
 ```
 
-Smoke test of the plumbing (Token Factory, 3 calibration pairs, `FT_URL` unset, key read from `../.env` without printing):
+- `answers.jsonl`: the 300 TREC 2022 pairs of `data/pairs.jsonl` in the `eval/README.md` "Adding external results" format,
+  one line per pair: `{"patientId":"1","nctId":"NCT...","pred":2,"latencyMs":1234,"costUsd":0.0004,"inputTokens":3100,"outputTokens":180,"content":"...","error":null}`.
+  `pred`: 0 not relevant, 1 excluded, 2 eligible, -1 invalid. Labels come from the dataset. Missing pairs count as wrong (row marked partial).
+- `meta.json`: `{"label": "...", "group": "system", "config": "...", "models": ["..."], "note": "...", "provenance": "optional"}`.
+- Writes `public/eval/raw/<rowId>.jsonl` through `eval/bench/import.ts external` and inserts (or replaces in place) the row in
+  `public/eval/bench.json`, with the metrics of `eval/bench/run.ts`: accuracy and macro-F1 with the patient-cluster bootstrap CI,
+  per class, confusion, invalid counts, cost total / per patient / per 1,000 pairs (sum of `costUsd`), latency p50/p95, tokens.
+- Checked: a copy of `public/eval/raw/super-120b-nothink.jsonl` in this format gives all 14 metric fields identical to that row.
+- Like the ensemble row, an appended row is dropped when `bench.json` is rebuilt with `npm run bench -- --report`; re-run this script then.
+
+## 2. Voting ensemble with a 4th voter: `ensemble4.ts`
+
+Plurality vote; invalid or missing answers abstain; a tie goes to the earliest member in `--member` order that voted for a tied class
+(same rule as `eval/ensemble/ensemble.ts`). Answer files: `eval/bench` raw files or the external format above.
 
 ```bash
-unset FT_URL; export NEBIUS_API_KEY="$(grep -m1 '^NEBIUS_API_KEY=' ../.env | cut -d= -f2- | tr -d '\r"')"; eval/finetune/bench.sh nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B trec2021 test-nano --limit 3
+# TREC 2021 calibration only: prints the vote and each member (accuracy / macro-F1, 95% CI), freezes members + files into the rule json
+npx tsx eval/finetune/ensemble4.ts --member super-120b-nothink public/eval/raw-calib/super-120b-nothink.jsonl public/eval/raw/super-120b-nothink.jsonl --member nano eval/ensemble/calib/nano.jsonl public/eval/raw/nano.jsonl --member super-vl-nothink public/eval/raw-calib/super-vl-nothink.jsonl public/eval/raw/super-vl-nothink.jsonl --member <4th> <its-2021.jsonl> <its-2022.jsonl>
+
+# commit eval/finetune/ensemble4-rule.json, then score TREC 2022 once
+npx tsx eval/finetune/ensemble4.ts --score-2022
 ```
 
-Options after the three arguments: `--limit N` (first N pairs), `--concurrency N` (default 16).
-
-## Outputs
-
-- `results/<tag>.jsonl`: one `eval/bench` Answer per pair (label, prediction, full answer text, latency, tokens), plus `model`.
-  Re-running the same tag resumes: pairs with a valid answer are skipped.
-- `results/<tag>.json`: accuracy and macro-F1 with 95% patient-cluster bootstrap CI (1000 resamples, seed 20221202, as
-  `eval/bench`), invalid counts, latency p50/p95, tokens, and the wall clock summed over runs (the cost basis).
-- `to-bench.ts`: cost per pair = `FT_GPU_USD_PER_HOUR` (default 3.95, H100) x wall-clock hours / 300; per patient = per pair x 6.
-  Like the ensemble row, the appended row is dropped if `bench.json` is later rebuilt with `npm run bench -- --report`; re-run `to-bench.ts`.
-- `ensemble4.ts`: members = the frozen 3-model ensemble (`eval/ensemble/rule.json`) + the adapter. Candidates, fixed in advance:
-  `plurality4` (tie-break by 2021 single-model macro-F1 rank) and `weighted4` (weight = 2021 macro-F1). Best 2021 macro-F1 wins.
-  The rule file is written only when the adapter answered all 150 calibration pairs. The 3-vote reference reproduces
-  `rule.json` (2021 macro-F1 0.6396).
+- The rule file (`--rule <path>`, default `eval/finetune/ensemble4-rule.json`) is written only when every member answered all
+  150 calibration pairs, and never overwritten. `--score-2022` refuses without it and reads members and files only from it.
+- Members above are the frozen 3-model ensemble in its tie-break order (`eval/ensemble/rule.json`, 2021 macro-F1 rank).
+  The 4th voter's place in the order is its tie-break priority; put it where its 2021 macro-F1 ranks.
+- Checked: those 3 members alone reproduce `eval/ensemble/rule.json` (2021 macro-F1 0.6396) and `eval/ensemble/results-2022.json`
+  (2022 accuracy 0.7467, macro-F1 0.7461).
+- CI: `eval/bench/stats.ts`, 1000 patient-cluster resamples, seed 20221202.
 
 ## Windows notes
 
-`engine/trials.ts` needs `lib/generated/data.json` (gitignored). `scripts/bundle-data.mjs` builds a broken path on Windows;
-run a copy with `root = process.cwd()` from the repo root. `node_modules` can be a junction to a sibling clone.
+`engine/trials.ts` (loaded through `eval/bench`) needs `lib/generated/data.json` (gitignored). `scripts/bundle-data.mjs` builds a
+broken path on Windows; run a copy with `root = process.cwd()` from the repo root. `node_modules` can be a junction to a sibling clone.
