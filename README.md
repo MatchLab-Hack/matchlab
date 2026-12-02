@@ -3,8 +3,7 @@
 Matches patient summaries to clinical trials with criterion-by-criterion reasoning on open NVIDIA Nemotron models (Nebius Token Factory).
 See `VISION.md` for the product, scoring criteria and ownership.
 
-Production (primary, for slides and submission): https://eligo.batubln.workers.dev
-Vercel (parallel): https://health-hack-ten.vercel.app (`/`, `/batch`, `/eval`, `/models`)
+Production: Cloudflare Worker `eligo` (neutral public URL being set up, see status). Vercel (parallel): https://health-hack-ten.vercel.app (`/`, `/batch`, `/eval`, `/models`)
 
 ## Layout
 - `engine/` - pipeline. `matchPatient(note, opts?) => MatchResult` (`engine/index.ts`). Retrieval, pre-filter, criterion check, PII scrubber, cost tracking, LLM client, model registry.
@@ -40,7 +39,7 @@ Temperature 0, seed 0, json_schema output (json_object fallback), zod validation
 PII scrubber runs before every model call (including embeddings). Nothing is stored.
 
 ## Deploy
-Cloudflare Workers (OpenNext), production: https://eligo.batubln.workers.dev (worker `eligo`, account batubln@gmail.com via `wrangler login`).
+Cloudflare Workers (OpenNext), worker `eligo` (logged in via `wrangler login`).
 ```
 npm run deploy:cf      # opennextjs-cloudflare build + deploy
 npm run preview:cf     # local workerd preview
