@@ -6,8 +6,8 @@
  */
 import type { CSSProperties } from "react";
 import "./agent-bot.css";
-import { BotAccessories, BotBody, BotEyes, detailFor, hashSeed, isAsleep, type BotAccessory } from "./BotSvg";
-import { BOT_FAMILIES, botColor, botShades, type BotFamilyId, type BotState, type BotTone } from "./tokens";
+import { BotAccessories, BotBadge, BotBody, BotEyes, detailFor, hashSeed, isAsleep, type BotAccessory } from "./BotSvg";
+import { BOT_FAMILIES, badgeColor, botColor, botShades, type BotFamilyId, type BotState, type BotTone } from "./tokens";
 
 export interface AgentBotProps {
   family: BotFamilyId;
@@ -57,11 +57,15 @@ export function AgentBot({ family, size = 40, state = "idle", tone, seed, title,
         </svg>
         {accessories.length > 0 && (
           <svg viewBox="0 0 100 100" className="ab-svg ab-acc" aria-hidden>
-            <BotAccessories accessories={accessories} detail={detailFor(size)} />
+            <BotAccessories accessories={accessories} detail={detailFor(size)} state={state} shape={BOT_FAMILIES[family].shape} color={color} />
           </svg>
         )}
       </span>
-      {state === "disagree" && <span className="ab-badge" aria-hidden>?</span>}
+      {badgeColor(state, tone) && (
+        <svg viewBox="0 0 100 100" className="ab-svg ab-badges" aria-hidden>
+          <BotBadge state={state} tone={tone} />
+        </svg>
+      )}
     </span>
   );
 }
