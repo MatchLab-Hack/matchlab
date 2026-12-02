@@ -133,7 +133,7 @@ export const DOCUMENT_PROMPT = `You read photos and scans of clinical documents 
 Return one JSON object with these fields:
 
 summary: an English patient summary in the style of a TREC clinical trials topic, 3 to 8 sentences, plain prose.
-Start with age and sex ("A 69-year-old man ..."), then the main diagnoses with stage or severity, relevant history, key findings and lab values with units, current medication, and relevant negatives (for example "no current thyroid hormone therapy").
+Start with age and sex ("A 69-year-old man ..."), then the main diagnoses with stage or severity, relevant history, key findings and lab values with units, current medication, and the negatives the document states explicitly. Never add a negative or any fact the document does not state.
 If the document is not in English, translate it.
 Pseudonymise: never write names or initials, dates of birth, exact dates, addresses, phone numbers, e-mail addresses, record or lab numbers, or the names of hospitals, practices or doctors.
 Use the age and relative time or the year only ("myocardial infarction in 2019", "two hospital admissions this year").

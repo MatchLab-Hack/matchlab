@@ -1,7 +1,7 @@
 {
   "note": "Synthetic demo documents. Fictional patients, names, dates and institutions; no real patient data.",
   "docs": [
-    { "id": "discharge-letter", "file": "/demo-docs/discharge-letter.png", "title": "Discharge letter", "description": "Cardiology discharge letter: heart failure with reduced ejection fraction, iron deficiency, suspected sleep apnoea." },
+    { "id": "doctor-letter", "file": "/demo-docs/doctor-letter.png", "title": "Doctor's letter (discharge)", "description": "Cardiology discharge letter: heart failure with reduced ejection fraction, iron deficiency, suspected sleep apnoea." },
     { "id": "lab-report", "file": "/demo-docs/lab-report.png", "title": "Lab report", "description": "Thyroid and lipid panel with a handwritten note: subclinical hypothyroidism, hypercholesterolaemia." },
     { "id": "medication-plan", "file": "/demo-docs/medication-plan.png", "title": "Medication plan (phone photo)", "description": "Photographed medication plan with handwriting and a crossed-out drug: severe COPD on long-term oxygen." }
   ]
