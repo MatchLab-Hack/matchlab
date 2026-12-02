@@ -41,6 +41,8 @@ export type ComposerApi = {
   screen: (input: { patientId?: string; text?: string }) => Promise<{ note: string; result: MatchResult } | null>;
   /** One-line notice above the composer (voice status, microphone problems); null clears it. */
   notify: (text: string | null) => void;
+  /** While the agent works: the current Nemotron reasoning step (voice overlay), else null. */
+  activity: string | null;
 };
 
 type Choice = { title: string; options: { label: string; value: string | null; hint?: string }[] };
@@ -356,6 +358,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
     session: session ? { note: session.note, result: session.result } : null,
     screen: (i) => (i.patientId ? runScreening({ patientId: i.patientId }, `Patient ${i.patientId}`, patients.find((p) => String(p.id) === i.patientId)?.text ?? `Patient ${i.patientId}`) : runScreening({ text: i.text }, "Spoken patient", i.text ?? "")),
     notify: setVoiceNote,
+    activity: busy || screening ? ([...rawSteps].reverse().find((s) => s.status === "running")?.summary ?? (screening ? "Screening the open trials" : "Nemotron is reasoning")) : null,
   };
 
   function preview(id: AgentId): { text: string; amber?: boolean } {
