@@ -116,6 +116,7 @@ export const STAGE_HTML = `<div id="stage" aria-live="polite">
     </div>
     <a class="urlpill livebtn a pop" style="--d:2.0s" href="/agent?from=pitch"><i class="live"></i>Live demo<span class="arr">→</span><div class="ripple r4"></div></a>
     <a class="safelink a" style="--d:2.4s" href="/agent?from=pitch&amp;demo=safe">safe mode (cached answers)</a>
+    <div class="qr qdemo a pop" style="--d:2.6s"><div class="qrph">matchlab-app<br>.pages.dev<br>/agent</div><span>Try it yourself</span></div>
     <svg class="cursor c4" viewBox="0 0 76 76" aria-hidden="true"><path d="M6 4.5 L66 30 Q71 32.5 66 35 L39.5 41.5 L33 67 Q30.5 72 28 67 Z"/></svg>
     <div class="src">All demo data is synthetic or from the public TREC CT 2022 benchmark. Example buttons, live cost counter and a backup screen recording are ready.</div>
   </section>
@@ -224,6 +225,7 @@ export const STAGE_HTML = `<div id="stage" aria-live="polite">
     <div class="kline c" style="top:640px"><span class="kin small" data-k data-start="1.5">The right trial for the right patient, on <em>open models.</em></span></div>
     <div class="cta a pop" style="--d:2.6s"><i class="live"></i>matchlab-app.pages.dev</div>
     <div class="ask a" style="--d:2.8s">Looking for our first 2-3 pilot trial sites</div>
+    <div class="qr qclose a pop" style="--d:2.2s"><div class="qrph">matchlab-app<br>.pages.dev<br>/agent</div><span>Try it yourself</span><small>matchlab-app.pages.dev/agent</small></div>
     <div class="powered a" style="--d:3.0s">Powered by NVIDIA Nemotron on Nebius Token Factory · Batu, Youssef, Ansor Juraev · Accel AI Innovate Berlin</div>
   </section>
 
