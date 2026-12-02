@@ -74,6 +74,8 @@ export function demoKey(method: string, path: string, body: unknown): string {
   if (path === "/api/match") return b.patientId ? `match:p:${b.patientId}` : `match:t:${hash(String(b.text ?? "").trim())}`;
   if (path === "/api/ask") return `ask:${b.nctId}:${hash(String(b.note ?? ""))}:${normQ(String(b.question ?? ""))}`;
   if (path === "/api/document") return `document:${b.filename}`;
+  // Agent chat screening stream (pipeline or orchestrator mode); follow-up re-runs keep the generic key.
+  if (path === "/api/agent" && !b.followUp) return b.patientId ? `agentrun:p:${b.patientId}` : `agentrun:t:${hash(String(b.text ?? "").trim())}`;
   if (path === "/api/agent-chat") {
     const msgs = Array.isArray(b.messages) ? (b.messages as { role?: string; content?: string }[]) : [];
     const last = [...msgs].reverse().find((x) => x.role === "user")?.content ?? "";

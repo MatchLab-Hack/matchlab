@@ -57,6 +57,14 @@ async function callStream(entries: DemoEntry[], path: string, body: unknown): Pr
   return events;
 }
 
+/** The agent chat's screening: POST /api/agent exactly as the page sends it ({patientId} or {text}, plus stream:true). */
+async function agentRun(entries: DemoEntry[], input: { patientId?: string; text?: string }): Promise<Match> {
+  const events = await callStream(entries, "/api/agent", { ...input, stream: true });
+  const result = events.find((e) => e.type === "result")?.result as Match | undefined;
+  if (!result?.trials?.length) throw new Error("/api/agent: no result event");
+  return result;
+}
+
 /** Agent chat: the page's prepared questions for one demo patient, asked in order with the page's history. */
 async function recordAgent(m: Match, text: string): Promise<DemoEntry[]> {
   const entries: DemoEntry[] = [];
@@ -95,23 +103,25 @@ async function main() {
   const { patients } = (await call(common, "GET", "/api/patients")) as { patients: { id: string; text: string }[] };
   fixtures.push({ scenario: "patients", label: "Demo patient list", recordedAt, base: BASE, entries: common });
 
-  const matched: { p: { id: string; text: string }; m: Match }[] = [];
+  const matched: { p: { id: string; text: string }; m: Match; agent: Match }[] = [];
   for (const p of demoRecorded(patients)) {
     console.log(`Patient ${p.id}`);
     const entries: DemoEntry[] = [];
     const m = (await call(entries, "POST", "/api/match", { patientId: p.id })) as Match;
-    matched.push({ p, m });
+    // The agent chat screens through the /api/agent stream; record it so ?demo=safe replays the whole /agent flow.
+    const agent = await agentRun(entries, { patientId: p.id });
+    matched.push({ p, m, agent });
     await askPrepared(entries, m, p.text);
     fixtures.push({ scenario: `patient-${p.id}`, label: `Patient ${p.id}`, recordedAt, base: BASE, entries });
   }
 
-  // Agent chat (skipped when the deployment has no /api/agent-chat yet). Reuses the recorded match,
-  // so the trials and note match what the page replays from the patient fixture.
+  // Agent chat (skipped when the deployment has no /api/agent-chat yet). Reuses the recorded /api/agent result,
+  // so the trials and note match what /agent replays from the patient fixture.
   const demo = matched[DEMO_AGENT.patientIndex];
   if (demo) {
     console.log(`Agent chat, patient ${demo.p.id}`);
     try {
-      const entries = await recordAgent(demo.m, demo.p.text);
+      const entries = await recordAgent(demo.agent, demo.p.text);
       fixtures.push({ scenario: `agent-patient-${demo.p.id}`, label: `Agent chat, patient ${demo.p.id}`, recordedAt, base: BASE, entries });
     } catch (e) {
       console.log(`  skipped: ${e instanceof Error ? e.message : e}`);
@@ -128,6 +138,7 @@ async function main() {
       const image = `data:${img.headers.get("content-type")};base64,${Buffer.from(await img.arrayBuffer()).toString("base64")}`;
       const doc = (await call(entries, "POST", "/api/document", { image, filename: name })) as { summary: string };
       const m = (await call(entries, "POST", "/api/match", { text: doc.summary })) as Match;
+      await agentRun(entries, { text: doc.summary.trim() });
       await askPrepared(entries, m, doc.summary);
       fixtures.push({ scenario: `doc-${name.replace(/\.[^.]+$/, "")}`, label: d.label, recordedAt, base: BASE, entries });
     } catch (e) {
