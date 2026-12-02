@@ -138,7 +138,7 @@ export default function BatchScreen() {
             </div>
             <div className="ml-auto flex flex-col items-end gap-4">
               <PatientDots patients={dots} onSelect={focusRow} />
-              <div className="flex gap-2"><ModelBadge id="Qwen/Qwen3-Embedding-8B" withRole={false} /><ModelBadge id={criteriaModel} withRole={false} /></div>
+              <div className="flex flex-wrap justify-end gap-2"><ModelBadge id="Qwen/Qwen3-Embedding-8B" withRole={false} /><ModelBadge id={criteriaModel} withRole={false} /></div>
               {stub && <span className="rounded-full bg-unc-soft px-3 py-1 text-[0.9rem] font-semibold text-unc">canned demo outputs</span>}
             </div>
           </div>
@@ -157,7 +157,8 @@ export default function BatchScreen() {
               Only patients with an eligible trial
             </label>
           </div>
-          <table className="w-full table-fixed text-left">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[68rem] table-fixed text-left">
             <thead>
               <tr className="border-b border-line bg-canvas text-[0.9rem] uppercase tracking-wider text-muted">
                 <th className="w-[22%] px-6 py-3">Patient</th>
@@ -208,6 +209,7 @@ export default function BatchScreen() {
               )}
             </tbody>
           </table>
+          </div>
           {finished && <p className="border-t border-line bg-canvas px-6 py-3 text-muted">Click a patient number to open the full criterion-by-criterion view.</p>}
         </Card>
       )}

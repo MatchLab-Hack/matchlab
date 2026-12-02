@@ -31,7 +31,7 @@ export function PatientDots({ patients, onSelect, columns = 10 }: { patients: Pa
   const legend = (["eligible", "excluded", "not_relevant", "error"] as const).filter((v) => v !== "error" || count("error") > 0);
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid w-fit gap-2.5" style={{ gridTemplateColumns: `repeat(${columns}, 1.5rem)` }} role="list" aria-label="Patients by best verdict">
+      <div className="grid w-fit gap-1.5 sm:gap-2.5" style={{ gridTemplateColumns: `repeat(${columns}, auto)` }} role="group" aria-label="Patients by best verdict">
         {patients.map((p, i) => {
           const v: DotVerdict | undefined = p.state === "error" ? "error" : p.state === "done" ? p.verdict : undefined;
           const label = `Patient #${p.id}: ${v ? NAME[v] : p.state === "running" ? "screening" : "queued"}${p.hint ? `. ${p.hint}` : ""}`;
@@ -40,11 +40,10 @@ export function PatientDots({ patients, onSelect, columns = 10 }: { patients: Pa
             <button
               key={p.id}
               type="button"
-              role="listitem"
               title={label}
               aria-label={label}
               onClick={() => onSelect?.(p.id)}
-              className={`${s.dot} ${p.state === "running" ? s.running : ""} h-6 w-6 rounded-full ${look}`}
+              className={`${s.dot} ${p.state === "running" ? s.running : ""} h-5 w-5 rounded-full sm:h-6 sm:w-6 ${look}`}
               style={{ animationDelay: `${Math.min(i, 60) * 12}ms` }}
             />
           );
