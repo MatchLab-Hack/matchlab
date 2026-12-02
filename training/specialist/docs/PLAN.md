@@ -189,3 +189,4 @@ overlap, but the point estimates are 4.7 and 3.7 points lower. What combining di
 alone and dangerous errors from 33 to 19. It ties DeepSeek self-consistency on its own (71.0%), which says the open
 voters mostly agree with each other on the pairs they get wrong. The dev-selected subset again did worse on test than
 the pre-registered rule (dev has 7 patients), as the smoke run had warned.
+| 14:58 | Teammate session stopped `8dab200b` (wave 1, 8K) in the console on Ansor's call: all three plain-Qwen Token Factory jobs are now stop-requested, none ever trained a step ($0). All Modal apps stopped (0 tasks). Session closed: no runs left | done | $0 |
