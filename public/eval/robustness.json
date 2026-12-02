@@ -1,0 +1,221 @@
+{
+ "description": "20 TREC 2022 test patients rendered as one-page clinic letters (half of them with a scan look: tilt, grey paper, blur), screenshotted with headless Chrome, read by Nemotron 3.5 Super VL through the product's document intake (engine/document.ts), and the extracted summary judged by the demo verdict model (protocol A) on each patient's 6 trials. Compared with the verdicts from the typed notes.",
+ "patients": [
+  "1",
+  "2",
+  "6",
+  "7",
+  "11",
+  "12",
+  "16",
+  "17",
+  "21",
+  "22",
+  "26",
+  "27",
+  "31",
+  "32",
+  "36",
+  "37",
+  "41",
+  "42",
+  "46",
+  "47"
+ ],
+ "pairs": 120,
+ "verdictAgreement": 0.9,
+ "accuracyImage": 0.7083333333333334,
+ "accuracyText": 0.7166666666666667,
+ "macroF1Image": 0.704458260268877,
+ "macroF1Text": 0.7064425770308121,
+ "readCostPerDocUsd": 0.0011688299999999998,
+ "readLatencyP50Ms": 4285,
+ "readModels": [
+  "nvidia/Nemotron-3.5-Super-VL"
+ ],
+ "meanConfidence": 0.99,
+ "note": "Same 120 pairs on both paths; differences come only from what the intake extracted. Per-pair answers: /eval/raw/robust-image-super-120b-nothink.jsonl.",
+ "documents": [
+  {
+   "patientId": "1",
+   "summary": "A 19-year-old man presented to clinic with sexual concern. He recently engaged in a relationship and is worried about the satisfaction of his girlfriend. He has a \"baby face\" according to his girlfriend's statement and is not as muscular as his classmates. On physical examination, there is some pubic hair and poorly developed secondary sexual characteristics. He is unable to detect coffee smell during the examination, but the visual acuity is normal. Ultrasound reveals the testes volume of 1-2 ml. The hormonal evaluation showed serum testosterone level of 65 ng/dL with low levels of GnRH.",
+   "readCostUsd": 0.0011538,
+   "readLatencyMs": 4149,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 0.9,
+   "unreadable": []
+  },
+  {
+   "patientId": "2",
+   "summary": "A 32-year-old woman presents with vaginal spotting. Her last menstrual period was 10 weeks ago. She has regular menses lasting 6 days and repeating every 29 days. Medical history is significant for appendectomy and several complicated urinary tract infections. She has multiple male partners and is inconsistent with using barrier contraceptives. Vital signs are normal. Serum beta-hCG level is 1800 mIU/mL, and a repeat level after 2 days shows an abnormal rise to 2100 mIU/mL. Pelvic ultrasound reveals a thin endometrium with no gestational sac in the uterus.",
+   "readCostUsd": 0.0012078,
+   "readLatencyMs": 4285,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  },
+  {
+   "patientId": "6",
+   "summary": "A 61-year-old man presents with nonproductive cough and progressive dyspnea. He has hypertension, hypercholesterolemia, and peptic ulcer disease. He has smoked 2 packs of cigarettes daily for 30 years. Examination shows decreased breath sounds and percussive dullness at the base of the left lung; other vital signs are normal. CT scan shows left-sided pleural effusion and nodular thickening of the pleura. Pleural fluid was bloody on thoracentesis. Biopsy shows proliferation of epithelioid-type cells with very long microvilli.",
+   "readCostUsd": 0.0011816999999999997,
+   "readLatencyMs": 4610,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  },
+  {
+   "patientId": "7",
+   "summary": "A 3-year-old girl is assessed for short stature. She has short limbs and a relatively large head, a flat nasal bridge, and a small midface. Genetic testing shows an autosomal dominant point mutation in the FGFR3 gene consistent with achondroplasia in both the father and the child. She has not received any treatment yet, and this is her first visit after immigration to the US. Other mental and developmental examinations are unremarkable.",
+   "readCostUsd": 0.0010944,
+   "readLatencyMs": 4228,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  },
+  {
+   "patientId": "11",
+   "summary": "A 63-year-old man presents with recent unintentional weight loss and epigastric discomfort after meals. He has no known medical problems and takes no medications. Blood pressure is 130/75 and pulse rate is 88/min. He is not febrile. Upper endoscopy shows a lesion in the stomach with typical features of diffuse-type adenocarcinoma presenting with signet ring cells that do not form glands.",
+   "readCostUsd": 0.0011213999999999998,
+   "readLatencyMs": 4159,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  },
+  {
+   "patientId": "12",
+   "summary": "A 47-year-old man presents for a routine checkup with chronic cough and occasional but progressive dyspnea. He has hypertension and osteoarthritis. He smokes one pack of cigarettes daily and does not use alcohol or illicit drugs. He has a history of working as a construction worker. Examination shows decreased breath sounds and percussive dullness at the base of both lungs. Chest CT scan reveals mild bilateral pleural effusion and diffuse thickening of the pleura. The patient's documents show chronic exposure to asbestos. The specimen of the lungs revealed pulmonary fibrosis that is most predominant in the lower lobes, characterized by the presence of asbestos bodies (golden-brown beaded rods with translucent centers).",
+   "readCostUsd": 0.0011726999999999998,
+   "readLatencyMs": 4210,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 0.95,
+   "unreadable": []
+  },
+  {
+   "patientId": "16",
+   "summary": "A 39-year-old woman presents with arthralgias and nodules on her legs. She has no fever or other skin rashes, and her prior medical condition is unremarkable. She takes no medications. Physical examination shows moderate hepatomegaly, with tender lesions predominantly on the anterior surface of the lower extremities. She does not smoke and drinks alcohol occasionally. The patient has two male sexual partners. Vital signs are normal. Chest x-ray demonstrates enlarged hilar lymph nodes, and laboratory testing reveals an elevated ACE level. Biopsy of the skin lesion shows noncaseating granulomas that stain negative for fungi and acid-fast bacilli.",
+   "readCostUsd": 0.0011736,
+   "readLatencyMs": 4609,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  },
+  {
+   "patientId": "17",
+   "summary": "A 67-year-old man presents with slowly worsening vision in both eyes, worse at night, and is unable to drive at night. Pupils are normal in diameter in light and darkness. Other medical history is unremarkable. Ocular examination shows loss of the red reflex and blurry vision. Acuity testing shows 50/100 vision in both eyes with normal visual field testing. Blood pressure is 130/70 and pulse is 68/min; other physical examinations are normal.",
+   "readCostUsd": 0.0011636999999999997,
+   "readLatencyMs": 4285,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  },
+  {
+   "patientId": "21",
+   "summary": "A 47-year-old man with amyotrophic lateral sclerosis presents for follow-up of his neuromuscular disease. He has experienced gradual, progressive weakness of the left upper extremity over the last year and weakness in the right upper extremity over the last few months. Reflexes are brisk in the upper extremities and plantar responses are extensor. Mild gait ataxia is present. Current vital signs are blood pressure 120/75, pulse 80, and temperature 37 C. He is under treatment with Riluzole 50 mg twice daily.",
+   "readCostUsd": 0.0011943,
+   "readLatencyMs": 4465,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  },
+  {
+   "patientId": "22",
+   "summary": "A 15-year-old boy with mild intellectual disability and fragile X syndrome is brought to the office by his parents for a routine physical examination. He attends a school for students with learning disabilities and was adopted. His immunizations are up to date. Cytogenetic studies showed a small gap near the tip of the long arm of the X chromosome, consistent with fragile X syndrome, an X-linked disorder caused by an unstable expansion of trinucleotide repeats (CGG) in the FMR1 gene. He is not using any medications and vital signs are within normal levels. Blood chemistry results are within normal ranges.",
+   "readCostUsd": 0.0013455,
+   "readLatencyMs": 4883,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  },
+  {
+   "patientId": "26",
+   "summary": "A 33-year-old woman presents with progressive fatigue, decreased appetite, and 11-lb weight loss over the past 2 months. She has previously diagnosed Hashimoto disease and takes levothyroxine. She has no other medical conditions and does not use tobacco, alcohol, or illicit drugs. Physical examination shows generalized increased pigmentation of the skin. Serum cortisol levels before and after ACTH administration show no difference. She is diagnosed with primary adrenal insufficiency (Addison disease) and will start stable glucocorticoid replacement therapy.",
+   "readCostUsd": 0.0011223,
+   "readLatencyMs": 4129,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  },
+  {
+   "patientId": "27",
+   "summary": "A 31-year-old woman presents with a 3-day mildly pruritic, non-painful rash on her left arm. She is otherwise healthy and occasionally takes ibuprofen during the first few days of her menstrual period. Temperature is 37 C, blood pressure is 110/75 mm Hg, and pulse is 95/min. The lesion is consistent with erythema migrans. She recently traveled to New Hampshire and is diagnosed with Lyme disease. No other diagnoses, allergies, or relevant history are stated.",
+   "readCostUsd": 0.0011807999999999999,
+   "readLatencyMs": 4410,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  },
+  {
+   "patientId": "31",
+   "summary": "A 25-year-old woman presents to the clinic with her roommate. She has twice fallen asleep while talking and regularly falls asleep in the afternoon while reading or watching television, typically feeling refreshed after a brief nap. She sometimes hears a voice prior to falling asleep. She also complains of episodes of clumsiness that cause her to drop objects or fall. MSLT showed that the sleep latency was less than 8 minutes and that the patient enters rapid eye movement (REM) sleep almost immediately.",
+   "readCostUsd": 0.0011223,
+   "readLatencyMs": 4233,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  },
+  {
+   "patientId": "32",
+   "summary": "A 30-year-old man presented to the clinic with azoospermia. He is sexually active with his wife and does not use contraception, and they have been trying to conceive for the past year without success. His past medical history includes recurrent pneumonia, shortness of breath, and a persistent cough producing large amounts of thick sputum, with multiple lung infections during childhood. He does not smoke, use illicit drugs, or drink alcohol, and has no history of other medical conditions, allergies, or surgery. Physical examination showed clubbing of the digits. Ultrasound revealed bilateral absence of the vas deferens, and FEV1 was 75% on respiratory function testing.",
+   "readCostUsd": 0.0012113999999999998,
+   "readLatencyMs": 4518,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  },
+  {
+   "patientId": "36",
+   "summary": "A 47-year-old woman presents with dizziness, occasional nausea, and ringing in her right ear. She has difficulty hearing while holding her phone to the left ear, although hearing in her right ear is normal. The dizziness improves spontaneously, and she feels fine between episodes. Past medical history is notable for hypothyroidism and low vitamin D level, for which she is using levothyroxine and vitamin D pearl. She does not use tobacco or drink alcohol. Physical examination shows sensorineural hearing loss in the left ear. She has only one-man sexual partner and menopaused 2 years ago.",
+   "readCostUsd": 0.001152,
+   "readLatencyMs": 4303,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  },
+  {
+   "patientId": "37",
+   "summary": "A 47-year-old man presents with weight gain and fatigue and is unable to lift heavy objects or climb stairs. He has symmetric proximal muscle weakness of the upper and lower extremities. Family history is positive for DM type 2 and HTN in his father. Blood pressure is 165/90 mm Hg and pulse is 85/min. Fasting plasma glucose is 138 mg/dL and 24-hour urinary cortisol is twice the upper normal limit. Serum ACTH levels are high-normal. Findings are consistent with endogenous Cushing Syndrome.",
+   "readCostUsd": 0.0012293999999999999,
+   "readLatencyMs": 4505,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  },
+  {
+   "patientId": "41",
+   "summary": "A 61-year-old man presents with acute vision disturbance, including a sudden right-eye episode that resolved spontaneously in 15 minutes, along with right jaw pain while chewing, fatigue, and hip muscle aches over the last several months. He has a history of mild hyperlipidemia controlled by diet and lifestyle modifications. Examination shows blood pressure 130/70 mm Hg and pulse 66/min, with unremarkable neurological and normal visual examination. ESR is 103 mm/h, and temporal artery biopsy shows multinuclear giant cells and internal elastic membrane fragmentation. The document does not state any current medications or explicit negatives.",
+   "readCostUsd": 0.0011853,
+   "readLatencyMs": 4448,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 0.95,
+   "unreadable": []
+  },
+  {
+   "patientId": "42",
+   "summary": "A 9-year-old girl is evaluated for short stature and overweight body habitus. Her height is in the 5th percentile for her age. Physical examination reveals low-set ears, a high arched palate, a webbed neck, and cubitus valgus. Chromosomal analysis shows a 45, XO karyotype. Her mother is 170 cm tall and her father is 181 cm tall. No other diagnoses, medications, or laboratory values are stated in the document.",
+   "readCostUsd": 0.0011015999999999999,
+   "readLatencyMs": 3946,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  },
+  {
+   "patientId": "46",
+   "summary": "A 38-year-old man presents with cough and body ache that started 3 days ago. He had fever and chills at the beginning and has low grade fever at the time of visit. He feels tired and sleepy. His body ache and myalgia get better after using Tylenol. The PCR test for Covid is positive. His vital signs are within normal limits with a body temperature of 37.9 C. There is no lymphadenopathy or white exudates in the pharynx.",
+   "readCostUsd": 0.0011348999999999999,
+   "readLatencyMs": 4188,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  },
+  {
+   "patientId": "47",
+   "summary": "A 41-year-old woman presents to the dermatology clinic with facial redness, especially on her forehead and cheeks, that worsens in the summer and after sun exposure. She is otherwise healthy. Physical examination shows multiple papules and pustules on her forehead, cheeks, and nose on a background of erythema and telangiectasias, with no other lesions or nodules. Her vital signs are normal and her BMI is 21. She does not smoke or drink alcohol. She has an IUD and does not wish to have more children.",
+   "readCostUsd": 0.0011277,
+   "readLatencyMs": 4191,
+   "model": "nvidia/Nemotron-3.5-Super-VL",
+   "confidence": 1,
+   "unreadable": []
+  }
+ ],
+ "generatedAt": "2026-12-02T11:22:46.503Z"
+}

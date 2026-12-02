@@ -130,7 +130,7 @@ describe("ask citation guard", () => {
   });
   it("allows citing an evidence-less criterion by itself but not an evidenced one with empty quote", () => {
     expect(guardCitations([{ criterion: 1, evidence: "" }], criteria, note)).toHaveLength(1);
-    expect(guardCitations([{ criterion: 0, evidence: "" }], criteria, note)).toHaveLength(0);
+    expect(guardCitations([{ criterion: 0, evidence: "" }], criteria, note)[0].evidence).toBe("A 61-year-old man comes to the clinic.");
     expect(guardCitations([{ criterion: 1, evidence: "He has diabetes." }], criteria, note)).toHaveLength(0);
   });
   it("answers from data in stub mode and says so when absent", async () => {
@@ -161,5 +161,24 @@ describe("hybrid conflict rule", () => {
     expect(conflict(0, { criteria: c(["met", "met"]), redFlags: [] })).toBe(true);
     expect(conflict(1, { criteria: c(["met", "unclear"]), redFlags: [] })).toBe(false);
     expect(conflict(0, { criteria: [], redFlags: [] })).toBe(false);
+  });
+});
+
+import { statusFromHolds, checkCriteria } from "@/engine/cascade";
+describe("criterion polarity", () => {
+  it("maps statement truth to met/violated per criterion type", () => {
+    expect(statusFromHolds("inclusion", "yes")).toBe("met");
+    expect(statusFromHolds("inclusion", "no")).toBe("violated");
+    expect(statusFromHolds("exclusion", "yes")).toBe("violated");
+    expect(statusFromHolds("exclusion", "no")).toBe("met");
+    expect(statusFromHolds("exclusion", "unclear")).toBe("unclear");
+  });
+  it("a 47-year-old is not violated by the exclusion 'Under 18 years of age' (NCT00258570 regression)", async () => {
+    __setTransport(async () => ({ text: JSON.stringify({ criteria: [{ id: 0, holds: "yes", evidence: "", reason: "", question: "" }, { id: 1, holds: "no", evidence: "", reason: "47 is not under 18", question: "" }] }), usage: { inputTokens: 1, outputTokens: 1 }, stub: false }));
+    try {
+      const t = { nctId: "N", title: "t", summary: "", conditions: [], eligibilityCriteria: "Inclusion Criteria:\n- 18 years of age or older\n\nExclusion Criteria:\n- Under 18 years of age" };
+      const r = await checkCriteria("A 47-year-old man.", t);
+      expect(r.criteria.map((c) => c.status)).toEqual(["met", "met"]);
+    } finally { __setTransport(null); }
   });
 });

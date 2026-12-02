@@ -26,13 +26,14 @@ export function StatusChip({ status, count }: { status: Status; count?: number }
   );
 }
 
-export function VerdictPill({ verdict }: { verdict: "eligible" | "excluded" | "not_relevant" }) {
+export function VerdictPill({ verdict, check }: { verdict: "eligible" | "excluded" | "not_relevant"; check?: "agree" | "disagree" }) {
   const map = {
     eligible: ["bg-met-soft text-met", "bg-met", "Likely eligible"],
     excluded: ["bg-viol-soft text-viol", "bg-viol", "Excluded"],
     not_relevant: ["bg-ink/[0.05] text-muted", "bg-muted", "Not relevant"],
+    disagree: ["bg-unc-soft text-unc", "bg-unc", "Unclear, please check"],
   } as const;
-  const [cls, dot, label] = map[verdict];
+  const [cls, dot, label] = map[check === "disagree" ? "disagree" : verdict];
   return (
     <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[0.85rem] font-semibold whitespace-nowrap ${cls}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
@@ -52,14 +53,15 @@ export function modelShort(id: string): { name: string; role: string } {
   return { name: id.split("/").pop() ?? id, role: "" };
 }
 
-export function ModelBadge({ id, withRole = true }: { id: string; withRole?: boolean }) {
+export function ModelBadge({ id, withRole = true, role }: { id: string; withRole?: boolean; role?: string }) {
   const m = modelShort(id);
   const nv = m.name.startsWith("Nemotron");
+  const r = role ?? m.role;
   return (
     <span className="inline-flex items-center gap-2 rounded-full bg-ink/[0.04] px-3 py-1 text-[0.85rem] font-medium text-ink whitespace-nowrap">
       <span className={`h-2 w-2 rounded-full ${nv ? "bg-nv" : "bg-muted/60"}`} />
       {m.name}
-      {withRole && m.role && <span className="text-muted">{m.role}</span>}
+      {withRole && r && <span className="text-muted">{r}</span>}
     </span>
   );
 }

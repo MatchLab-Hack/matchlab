@@ -1,0 +1,25 @@
+{
+  "caps": {
+    "anthropic": 30,
+    "openai": 25,
+    "total": 60
+  },
+  "spent": {
+    "nebius": 5.245439939999996,
+    "anthropic": 5.474771999999997,
+    "openai": 1.235138
+  },
+  "prior": [
+    {
+      "what": "earlier eval runner (fm/hh-eligo-eval aaebbfb) closed rows, as reported by that worker",
+      "provider": "anthropic",
+      "usd": 5
+    },
+    {
+      "what": "earlier eval runner (fm/hh-eligo-eval aaebbfb) closed rows, as reported by that worker",
+      "provider": "openai",
+      "usd": 5
+    }
+  ],
+  "updatedAt": "2026-12-02T11:27:50.265Z"
+}

@@ -2,13 +2,12 @@
 import { useRef, useState } from "react";
 import type { MatchTrial } from "./types";
 import { shortAnswer } from "./answer";
+import { SUGGEST } from "./demo";
 import { Spinner, modelShort, usd } from "./ui";
 
 type Citation = { criterion: number; text: string; evidence: string };
 type AskResponse = { answer: string; citations: Citation[]; grounded: boolean; costUsd: number; latencyMs: number; model: string; stub: boolean; steps: number; error?: string };
 type Exchange = { id: number; question: string; state: "loading" | "done" | "error"; res?: AskResponse; error?: string };
-
-const SUGGEST = ["Why could this patient be excluded?", "What is missing to qualify?", "Which criteria are already met?"];
 
 function AskIcon({ size = 20 }: { size?: number }) {
   return (
@@ -48,31 +47,45 @@ function Answer({ x, onCite, onRetry }: { x: Exchange; onCite: (ev: string | nul
           </div>
           {r.citations.length > 0 && (
             <ol className="flex flex-col gap-1.5">
-              {r.citations.map((c, i) => (
-                <li key={i}>
-                  <button
-                    type="button"
-                    onMouseEnter={() => onCite(c.evidence)}
-                    onMouseLeave={() => onCite(null)}
-                    onFocus={() => onCite(c.evidence)}
-                    onBlur={() => onCite(null)}
-                    onClick={() => onCite(c.evidence, true)}
-                    className="press group grid w-full grid-cols-[1.75rem_1fr] gap-2 rounded-lg px-2 py-2 text-left hover:bg-surface"
-                    title="Show this evidence in the patient note"
-                  >
-                    <span className="tnum mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft text-[0.75rem] font-semibold text-accent-strong">{i + 1}</span>
-                    <span className="min-w-0">
-                      <span className="line-clamp-1 text-[0.85rem] text-muted">Criterion: {c.text}</span>
-                      <span className="mt-0.5 block text-ink">&ldquo;{c.evidence}&rdquo;</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
+              {r.citations.map((c, i) => {
+                const ev = c.evidence?.trim() ?? "";
+                const num = <span className="tnum mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft text-[0.75rem] font-semibold text-accent-strong">{i + 1}</span>;
+                return (
+                  <li key={i}>
+                    {ev ? (
+                      <button
+                        type="button"
+                        onMouseEnter={() => onCite(ev)}
+                        onMouseLeave={() => onCite(null)}
+                        onFocus={() => onCite(ev)}
+                        onBlur={() => onCite(null)}
+                        onClick={() => onCite(ev, true)}
+                        className="press group grid w-full grid-cols-[1.75rem_1fr] gap-2 rounded-lg px-2 py-2 text-left hover:bg-surface"
+                        title="Show this evidence in the patient note"
+                      >
+                        {num}
+                        <span className="min-w-0">
+                          <span className="line-clamp-1 text-[0.85rem] text-muted">Criterion: {c.text}</span>
+                          <span className="mt-0.5 block text-ink">&ldquo;{ev}&rdquo;</span>
+                        </span>
+                      </button>
+                    ) : (
+                      <div className="grid grid-cols-[1.75rem_1fr] gap-2 px-2 py-2">
+                        {num}
+                        <span className="min-w-0">
+                          <span className="line-clamp-2 text-ink">{c.text}</span>
+                          <span className="mt-0.5 block text-[0.85rem] text-muted">No quoted sentence: not stated in the note.</span>
+                        </span>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ol>
           )}
           <p className="tnum flex flex-wrap items-center gap-x-2 text-[0.8rem] text-muted">
             {r.grounded ? (
-              <span className="inline-flex items-center gap-1.5 font-medium text-met"><span className="h-1.5 w-1.5 rounded-full bg-met" />Grounded in {r.citations.length} quoted sentence{r.citations.length === 1 ? "" : "s"}</span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-met"><span className="h-1.5 w-1.5 rounded-full bg-met" />{(() => { const n = r.citations.filter((c) => c.evidence?.trim()).length; return n > 0 ? `Grounded in ${n} quoted sentence${n === 1 ? "" : "s"}` : `Grounded in ${r.citations.length} criteri${r.citations.length === 1 ? "on" : "a"}`; })()}</span>
             ) : (
               <span className="font-medium">No grounded answer, so nothing is guessed</span>
             )}

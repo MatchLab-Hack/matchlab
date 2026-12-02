@@ -1,0 +1,5890 @@
+{
+ "generatedAt": "2026-12-02T11:27:52.629Z",
+ "dataset": {
+  "name": "TREC Clinical Trials 2022 (test)",
+  "pairs": 300,
+  "patients": 50,
+  "trials": 300,
+  "labelCounts": [
+   100,
+   100,
+   100
+  ],
+  "classes": [
+   "not_relevant",
+   "excluded",
+   "eligible"
+  ],
+  "source": "data/pairs.jsonl, data/patients.jsonl, data/trials/ (50 unseen patients x 6 judged trials; synthetic TREC topics, no real patient data)"
+ },
+ "protocol": {
+  "name": "MatchLab shared protocol v1",
+  "protocols": [
+   {
+    "id": "verdict",
+    "name": "A: product verdict prompt",
+    "promptSha256_12": "fd549c235a3c",
+    "systemPrompt": "You are a clinical trial recruiter. Given a patient note and a clinical trial (with eligibility criteria), classify the pair:\n- \"eligible\": the patient has the condition the trial targets, meets the inclusion criteria and no exclusion criterion applies.\n- \"excluded\": the trial is relevant to the patient's condition, but the patient meets an exclusion criterion or fails an inclusion criterion.\n- \"not_relevant\": the trial targets a condition or population the patient does not belong to.\nUse only the patient note. Reply ONLY with JSON: {\"label\":\"not_relevant\"|\"excluded\"|\"eligible\",\"reason\":\"<one short sentence>\"}.",
+    "parser": "/\"label\"\\s*:\\s*\"(eligible|excluded|not_relevant)\"/, first match"
+   },
+   {
+    "id": "criteria",
+    "name": "B: criteria-first prompt (fine-tune / PR #3)",
+    "promptSha256_12": "d9f9b647dde7",
+    "systemPrompt": "You are a clinical trial matching assistant. Given a patient note and a clinical trial, decide whether the patient could be enrolled.\n\nSplit the trial's eligibility criteria into individual criteria. For each criterion output:\n- \"text\": the criterion, short and self-contained\n- \"kind\": \"inclusion\" or \"exclusion\"\n- \"status\": \"met\" if the patient passes the criterion (inclusion satisfied, or exclusion NOT triggered), \"violated\" if the patient fails it (inclusion not satisfied, or exclusion triggered), \"unclear\" if the note does not contain enough information\n- \"evidence\": the exact sentence quoted from the patient note that supports the status, or null\n- \"question\": a short follow-up question for the clinician when status is \"unclear\", otherwise null\n\nThen give the overall \"verdict\":\n- \"eligible\": the patient is relevant to the trial and no criterion is violated\n- \"excluded\": the trial is relevant to the patient's condition but at least one criterion is violated\n- \"not_relevant\": the trial does not address the patient's condition\n\nAnswer with a single JSON object: {\"criteria\": [...], \"verdict\": \"...\"} and nothing else.",
+    "parser": "/\"verdict\"\\s*:\\s*\"(eligible|excluded|not_relevant)\"/, first match"
+   }
+  ],
+  "userPrompt": {
+   "verdict": "PATIENT: <note>  TRIAL: <nct id, title, conditions, sex, age range, summary <= 800 chars, criteria <= 5000 chars> (engine/trials.ts trialToPrompt, as in the product)",
+   "criteria": "Patient note + trial (title, conditions, sex, age range, brief summary <= 1500 chars, eligibility criteria <= 6000 chars) (training/archive/common/matchlab_common.py user_prompt)"
+  },
+  "invalidRule": "no parser match (no label, truncated at max_tokens, refusal) or API error after retries = invalid = wrong answer",
+  "noRetryNoFallback": "An answer is never re-asked and no fallback model ever answers for the row's model",
+  "temperature": "0 for every model that accepts it. Claude Sonnet 5.5 / Opus 5.5 reject any sampling parameter (HTTP 400), GPT-6.2 accepts only the default; those run at the provider default (documented exception).",
+  "maxTokens": "max_tokens 16000 for every model (output cap incl. reasoning tokens where the provider counts them)",
+  "thinking": "model default (reasoning on for Nemotron, adaptive thinking for Claude, default reasoning effort for GPT); rows marked 'thinking off' send chat_template_kwargs.enable_thinking=false",
+  "retries": "transport errors only (429, 5xx, timeouts), up to 6 attempts with exponential backoff; latency = the successful attempt; an answer is never re-asked",
+  "scorer": "Macro-F1 over the 3 classes (invalid answers count as wrong and belong to no predicted class) and accuracy",
+  "ci": "1000 patient-cluster bootstrap resamples (50 patients resampled with replacement), percentile 95% CI, seed 20221202; the same resamples are used for every row, so differences are paired",
+  "significance": "Paired patient-cluster bootstrap of the macro-F1 difference (95% CI, two-sided p) and exact McNemar test on per-pair correctness; 'better' only when the paired 95% CI excludes 0",
+  "cost": "Real usage tokens from the API response x official per-token price (eval/bench/providers.ts PRICES, with source); per patient = sum over the patient's 6 pairs",
+  "latency": "Wall time of the successful API call per pair, measured with up to 40 Token Factory and 8 to 16 closed calls in flight (includes provider queueing)",
+  "prices": {
+   "nvidia/Nemotron-3.5-Super-VL": {
+    "input": 0.3,
+    "output": 0.9,
+    "source": "Token Factory catalog, GET /v1/models?verbose=true and models_info, 2026-12-02"
+   },
+   "nvidia/nemotron-3-super-120b-a12b": {
+    "input": 0.3,
+    "output": 0.9,
+    "source": "Token Factory catalog, GET /v1/models?verbose=true and models_info, 2026-12-02"
+   },
+   "nvidia/Nemotron-3-Ultra-550b-a55b": {
+    "input": 1,
+    "output": 3,
+    "source": "Token Factory catalog, GET /v1/models?verbose=true and models_info, 2026-12-02"
+   },
+   "nvidia/Nemotron-3_5-Lightning": {
+    "input": 0.06,
+    "output": 0.24,
+    "source": "Token Factory catalog, GET /v1/models?verbose=true and models_info, 2026-12-02"
+   },
+   "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B": {
+    "input": 0.06,
+    "output": 0.24,
+    "source": "Token Factory catalog, GET /v1/models?verbose=true and models_info, 2026-12-02"
+   },
+   "openai/gpt-oss-120b": {
+    "input": 0.15,
+    "output": 0.6,
+    "source": "Token Factory catalog, GET /v1/models?verbose=true and models_info, 2026-12-02"
+   },
+   "Qwen/Qwen3.8-27B": {
+    "input": 0.45,
+    "output": 3,
+    "source": "Token Factory catalog, GET /v1/models?verbose=true and models_info, 2026-12-02"
+   },
+   "deepseek-ai/DeepSeek-V4.1-Flash-1017": {
+    "input": 0.3,
+    "output": 1.2,
+    "source": "Token Factory catalog, GET /v1/models?verbose=true and models_info, 2026-12-02"
+   },
+   "Qwen/Qwen3-Embedding-8B": {
+    "input": 0.01,
+    "output": 0,
+    "source": "Token Factory catalog, GET /v1/models?verbose=true and models_info, 2026-12-02"
+   },
+   "claude-sonnet-5-5": {
+    "input": 2,
+    "output": 10,
+    "source": "Anthropic API pricing, 2026-12-02"
+   },
+   "claude-opus-5-5": {
+    "input": 4,
+    "output": 20,
+    "source": "Anthropic API pricing, 2026-12-02"
+   },
+   "gpt-6.2-sol": {
+    "input": 2,
+    "output": 10,
+    "source": "OpenAI API pricing (GPT-6.2 Sol keeps GPT-6.1 Sol prices), 2026-12-02"
+   },
+   "gpt-6.2-sol-healthcare": {
+    "input": 2,
+    "output": 10,
+    "source": "Not listed separately on the OpenAI price page on 2026-12-02; priced as GPT-6.2 Sol (unverified)"
+   }
+  },
+  "reproduce": "npm run bench   (or: npx tsx eval/bench/run.ts --only <row>; --report rebuilds this file from the answer files without API calls)"
+ },
+ "referenceRow": "super-120b-nothink",
+ "rows": [
+  {
+   "id": "bm25",
+   "label": "BM25 keyword match (no AI)",
+   "group": "no-model",
+   "config": "Okapi BM25 patient note vs trial text, two thresholds tuned on TREC 2021 only",
+   "models": [],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.41,
+     "lo": 0.3633,
+     "hi": 0.4567
+    },
+    "macroF1": {
+     "value": 0.4032,
+     "lo": 0.3534,
+     "hi": 0.449
+    },
+    "perClass": [
+     {
+      "precision": 0.4493,
+      "recall": 0.31,
+      "f1": 0.3669,
+      "support": 100
+     },
+     {
+      "precision": 0.4462,
+      "recall": 0.58,
+      "f1": 0.5043,
+      "support": 100
+     },
+     {
+      "precision": 0.3366,
+      "recall": 0.34,
+      "f1": 0.3383,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      31,
+      27,
+      42,
+      0
+     ],
+     [
+      17,
+      58,
+      25,
+      0
+     ],
+     [
+      21,
+      45,
+      34,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0,
+    "costPerPatientUsd": 0,
+    "costPer1kPairsUsd": 0,
+    "latencyP50Ms": 0,
+    "latencyP95Ms": 0,
+    "tokensIn": 0,
+    "tokensOut": 0
+   }
+  },
+  {
+   "id": "super-120b-nothink",
+   "label": "Nemotron 3 Super 120B, thinking off (demo verdict model)",
+   "group": "open",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); temperature 0; reasoning off (enable_thinking=false)",
+   "models": [
+    "nvidia/nemotron-3-super-120b-a12b"
+   ],
+   "comparisonOnly": false,
+   "headline": true,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.7333,
+     "lo": 0.68,
+     "hi": 0.79
+    },
+    "macroF1": {
+     "value": 0.7291,
+     "lo": 0.6747,
+     "hi": 0.7872
+    },
+    "perClass": [
+     {
+      "precision": 0.7611,
+      "recall": 0.86,
+      "f1": 0.8075,
+      "support": 100
+     },
+     {
+      "precision": 0.6744,
+      "recall": 0.58,
+      "f1": 0.6237,
+      "support": 100
+     },
+     {
+      "precision": 0.7525,
+      "recall": 0.76,
+      "f1": 0.7562,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      86,
+      10,
+      4,
+      0
+     ],
+     [
+      21,
+      58,
+      21,
+      0
+     ],
+     [
+      6,
+      18,
+      76,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.0827,
+    "costPerPatientUsd": 0.0016544879999999995,
+    "costPer1kPairsUsd": 0.27574799999999994,
+    "latencyP50Ms": 688,
+    "latencyP95Ms": 1274,
+    "tokensIn": 228375,
+    "tokensOut": 15791
+   }
+  },
+  {
+   "id": "super-120b",
+   "label": "Nemotron 3 Super 120B, thinking on",
+   "group": "open",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); temperature 0; reasoning on (model default)",
+   "models": [
+    "nvidia/nemotron-3-super-120b-a12b"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.6367,
+     "lo": 0.5867,
+     "hi": 0.6933
+    },
+    "macroF1": {
+     "value": 0.6273,
+     "lo": 0.5706,
+     "hi": 0.687
+    },
+    "perClass": [
+     {
+      "precision": 0.7339,
+      "recall": 0.8,
+      "f1": 0.7656,
+      "support": 100
+     },
+     {
+      "precision": 0.5034,
+      "recall": 0.73,
+      "f1": 0.5959,
+      "support": 100
+     },
+     {
+      "precision": 0.8261,
+      "recall": 0.38,
+      "f1": 0.5205,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      80,
+      18,
+      2,
+      0
+     ],
+     [
+      21,
+      73,
+      6,
+      0
+     ],
+     [
+      8,
+      54,
+      38,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.1749,
+    "costPerPatientUsd": 0.003498497999999999,
+    "costPer1kPairsUsd": 0.5830829999999999,
+    "latencyP50Ms": 2177,
+    "latencyP95Ms": 5021,
+    "tokensIn": 228375,
+    "tokensOut": 118236
+   }
+  },
+  {
+   "id": "super-120b-nothink-fewshot",
+   "label": "Nemotron 3 Super 120B, thinking off + 3 TREC 2021 examples",
+   "group": "open",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); temperature 0; reasoning off; the 3 most similar labelled TREC 2021 cases prepended (Qwen3-Embedding-8B retrieval, no training)",
+   "models": [
+    "nvidia/nemotron-3-super-120b-a12b",
+    "Qwen/Qwen3-Embedding-8B"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.7367,
+     "lo": 0.69,
+     "hi": 0.7867
+    },
+    "macroF1": {
+     "value": 0.7296,
+     "lo": 0.6821,
+     "hi": 0.7814
+    },
+    "perClass": [
+     {
+      "precision": 0.7544,
+      "recall": 0.86,
+      "f1": 0.8037,
+      "support": 100
+     },
+     {
+      "precision": 0.72,
+      "recall": 0.54,
+      "f1": 0.6171,
+      "support": 100
+     },
+     {
+      "precision": 0.7297,
+      "recall": 0.81,
+      "f1": 0.7678,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      86,
+      10,
+      4,
+      0
+     ],
+     [
+      20,
+      54,
+      26,
+      0
+     ],
+     [
+      8,
+      11,
+      81,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.1614,
+    "costPerPatientUsd": 0.003228827999999998,
+    "costPer1kPairsUsd": 0.5381379999999997,
+    "latencyP50Ms": 698,
+    "latencyP95Ms": 1076,
+    "tokensIn": 473927,
+    "tokensOut": 14737
+   }
+  },
+  {
+   "id": "super-vl",
+   "label": "Nemotron 3.5 Super VL, thinking on",
+   "group": "open",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); temperature 0; reasoning on (model default)",
+   "models": [
+    "nvidia/Nemotron-3.5-Super-VL"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.69,
+     "lo": 0.6267,
+     "hi": 0.7433
+    },
+    "macroF1": {
+     "value": 0.6907,
+     "lo": 0.6255,
+     "hi": 0.7421
+    },
+    "perClass": [
+     {
+      "precision": 0.7364,
+      "recall": 0.81,
+      "f1": 0.7714,
+      "support": 100
+     },
+     {
+      "precision": 0.5798,
+      "recall": 0.69,
+      "f1": 0.6301,
+      "support": 100
+     },
+     {
+      "precision": 0.8143,
+      "recall": 0.57,
+      "f1": 0.6706,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      81,
+      17,
+      2,
+      0
+     ],
+     [
+      20,
+      69,
+      11,
+      0
+     ],
+     [
+      9,
+      33,
+      57,
+      1
+     ]
+    ],
+    "invalid": {
+     "rate": 0.0033,
+     "apiErrors": 0,
+     "truncated": 1,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.4427,
+    "costPerPatientUsd": 0.008853300000000003,
+    "costPer1kPairsUsd": 1.4755500000000006,
+    "latencyP50Ms": 3903,
+    "latencyP95Ms": 13933,
+    "tokensIn": 228375,
+    "tokensOut": 415725
+   }
+  },
+  {
+   "id": "super-vl-nothink",
+   "label": "Nemotron 3.5 Super VL, thinking off",
+   "group": "open",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); temperature 0; reasoning off (enable_thinking=false)",
+   "models": [
+    "nvidia/Nemotron-3.5-Super-VL"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.7067,
+     "lo": 0.6533,
+     "hi": 0.7567
+    },
+    "macroF1": {
+     "value": 0.7047,
+     "lo": 0.6505,
+     "hi": 0.7565
+    },
+    "perClass": [
+     {
+      "precision": 0.7658,
+      "recall": 0.85,
+      "f1": 0.8057,
+      "support": 100
+     },
+     {
+      "precision": 0.5854,
+      "recall": 0.72,
+      "f1": 0.6457,
+      "support": 100
+     },
+     {
+      "precision": 0.8333,
+      "recall": 0.55,
+      "f1": 0.6627,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      85,
+      15,
+      0,
+      0
+     ],
+     [
+      17,
+      72,
+      11,
+      0
+     ],
+     [
+      9,
+      36,
+      55,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.0791,
+    "costPerPatientUsd": 0.0015825960000000008,
+    "costPer1kPairsUsd": 0.2637660000000001,
+    "latencyP50Ms": 702,
+    "latencyP95Ms": 1423,
+    "tokensIn": 228375,
+    "tokensOut": 11797
+   }
+  },
+  {
+   "id": "ultra",
+   "label": "Nemotron 3 Ultra 550B",
+   "group": "open",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); temperature 0; reasoning on (model default)",
+   "models": [
+    "nvidia/Nemotron-3-Ultra-550b-a55b"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.66,
+     "lo": 0.6133,
+     "hi": 0.7067
+    },
+    "macroF1": {
+     "value": 0.6478,
+     "lo": 0.5922,
+     "hi": 0.6984
+    },
+    "perClass": [
+     {
+      "precision": 0.6419,
+      "recall": 0.95,
+      "f1": 0.7661,
+      "support": 100
+     },
+     {
+      "precision": 0.5657,
+      "recall": 0.56,
+      "f1": 0.5628,
+      "support": 100
+     },
+     {
+      "precision": 0.8868,
+      "recall": 0.47,
+      "f1": 0.6144,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      95,
+      5,
+      0,
+      0
+     ],
+     [
+      38,
+      56,
+      6,
+      0
+     ],
+     [
+      15,
+      38,
+      47,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.6195,
+    "costPerPatientUsd": 0.012389820000000001,
+    "costPer1kPairsUsd": 2.06497,
+    "latencyP50Ms": 1634,
+    "latencyP95Ms": 6722,
+    "tokensIn": 228375,
+    "tokensOut": 130372
+   }
+  },
+  {
+   "id": "nano",
+   "label": "Nemotron 3 Nano 30B",
+   "group": "open",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); temperature 0; reasoning on (model default)",
+   "models": [
+    "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.7167,
+     "lo": 0.66,
+     "hi": 0.7733
+    },
+    "macroF1": {
+     "value": 0.715,
+     "lo": 0.6577,
+     "hi": 0.77
+    },
+    "perClass": [
+     {
+      "precision": 0.7436,
+      "recall": 0.87,
+      "f1": 0.8018,
+      "support": 100
+     },
+     {
+      "precision": 0.6078,
+      "recall": 0.62,
+      "f1": 0.6139,
+      "support": 100
+     },
+     {
+      "precision": 0.8148,
+      "recall": 0.66,
+      "f1": 0.7293,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      87,
+      12,
+      1,
+      0
+     ],
+     [
+      24,
+      62,
+      14,
+      0
+     ],
+     [
+      6,
+      28,
+      66,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.0352,
+    "costPerPatientUsd": 0.0007046915999999996,
+    "costPer1kPairsUsd": 0.11744859999999994,
+    "latencyP50Ms": 1386,
+    "latencyP95Ms": 3451,
+    "tokensIn": 228375,
+    "tokensOut": 89717
+   }
+  },
+  {
+   "id": "lightning",
+   "label": "Nemotron 3.5 Lightning",
+   "group": "open",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); temperature 0; reasoning on (model default)",
+   "models": [
+    "nvidia/Nemotron-3_5-Lightning"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "partial",
+   "coverage": 0.9667,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.6167,
+     "lo": 0.55,
+     "hi": 0.6767
+    },
+    "macroF1": {
+     "value": 0.6134,
+     "lo": 0.5468,
+     "hi": 0.6736
+    },
+    "perClass": [
+     {
+      "precision": 0.6149,
+      "recall": 0.91,
+      "f1": 0.7339,
+      "support": 100
+     },
+     {
+      "precision": 0.5495,
+      "recall": 0.5,
+      "f1": 0.5236,
+      "support": 100
+     },
+     {
+      "precision": 0.8627,
+      "recall": 0.44,
+      "f1": 0.5828,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      91,
+      6,
+      0,
+      3
+     ],
+     [
+      39,
+      50,
+      7,
+      4
+     ],
+     [
+      18,
+      35,
+      44,
+      3
+     ]
+    ],
+    "invalid": {
+     "rate": 0.0333,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 10
+    },
+    "costTotalUsd": 0.1761,
+    "costPerPatientUsd": 0.0035223252,
+    "costPer1kPairsUsd": 0.5870542,
+    "latencyP50Ms": 10791,
+    "latencyP95Ms": 48041,
+    "tokensIn": 220375,
+    "tokensOut": 678724
+   }
+  },
+  {
+   "id": "lightning-nothink",
+   "label": "Nemotron 3.5 Lightning, thinking off",
+   "group": "open",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); temperature 0; reasoning off (enable_thinking=false)",
+   "models": [
+    "nvidia/Nemotron-3_5-Lightning"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.6133,
+     "lo": 0.5533,
+     "hi": 0.67
+    },
+    "macroF1": {
+     "value": 0.6007,
+     "lo": 0.5366,
+     "hi": 0.6573
+    },
+    "perClass": [
+     {
+      "precision": 0.6127,
+      "recall": 0.87,
+      "f1": 0.719,
+      "support": 100
+     },
+     {
+      "precision": 0.5513,
+      "recall": 0.43,
+      "f1": 0.4831,
+      "support": 100
+     },
+     {
+      "precision": 0.675,
+      "recall": 0.54,
+      "f1": 0.6,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      87,
+      11,
+      2,
+      0
+     ],
+     [
+      33,
+      43,
+      24,
+      0
+     ],
+     [
+      22,
+      24,
+      54,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.0166,
+    "costPerPatientUsd": 0.0003320915999999999,
+    "costPer1kPairsUsd": 0.05534859999999998,
+    "latencyP50Ms": 464,
+    "latencyP95Ms": 952,
+    "tokensIn": 228375,
+    "tokensOut": 12092
+   }
+  },
+  {
+   "id": "deepseek-v4.1-flash",
+   "label": "DeepSeek V4.1 Flash",
+   "group": "open",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); temperature 0; reasoning on (model default)",
+   "models": [
+    "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.65,
+     "lo": 0.5933,
+     "hi": 0.7033
+    },
+    "macroF1": {
+     "value": 0.6382,
+     "lo": 0.5763,
+     "hi": 0.6936
+    },
+    "perClass": [
+     {
+      "precision": 0.637,
+      "recall": 0.93,
+      "f1": 0.7561,
+      "support": 100
+     },
+     {
+      "precision": 0.5625,
+      "recall": 0.54,
+      "f1": 0.551,
+      "support": 100
+     },
+     {
+      "precision": 0.8276,
+      "recall": 0.48,
+      "f1": 0.6076,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      93,
+      5,
+      2,
+      0
+     ],
+     [
+      38,
+      54,
+      8,
+      0
+     ],
+     [
+      15,
+      37,
+      48,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.1785,
+    "costPerPatientUsd": 0.0035706119999999964,
+    "costPer1kPairsUsd": 0.5951019999999994,
+    "latencyP50Ms": 2761,
+    "latencyP95Ms": 13184,
+    "tokensIn": 223234,
+    "tokensOut": 92967
+   }
+  },
+  {
+   "id": "gpt-oss-120b",
+   "label": "gpt-oss-120b",
+   "group": "open",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); temperature 0; reasoning on (model default)",
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.64,
+     "lo": 0.5867,
+     "hi": 0.6933
+    },
+    "macroF1": {
+     "value": 0.6275,
+     "lo": 0.5709,
+     "hi": 0.6868
+    },
+    "perClass": [
+     {
+      "precision": 0.6642,
+      "recall": 0.91,
+      "f1": 0.7679,
+      "support": 100
+     },
+     {
+      "precision": 0.5128,
+      "recall": 0.6,
+      "f1": 0.553,
+      "support": 100
+     },
+     {
+      "precision": 0.8913,
+      "recall": 0.41,
+      "f1": 0.5616,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      91,
+      8,
+      1,
+      0
+     ],
+     [
+      36,
+      60,
+      4,
+      0
+     ],
+     [
+      10,
+      49,
+      41,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.0727,
+    "costPerPatientUsd": 0.0014541719999999999,
+    "costPer1kPairsUsd": 0.242362,
+    "latencyP50Ms": 1443,
+    "latencyP95Ms": 4334,
+    "tokensIn": 237512,
+    "tokensOut": 61803
+   }
+  },
+  {
+   "id": "qwen3.8-27b",
+   "label": "Qwen3.8 27B",
+   "group": "open",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); temperature 0; reasoning on (model default)",
+   "models": [
+    "Qwen/Qwen3.8-27B"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.64,
+     "lo": 0.5833,
+     "hi": 0.6933
+    },
+    "macroF1": {
+     "value": 0.6263,
+     "lo": 0.5674,
+     "hi": 0.6834
+    },
+    "perClass": [
+     {
+      "precision": 0.6569,
+      "recall": 0.9,
+      "f1": 0.7595,
+      "support": 100
+     },
+     {
+      "precision": 0.5299,
+      "recall": 0.62,
+      "f1": 0.5714,
+      "support": 100
+     },
+     {
+      "precision": 0.8696,
+      "recall": 0.4,
+      "f1": 0.5479,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      90,
+      8,
+      2,
+      0
+     ],
+     [
+      34,
+      62,
+      4,
+      0
+     ],
+     [
+      13,
+      47,
+      40,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.7786,
+    "costPerPatientUsd": 0.01557108299999999,
+    "costPer1kPairsUsd": 2.5951804999999983,
+    "latencyP50Ms": 945,
+    "latencyP95Ms": 4230,
+    "tokensIn": 246727,
+    "tokensOut": 222509
+   }
+  },
+  {
+   "id": "claude-opus-5-5",
+   "label": "Claude Opus 5.5",
+   "group": "closed",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); provider default sampling (temperature not accepted by the model), default reasoning",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "comparisonOnly": true,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.73,
+     "lo": 0.68,
+     "hi": 0.78
+    },
+    "macroF1": {
+     "value": 0.7284,
+     "lo": 0.6797,
+     "hi": 0.7785
+    },
+    "perClass": [
+     {
+      "precision": 0.7909,
+      "recall": 0.87,
+      "f1": 0.8286,
+      "support": 100
+     },
+     {
+      "precision": 0.6228,
+      "recall": 0.71,
+      "f1": 0.6636,
+      "support": 100
+     },
+     {
+      "precision": 0.8026,
+      "recall": 0.61,
+      "f1": 0.6932,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      87,
+      11,
+      2,
+      0
+     ],
+     [
+      16,
+      71,
+      13,
+      0
+     ],
+     [
+      7,
+      32,
+      61,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 2.4495,
+    "costPerPatientUsd": 0.048990880000000035,
+    "costPer1kPairsUsd": 8.165146666666674,
+    "latencyP50Ms": 1869,
+    "latencyP95Ms": 3939,
+    "tokensIn": 369291,
+    "tokensOut": 48619
+   }
+  },
+  {
+   "id": "claude-sonnet-5-5",
+   "label": "Claude Sonnet 5.5",
+   "group": "closed",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); provider default sampling (temperature not accepted by the model), default reasoning",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "comparisonOnly": true,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.7067,
+     "lo": 0.6533,
+     "hi": 0.76
+    },
+    "macroF1": {
+     "value": 0.7006,
+     "lo": 0.6439,
+     "hi": 0.7558
+    },
+    "perClass": [
+     {
+      "precision": 0.6815,
+      "recall": 0.92,
+      "f1": 0.783,
+      "support": 100
+     },
+     {
+      "precision": 0.6489,
+      "recall": 0.61,
+      "f1": 0.6289,
+      "support": 100
+     },
+     {
+      "precision": 0.831,
+      "recall": 0.59,
+      "f1": 0.6901,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      92,
+      6,
+      2,
+      0
+     ],
+     [
+      29,
+      61,
+      10,
+      0
+     ],
+     [
+      14,
+      27,
+      59,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 1.0318,
+    "costPerPatientUsd": 0.020635640000000018,
+    "costPer1kPairsUsd": 3.439273333333336,
+    "latencyP50Ms": 1198,
+    "latencyP95Ms": 2244,
+    "tokensIn": 369291,
+    "tokensOut": 29320
+   }
+  },
+  {
+   "id": "gpt-6.2-sol",
+   "label": "GPT-6.2 Sol",
+   "group": "closed",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); provider default sampling (temperature not accepted by the model), default reasoning",
+   "models": [
+    "gpt-6.2-sol"
+   ],
+   "comparisonOnly": true,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.64,
+     "lo": 0.59,
+     "hi": 0.69
+    },
+    "macroF1": {
+     "value": 0.6217,
+     "lo": 0.569,
+     "hi": 0.6764
+    },
+    "perClass": [
+     {
+      "precision": 0.7395,
+      "recall": 0.88,
+      "f1": 0.8037,
+      "support": 100
+     },
+     {
+      "precision": 0.5,
+      "recall": 0.71,
+      "f1": 0.5868,
+      "support": 100
+     },
+     {
+      "precision": 0.8462,
+      "recall": 0.33,
+      "f1": 0.4748,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      88,
+      11,
+      1,
+      0
+     ],
+     [
+      24,
+      71,
+      5,
+      0
+     ],
+     [
+      7,
+      60,
+      33,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.5681,
+    "costPerPatientUsd": 0.011361880000000005,
+    "costPer1kPairsUsd": 1.8936466666666674,
+    "latencyP50Ms": 1918,
+    "latencyP95Ms": 4274,
+    "tokensIn": 219212,
+    "tokensOut": 12967
+   }
+  },
+  {
+   "id": "gpt-6.2-sol-healthcare",
+   "label": "GPT-6.2 Sol Healthcare",
+   "group": "closed",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); provider default sampling (temperature not accepted by the model), default reasoning",
+   "models": [
+    "gpt-6.2-sol-healthcare"
+   ],
+   "comparisonOnly": true,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.65,
+     "lo": 0.6,
+     "hi": 0.6967
+    },
+    "macroF1": {
+     "value": 0.6351,
+     "lo": 0.5821,
+     "hi": 0.6867
+    },
+    "perClass": [
+     {
+      "precision": 0.725,
+      "recall": 0.87,
+      "f1": 0.7909,
+      "support": 100
+     },
+     {
+      "precision": 0.5143,
+      "recall": 0.72,
+      "f1": 0.6,
+      "support": 100
+     },
+     {
+      "precision": 0.9,
+      "recall": 0.36,
+      "f1": 0.5143,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      87,
+      12,
+      1,
+      0
+     ],
+     [
+      25,
+      72,
+      3,
+      0
+     ],
+     [
+      8,
+      56,
+      36,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.569,
+    "costPerPatientUsd": 0.011380679999999997,
+    "costPer1kPairsUsd": 1.8967799999999995,
+    "latencyP50Ms": 1903,
+    "latencyP95Ms": 5386,
+    "tokensIn": 219212,
+    "tokensOut": 13061
+   }
+  },
+  {
+   "id": "pipe-super-nothink",
+   "label": "Product verdict path as shipped: Super 120B, thinking off",
+   "group": "system",
+   "config": "Product verdict prompt, product code path. Measured through the product code path (eval/trec/run.ts calling engine/llm chatJSON: json_schema output, one retry on invalid JSON, engine fallback chain), 2026-12-02.",
+   "models": [
+    "nvidia/nemotron-3-super-120b-a12b"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.74,
+     "lo": 0.6867,
+     "hi": 0.7933
+    },
+    "macroF1": {
+     "value": 0.7353,
+     "lo": 0.6817,
+     "hi": 0.7883
+    },
+    "perClass": [
+     {
+      "precision": 0.7679,
+      "recall": 0.86,
+      "f1": 0.8113,
+      "support": 100
+     },
+     {
+      "precision": 0.7073,
+      "recall": 0.58,
+      "f1": 0.6374,
+      "support": 100
+     },
+     {
+      "precision": 0.7358,
+      "recall": 0.78,
+      "f1": 0.7573,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      86,
+      9,
+      5,
+      0
+     ],
+     [
+      19,
+      58,
+      23,
+      0
+     ],
+     [
+      7,
+      15,
+      78,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.0812,
+    "costPerPatientUsd": 0.0016237440000000016,
+    "costPer1kPairsUsd": 0.2706240000000003,
+    "latencyP50Ms": 843,
+    "latencyP95Ms": 1374,
+    "tokensIn": 228375,
+    "tokensOut": 14083
+   }
+  },
+  {
+   "id": "pipe-hybrid",
+   "label": "Product hybrid mode: direct verdict + criterion breakdown for display",
+   "group": "system",
+   "config": "MATCHLAB_VERDICT_MODE=hybrid: verdict from the direct call, Super 120B no-think criterion breakdown for display; disagreement shown as unclear",
+   "models": [
+    "nvidia/nemotron-3-super-120b-a12b"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": "Waiting for the builder's 300-pair hybrid measurement.",
+   "status": "pending"
+  },
+  {
+   "id": "pipe-cascade-demo",
+   "label": "Per-criterion pipeline (earlier demo): embedding + Lightning no-think + Super criterion check",
+   "group": "system",
+   "config": "Rule-based verdict from per-criterion statuses. Measured through the product code path (eval/trec/run.ts calling engine/llm chatJSON: json_schema output, one retry on invalid JSON, engine fallback chain), 2026-12-02.",
+   "models": [
+    "Qwen/Qwen3-Embedding-8B",
+    "nvidia/Nemotron-3_5-Lightning",
+    "nvidia/nemotron-3-super-120b-a12b"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.5567,
+     "lo": 0.5167,
+     "hi": 0.6
+    },
+    "macroF1": {
+     "value": 0.5139,
+     "lo": 0.4617,
+     "hi": 0.5713
+    },
+    "perClass": [
+     {
+      "precision": 0.4924,
+      "recall": 0.97,
+      "f1": 0.6532,
+      "support": 100
+     },
+     {
+      "precision": 0.5429,
+      "recall": 0.19,
+      "f1": 0.2815,
+      "support": 100
+     },
+     {
+      "precision": 0.75,
+      "recall": 0.51,
+      "f1": 0.6071,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      97,
+      1,
+      2,
+      0
+     ],
+     [
+      66,
+      19,
+      15,
+      0
+     ],
+     [
+      34,
+      15,
+      51,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.1188,
+    "costPerPatientUsd": 0.0023767467999999984,
+    "costPer1kPairsUsd": 0.3961244666666664,
+    "latencyP50Ms": 4720,
+    "latencyP95Ms": 15102,
+    "tokensIn": 279766,
+    "tokensOut": 97296
+   }
+  },
+  {
+   "id": "pipe-cascade-vl",
+   "label": "Calibrated per-criterion pipeline with Super VL as criterion check",
+   "group": "system",
+   "config": "Gate and thresholds calibrated on TREC 2021. Measured through the product code path (eval/trec/run.ts calling engine/llm chatJSON: json_schema output, one retry on invalid JSON, engine fallback chain), 2026-12-02.",
+   "models": [
+    "Qwen/Qwen3-Embedding-8B",
+    "nvidia/Nemotron-3.5-Super-VL"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.6,
+     "lo": 0.5433,
+     "hi": 0.6533
+    },
+    "macroF1": {
+     "value": 0.6094,
+     "lo": 0.5546,
+     "hi": 0.6633
+    },
+    "perClass": [
+     {
+      "precision": 0.7468,
+      "recall": 0.59,
+      "f1": 0.6592,
+      "support": 100
+     },
+     {
+      "precision": 0.54,
+      "recall": 0.54,
+      "f1": 0.54,
+      "support": 100
+     },
+     {
+      "precision": 0.5929,
+      "recall": 0.67,
+      "f1": 0.6291,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      59,
+      25,
+      14,
+      2
+     ],
+     [
+      13,
+      54,
+      32,
+      1
+     ],
+     [
+      7,
+      21,
+      67,
+      5
+     ]
+    ],
+    "invalid": {
+     "rate": 0.0267,
+     "apiErrors": 8,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 1.732,
+    "costPerPatientUsd": 0.03463987680000002,
+    "costPer1kPairsUsd": 5.773312800000003,
+    "latencyP50Ms": 21900,
+    "latencyP95Ms": 120367,
+    "tokensIn": 187652,
+    "tokensOut": 1860935
+   }
+  },
+  {
+   "id": "system-full",
+   "label": "Full system: orchestrator + triage specialist + eligibility judge",
+   "group": "system",
+   "config": "engine/orchestrator per-stage runners on all 300 pairs",
+   "models": [],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": "Waiting for the orchestrator per-stage runners.",
+   "status": "pending"
+  },
+  {
+   "id": "triage-8b",
+   "label": "Triage specialist (Qwen3-8B LoRA) alone",
+   "group": "specialist",
+   "config": "Specialist A alone on all 300 pairs, its triage label mapped to the 3 classes",
+   "models": [
+    "Qwen3-8B LoRA"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": "Waiting for the live triage endpoint.",
+   "status": "pending"
+  },
+  {
+   "id": "judge-32b",
+   "label": "Eligibility judge (Qwen3-32B LoRA) alone",
+   "group": "specialist",
+   "config": "Specialist B alone on all 300 pairs",
+   "models": [
+    "Qwen3-32B LoRA"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": "Waiting for the judge results.",
+   "status": "pending"
+  },
+  {
+   "id": "cf-super-120b-nothink",
+   "label": "Super 120B, thinking off",
+   "group": "criteria-first",
+   "config": "Protocol B (criteria-first prompt with verbatim evidence, verdict regex, max_tokens 16000); temperature 0; reasoning off",
+   "models": [
+    "nvidia/nemotron-3-super-120b-a12b"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.42,
+     "lo": 0.3667,
+     "hi": 0.4667
+    },
+    "macroF1": {
+     "value": 0.3967,
+     "lo": 0.3366,
+     "hi": 0.4501
+    },
+    "perClass": [
+     {
+      "precision": 0.3125,
+      "recall": 0.4,
+      "f1": 0.3509,
+      "support": 100
+     },
+     {
+      "precision": 0.4503,
+      "recall": 0.68,
+      "f1": 0.5418,
+      "support": 100
+     },
+     {
+      "precision": 0.8571,
+      "recall": 0.18,
+      "f1": 0.2975,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      40,
+      60,
+      0,
+      0
+     ],
+     [
+      29,
+      68,
+      3,
+      0
+     ],
+     [
+      59,
+      23,
+      18,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.3269,
+    "costPerPatientUsd": 0.006538008000000004,
+    "costPer1kPairsUsd": 1.0896680000000007,
+    "latencyP50Ms": 5622,
+    "latencyP95Ms": 13677,
+    "tokensIn": 273746,
+    "tokensOut": 271974
+   }
+  },
+  {
+   "id": "cf-super-120b",
+   "label": "Super 120B, thinking on",
+   "group": "criteria-first",
+   "config": "Protocol B (criteria-first prompt with verbatim evidence, verdict regex, max_tokens 16000); temperature 0; reasoning on",
+   "models": [
+    "nvidia/nemotron-3-super-120b-a12b"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": "Answers from the PR #3 run (2026-12-02 11:43 CET), which used exactly protocol B (prompt identity checked by eval/bench/bench.test.ts). Re-run: delete the answer file and run npm run bench -- --only <id>.",
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.6667,
+     "lo": 0.6167,
+     "hi": 0.7167
+    },
+    "macroF1": {
+     "value": 0.6644,
+     "lo": 0.6129,
+     "hi": 0.7123
+    },
+    "perClass": [
+     {
+      "precision": 0.6949,
+      "recall": 0.82,
+      "f1": 0.7523,
+      "support": 100
+     },
+     {
+      "precision": 0.5686,
+      "recall": 0.58,
+      "f1": 0.5743,
+      "support": 100
+     },
+     {
+      "precision": 0.75,
+      "recall": 0.6,
+      "f1": 0.6667,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      82,
+      14,
+      4,
+      0
+     ],
+     [
+      26,
+      58,
+      16,
+      0
+     ],
+     [
+      10,
+      30,
+      60,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.9509,
+    "costPerPatientUsd": 0.019017696,
+    "costPer1kPairsUsd": 3.169616,
+    "latencyP50Ms": 10440,
+    "latencyP95Ms": 26581,
+    "tokensIn": 273746,
+    "tokensOut": 965290
+   }
+  },
+  {
+   "id": "cf-super-vl",
+   "label": "Super VL, thinking on",
+   "group": "criteria-first",
+   "config": "Protocol B (criteria-first prompt with verbatim evidence, verdict regex, max_tokens 16000); temperature 0; reasoning on",
+   "models": [
+    "nvidia/Nemotron-3.5-Super-VL"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "partial",
+   "coverage": 0.83,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.54,
+     "lo": 0.4567,
+     "hi": 0.6233
+    },
+    "macroF1": {
+     "value": 0.6048,
+     "lo": 0.5319,
+     "hi": 0.67
+    },
+    "perClass": [
+     {
+      "precision": 0.6962,
+      "recall": 0.55,
+      "f1": 0.6145,
+      "support": 100
+     },
+     {
+      "precision": 0.6125,
+      "recall": 0.49,
+      "f1": 0.5444,
+      "support": 100
+     },
+     {
+      "precision": 0.7532,
+      "recall": 0.58,
+      "f1": 0.6554,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      55,
+      21,
+      4,
+      20
+     ],
+     [
+      14,
+      49,
+      15,
+      22
+     ],
+     [
+      10,
+      10,
+      58,
+      22
+     ]
+    ],
+    "invalid": {
+     "rate": 0.2133,
+     "apiErrors": 0,
+     "truncated": 13,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 51
+    },
+    "costTotalUsd": 1.7041,
+    "costPerPatientUsd": 0.03408130199999997,
+    "costPer1kPairsUsd": 5.680216999999995,
+    "latencyP50Ms": 23183,
+    "latencyP95Ms": 62628,
+    "tokensIn": 224348,
+    "tokensOut": 1818623
+   }
+  },
+  {
+   "id": "cf-super-vl-pr3",
+   "label": "Super VL, thinking on (independent PR #3 run)",
+   "group": "criteria-first",
+   "config": "Protocol B (criteria-first prompt with verbatim evidence, verdict regex, max_tokens 16000); temperature 0; reasoning on",
+   "models": [
+    "nvidia/Nemotron-3.5-Super-VL"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": "Answers from the PR #3 run (2026-12-02 11:43 CET), which used exactly protocol B (prompt identity checked by eval/bench/bench.test.ts). Re-run: delete the answer file and run npm run bench -- --only <id>.",
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.6867,
+     "lo": 0.6233,
+     "hi": 0.74
+    },
+    "macroF1": {
+     "value": 0.705,
+     "lo": 0.6476,
+     "hi": 0.7575
+    },
+    "perClass": [
+     {
+      "precision": 0.7579,
+      "recall": 0.72,
+      "f1": 0.7385,
+      "support": 100
+     },
+     {
+      "precision": 0.663,
+      "recall": 0.61,
+      "f1": 0.6354,
+      "support": 100
+     },
+     {
+      "precision": 0.7526,
+      "recall": 0.73,
+      "f1": 0.7411,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      72,
+      19,
+      5,
+      4
+     ],
+     [
+      15,
+      61,
+      19,
+      5
+     ],
+     [
+      8,
+      12,
+      73,
+      7
+     ]
+    ],
+    "invalid": {
+     "rate": 0.0533,
+     "apiErrors": 0,
+     "truncated": 16,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 2.0517,
+    "costPerPatientUsd": 0.041033243999999996,
+    "costPer1kPairsUsd": 6.838874,
+    "latencyP50Ms": 34955,
+    "latencyP95Ms": 81367,
+    "tokensIn": 273746,
+    "tokensOut": 2188376
+   }
+  },
+  {
+   "id": "cf-super-vl-nothink",
+   "label": "Super VL, thinking off",
+   "group": "criteria-first",
+   "config": "Protocol B (criteria-first prompt with verbatim evidence, verdict regex, max_tokens 16000); temperature 0; reasoning off",
+   "models": [
+    "nvidia/Nemotron-3.5-Super-VL"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.5567,
+     "lo": 0.5,
+     "hi": 0.6167
+    },
+    "macroF1": {
+     "value": 0.5527,
+     "lo": 0.4941,
+     "hi": 0.6125
+    },
+    "perClass": [
+     {
+      "precision": 0.5313,
+      "recall": 0.34,
+      "f1": 0.4146,
+      "support": 100
+     },
+     {
+      "precision": 0.4563,
+      "recall": 0.73,
+      "f1": 0.5615,
+      "support": 100
+     },
+     {
+      "precision": 0.7895,
+      "recall": 0.6,
+      "f1": 0.6818,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      34,
+      64,
+      2,
+      0
+     ],
+     [
+      13,
+      73,
+      14,
+      0
+     ],
+     [
+      17,
+      23,
+      60,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.3219,
+    "costPerPatientUsd": 0.006437063999999999,
+    "costPer1kPairsUsd": 1.072844,
+    "latencyP50Ms": 2711,
+    "latencyP95Ms": 7286,
+    "tokensIn": 273746,
+    "tokensOut": 266366
+   }
+  },
+  {
+   "id": "cf-ultra",
+   "label": "Ultra 550B",
+   "group": "criteria-first",
+   "config": "Protocol B (criteria-first prompt with verbatim evidence, verdict regex, max_tokens 16000); temperature 0; reasoning on",
+   "models": [
+    "nvidia/Nemotron-3-Ultra-550b-a55b"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": "Answers from the PR #3 run (2026-12-02 11:43 CET), which used exactly protocol B (prompt identity checked by eval/bench/bench.test.ts). Re-run: delete the answer file and run npm run bench -- --only <id>.",
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.6767,
+     "lo": 0.62,
+     "hi": 0.7367
+    },
+    "macroF1": {
+     "value": 0.6756,
+     "lo": 0.6183,
+     "hi": 0.7367
+    },
+    "perClass": [
+     {
+      "precision": 0.6748,
+      "recall": 0.83,
+      "f1": 0.7444,
+      "support": 100
+     },
+     {
+      "precision": 0.6047,
+      "recall": 0.52,
+      "f1": 0.5591,
+      "support": 100
+     },
+     {
+      "precision": 0.7727,
+      "recall": 0.68,
+      "f1": 0.7234,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      83,
+      15,
+      2,
+      0
+     ],
+     [
+      29,
+      52,
+      18,
+      1
+     ],
+     [
+      11,
+      19,
+      68,
+      2
+     ]
+    ],
+    "invalid": {
+     "rate": 0.01,
+     "apiErrors": 0,
+     "truncated": 3,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 3.4849,
+    "costPerPatientUsd": 0.0696976,
+    "costPer1kPairsUsd": 11.616266666666666,
+    "latencyP50Ms": 7620,
+    "latencyP95Ms": 20246,
+    "tokensIn": 273746,
+    "tokensOut": 1070378
+   }
+  },
+  {
+   "id": "cf-nano",
+   "label": "Nano 30B",
+   "group": "criteria-first",
+   "config": "Protocol B (criteria-first prompt with verbatim evidence, verdict regex, max_tokens 16000); temperature 0; reasoning on",
+   "models": [
+    "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": "Answers from the PR #3 run (2026-12-02 11:43 CET), which used exactly protocol B (prompt identity checked by eval/bench/bench.test.ts). Re-run: delete the answer file and run npm run bench -- --only <id>.",
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.6767,
+     "lo": 0.6167,
+     "hi": 0.7333
+    },
+    "macroF1": {
+     "value": 0.6742,
+     "lo": 0.6134,
+     "hi": 0.731
+    },
+    "perClass": [
+     {
+      "precision": 0.6967,
+      "recall": 0.85,
+      "f1": 0.7658,
+      "support": 100
+     },
+     {
+      "precision": 0.5882,
+      "recall": 0.6,
+      "f1": 0.5941,
+      "support": 100
+     },
+     {
+      "precision": 0.7733,
+      "recall": 0.58,
+      "f1": 0.6629,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      85,
+      8,
+      7,
+      0
+     ],
+     [
+      30,
+      60,
+      10,
+      0
+     ],
+     [
+      7,
+      34,
+      58,
+      1
+     ]
+    ],
+    "invalid": {
+     "rate": 0.0033,
+     "apiErrors": 0,
+     "truncated": 1,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.3427,
+    "costPerPatientUsd": 0.006853216800000001,
+    "costPer1kPairsUsd": 1.1422028,
+    "latencyP50Ms": 25034,
+    "latencyP95Ms": 67141,
+    "tokensIn": 273746,
+    "tokensOut": 1359317
+   }
+  },
+  {
+   "id": "cf-lightning",
+   "label": "Lightning",
+   "group": "criteria-first",
+   "config": "Protocol B (criteria-first prompt with verbatim evidence, verdict regex, max_tokens 16000); temperature 0; reasoning on",
+   "models": [
+    "nvidia/Nemotron-3_5-Lightning"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": "Answers from the PR #3 run (2026-12-02 11:43 CET), which used exactly protocol B (prompt identity checked by eval/bench/bench.test.ts). Re-run: delete the answer file and run npm run bench -- --only <id>.",
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.6067,
+     "lo": 0.5467,
+     "hi": 0.6633
+    },
+    "macroF1": {
+     "value": 0.647,
+     "lo": 0.5885,
+     "hi": 0.707
+    },
+    "perClass": [
+     {
+      "precision": 0.7297,
+      "recall": 0.81,
+      "f1": 0.7678,
+      "support": 100
+     },
+     {
+      "precision": 0.6234,
+      "recall": 0.48,
+      "f1": 0.5424,
+      "support": 100
+     },
+     {
+      "precision": 0.7794,
+      "recall": 0.53,
+      "f1": 0.631,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      81,
+      11,
+      2,
+      6
+     ],
+     [
+      20,
+      48,
+      13,
+      19
+     ],
+     [
+      10,
+      18,
+      53,
+      19
+     ]
+    ],
+    "invalid": {
+     "rate": 0.1467,
+     "apiErrors": 0,
+     "truncated": 44,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.7538,
+    "costPerPatientUsd": 0.015075506400000003,
+    "costPer1kPairsUsd": 2.5125844000000006,
+    "latencyP50Ms": 68497,
+    "latencyP95Ms": 238656,
+    "tokensIn": 273746,
+    "tokensOut": 3072294
+   }
+  },
+  {
+   "id": "cf-lightning-nothink",
+   "label": "Lightning, thinking off",
+   "group": "criteria-first",
+   "config": "Protocol B (criteria-first prompt with verbatim evidence, verdict regex, max_tokens 16000); temperature 0; reasoning off",
+   "models": [
+    "nvidia/Nemotron-3_5-Lightning"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": "Answers from the PR #3 run (2026-12-02 11:43 CET), which used exactly protocol B (prompt identity checked by eval/bench/bench.test.ts). Re-run: delete the answer file and run npm run bench -- --only <id>.",
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.42,
+     "lo": 0.38,
+     "hi": 0.46
+    },
+    "macroF1": {
+     "value": 0.3595,
+     "lo": 0.3078,
+     "hi": 0.413
+    },
+    "perClass": [
+     {
+      "precision": 0.4286,
+      "recall": 0.18,
+      "f1": 0.2535,
+      "support": 100
+     },
+     {
+      "precision": 0.3808,
+      "recall": 0.91,
+      "f1": 0.5369,
+      "support": 100
+     },
+     {
+      "precision": 0.9444,
+      "recall": 0.17,
+      "f1": 0.2881,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      18,
+      81,
+      0,
+      1
+     ],
+     [
+      8,
+      91,
+      1,
+      0
+     ],
+     [
+      16,
+      67,
+      17,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0.0033,
+     "apiErrors": 0,
+     "truncated": 1,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.0859,
+    "costPerPatientUsd": 0.001717351199999999,
+    "costPer1kPairsUsd": 0.28622519999999985,
+    "latencyP50Ms": 2605,
+    "latencyP95Ms": 9382,
+    "tokensIn": 273746,
+    "tokensOut": 289345
+   }
+  },
+  {
+   "id": "cf-gpt-oss-120b",
+   "label": "gpt-oss-120b",
+   "group": "criteria-first",
+   "config": "Protocol B (criteria-first prompt with verbatim evidence, verdict regex, max_tokens 16000); temperature 0; reasoning on",
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": "Answers from the PR #3 run (2026-12-02 11:43 CET), which used exactly protocol B (prompt identity checked by eval/bench/bench.test.ts). Re-run: delete the answer file and run npm run bench -- --only <id>.",
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.5933,
+     "lo": 0.55,
+     "hi": 0.6333
+    },
+    "macroF1": {
+     "value": 0.5713,
+     "lo": 0.5235,
+     "hi": 0.616
+    },
+    "perClass": [
+     {
+      "precision": 0.5629,
+      "recall": 0.94,
+      "f1": 0.7041,
+      "support": 100
+     },
+     {
+      "precision": 0.5275,
+      "recall": 0.48,
+      "f1": 0.5026,
+      "support": 100
+     },
+     {
+      "precision": 0.8571,
+      "recall": 0.36,
+      "f1": 0.507,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      94,
+      5,
+      1,
+      0
+     ],
+     [
+      47,
+      48,
+      5,
+      0
+     ],
+     [
+      26,
+      38,
+      36,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.3765,
+    "costPerPatientUsd": 0.007530390000000003,
+    "costPer1kPairsUsd": 1.2550650000000005,
+    "latencyP50Ms": 10306,
+    "latencyP95Ms": 23002,
+    "tokensIn": 284322,
+    "tokensOut": 556452
+   }
+  },
+  {
+   "id": "cf-qwen3.8-27b",
+   "label": "Qwen3.8 27B",
+   "group": "criteria-first",
+   "config": "Protocol B (criteria-first prompt with verbatim evidence, verdict regex, max_tokens 16000); temperature 0; reasoning on",
+   "models": [
+    "Qwen/Qwen3.8-27B"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": "Answers from the PR #3 run (2026-12-02 11:43 CET), which used exactly protocol B (prompt identity checked by eval/bench/bench.test.ts). Re-run: delete the answer file and run npm run bench -- --only <id>.",
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.6733,
+     "lo": 0.6067,
+     "hi": 0.7333
+    },
+    "macroF1": {
+     "value": 0.6725,
+     "lo": 0.6052,
+     "hi": 0.7352
+    },
+    "perClass": [
+     {
+      "precision": 0.6232,
+      "recall": 0.86,
+      "f1": 0.7227,
+      "support": 100
+     },
+     {
+      "precision": 0.6714,
+      "recall": 0.47,
+      "f1": 0.5529,
+      "support": 100
+     },
+     {
+      "precision": 0.8023,
+      "recall": 0.69,
+      "f1": 0.7419,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      86,
+      9,
+      3,
+      2
+     ],
+     [
+      36,
+      47,
+      14,
+      3
+     ],
+     [
+      16,
+      14,
+      69,
+      1
+     ]
+    ],
+    "invalid": {
+     "rate": 0.02,
+     "apiErrors": 0,
+     "truncated": 6,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 6.1665,
+    "costPerPatientUsd": 0.12332958599999996,
+    "costPer1kPairsUsd": 20.554930999999996,
+    "latencyP50Ms": 11657,
+    "latencyP95Ms": 25157,
+    "tokensIn": 293394,
+    "tokensOut": 2011484
+   }
+  },
+  {
+   "id": "legacy-direct-super-120b",
+   "label": "Super 120B thinking on, verdict prompt via engine (json_schema)",
+   "group": "legacy",
+   "config": "Same prompt as protocol A, json_schema constrained output, max_tokens 10000. Measured through the product code path (eval/trec/run.ts calling engine/llm chatJSON: json_schema output, one retry on invalid JSON, engine fallback chain), 2026-12-02.",
+   "models": [
+    "nvidia/nemotron-3-super-120b-a12b"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.63,
+     "lo": 0.5733,
+     "hi": 0.69
+    },
+    "macroF1": {
+     "value": 0.6211,
+     "lo": 0.5603,
+     "hi": 0.6832
+    },
+    "perClass": [
+     {
+      "precision": 0.7297,
+      "recall": 0.81,
+      "f1": 0.7678,
+      "support": 100
+     },
+     {
+      "precision": 0.493,
+      "recall": 0.7,
+      "f1": 0.5785,
+      "support": 100
+     },
+     {
+      "precision": 0.8085,
+      "recall": 0.38,
+      "f1": 0.517,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      81,
+      17,
+      2,
+      0
+     ],
+     [
+      23,
+      70,
+      7,
+      0
+     ],
+     [
+      7,
+      55,
+      38,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.1711,
+    "costPerPatientUsd": 0.003422484000000004,
+    "costPer1kPairsUsd": 0.5704140000000006,
+    "latencyP50Ms": 2881,
+    "latencyP95Ms": 6317,
+    "tokensIn": 228375,
+    "tokensOut": 114013
+   }
+  },
+  {
+   "id": "legacy-direct-super-vl",
+   "label": "Super VL thinking on, verdict prompt via engine (json_schema)",
+   "group": "legacy",
+   "config": "Same prompt as protocol A, json_schema constrained output, max_tokens 10000. Measured through the product code path (eval/trec/run.ts calling engine/llm chatJSON: json_schema output, one retry on invalid JSON, engine fallback chain), 2026-12-02.",
+   "models": [
+    "nvidia/Nemotron-3.5-Super-VL"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.7033,
+     "lo": 0.6433,
+     "hi": 0.7567
+    },
+    "macroF1": {
+     "value": 0.7029,
+     "lo": 0.6429,
+     "hi": 0.7555
+    },
+    "perClass": [
+     {
+      "precision": 0.7345,
+      "recall": 0.83,
+      "f1": 0.7793,
+      "support": 100
+     },
+     {
+      "precision": 0.5982,
+      "recall": 0.67,
+      "f1": 0.6321,
+      "support": 100
+     },
+     {
+      "precision": 0.8133,
+      "recall": 0.61,
+      "f1": 0.6971,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      83,
+      15,
+      2,
+      0
+     ],
+     [
+      21,
+      67,
+      12,
+      0
+     ],
+     [
+      9,
+      30,
+      61,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.4323,
+    "costPerPatientUsd": 0.008646894,
+    "costPer1kPairsUsd": 1.441149,
+    "latencyP50Ms": 4697,
+    "latencyP95Ms": 18721,
+    "tokensIn": 228375,
+    "tokensOut": 404258
+   }
+  },
+  {
+   "id": "legacy-direct-ultra",
+   "label": "Ultra thinking on, verdict prompt via engine (json_schema)",
+   "group": "legacy",
+   "config": "Same prompt as protocol A, json_schema constrained output, max_tokens 10000. Measured through the product code path (eval/trec/run.ts calling engine/llm chatJSON: json_schema output, one retry on invalid JSON, engine fallback chain), 2026-12-02.",
+   "models": [
+    "nvidia/Nemotron-3-Ultra-550b-a55b"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.6467,
+     "lo": 0.6033,
+     "hi": 0.6933
+    },
+    "macroF1": {
+     "value": 0.6344,
+     "lo": 0.5854,
+     "hi": 0.6837
+    },
+    "perClass": [
+     {
+      "precision": 0.6284,
+      "recall": 0.93,
+      "f1": 0.75,
+      "support": 100
+     },
+     {
+      "precision": 0.5545,
+      "recall": 0.56,
+      "f1": 0.5572,
+      "support": 100
+     },
+     {
+      "precision": 0.8824,
+      "recall": 0.45,
+      "f1": 0.596,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      93,
+      7,
+      0,
+      0
+     ],
+     [
+      38,
+      56,
+      6,
+      0
+     ],
+     [
+      17,
+      38,
+      45,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.6266,
+    "costPerPatientUsd": 0.012531780000000003,
+    "costPer1kPairsUsd": 2.0886300000000007,
+    "latencyP50Ms": 1313,
+    "latencyP95Ms": 5288,
+    "tokensIn": 228375,
+    "tokensOut": 132738
+   }
+  }
+ ],
+ "vsReference": {
+  "bm25": {
+   "a": "super-120b-nothink",
+   "b": "bm25",
+   "deltaMacroF1": {
+    "value": 0.326,
+    "lo": 0.2637,
+    "hi": 0.3922,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.3233,
+    "lo": 0.2633,
+    "hi": 0.3867,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 123,
+    "onlyB": 26,
+    "p": 0
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than bm25 (macro-F1, 95% paired CI excludes 0)"
+  },
+  "super-120b": {
+   "a": "super-120b-nothink",
+   "b": "super-120b",
+   "deltaMacroF1": {
+    "value": 0.1018,
+    "lo": 0.0374,
+    "hi": 0.1647,
+    "p": 0.002
+   },
+   "deltaAccuracy": {
+    "value": 0.0967,
+    "lo": 0.04,
+    "hi": 0.1567,
+    "p": 0.002
+   },
+   "mcnemar": {
+    "onlyA": 58,
+    "onlyB": 29,
+    "p": 0.0025
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than super-120b (macro-F1, 95% paired CI excludes 0)"
+  },
+  "super-120b-nothink-fewshot": {
+   "a": "super-120b-nothink",
+   "b": "super-120b-nothink-fewshot",
+   "deltaMacroF1": {
+    "value": -0.0004,
+    "lo": -0.0352,
+    "hi": 0.0388,
+    "p": 0.948
+   },
+   "deltaAccuracy": {
+    "value": -0.0033,
+    "lo": -0.0367,
+    "hi": 0.0367,
+    "p": 0.892
+   },
+   "mcnemar": {
+    "onlyA": 17,
+    "onlyB": 18,
+    "p": 1
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  "super-vl": {
+   "a": "super-120b-nothink",
+   "b": "super-vl",
+   "deltaMacroF1": {
+    "value": 0.0384,
+    "lo": -0.0056,
+    "hi": 0.0848,
+    "p": 0.092
+   },
+   "deltaAccuracy": {
+    "value": 0.0433,
+    "lo": 0,
+    "hi": 0.09,
+    "p": 0.064
+   },
+   "mcnemar": {
+    "onlyA": 38,
+    "onlyB": 25,
+    "p": 0.1299
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  "super-vl-nothink": {
+   "a": "super-120b-nothink",
+   "b": "super-vl-nothink",
+   "deltaMacroF1": {
+    "value": 0.0244,
+    "lo": -0.0276,
+    "hi": 0.0807,
+    "p": 0.376
+   },
+   "deltaAccuracy": {
+    "value": 0.0267,
+    "lo": -0.0233,
+    "hi": 0.08,
+    "p": 0.342
+   },
+   "mcnemar": {
+    "onlyA": 34,
+    "onlyB": 26,
+    "p": 0.3663
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  "ultra": {
+   "a": "super-120b-nothink",
+   "b": "ultra",
+   "deltaMacroF1": {
+    "value": 0.0814,
+    "lo": 0.0267,
+    "hi": 0.1344,
+    "p": 0.006
+   },
+   "deltaAccuracy": {
+    "value": 0.0733,
+    "lo": 0.0233,
+    "hi": 0.1233,
+    "p": 0.008
+   },
+   "mcnemar": {
+    "onlyA": 53,
+    "onlyB": 31,
+    "p": 0.0214
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than ultra (macro-F1, 95% paired CI excludes 0)"
+  },
+  "nano": {
+   "a": "super-120b-nothink",
+   "b": "nano",
+   "deltaMacroF1": {
+    "value": 0.0141,
+    "lo": -0.0337,
+    "hi": 0.0666,
+    "p": 0.578
+   },
+   "deltaAccuracy": {
+    "value": 0.0167,
+    "lo": -0.03,
+    "hi": 0.0667,
+    "p": 0.534
+   },
+   "mcnemar": {
+    "onlyA": 35,
+    "onlyB": 30,
+    "p": 0.6201
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  "lightning": {
+   "a": "super-120b-nothink",
+   "b": "lightning",
+   "deltaMacroF1": {
+    "value": 0.1157,
+    "lo": 0.0586,
+    "hi": 0.1816,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.1167,
+    "lo": 0.0567,
+    "hi": 0.1833,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 61,
+    "onlyB": 26,
+    "p": 0.0002
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than lightning (macro-F1, 95% paired CI excludes 0)"
+  },
+  "lightning-nothink": {
+   "a": "super-120b-nothink",
+   "b": "lightning-nothink",
+   "deltaMacroF1": {
+    "value": 0.1284,
+    "lo": 0.076,
+    "hi": 0.1793,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.12,
+    "lo": 0.0667,
+    "hi": 0.17,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 53,
+    "onlyB": 17,
+    "p": 0
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than lightning-nothink (macro-F1, 95% paired CI excludes 0)"
+  },
+  "deepseek-v4.1-flash": {
+   "a": "super-120b-nothink",
+   "b": "deepseek-v4.1-flash",
+   "deltaMacroF1": {
+    "value": 0.0909,
+    "lo": 0.0306,
+    "hi": 0.1479,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.0833,
+    "lo": 0.0267,
+    "hi": 0.1367,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 57,
+    "onlyB": 32,
+    "p": 0.0105
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than deepseek-v4.1-flash (macro-F1, 95% paired CI excludes 0)"
+  },
+  "gpt-oss-120b": {
+   "a": "super-120b-nothink",
+   "b": "gpt-oss-120b",
+   "deltaMacroF1": {
+    "value": 0.1016,
+    "lo": 0.0413,
+    "hi": 0.1599,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.0933,
+    "lo": 0.04,
+    "hi": 0.1467,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 58,
+    "onlyB": 30,
+    "p": 0.0037
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than gpt-oss-120b (macro-F1, 95% paired CI excludes 0)"
+  },
+  "qwen3.8-27b": {
+   "a": "super-120b-nothink",
+   "b": "qwen3.8-27b",
+   "deltaMacroF1": {
+    "value": 0.1028,
+    "lo": 0.0414,
+    "hi": 0.1641,
+    "p": 0.002
+   },
+   "deltaAccuracy": {
+    "value": 0.0933,
+    "lo": 0.0333,
+    "hi": 0.15,
+    "p": 0.002
+   },
+   "mcnemar": {
+    "onlyA": 58,
+    "onlyB": 30,
+    "p": 0.0037
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than qwen3.8-27b (macro-F1, 95% paired CI excludes 0)"
+  },
+  "claude-opus-5-5": {
+   "a": "super-120b-nothink",
+   "b": "claude-opus-5-5",
+   "deltaMacroF1": {
+    "value": 0.0007,
+    "lo": -0.0458,
+    "hi": 0.0469,
+    "p": 0.968
+   },
+   "deltaAccuracy": {
+    "value": 0.0033,
+    "lo": -0.0433,
+    "hi": 0.05,
+    "p": 0.942
+   },
+   "mcnemar": {
+    "onlyA": 32,
+    "onlyB": 31,
+    "p": 1
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  "claude-sonnet-5-5": {
+   "a": "super-120b-nothink",
+   "b": "claude-sonnet-5-5",
+   "deltaMacroF1": {
+    "value": 0.0285,
+    "lo": -0.0199,
+    "hi": 0.078,
+    "p": 0.242
+   },
+   "deltaAccuracy": {
+    "value": 0.0267,
+    "lo": -0.02,
+    "hi": 0.0767,
+    "p": 0.276
+   },
+   "mcnemar": {
+    "onlyA": 38,
+    "onlyB": 30,
+    "p": 0.3961
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  "gpt-6.2-sol": {
+   "a": "super-120b-nothink",
+   "b": "gpt-6.2-sol",
+   "deltaMacroF1": {
+    "value": 0.1074,
+    "lo": 0.0497,
+    "hi": 0.1666,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.0933,
+    "lo": 0.04,
+    "hi": 0.15,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 62,
+    "onlyB": 34,
+    "p": 0.0056
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than gpt-6.2-sol (macro-F1, 95% paired CI excludes 0)"
+  },
+  "gpt-6.2-sol-healthcare": {
+   "a": "super-120b-nothink",
+   "b": "gpt-6.2-sol-healthcare",
+   "deltaMacroF1": {
+    "value": 0.0941,
+    "lo": 0.0367,
+    "hi": 0.1498,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.0833,
+    "lo": 0.03,
+    "hi": 0.1333,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 59,
+    "onlyB": 34,
+    "p": 0.0124
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than gpt-6.2-sol-healthcare (macro-F1, 95% paired CI excludes 0)"
+  },
+  "pipe-super-nothink": {
+   "a": "super-120b-nothink",
+   "b": "pipe-super-nothink",
+   "deltaMacroF1": {
+    "value": -0.0062,
+    "lo": -0.0269,
+    "hi": 0.0137,
+    "p": 0.582
+   },
+   "deltaAccuracy": {
+    "value": -0.0067,
+    "lo": -0.0267,
+    "hi": 0.0133,
+    "p": 0.662
+   },
+   "mcnemar": {
+    "onlyA": 7,
+    "onlyB": 9,
+    "p": 0.8036
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  "pipe-cascade-demo": {
+   "a": "super-120b-nothink",
+   "b": "pipe-cascade-demo",
+   "deltaMacroF1": {
+    "value": 0.2152,
+    "lo": 0.1458,
+    "hi": 0.2861,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.1767,
+    "lo": 0.1167,
+    "hi": 0.24,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 76,
+    "onlyB": 23,
+    "p": 0
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than pipe-cascade-demo (macro-F1, 95% paired CI excludes 0)"
+  },
+  "pipe-cascade-vl": {
+   "a": "super-120b-nothink",
+   "b": "pipe-cascade-vl",
+   "deltaMacroF1": {
+    "value": 0.1197,
+    "lo": 0.0541,
+    "hi": 0.1853,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.1333,
+    "lo": 0.0667,
+    "hi": 0.2,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 73,
+    "onlyB": 33,
+    "p": 0.0001
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than pipe-cascade-vl (macro-F1, 95% paired CI excludes 0)"
+  },
+  "cf-super-120b-nothink": {
+   "a": "super-120b-nothink",
+   "b": "cf-super-120b-nothink",
+   "deltaMacroF1": {
+    "value": 0.3324,
+    "lo": 0.263,
+    "hi": 0.4012,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.3133,
+    "lo": 0.2467,
+    "hi": 0.38,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 120,
+    "onlyB": 26,
+    "p": 0
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than cf-super-120b-nothink (macro-F1, 95% paired CI excludes 0)"
+  },
+  "cf-super-120b": {
+   "a": "super-120b-nothink",
+   "b": "cf-super-120b",
+   "deltaMacroF1": {
+    "value": 0.0647,
+    "lo": 0.0059,
+    "hi": 0.1234,
+    "p": 0.026
+   },
+   "deltaAccuracy": {
+    "value": 0.0667,
+    "lo": 0.01,
+    "hi": 0.1233,
+    "p": 0.022
+   },
+   "mcnemar": {
+    "onlyA": 48,
+    "onlyB": 28,
+    "p": 0.0286
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than cf-super-120b (macro-F1, 95% paired CI excludes 0)"
+  },
+  "cf-super-vl": {
+   "a": "super-120b-nothink",
+   "b": "cf-super-vl",
+   "deltaMacroF1": {
+    "value": 0.1243,
+    "lo": 0.0587,
+    "hi": 0.1981,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.1933,
+    "lo": 0.11,
+    "hi": 0.2867,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 81,
+    "onlyB": 23,
+    "p": 0
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than cf-super-vl (macro-F1, 95% paired CI excludes 0)"
+  },
+  "cf-super-vl-pr3": {
+   "a": "super-120b-nothink",
+   "b": "cf-super-vl-pr3",
+   "deltaMacroF1": {
+    "value": 0.0241,
+    "lo": -0.0243,
+    "hi": 0.0719,
+    "p": 0.376
+   },
+   "deltaAccuracy": {
+    "value": 0.0467,
+    "lo": 0,
+    "hi": 0.0933,
+    "p": 0.066
+   },
+   "mcnemar": {
+    "onlyA": 41,
+    "onlyB": 27,
+    "p": 0.1143
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  "cf-super-vl-nothink": {
+   "a": "super-120b-nothink",
+   "b": "cf-super-vl-nothink",
+   "deltaMacroF1": {
+    "value": 0.1765,
+    "lo": 0.1106,
+    "hi": 0.2379,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.1767,
+    "lo": 0.1133,
+    "hi": 0.2367,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 85,
+    "onlyB": 32,
+    "p": 0
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than cf-super-vl-nothink (macro-F1, 95% paired CI excludes 0)"
+  },
+  "cf-ultra": {
+   "a": "super-120b-nothink",
+   "b": "cf-ultra",
+   "deltaMacroF1": {
+    "value": 0.0535,
+    "lo": -0.0018,
+    "hi": 0.1079,
+    "p": 0.068
+   },
+   "deltaAccuracy": {
+    "value": 0.0567,
+    "lo": 0.0033,
+    "hi": 0.11,
+    "p": 0.036
+   },
+   "mcnemar": {
+    "onlyA": 40,
+    "onlyB": 23,
+    "p": 0.043
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  "cf-nano": {
+   "a": "super-120b-nothink",
+   "b": "cf-nano",
+   "deltaMacroF1": {
+    "value": 0.0549,
+    "lo": -0.0023,
+    "hi": 0.1117,
+    "p": 0.06
+   },
+   "deltaAccuracy": {
+    "value": 0.0567,
+    "lo": 0,
+    "hi": 0.11,
+    "p": 0.056
+   },
+   "mcnemar": {
+    "onlyA": 49,
+    "onlyB": 32,
+    "p": 0.0748
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  "cf-lightning": {
+   "a": "super-120b-nothink",
+   "b": "cf-lightning",
+   "deltaMacroF1": {
+    "value": 0.0821,
+    "lo": 0.0235,
+    "hi": 0.1364,
+    "p": 0.004
+   },
+   "deltaAccuracy": {
+    "value": 0.1267,
+    "lo": 0.0667,
+    "hi": 0.1833,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 56,
+    "onlyB": 18,
+    "p": 0
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than cf-lightning (macro-F1, 95% paired CI excludes 0)"
+  },
+  "cf-lightning-nothink": {
+   "a": "super-120b-nothink",
+   "b": "cf-lightning-nothink",
+   "deltaMacroF1": {
+    "value": 0.3696,
+    "lo": 0.3005,
+    "hi": 0.4447,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.3133,
+    "lo": 0.25,
+    "hi": 0.38,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 133,
+    "onlyB": 39,
+    "p": 0
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than cf-lightning-nothink (macro-F1, 95% paired CI excludes 0)"
+  },
+  "cf-gpt-oss-120b": {
+   "a": "super-120b-nothink",
+   "b": "cf-gpt-oss-120b",
+   "deltaMacroF1": {
+    "value": 0.1579,
+    "lo": 0.0937,
+    "hi": 0.2245,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.14,
+    "lo": 0.08,
+    "hi": 0.2033,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 74,
+    "onlyB": 32,
+    "p": 0.0001
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than cf-gpt-oss-120b (macro-F1, 95% paired CI excludes 0)"
+  },
+  "cf-qwen3.8-27b": {
+   "a": "super-120b-nothink",
+   "b": "cf-qwen3.8-27b",
+   "deltaMacroF1": {
+    "value": 0.0566,
+    "lo": -0.0037,
+    "hi": 0.1259,
+    "p": 0.068
+   },
+   "deltaAccuracy": {
+    "value": 0.06,
+    "lo": 0.0033,
+    "hi": 0.1267,
+    "p": 0.046
+   },
+   "mcnemar": {
+    "onlyA": 44,
+    "onlyB": 26,
+    "p": 0.0414
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  "legacy-direct-super-120b": {
+   "a": "super-120b-nothink",
+   "b": "legacy-direct-super-120b",
+   "deltaMacroF1": {
+    "value": 0.108,
+    "lo": 0.0447,
+    "hi": 0.1694,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.1033,
+    "lo": 0.0433,
+    "hi": 0.16,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 58,
+    "onlyB": 27,
+    "p": 0.001
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than legacy-direct-super-120b (macro-F1, 95% paired CI excludes 0)"
+  },
+  "legacy-direct-super-vl": {
+   "a": "super-120b-nothink",
+   "b": "legacy-direct-super-vl",
+   "deltaMacroF1": {
+    "value": 0.0263,
+    "lo": -0.0214,
+    "hi": 0.0742,
+    "p": 0.296
+   },
+   "deltaAccuracy": {
+    "value": 0.03,
+    "lo": -0.0133,
+    "hi": 0.0767,
+    "p": 0.234
+   },
+   "mcnemar": {
+    "onlyA": 37,
+    "onlyB": 28,
+    "p": 0.3211
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  "legacy-direct-ultra": {
+   "a": "super-120b-nothink",
+   "b": "legacy-direct-ultra",
+   "deltaMacroF1": {
+    "value": 0.0947,
+    "lo": 0.0364,
+    "hi": 0.151,
+    "p": 0.004
+   },
+   "deltaAccuracy": {
+    "value": 0.0867,
+    "lo": 0.03,
+    "hi": 0.1433,
+    "p": 0.004
+   },
+   "mcnemar": {
+    "onlyA": 58,
+    "onlyB": 32,
+    "p": 0.008
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than legacy-direct-ultra (macro-F1, 95% paired CI excludes 0)"
+  }
+ },
+ "comparisons": [
+  {
+   "why": "demo model vs Claude Opus 5.5",
+   "a": "super-120b-nothink",
+   "b": "claude-opus-5-5",
+   "deltaMacroF1": {
+    "value": 0.0007,
+    "lo": -0.0458,
+    "hi": 0.0469,
+    "p": 0.968
+   },
+   "deltaAccuracy": {
+    "value": 0.0033,
+    "lo": -0.0433,
+    "hi": 0.05,
+    "p": 0.942
+   },
+   "mcnemar": {
+    "onlyA": 32,
+    "onlyB": 31,
+    "p": 1
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  {
+   "why": "demo model vs Claude Sonnet 5.5",
+   "a": "super-120b-nothink",
+   "b": "claude-sonnet-5-5",
+   "deltaMacroF1": {
+    "value": 0.0285,
+    "lo": -0.0199,
+    "hi": 0.078,
+    "p": 0.242
+   },
+   "deltaAccuracy": {
+    "value": 0.0267,
+    "lo": -0.02,
+    "hi": 0.0767,
+    "p": 0.276
+   },
+   "mcnemar": {
+    "onlyA": 38,
+    "onlyB": 30,
+    "p": 0.3961
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  {
+   "why": "demo model vs GPT-6.2 Sol",
+   "a": "super-120b-nothink",
+   "b": "gpt-6.2-sol",
+   "deltaMacroF1": {
+    "value": 0.1074,
+    "lo": 0.0497,
+    "hi": 0.1666,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.0933,
+    "lo": 0.04,
+    "hi": 0.15,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 62,
+    "onlyB": 34,
+    "p": 0.0056
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than gpt-6.2-sol (macro-F1, 95% paired CI excludes 0)"
+  },
+  {
+   "why": "demo model vs GPT-6.2 Sol Healthcare",
+   "a": "super-120b-nothink",
+   "b": "gpt-6.2-sol-healthcare",
+   "deltaMacroF1": {
+    "value": 0.0941,
+    "lo": 0.0367,
+    "hi": 0.1498,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.0833,
+    "lo": 0.03,
+    "hi": 0.1333,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 59,
+    "onlyB": 34,
+    "p": 0.0124
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than gpt-6.2-sol-healthcare (macro-F1, 95% paired CI excludes 0)"
+  },
+  {
+   "why": "AI vs keyword search",
+   "a": "super-120b-nothink",
+   "b": "bm25",
+   "deltaMacroF1": {
+    "value": 0.326,
+    "lo": 0.2637,
+    "hi": 0.3922,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.3233,
+    "lo": 0.2633,
+    "hi": 0.3867,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 123,
+    "onlyB": 26,
+    "p": 0
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than bm25 (macro-F1, 95% paired CI excludes 0)"
+  },
+  {
+   "why": "demo model vs Super VL",
+   "a": "super-120b-nothink",
+   "b": "super-vl",
+   "deltaMacroF1": {
+    "value": 0.0384,
+    "lo": -0.0056,
+    "hi": 0.0848,
+    "p": 0.092
+   },
+   "deltaAccuracy": {
+    "value": 0.0433,
+    "lo": 0,
+    "hi": 0.09,
+    "p": 0.064
+   },
+   "mcnemar": {
+    "onlyA": 38,
+    "onlyB": 25,
+    "p": 0.1299
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  {
+   "why": "demo model vs the largest Nemotron",
+   "a": "super-120b-nothink",
+   "b": "ultra",
+   "deltaMacroF1": {
+    "value": 0.0814,
+    "lo": 0.0267,
+    "hi": 0.1344,
+    "p": 0.006
+   },
+   "deltaAccuracy": {
+    "value": 0.0733,
+    "lo": 0.0233,
+    "hi": 0.1233,
+    "p": 0.008
+   },
+   "mcnemar": {
+    "onlyA": 53,
+    "onlyB": 31,
+    "p": 0.0214
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than ultra (macro-F1, 95% paired CI excludes 0)"
+  },
+  {
+   "why": "demo model vs the strongest other open model",
+   "a": "super-120b-nothink",
+   "b": "deepseek-v4.1-flash",
+   "deltaMacroF1": {
+    "value": 0.0909,
+    "lo": 0.0306,
+    "hi": 0.1479,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.0833,
+    "lo": 0.0267,
+    "hi": 0.1367,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 57,
+    "onlyB": 32,
+    "p": 0.0105
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than deepseek-v4.1-flash (macro-F1, 95% paired CI excludes 0)"
+  },
+  {
+   "why": "one verdict call vs the per-criterion pipeline",
+   "a": "super-120b-nothink",
+   "b": "pipe-cascade-demo",
+   "deltaMacroF1": {
+    "value": 0.2152,
+    "lo": 0.1458,
+    "hi": 0.2861,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.1767,
+    "lo": 0.1167,
+    "hi": 0.24,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 76,
+    "onlyB": 23,
+    "p": 0
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than pipe-cascade-demo (macro-F1, 95% paired CI excludes 0)"
+  },
+  {
+   "why": "product code path vs the shared protocol (same model and prompt)",
+   "a": "pipe-super-nothink",
+   "b": "super-120b-nothink",
+   "deltaMacroF1": {
+    "value": 0.0062,
+    "lo": -0.0137,
+    "hi": 0.0269,
+    "p": 0.582
+   },
+   "deltaAccuracy": {
+    "value": 0.0067,
+    "lo": -0.0133,
+    "hi": 0.0267,
+    "p": 0.662
+   },
+   "mcnemar": {
+    "onlyA": 9,
+    "onlyB": 7,
+    "p": 0.8036
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  {
+   "why": "full system vs one Super call",
+   "a": "system-full",
+   "b": "super-120b-nothink",
+   "pending": true
+  }
+ ],
+ "ablation": [
+  {
+   "piece": "Reasoning off (Super 120B)",
+   "with": "super-120b-nothink",
+   "without": "super-120b",
+   "note": "Same prompt and model; thinking off vs on.",
+   "result": {
+    "a": "super-120b-nothink",
+    "b": "super-120b",
+    "deltaMacroF1": {
+     "value": 0.1018,
+     "lo": 0.0374,
+     "hi": 0.1647,
+     "p": 0.002
+    },
+    "deltaAccuracy": {
+     "value": 0.0967,
+     "lo": 0.04,
+     "hi": 0.1567,
+     "p": 0.002
+    },
+    "mcnemar": {
+     "onlyA": 58,
+     "onlyB": 29,
+     "p": 0.0025
+    },
+    "significant": true,
+    "reading": "super-120b-nothink better than super-120b (macro-F1, 95% paired CI excludes 0)"
+   }
+  },
+  {
+   "piece": "Reasoning off (Super VL)",
+   "with": "super-vl-nothink",
+   "without": "super-vl",
+   "note": "Same prompt and model; thinking off vs on.",
+   "result": {
+    "a": "super-vl-nothink",
+    "b": "super-vl",
+    "deltaMacroF1": {
+     "value": 0.014,
+     "lo": -0.0308,
+     "hi": 0.0565,
+     "p": 0.518
+    },
+    "deltaAccuracy": {
+     "value": 0.0167,
+     "lo": -0.0267,
+     "hi": 0.06,
+     "p": 0.49
+    },
+    "mcnemar": {
+     "onlyA": 27,
+     "onlyB": 22,
+     "p": 0.5682
+    },
+    "significant": false,
+    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+   }
+  },
+  {
+   "piece": "3 TREC 2021 examples in the prompt",
+   "with": "super-120b-nothink-fewshot",
+   "without": "super-120b-nothink",
+   "note": "Same prompt plus 3 retrieved labelled 2021 cases.",
+   "result": {
+    "a": "super-120b-nothink-fewshot",
+    "b": "super-120b-nothink",
+    "deltaMacroF1": {
+     "value": 0.0004,
+     "lo": -0.0388,
+     "hi": 0.0352,
+     "p": 0.948
+    },
+    "deltaAccuracy": {
+     "value": 0.0033,
+     "lo": -0.0367,
+     "hi": 0.0367,
+     "p": 0.892
+    },
+    "mcnemar": {
+     "onlyA": 18,
+     "onlyB": 17,
+     "p": 1
+    },
+    "significant": false,
+    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+   }
+  },
+  {
+   "piece": "Verdict prompt vs criteria-first prompt (Super 120B, thinking off)",
+   "with": "super-120b-nothink",
+   "without": "cf-super-120b-nothink",
+   "note": "Same model and settings; protocol A vs protocol B.",
+   "result": {
+    "a": "super-120b-nothink",
+    "b": "cf-super-120b-nothink",
+    "deltaMacroF1": {
+     "value": 0.3324,
+     "lo": 0.263,
+     "hi": 0.4012,
+     "p": 0
+    },
+    "deltaAccuracy": {
+     "value": 0.3133,
+     "lo": 0.2467,
+     "hi": 0.38,
+     "p": 0
+    },
+    "mcnemar": {
+     "onlyA": 120,
+     "onlyB": 26,
+     "p": 0
+    },
+    "significant": true,
+    "reading": "super-120b-nothink better than cf-super-120b-nothink (macro-F1, 95% paired CI excludes 0)"
+   }
+  },
+  {
+   "piece": "Verdict prompt vs criteria-first prompt (Ultra)",
+   "with": "ultra",
+   "without": "cf-ultra",
+   "note": "Explains the 63.4 vs 67.6 Ultra gap between the earlier eval and PR #3.",
+   "result": {
+    "a": "ultra",
+    "b": "cf-ultra",
+    "deltaMacroF1": {
+     "value": -0.0279,
+     "lo": -0.0851,
+     "hi": 0.0288,
+     "p": 0.34
+    },
+    "deltaAccuracy": {
+     "value": -0.0167,
+     "lo": -0.07,
+     "hi": 0.0367,
+     "p": 0.6
+    },
+    "mcnemar": {
+     "onlyA": 33,
+     "onlyB": 38,
+     "p": 0.6353
+    },
+    "significant": false,
+    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+   }
+  },
+  {
+   "piece": "Per-criterion check + rules vs one verdict call",
+   "with": "super-120b-nothink",
+   "without": "pipe-cascade-demo",
+   "note": "Earlier demo pipeline vs direct verdict.",
+   "result": {
+    "a": "super-120b-nothink",
+    "b": "pipe-cascade-demo",
+    "deltaMacroF1": {
+     "value": 0.2152,
+     "lo": 0.1458,
+     "hi": 0.2861,
+     "p": 0
+    },
+    "deltaAccuracy": {
+     "value": 0.1767,
+     "lo": 0.1167,
+     "hi": 0.24,
+     "p": 0
+    },
+    "mcnemar": {
+     "onlyA": 76,
+     "onlyB": 23,
+     "p": 0
+    },
+    "significant": true,
+    "reading": "super-120b-nothink better than pipe-cascade-demo (macro-F1, 95% paired CI excludes 0)"
+   }
+  },
+  {
+   "piece": "Free text vs json_schema constrained output (Ultra)",
+   "with": "ultra",
+   "without": "legacy-direct-ultra",
+   "note": "Same prompt; the earlier eval's engine path (json_schema, max_tokens 10000) vs protocol A.",
+   "result": {
+    "a": "ultra",
+    "b": "legacy-direct-ultra",
+    "deltaMacroF1": {
+     "value": 0.0134,
+     "lo": -0.0158,
+     "hi": 0.04,
+     "p": 0.398
+    },
+    "deltaAccuracy": {
+     "value": 0.0133,
+     "lo": -0.0133,
+     "hi": 0.04,
+     "p": 0.438
+    },
+    "mcnemar": {
+     "onlyA": 12,
+     "onlyB": 8,
+     "p": 0.5034
+    },
+    "significant": false,
+    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+   }
+  },
+  {
+   "piece": "Triage specialist + judge in front",
+   "with": "system-full",
+   "without": "super-120b-nothink",
+   "note": "Pending the orchestrator runners.",
+   "result": null
+  }
+ ],
+ "pareto": {
+  "axis": {
+   "x": "USD per patient (6 trial checks)",
+   "y": "macro-F1"
+  },
+  "front": [
+   "bm25",
+   "nano",
+   "lightning-nothink",
+   "pipe-super-nothink"
+  ]
+ },
+ "faithfulness": [
+  {
+   "row": "cf-super-120b-nothink",
+   "answersWithContent": 300,
+   "quotes": 1033,
+   "verbatim": 903,
+   "verbatimRate": 0.8742,
+   "notVerbatimRate": 0.1258,
+   "sample": [
+    {
+     "patientId": "37",
+     "nctId": "NCT00742976",
+     "criterion": "Pregnancy or risk of becoming pregnant",
+     "status": "met",
+     "evidence": "A 47-year-old man comes to the office due to weight gain and fatigue.",
+     "verbatim": true
+    },
+    {
+     "patientId": "31",
+     "nctId": "NCT00049803",
+     "criterion": "Have a history and presenting symptoms of excessive daytime sleepiness.",
+     "status": "met",
+     "evidence": "The patient has regularly fallen asleep in the afternoon while reading or watching television but typically feels refreshed after a brief nap.",
+     "verbatim": true
+    },
+    {
+     "patientId": "46",
+     "nctId": "NCT04861298",
+     "criterion": "Patients must be in the early stage of COVID-19 disease who do not require hospitalisation at the time of screening",
+     "status": "met",
+     "evidence": "His vital signs are within normal limits with a body temperature of 37.9 C. There is no lymphadenopathy or white exudates in the pharynx.",
+     "verbatim": true
+    },
+    {
+     "patientId": "10",
+     "nctId": "NCT03831971",
+     "criterion": "Must be willing to comply with contraception guidelines: Females of childbearing potential must have a reproductive risk assessment done to determine the risk of undetectable pregnancy at study start ",
+     "status": "violated",
+     "evidence": "She is in sexual relationship with two male partners and uses condoms.",
+     "verbatim": true
+    },
+    {
+     "patientId": "46",
+     "nctId": "NCT04381988",
+     "criterion": "Age ≥ 18",
+     "status": "met",
+     "evidence": "The patient is a 38-year-old man",
+     "verbatim": true
+    },
+    {
+     "patientId": "22",
+     "nctId": "NCT00491478",
+     "criterion": "Tardive dyskinesia",
+     "status": "met",
+     "evidence": "He is not using any medications and vital signs are within normal levels.",
+     "verbatim": true
+    },
+    {
+     "patientId": "9",
+     "nctId": "NCT04480216",
+     "criterion": "Patient has got evaluable symptoms (dysphagia, regurgitation, pain, weight loss, halitosis or others) associated with one of the following pathology: 1. Diverticulum of the esophagus; 2. A pseudo-dive",
+     "status": "met",
+     "evidence": "Her other medical problems include hypertension, dyslipidemia, and osteoarthritis... A barium swallow study reveals an abnormality in the upper esophagus with an outpouching at the junction of the lower part of the throat and the upper portion of the esophagus.",
+     "verbatim": false
+    },
+    {
+     "patientId": "28",
+     "nctId": "NCT04036656",
+     "criterion": "Smokers: The average daily smoking volume was more than 5 cigarettes within six months before signing the informed consent",
+     "status": "met",
+     "evidence": "She is not smoking or using any kind of illicit drugs.",
+     "verbatim": true
+    },
+    {
+     "patientId": "48",
+     "nctId": "NCT04759131",
+     "criterion": "Participant must be younger than 12 years of age, at the time of signing the informed consent.",
+     "status": "violated",
+     "evidence": "A 20-year-old man comes to the emergency due to bleeding after a tooth extraction.",
+     "verbatim": true
+    },
+    {
+     "patientId": "12",
+     "nctId": "NCT01501578",
+     "criterion": "Drug induced lung disease",
+     "status": "met",
+     "evidence": "He used to be a construction worker. The patient smokes a pack of cigarettes daily and does not use alcohol or illicit drugs.",
+     "verbatim": false
+    },
+    {
+     "patientId": "43",
+     "nctId": "NCT00832585",
+     "criterion": "Age of 18 years or older",
+     "status": "met",
+     "evidence": "A 27-year-old woman comes to the dermatology clinic with skin rash and oral ulcers.",
+     "verbatim": true
+    },
+    {
+     "patientId": "22",
+     "nctId": "NCT01894958",
+     "criterion": "History of, or current cerebrovascular disease or clinically significant brain trauma",
+     "status": "met",
+     "evidence": "Review of the patient's medical records is notable for cytogenetic studies that showed a small gap near the tip of the long arm of the X chromosome, which is consistent with fragile X syndrome... He is not using any medications and vital signs are within normal levels.",
+     "verbatim": false
+    },
+    {
+     "patientId": "25",
+     "nctId": "NCT02307916",
+     "criterion": "Active otitis media or chronic otorrhea from the middle ear",
+     "status": "violated",
+     "evidence": "intermittent ear discharge",
+     "verbatim": true
+    },
+    {
+     "patientId": "39",
+     "nctId": "NCT01049191",
+     "criterion": "renal failure",
+     "status": "met",
+     "evidence": "She has no significant medical history",
+     "verbatim": true
+    },
+    {
+     "patientId": "3",
+     "nctId": "NCT03038633",
+     "criterion": "Breastfeeding planned on or after enrolling in the study",
+     "status": "met",
+     "evidence": "A 51-year-old man comes to the office complaining of fatigue and some sexual problems including lack of libido.",
+     "verbatim": true
+    },
+    {
+     "patientId": "25",
+     "nctId": "NCT00916305",
+     "criterion": "normal hearing",
+     "status": "violated",
+     "evidence": "Conduction hearing loss is noted in the left ear.",
+     "verbatim": true
+    },
+    {
+     "patientId": "34",
+     "nctId": "NCT01659112",
+     "criterion": "Multiple joint problems",
+     "status": "met",
+     "evidence": "The comprehensive evaluation shows pain on the lateral side of the elbow...",
+     "verbatim": true
+    },
+    {
+     "patientId": "47",
+     "nctId": "NCT02289352",
+     "criterion": "Females who are pregnant, lactating or likely to become pregnant during the study.",
+     "status": "met",
+     "evidence": "She has IUD and doesn't wish to have more kids.",
+     "verbatim": true
+    },
+    {
+     "patientId": "50",
+     "nctId": "NCT01595646",
+     "criterion": "Age between 50 and 89 years inclusive.",
+     "status": "met",
+     "evidence": "A 70-year-old man comes to the office accompanied by his wife.",
+     "verbatim": true
+    },
+    {
+     "patientId": "50",
+     "nctId": "NCT00597376",
+     "criterion": "Age greater than 60",
+     "status": "met",
+     "evidence": "A 70-year-old man comes to the office accompanied by his wife.",
+     "verbatim": true
+    },
+    {
+     "patientId": "33",
+     "nctId": "NCT03230396",
+     "criterion": "Medical, social, or economic circumstance which is likely to prevent adherence to the protocol.",
+     "status": "met",
+     "evidence": "He is working as driver. The patient is diagnosed with Marfan syndrome, and he is cooperative with his medical appointments.",
+     "verbatim": false
+    },
+    {
+     "patientId": "38",
+     "nctId": "NCT02711995",
+     "criterion": "Pregnant patients",
+     "status": "met",
+     "evidence": "A 60-year-old man comes to the clinic...",
+     "verbatim": true
+    },
+    {
+     "patientId": "7",
+     "nctId": "NCT01603095",
+     "criterion": "Concomitant medication that prolongs the QT/QTc interval within 14 days or 5 half-lives, whichever is longer, before the Screening visit",
+     "status": "met",
+     "evidence": "The girl has not received any treatment yet, and it is her first visit after immigration to the US.",
+     "verbatim": true
+    },
+    {
+     "patientId": "38",
+     "nctId": "NCT00848172",
+     "criterion": "Patients with any other significant pathological finding in the neurological examination other than typical symptoms of ET",
+     "status": "met",
+     "evidence": "Vital signs are normal and the patient has no other medical conditions. Neurologic examination shows bilateral tremor in the upper extremities.",
+     "verbatim": true
+    },
+    {
+     "patientId": "11",
+     "nctId": "NCT03631615",
+     "criterion": "Female patients should not be pregnant or breast feeding",
+     "status": "met",
+     "evidence": "A 63-year-old man comes to the clinic for recent unintentional weight loss.",
+     "verbatim": true
+    },
+    {
+     "patientId": "22",
+     "nctId": "NCT01894958",
+     "criterion": "Treatment within the two weeks prior to Screening with MAO inhibitors, lithium, minocycline, acamprosate, racemic baclofen, investigational mGluR5 medications, d-cycloserine, oxytocin, carbetocin, tri",
+     "status": "met",
+     "evidence": "He is not using any medications",
+     "verbatim": true
+    },
+    {
+     "patientId": "48",
+     "nctId": "NCT04759131",
+     "criterion": "Severe hemophilia A defined as <1 international units per deciliter (IU/dL) (<1 percent [%]) endogenous Factor VIII (FVIII) as documented either by central laboratory testing at Screening or in histor",
+     "status": "violated",
+     "evidence": "His FVIII activity is 40%.",
+     "verbatim": true
+    },
+    {
+     "patientId": "16",
+     "nctId": "NCT03145922",
+     "criterion": "Current cigarette smoking or smoking within six months prior to the study",
+     "status": "met",
+     "evidence": "She doesn't smoke and drinks alcohol occasionally.",
+     "verbatim": true
+    },
+    {
+     "patientId": "24",
+     "nctId": "NCT03949101",
+     "criterion": "children with other eye diseases: amblyopia, strabismus, eye trauma, etc",
+     "status": "violated",
+     "evidence": "On examination, iris transillumination is present, and there are no apparent foveae on funduscopic examination. Optic nerves are small and gray.",
+     "verbatim": true
+    },
+    {
+     "patientId": "28",
+     "nctId": "NCT04036656",
+     "criterion": "When subject signs the informed consent, 18≤ age ≤ 40, Male or female",
+     "status": "met",
+     "evidence": "A 23-year-old woman comes to the emergency department...",
+     "verbatim": true
+    },
+    {
+     "patientId": "3",
+     "nctId": "NCT01925703",
+     "criterion": "Ferritin < 100 ng/mL or 100-300 ng/mL with transferrin saturation (TSAT) < 20%",
+     "status": "violated",
+     "evidence": "Laboratory study shows transferrin saturation of 55% and serum ferritin of 550 μg/L.",
+     "verbatim": true
+    },
+    {
+     "patientId": "41",
+     "nctId": "NCT01795456",
+     "criterion": "Male and female patients >18 years",
+     "status": "met",
+     "evidence": "A 61-year-old man comes to the emergency department...",
+     "verbatim": true
+    },
+    {
+     "patientId": "24",
+     "nctId": "NCT01176435",
+     "criterion": "Age between 3 and 60 years",
+     "status": "met",
+     "evidence": "A 4-year-old boy comes to the office for the follow up of his confirmed oculocutaneous albinism.",
+     "verbatim": true
+    },
+    {
+     "patientId": "36",
+     "nctId": "NCT01809496",
+     "criterion": "Subjects with hearing loss will have a mild to moderately-severe hearing loss in both ears.",
+     "status": "violated",
+     "evidence": "Physical examination shows sensorineural hearing loss in the left ear.",
+     "verbatim": true
+    },
+    {
+     "patientId": "43",
+     "nctId": "NCT03888846",
+     "criterion": "Is suffering from any medical condition other than Behcet's Disease known to cause oral ulcerations, such as erosive lichen planus, benign mucous membrane pemphigoid, Systemic Lupus Erythematous, Croh",
+     "status": "met",
+     "evidence": "The patient has no other medical conditions and takes no medications.",
+     "verbatim": true
+    },
+    {
+     "patientId": "23",
+     "nctId": "NCT00599716",
+     "criterion": "Ocular surgery (of any type, including laser surgery) or ocular trauma within the 4 months prior to Screening.",
+     "status": "met",
+     "evidence": "She has no history of any kind of surgery.",
+     "verbatim": true
+    },
+    {
+     "patientId": "22",
+     "nctId": "NCT01894958",
+     "criterion": "Clinically significant abnormalities in safety laboratory tests, vital signs or ECG, as measured at Screening",
+     "status": "met",
+     "evidence": "His blood chemistry analysis as bellow: Glucose 95 mg/dl (90-120), BUN 10 mg/dl (7-24), Creatinine 0.8 mg/dl (0.7-1.4), Calcium 9 mg/dl (8.5-10.5), Sodium 135 mEq/L (134-143), Potassium 3.7 mEq/L (3.5-4.5), Chloride 98 mEq/L (95-108), CO2 25 mEq/L (20-30), Blood pH 7.39 (7.38-7.42); vital signs are within normal levels.",
+     "verbatim": false
+    },
+    {
+     "patientId": "7",
+     "nctId": "NCT01603095",
+     "criterion": "Aged 0 to <= 17 years, inclusive, at study entry.",
+     "status": "met",
+     "evidence": "A 3-year-old girl is brought to the clinic by her parents for assessment of her short stature.",
+     "verbatim": true
+    },
+    {
+     "patientId": "9",
+     "nctId": "NCT04296409",
+     "criterion": "Having no swallowing problems",
+     "status": "met",
+     "evidence": "A 67-year-old woman comes to the clinic due to recent episode of choking, dysphagia, and cough.",
+     "verbatim": true
+    },
+    {
+     "patientId": "35",
+     "nctId": "NCT02700360",
+     "criterion": "Presence of a clinically significant hepatic, renal, gastrointestinal, respiratory, musculoskeletal, endocrine, nervous, blood, cardiovascular, urogenital, psychiatric disorder or its prior history",
+     "status": "violated",
+     "evidence": "On physical examination, the uterus is uniformly enlarged and tender. She is candidate for hysterectomy with the diagnosis of adenomyosis.",
+     "verbatim": true
+    },
+    {
+     "patientId": "21",
+     "nctId": "NCT03474263",
+     "criterion": "Not taking riluzole or edaravone or on a stable dose of riluzole or edaravone for at least 3 months prior to screening visit.",
+     "status": "violated",
+     "evidence": "The patient is under treatment of Riluzole 50 mg BID with the diagnosis of ALS.",
+     "verbatim": true
+    },
+    {
+     "patientId": "26",
+     "nctId": "NCT02282150",
+     "criterion": "Cushing's Disease",
+     "status": "met",
+     "evidence": "She has no other medical conditions",
+     "verbatim": true
+    },
+    {
+     "patientId": "38",
+     "nctId": "NCT00306033",
+     "criterion": "Severe bulbar weakness at risk for aspiration and respiratory failure",
+     "status": "met",
+     "evidence": "Neurologic examination shows bilateral tremor in the upper extremities.",
+     "verbatim": true
+    },
+    {
+     "patientId": "30",
+     "nctId": "NCT02299713",
+     "criterion": "Associated systemic arthropathies, e.g. rheumatoid arthritis and gout",
+     "status": "met",
+     "evidence": "Her medical history is significant for osteoarthritis, for which she uses nonsteroidal anti-inflammatory drugs (NSAIDs) for the past two years.",
+     "verbatim": true
+    },
+    {
+     "patientId": "20",
+     "nctId": "NCT01660048",
+     "criterion": "all referred patients with inguinal hernias",
+     "status": "met",
+     "evidence": "He is referred to a surgeon and scheduled to undergo elective laparoscopic hernia repair.",
+     "verbatim": true
+    },
+    {
+     "patientId": "14",
+     "nctId": "NCT00958438",
+     "criterion": "History or presence of cancer within 5 years of the screening visit",
+     "status": "met",
+     "evidence": "Medical history is not significant except for the similar attacks and the diagnosis of gouty arthritis.",
+     "verbatim": true
+    },
+    {
+     "patientId": "28",
+     "nctId": "NCT01346475",
+     "criterion": "18 years or older",
+     "status": "met",
+     "evidence": "A 23-year-old woman comes to the emergency department...",
+     "verbatim": true
+    },
+    {
+     "patientId": "30",
+     "nctId": "NCT01645176",
+     "criterion": "A history in the past 5-10 years of reactive arthritis, rheumatoid arthritis, psoriatic arthritis, ankylosing spondylitis, arthritis associated with inflammatory bowel disease, sarcoidosis, amyloidosi",
+     "status": "met",
+     "evidence": "Her medical history is significant for osteoarthritis, for which she uses nonsteroidal anti-inflammatory drugs (NSAIDs) for the past two years.",
+     "verbatim": true
+    },
+    {
+     "patientId": "30",
+     "nctId": "NCT00244153",
+     "criterion": "significant bone marrow dysfunction with impaired hematopoiesis",
+     "status": "met",
+     "evidence": "No indication of bone marrow dysfunction or hematologic impairment.",
+     "verbatim": false
+    },
+    {
+     "patientId": "1",
+     "nctId": "NCT02728440",
+     "criterion": "Male sex",
+     "status": "met",
+     "evidence": "A 19-year-old male came to clinic with some sexual concern.",
+     "verbatim": true
+    }
+   ],
+   "sampleVerbatimRate": 0.88
+  },
+  {
+   "row": "cf-super-vl",
+   "answersWithContent": 237,
+   "quotes": 1036,
+   "verbatim": 968,
+   "verbatimRate": 0.9344,
+   "notVerbatimRate": 0.0656,
+   "sample": [
+    {
+     "patientId": "32",
+     "nctId": "NCT02647281",
+     "criterion": "Unwilling to abstain from alcohol for 48 hours prior to dosing until the last dose in each dosing session.",
+     "status": "met",
+     "evidence": "He does not smoke, use illicit drugs or alcohol.",
+     "verbatim": true
+    },
+    {
+     "patientId": "27",
+     "nctId": "NCT00132327",
+     "criterion": "Age greater than or equal to 18 years",
+     "status": "met",
+     "evidence": "A 31-year-old woman comes to the office due to 3 days of rash on her left arm.",
+     "verbatim": true
+    },
+    {
+     "patientId": "38",
+     "nctId": "NCT02614989",
+     "criterion": "Current medical condition resulting in abnormal bleeding and/or coagulopathy",
+     "status": "met",
+     "evidence": "Vital signs are normal and the patient has no other medical conditions.",
+     "verbatim": true
+    },
+    {
+     "patientId": "10",
+     "nctId": "NCT03831971",
+     "criterion": "Age between 18 and 65 years, inclusive.",
+     "status": "met",
+     "evidence": "A 19-year-old girl comes to the clinic due to a left wrist mass.",
+     "verbatim": true
+    },
+    {
+     "patientId": "39",
+     "nctId": "NCT00624481",
+     "criterion": "BMI ≤ 35 kg/m2",
+     "status": "met",
+     "evidence": "She has occasional back pain and lives a sedentary lifestyle with the BMI of 24 Kg/m2.",
+     "verbatim": true
+    },
+    {
+     "patientId": "19",
+     "nctId": "NCT01556958",
+     "criterion": "Patients <= 12 years of age who have wheezing at the time of study as confirmed by the physicians' auscultation.",
+     "status": "met",
+     "evidence": "A 7-year-old girl is brought to the emergency department by her parents for generalized rash. Lung auscultation reveals bilateral expiratory wheezes.",
+     "verbatim": false
+    },
+    {
+     "patientId": "9",
+     "nctId": "NCT04480216",
+     "criterion": "Age 18 years or older.",
+     "status": "met",
+     "evidence": "A 67-year-old woman comes to the clinic due to recent episode of choking, dysphagia, and cough.",
+     "verbatim": true
+    },
+    {
+     "patientId": "24",
+     "nctId": "NCT00514982",
+     "criterion": "Inability to meet any of the inclusion criteria.",
+     "status": "violated",
+     "evidence": "A 4-year-old boy comes to the office for the follow up of his confirmed oculocutaneous albinism.",
+     "verbatim": true
+    },
+    {
+     "patientId": "40",
+     "nctId": "NCT04267562",
+     "criterion": "Female age 30 to 50 years",
+     "status": "violated",
+     "evidence": "A 23-year-old female has prolonged oral bleeding immediately after a tooth extraction.",
+     "verbatim": true
+    },
+    {
+     "patientId": "11",
+     "nctId": "NCT03722472",
+     "criterion": "Males and females 18 to 55 years of age.",
+     "status": "violated",
+     "evidence": "A 63-year-old man comes to the clinic for recent unintentional weight loss.",
+     "verbatim": true
+    },
+    {
+     "patientId": "37",
+     "nctId": "NCT00742976",
+     "criterion": "Type 2 diabetes according to WHO 1999 criteria for at least 3 month",
+     "status": "unclear",
+     "evidence": "Fasting plasma glucose level is 138 mg/dL",
+     "verbatim": true
+    },
+    {
+     "patientId": "18",
+     "nctId": "NCT02126176",
+     "criterion": "treated with other medication or topical agent",
+     "status": "met",
+     "evidence": "Vaccinations are up to date, and he takes no medications.",
+     "verbatim": true
+    },
+    {
+     "patientId": "22",
+     "nctId": "NCT02136849",
+     "criterion": "Patient has severe intellectual disability (IQ <35) or moderate intellectual disability (IQ <50), isolated or syndromic, and remains undiagnosed.",
+     "status": "violated",
+     "evidence": "A 15-year-old boy with mild intellectual disability is brought to the office by his parents for a routine physical examination.",
+     "verbatim": true
+    },
+    {
+     "patientId": "34",
+     "nctId": "NCT03834077",
+     "criterion": "Pain over the lateral humeral epicondyle that is provoked by gripping activities",
+     "status": "met",
+     "evidence": "The comprehensive evaluation shows pain on the lateral side of the elbow, made worse by pressure applied on the lateral epicondyle of the humerus and when making a fist with the elbow joint straightened.",
+     "verbatim": true
+    },
+    {
+     "patientId": "5",
+     "nctId": "NCT00203593",
+     "criterion": ">-3 points on the S3 score for structurally normal hearts",
+     "status": "violated",
+     "evidence": "Echocardiography shows asymmetric interventricular septal hypertrophy.",
+     "verbatim": true
+    },
+    {
+     "patientId": "22",
+     "nctId": "NCT02136849",
+     "criterion": "Parents of a patient with moderate or severe intellectual disability disagree with the de novo or recessive transmission hypothesis.",
+     "status": "met",
+     "evidence": "A 15-year-old boy with mild intellectual disability is brought to the office by his parents for a routine physical examination.",
+     "verbatim": true
+    },
+    {
+     "patientId": "29",
+     "nctId": "NCT04760366",
+     "criterion": "Age between 25 and 45 years",
+     "status": "violated",
+     "evidence": "A 57-year-old man comes to the emergency department due to constipation.",
+     "verbatim": true
+    },
+    {
+     "patientId": "40",
+     "nctId": "NCT02606045",
+     "criterion": "Platelet count < 100,000/ul.",
+     "status": "met",
+     "evidence": "Laboratory findings reveal a normal platelet count and an abnormal ristocetin cofactor assay, as well as CB <= 0.30 IU/mL and FVIII:C <= 0.40 IU/mL.",
+     "verbatim": true
+    },
+    {
+     "patientId": "43",
+     "nctId": "NCT03415165",
+     "criterion": "OLP lesions with the diagnosis confirmed both clinically and histopathologically.",
+     "status": "met",
+     "evidence": "There are some white ulcerated papules on her buccal mucosa. Biopsy reveals prominent hyperkeratosis with a thickened granular layer. There is an infiltration of mononuclear cells in the superficial dermis that involves the overlying epidermis. The rete ridges have a sawtooth appearance.",
+     "verbatim": false
+    },
+    {
+     "patientId": "42",
+     "nctId": "NCT02977403",
+     "criterion": "Current and regular substance use, including alcohol and/or tobacco products.",
+     "status": "met",
+     "evidence": "A 9-year-old girl is brought to the office for evaluation of short stature and overweight body habitus.",
+     "verbatim": true
+    },
+    {
+     "patientId": "28",
+     "nctId": "NCT02488889",
+     "criterion": "Smoke > 10 cigarettes per day for > 2 years and have a carbon monoxide (CO) > 10 ppm",
+     "status": "violated",
+     "evidence": "She is not smoking or using any kind of illicit drugs.",
+     "verbatim": true
+    },
+    {
+     "patientId": "33",
+     "nctId": "NCT02172105",
+     "criterion": "Use of prescription or non-prescription drugs within 10 days before drug administration or during the trial. However, over-the-counter drugs for external application (such as lubricant eye drops for c",
+     "status": "met",
+     "evidence": "takes no medications",
+     "verbatim": true
+    },
+    {
+     "patientId": "7",
+     "nctId": "NCT01603095",
+     "criterion": "Have used any other investigational product or investigational medical device for the treatment of ACH or short stature",
+     "status": "met",
+     "evidence": "The girl has not received any treatment yet, and it is her first visit after immigration to the US.",
+     "verbatim": true
+    },
+    {
+     "patientId": "33",
+     "nctId": "NCT00270686",
+     "criterion": "Pregnant or nursing women may be limited in participation in some study aspects (e.g., ionizing radiation or MRI).",
+     "status": "met",
+     "evidence": "A 20-year-old man comes to the clinic for his routine checkup.",
+     "verbatim": true
+    },
+    {
+     "patientId": "10",
+     "nctId": "NCT03291015",
+     "criterion": "Age less than 20 years or greater than 60 years.",
+     "status": "violated",
+     "evidence": "A 19-year-old girl comes to the clinic due to a left wrist mass.",
+     "verbatim": true
+    },
+    {
+     "patientId": "18",
+     "nctId": "NCT02126176",
+     "criterion": "at least 19 years of age with a diagnosis of atopic dermatitis",
+     "status": "violated",
+     "evidence": "A 2-year-old boy is brought to the office by his parents due to a rash that started 1 week ago.",
+     "verbatim": true
+    },
+    {
+     "patientId": "40",
+     "nctId": "NCT04267562",
+     "criterion": "Excessive menstrual bleeding due to benign causes",
+     "status": "met",
+     "evidence": "She has heavy menstrual cycles each month.",
+     "verbatim": false
+    },
+    {
+     "patientId": "14",
+     "nctId": "NCT04804111",
+     "criterion": "Subjects who are diagnosed with gout according to American College of Rheumatology (1977) criteria for the classification of acute arthritis of primary gout.",
+     "status": "met",
+     "evidence": "Aspiration of the joint showed high leukocyte count, negative Gram stain, and numerous needle-shaped crystals, which is compatible with gouty arthritis.",
+     "verbatim": true
+    },
+    {
+     "patientId": "22",
+     "nctId": "NCT01894958",
+     "criterion": "Current treatment with no more than 3 psychotropic medications (melatonin for sleep onset and anti-epileptics for seizures excepted).",
+     "status": "met",
+     "evidence": "He is not using any medications and vital signs are within normal levels.",
+     "verbatim": true
+    },
+    {
+     "patientId": "24",
+     "nctId": "NCT01448161",
+     "criterion": "Patient in the Childrens Hospital Colorado (CHC) emergency room requiring mechanical ventilation",
+     "status": "violated",
+     "evidence": "Vital signs are normal.",
+     "verbatim": true
+    },
+    {
+     "patientId": "4",
+     "nctId": "NCT04653714",
+     "criterion": "Age between 18 and 65 years",
+     "status": "violated",
+     "evidence": "A 66-year-old woman comes to the office due to joint pain in the hands and periodic morning stiffness that lasts less than 15 minutes.",
+     "verbatim": true
+    },
+    {
+     "patientId": "35",
+     "nctId": "NCT02215395",
+     "criterion": "Healthy women, inclusive of ages 18-35 years at the enrollment visit",
+     "status": "violated",
+     "evidence": "A 43-year-old woman",
+     "verbatim": true
+    },
+    {
+     "patientId": "21",
+     "nctId": "NCT04835649",
+     "criterion": "Age between 45 and 70 years",
+     "status": "met",
+     "evidence": "A 47-year-old man comes to the clinic for the follow up of his neuromuscular disease.",
+     "verbatim": true
+    },
+    {
+     "patientId": "32",
+     "nctId": "NCT03181932",
+     "criterion": "Agree not to smoke during any part of the clinical trial (Screening visit through end of study).",
+     "status": "met",
+     "evidence": "He does not smoke, use illicit drugs or alcohol.",
+     "verbatim": true
+    },
+    {
+     "patientId": "37",
+     "nctId": "NCT03211624",
+     "criterion": "Exogenous CS",
+     "status": "met",
+     "evidence": "This patient's findings are consistent with endogenous Cushing Syndrome.",
+     "verbatim": true
+    },
+    {
+     "patientId": "20",
+     "nctId": "NCT01660048",
+     "criterion": "unfit for a general anaesthetic",
+     "status": "met",
+     "evidence": "His vital signs and other physical examinations are unremarkable.",
+     "verbatim": true
+    },
+    {
+     "patientId": "43",
+     "nctId": "NCT01503294",
+     "criterion": "fever > 100.4oF",
+     "status": "violated",
+     "evidence": "Vital signs are normal.",
+     "verbatim": true
+    },
+    {
+     "patientId": "18",
+     "nctId": "NCT04765644",
+     "criterion": "No other medication 4 weeks before or during the study",
+     "status": "met",
+     "evidence": "he takes no medications.",
+     "verbatim": true
+    },
+    {
+     "patientId": "7",
+     "nctId": "NCT01603095",
+     "criterion": "Aged 0 to <= 17 years, inclusive, at study entry.",
+     "status": "met",
+     "evidence": "A 3-year-old girl is brought to the clinic by her parents for assessment of her short stature.",
+     "verbatim": true
+    },
+    {
+     "patientId": "9",
+     "nctId": "NCT04296409",
+     "criterion": "Having swallowing problems",
+     "status": "met",
+     "evidence": "A 67-year-old woman comes to the clinic due to recent episode of choking, dysphagia, and cough.",
+     "verbatim": true
+    },
+    {
+     "patientId": "31",
+     "nctId": "NCT00049803",
+     "criterion": "Have a history and presenting symptoms of excessive daytime sleepiness.",
+     "status": "met",
+     "evidence": "The patient has regularly fallen asleep in the afternoon while reading or watching television but typically feels refreshed after a brief nap.",
+     "verbatim": true
+    },
+    {
+     "patientId": "17",
+     "nctId": "NCT01372332",
+     "criterion": "Best corrected distant visual acuity better than 6/12 (0.5)",
+     "status": "violated",
+     "evidence": "Acuity testing shows 50/100 vision in both eyes with normal visual field testing.",
+     "verbatim": true
+    },
+    {
+     "patientId": "23",
+     "nctId": "NCT02683382",
+     "criterion": "Severe eye diseases",
+     "status": "met",
+     "evidence": "The remainder of the examination and history is normal.",
+     "verbatim": true
+    },
+    {
+     "patientId": "33",
+     "nctId": "NCT00371124",
+     "criterion": "Previous or current use of atropine or pirenzepine",
+     "status": "met",
+     "evidence": "takes no medications.",
+     "verbatim": true
+    },
+    {
+     "patientId": "26",
+     "nctId": "NCT03936699",
+     "criterion": "Subject has a history of moderate/severe migraines or other severe headache disorders requiring the treatment of Topiramate.",
+     "status": "met",
+     "evidence": "She has no other medical conditions and does not use tobacco, alcohol, or illicit drugs.",
+     "verbatim": true
+    },
+    {
+     "patientId": "16",
+     "nctId": "NCT00872612",
+     "criterion": "Both males and females",
+     "status": "met",
+     "evidence": "A 39-year-old woman comes to the clinic complaining of arthralgias and nodules on her legs.",
+     "verbatim": true
+    },
+    {
+     "patientId": "12",
+     "nctId": "NCT03208933",
+     "criterion": "History of unstable or deteriorating cardiac or pulmonary disease (other than IPF) within the previous 6 months",
+     "status": "unclear",
+     "evidence": "occasional but progressive dyspnea",
+     "verbatim": true
+    },
+    {
+     "patientId": "43",
+     "nctId": "NCT01503294",
+     "criterion": "significant carotid or cerebrovascular disease",
+     "status": "met",
+     "evidence": "The patient has no other medical conditions and takes no medications.",
+     "verbatim": true
+    },
+    {
+     "patientId": "25",
+     "nctId": "NCT02307916",
+     "criterion": "Active otitis media or chronic otorrhea from the middle ear",
+     "status": "unclear",
+     "evidence": "A 50-year-old woman comes to the clinic with intermittent ear discharge and sense of hearing loss on her left ear.",
+     "verbatim": true
+    },
+    {
+     "patientId": "26",
+     "nctId": "NCT02282150",
+     "criterion": "Diagnosed with adrenal insufficiency due to hypopituitarism",
+     "status": "violated",
+     "evidence": "Stable glucocorticoid replacement therapy starts for her with the diagnosis for primary adrenal insufficiency (Addison disease)",
+     "verbatim": true
+    }
+   ],
+   "sampleVerbatimRate": 0.94
+  },
+  {
+   "row": "cf-super-vl-nothink",
+   "answersWithContent": 300,
+   "quotes": 1325,
+   "verbatim": 1245,
+   "verbatimRate": 0.9396,
+   "notVerbatimRate": 0.0604,
+   "sample": [
+    {
+     "patientId": "49",
+     "nctId": "NCT00475943",
+     "criterion": "Subjects must not have a history of chronic swallowing difficulty or dysfunction",
+     "status": "violated",
+     "evidence": "A 50-year-old woman comes to the clinic complaining of difficulty swallowing both liquids and solid foods, as well as occasional cough while eating.",
+     "verbatim": true
+    },
+    {
+     "patientId": "30",
+     "nctId": "NCT01645176",
+     "criterion": "Unwilling to abstain from NSAIDs and/or other analgesic medications except acetaminophen (i.e., COX-2 inhibitors, tramadol) for 48 hours and acetaminophen for 24 hours prior to pain assessments during",
+     "status": "unclear",
+     "evidence": "Her medical history is significant for osteoarthritis, for which she uses nonsteroidal anti-inflammatory drugs (NSAIDs) for the past two years.",
+     "verbatim": true
+    },
+    {
+     "patientId": "26",
+     "nctId": "NCT04374721",
+     "criterion": "No clinically significant chronic kidney disease.",
+     "status": "met",
+     "evidence": "She has no other medical conditions",
+     "verbatim": true
+    },
+    {
+     "patientId": "37",
+     "nctId": "NCT02180217",
+     "criterion": "Male or female patients aged 18 - 75 years.",
+     "status": "met",
+     "evidence": "A 47-year-old man comes to the office due to weight gain and fatigue.",
+     "verbatim": true
+    },
+    {
+     "patientId": "9",
+     "nctId": "NCT00486941",
+     "criterion": "Age between 18 and 65 years",
+     "status": "violated",
+     "evidence": "A 67-year-old woman comes to the clinic due to recent episode of choking, dysphagia, and cough.",
+     "verbatim": true
+    },
+    {
+     "patientId": "37",
+     "nctId": "NCT00742976",
+     "criterion": "Age 18-80",
+     "status": "met",
+     "evidence": "A 47-year-old man comes to the office due to weight gain and fatigue.",
+     "verbatim": true
+    },
+    {
+     "patientId": "19",
+     "nctId": "NCT01556958",
+     "criterion": "Patients <= 12 years of age who have wheezing at the time of study as confirmed by the physicians' auscultation.",
+     "status": "met",
+     "evidence": "Lung auscultation reveals bilateral expiratory wheezes.",
+     "verbatim": true
+    },
+    {
+     "patientId": "7",
+     "nctId": "NCT00452725",
+     "criterion": "Children and adolescents with Noonan's syndrome with a height < -2 SD and no progressive cardiopathy",
+     "status": "violated",
+     "evidence": "The genetic testing reveals an autosomal dominant point mutation in the fibroblast growth factor receptor 3 (FGFR3) gene consistent with achondroplasia in both father and the child.",
+     "verbatim": true
+    },
+    {
+     "patientId": "23",
+     "nctId": "NCT03290027",
+     "criterion": "Subject must be at least 9 years of age.",
+     "status": "met",
+     "evidence": "A 40-year-old woman comes to the clinic complaining of gritty sensation in her eyes.",
+     "verbatim": true
+    },
+    {
+     "patientId": "39",
+     "nctId": "NCT00624481",
+     "criterion": "In good health, determined by medical history and physical examination, as well as normal 12-lead ECG and vital signs",
+     "status": "violated",
+     "evidence": "pulse is 112/min.",
+     "verbatim": true
+    },
+    {
+     "patientId": "11",
+     "nctId": "NCT03631615",
+     "criterion": "pulmonary disease history: interstitial pulmonary disease, non-infective pneumonitis, pulmonary fibrosis, acute pulmonary disease",
+     "status": "met",
+     "evidence": "He has no known medical problems and takes no medications.",
+     "verbatim": true
+    },
+    {
+     "patientId": "35",
+     "nctId": "NCT04157309",
+     "criterion": "Subject who is not menstruating for any reason or plans to undergo or change circumstances that might affect menstruation.",
+     "status": "violated",
+     "evidence": "She is candidate for hysterectomy with the diagnosis of adenomyosis.",
+     "verbatim": true
+    },
+    {
+     "patientId": "18",
+     "nctId": "NCT02126176",
+     "criterion": "treated with other medication or topical agent",
+     "status": "met",
+     "evidence": "he takes no medications",
+     "verbatim": true
+    },
+    {
+     "patientId": "43",
+     "nctId": "NCT03415165",
+     "criterion": "OLP lesions with the diagnosis confirmed both clinically and histopathologically.",
+     "status": "met",
+     "evidence": "There are some white ulcerated papules on her buccal mucosa. Biopsy reveals prominent hyperkeratosis with a thickened granular layer. There is an infiltration of mononuclear cells in the superficial dermis that involves the overlying epidermis. The rete ridges have a sawtooth appearance.",
+     "verbatim": false
+    },
+    {
+     "patientId": "46",
+     "nctId": "NCT03162731",
+     "criterion": "Any concurrent malignancies- exceptions include- basal cell carcinoma of the skin, squamous cell carcinoma of the skin, superficial bladder cancer or in situ cervical cancer that has undergone potenti",
+     "status": "met",
+     "evidence": "The PCR test for Covid is positive.",
+     "verbatim": true
+    },
+    {
+     "patientId": "22",
+     "nctId": "NCT01908400",
+     "criterion": "Age between 5 and 50 years",
+     "status": "met",
+     "evidence": "A 15-year-old boy with mild intellectual disability is brought to the office by his parents for a routine physical examination.",
+     "verbatim": true
+    },
+    {
+     "patientId": "31",
+     "nctId": "NCT04584138",
+     "criterion": "Diagnosis of Alzheimer's Disease at the mild stage",
+     "status": "violated",
+     "evidence": "MSLT showed that the sleep latency was less than 8 min and that the patient enters rapid eye movement (REM) sleep almost immediately.",
+     "verbatim": true
+    },
+    {
+     "patientId": "4",
+     "nctId": "NCT00773682",
+     "criterion": "Patients suffering from osteoarthritis of the hands according to the ACR criteria",
+     "status": "met",
+     "evidence": "Physical examination shows firm nodules over the distal interphalangeal joints, bilaterally. The patient has pain in her knees as well. The knees are stiff in the morning for less than 30 minutes and become worse with climbing stairs. She has some sensation of bone friction during activity. X-ray shows narrowing of the joint space, subchondral bone sclerosis and osteophyte formation along the joints.",
+     "verbatim": true
+    },
+    {
+     "patientId": "22",
+     "nctId": "NCT01908400",
+     "criterion": "No advanced age that may produce deteriorating cognitive or motor functioning",
+     "status": "met",
+     "evidence": "A 15-year-old boy with mild intellectual disability is brought to the office by his parents for a routine physical examination.",
+     "verbatim": true
+    },
+    {
+     "patientId": "27",
+     "nctId": "NCT04070001",
+     "criterion": "Currently not using analgesics or antibiotics that interfere the pain perception",
+     "status": "unclear",
+     "evidence": "She is otherwise healthy and occasionally takes ibuprofen during the first few days of her menstrual period.",
+     "verbatim": true
+    },
+    {
+     "patientId": "38",
+     "nctId": "NCT02614989",
+     "criterion": "The patient must have a history of an unsatisfactory response to medical management. Any patient will need to have tried and failed at least one drug. Alternatively, a patient may also qualify if trem",
+     "status": "unclear",
+     "evidence": "He recently started consuming more alcohol as his tremor subsides somewhat when he drinks small amounts of alcohol.",
+     "verbatim": true
+    },
+    {
+     "patientId": "40",
+     "nctId": "NCT04267562",
+     "criterion": "Female age 30 to 50 years",
+     "status": "violated",
+     "evidence": "A 23-year-old female has prolonged oral bleeding immediately after a tooth extraction.",
+     "verbatim": true
+    },
+    {
+     "patientId": "40",
+     "nctId": "NCT01428713",
+     "criterion": "Presence of a diagnosed bleeding disorder based on the standard work-up including complete blood count (CBC), prothrombin time, partial thromboplastin time, fibrinogen, von Willebrand panel and platel",
+     "status": "violated",
+     "evidence": "Laboratory findings reveal a normal platelet count and an abnormal ristocetin cofactor assay, as well as CB <= 0.30 IU/mL and FVIII:C <= 0.40 IU/mL.",
+     "verbatim": true
+    },
+    {
+     "patientId": "27",
+     "nctId": "NCT03963635",
+     "criterion": "People who do not have Lyme disease, but want to participate as healthy controls (one time visit).",
+     "status": "violated",
+     "evidence": "The patient is diagnosed with Lyme disease.",
+     "verbatim": true
+    },
+    {
+     "patientId": "30",
+     "nctId": "NCT02299713",
+     "criterion": "Disease modifying drugs, e.g. methotrexate and azathioprine",
+     "status": "met",
+     "evidence": "Her medical history is significant for osteoarthritis, for which she uses nonsteroidal anti-inflammatory drugs (NSAIDs) for the past two years.",
+     "verbatim": true
+    },
+    {
+     "patientId": "6",
+     "nctId": "NCT02782013",
+     "criterion": "Cystic fibrosis",
+     "status": "met",
+     "evidence": "The patient's medical conditions include hypertension, hypercholesteremia and peptic ulcer disease.",
+     "verbatim": true
+    },
+    {
+     "patientId": "30",
+     "nctId": "NCT00244153",
+     "criterion": "age older than 18 years",
+     "status": "met",
+     "evidence": "A 47-year-old woman",
+     "verbatim": true
+    },
+    {
+     "patientId": "46",
+     "nctId": "NCT04743349",
+     "criterion": "Adults with a SARS-CoV-2 positive molecular swab carried out in the previous 48 hours before the enrollement",
+     "status": "unclear",
+     "evidence": "His PCR test for Covid is positive.",
+     "verbatim": false
+    },
+    {
+     "patientId": "49",
+     "nctId": "NCT04799223",
+     "criterion": "Volunteers who have taken antibiotics or corticosteroids one month before the start of the intervention or antihistamines 15 days before the start of the intervention.",
+     "status": "met",
+     "evidence": "The patient has no prior medical problems and takes no medications.",
+     "verbatim": true
+    },
+    {
+     "patientId": "10",
+     "nctId": "NCT04265339",
+     "criterion": "For smokers group: At least 10 cigarettes a day on average, for the preceding 2 years",
+     "status": "violated",
+     "evidence": "She does not smoke or use illicit drugs.",
+     "verbatim": true
+    },
+    {
+     "patientId": "18",
+     "nctId": "NCT03676933",
+     "criterion": "Medical history of chronic infectious disease (e.g., hepatitis B, hepatitis C or infection with human immunodeficiency virus).",
+     "status": "met",
+     "evidence": "The patient has had a few upper respiratory infections but no major illnesses.",
+     "verbatim": true
+    },
+    {
+     "patientId": "39",
+     "nctId": "NCT00624481",
+     "criterion": "Females will be non-pregnant, non-lactating, and either post-menopausal for at least 1 year, surgically sterile (including tubal ligation, hysterectomy) for at least 3 months, until 30 days following ",
+     "status": "unclear",
+     "evidence": "A 55-year-old white woman comes for a routine checkup.",
+     "verbatim": true
+    },
+    {
+     "patientId": "45",
+     "nctId": "NCT04754178",
+     "criterion": "Age between 0 and 3 years",
+     "status": "met",
+     "evidence": "A 15-week-old infant brought to the clinic for the follow up.",
+     "verbatim": true
+    },
+    {
+     "patientId": "13",
+     "nctId": "NCT00341120",
+     "criterion": "Having had regular sexual intercourse without contraception for a year or more without achieving a pregnancy.",
+     "status": "met",
+     "evidence": "He and his wife have been trying to conceive for the last 18 months.",
+     "verbatim": true
+    },
+    {
+     "patientId": "21",
+     "nctId": "NCT03474263",
+     "criterion": "First symptoms of ALS within 3 years of the screening visit",
+     "status": "met",
+     "evidence": "He experienced gradual, progressive weakness of the left upper extremity over the last year. Over the last few months, he has also noticed weakness in the right upper extremity.",
+     "verbatim": true
+    },
+    {
+     "patientId": "23",
+     "nctId": "NCT00225797",
+     "criterion": "Males or females 18 years of age or older",
+     "status": "met",
+     "evidence": "A 40-year-old woman comes to the clinic complaining of gritty sensation in her eyes.",
+     "verbatim": true
+    },
+    {
+     "patientId": "3",
+     "nctId": "NCT00007150",
+     "criterion": "Age less than 15 years.",
+     "status": "met",
+     "evidence": "A 51-year-old man comes to the office complaining of fatigue and some sexual problems including lack of libido.",
+     "verbatim": true
+    },
+    {
+     "patientId": "33",
+     "nctId": "NCT00270686",
+     "criterion": "Clinical inclusion criteria require: personal or family history of one or more of the following features in a pattern suggestive of a heritable connective tissue disorder: Marfanoid body habitus, aort",
+     "status": "met",
+     "evidence": "On physical examination, the patient is tall with long upper extremities and fingers. The face appears narrow with down-slanted palpebral fissures, flattened malar bones, and a small jaw. The patient wears glasses for myopia and takes no medications.",
+     "verbatim": false
+    },
+    {
+     "patientId": "21",
+     "nctId": "NCT03204500",
+     "criterion": "Other treatment (with riluzole or not) at fixed dosis 2 months before and during all the clinical trial.",
+     "status": "unclear",
+     "evidence": "The patient is under treatment of Riluzole 50 mg BID with the diagnosis of ALS.",
+     "verbatim": true
+    },
+    {
+     "patientId": "29",
+     "nctId": "NCT01067014",
+     "criterion": "Clinical/radiographic diagnosis of LSS in the L2-L3 to L5-S1 region",
+     "status": "unclear",
+     "evidence": "He is suspected of Cauda Equina syndrome and referred to a spinal MRI.",
+     "verbatim": true
+    },
+    {
+     "patientId": "35",
+     "nctId": "NCT02700360",
+     "criterion": "BMI: 18.5 kg/m2 ≦ BMI < 25.0 kg/m2",
+     "status": "met",
+     "evidence": "BMI is 23 kg/m2",
+     "verbatim": true
+    },
+    {
+     "patientId": "46",
+     "nctId": "NCT03162731",
+     "criterion": "Stage III-IVB disease of 1) oral cavity, 2) HPV-negative (p16-) oropharynx, 3) larynx, 4) hypopharynx",
+     "status": "violated",
+     "evidence": "The PCR test for Covid is positive.",
+     "verbatim": true
+    },
+    {
+     "patientId": "41",
+     "nctId": "NCT03595189",
+     "criterion": "Healthy male or female subjects, 18-45 years (inclusive) of age at the time of enrolment.",
+     "status": "violated",
+     "evidence": "A 61-year-old man comes to the emergency department complaining of an acute vision disturbance.",
+     "verbatim": true
+    },
+    {
+     "patientId": "20",
+     "nctId": "NCT03842852",
+     "criterion": "For open repair: Patients with unilateral inguinal hernia",
+     "status": "unclear",
+     "evidence": "Physical examination shows a swelling above the inguinal ligament. When the patient is asked to cough, the size of the bulge increases.",
+     "verbatim": true
+    },
+    {
+     "patientId": "40",
+     "nctId": "NCT03426982",
+     "criterion": "receiving UFH therapy",
+     "status": "violated",
+     "evidence": "She has no other medical problems and takes no medications.",
+     "verbatim": true
+    },
+    {
+     "patientId": "18",
+     "nctId": "NCT04765644",
+     "criterion": "Significant medical conditions",
+     "status": "met",
+     "evidence": "No major illnesses. He is healthy in appearance.",
+     "verbatim": false
+    },
+    {
+     "patientId": "6",
+     "nctId": "NCT02782013",
+     "criterion": "Hospitalization with community acquired pneumonia (CAP) confirmed by pulmonary infiltrate in chest radiograph",
+     "status": "violated",
+     "evidence": "CT scan shows a left-sided pleural effusion and nodular thickening of the pleura.",
+     "verbatim": true
+    },
+    {
+     "patientId": "45",
+     "nctId": "NCT03367793",
+     "criterion": "Diagnosis of Down syndrome",
+     "status": "met",
+     "evidence": "The medical record confirms the trisomy of chromosome 21 (Down syndrome).",
+     "verbatim": true
+    },
+    {
+     "patientId": "8",
+     "nctId": "NCT03660176",
+     "criterion": "With a short-segment Hirschsprung's disease limited to the rectum and/or sigmoid colon diagnosed on rectal biopsy with established pathological criteria (absence of ganglionic cells +/- hypertrophic e",
+     "status": "met",
+     "evidence": "Xray with barium shows a narrow rectum and rectosigmoid area. The rest of the colon proximal to this segment is dilated. The biopsy showed absence of submucosal ganglia in the last segment of the large intestine.",
+     "verbatim": false
+    },
+    {
+     "patientId": "28",
+     "nctId": "NCT04749914",
+     "criterion": "Have a history or presence of cardiovascular, respiratory, renal, gastrointestinal, endocrine, hematological, or neurological disorders capable of significantly altering the absorption, metabolism, or",
+     "status": "violated",
+     "evidence": "A 23-year-old woman comes to the emergency department with a history of nosebleeds lasting for 1 hour. She has a history of heavy menses as well as occasional gum bleeding following dental procedures. Her mother also has a history of menorrhagia. Laboratory tests reveal increased bleeding time and slightly increased partial thromboplastin time. She has no other medical conditions and is otherwise healthy. Her coagulation study shows CB = 0.30 IU/mL and FVIII:C = 0.37 IU/mL.",
+     "verbatim": true
+    }
+   ],
+   "sampleVerbatimRate": 0.9
+  }
+ ],
+ "calibration": {
+  "split": "TREC CT 2021",
+  "testedOn": "TREC CT 2022",
+  "trainingUsed": false,
+  "startedAt": "2026-12-02T10:13:01.582Z",
+  "wallClockSeconds": 417.7,
+  "wallClockMinutes": 6.96,
+  "llmCostUsd": 0.8222319900000001,
+  "calibPairs": 150,
+  "calibFailedPairs": 0,
+  "calibPatients": 30,
+  "stub": false,
+  "cachedStageCalls": 0,
+  "searchSpace": "240 cascade settings (embedding gate x pre-filter off/reasoning/no-reasoning x 2 criterion prompts x met-fraction x inclusion-fail label) + BM25 threshold grid; selection = macro-F1 on 2021 only",
+  "bm25": {
+   "params": {
+    "relMin": 0.0227455056222842,
+    "excMin": 0.012627192627748533
+   },
+   "macroF1": 0.5132324808835563,
+   "accuracy": 0.5133333333333333
+  },
+  "embedOnly": {
+   "params": {
+    "embedTau": 0.31779497310272736,
+    "screen": "off",
+    "variant": "base",
+    "minMetFrac": 0,
+    "inclViolatedLabel": 1
+   },
+   "macroF1": 0.5891307512176405,
+   "accuracy": 0.5866666666666667
+  },
+  "noThink": {
+   "params": {
+    "embedTau": 0.24624529751984559,
+    "screen": "nothink",
+    "variant": "base",
+    "minMetFrac": 0,
+    "inclViolatedLabel": 1
+   },
+   "macroF1": 0.44306021962202946,
+   "accuracy": 0.4866666666666667
+  },
+  "cascade": {
+   "params": {
+    "embedTau": 0.31779497310272736,
+    "screen": "off",
+    "variant": "base",
+    "minMetFrac": 0,
+    "inclViolatedLabel": 1
+   },
+   "macroF1": 0.5891307512176405,
+   "accuracy": 0.5866666666666667,
+   "defaultMacroF1": 0.4138888888888889,
+   "defaultAccuracy": 0.4866666666666667,
+   "variantMacroF1": {
+    "base": 0.5891307512176405,
+    "absence": 0.5626899696048633
+   }
+  },
+  "topGrid": [
+   {
+    "params": {
+     "embedTau": 0.31779497310272736,
+     "screen": "off",
+     "variant": "base",
+     "minMetFrac": 0,
+     "inclViolatedLabel": 1
+    },
+    "macroF1": 0.5891307512176405,
+    "accuracy": 0.5866666666666667
+   },
+   {
+    "params": {
+     "embedTau": 0.3411759872883246,
+     "screen": "off",
+     "variant": "base",
+     "minMetFrac": 0,
+     "inclViolatedLabel": 1
+    },
+    "macroF1": 0.5752969127520383,
+    "accuracy": 0.58
+   },
+   {
+    "params": {
+     "embedTau": 0.31779497310272736,
+     "screen": "off",
+     "variant": "base",
+     "minMetFrac": 0.25,
+     "inclViolatedLabel": 1
+    },
+    "macroF1": 0.5791769393946533,
+    "accuracy": 0.5866666666666667
+   },
+   {
+    "params": {
+     "embedTau": 0.3411759872883246,
+     "screen": "off",
+     "variant": "base",
+     "minMetFrac": 0.25,
+     "inclViolatedLabel": 1
+    },
+    "macroF1": 0.5670659777145067,
+    "accuracy": 0.58
+   },
+   {
+    "params": {
+     "embedTau": 0.31779497310272736,
+     "screen": "off",
+     "variant": "base",
+     "minMetFrac": 0.5,
+     "inclViolatedLabel": 1
+    },
+    "macroF1": 0.5653262892299952,
+    "accuracy": 0.58
+   }
+  ]
+ },
+ "robustness": {
+  "description": "20 TREC 2022 test patients rendered as one-page clinic letters (half of them with a scan look: tilt, grey paper, blur), screenshotted with headless Chrome, read by Nemotron 3.5 Super VL through the product's document intake (engine/document.ts), and the extracted summary judged by the demo verdict model (protocol A) on each patient's 6 trials. Compared with the verdicts from the typed notes.",
+  "patients": [
+   "1",
+   "2",
+   "6",
+   "7",
+   "11",
+   "12",
+   "16",
+   "17",
+   "21",
+   "22",
+   "26",
+   "27",
+   "31",
+   "32",
+   "36",
+   "37",
+   "41",
+   "42",
+   "46",
+   "47"
+  ],
+  "pairs": 120,
+  "verdictAgreement": 0.9,
+  "accuracyImage": 0.7083333333333334,
+  "accuracyText": 0.7166666666666667,
+  "macroF1Image": 0.704458260268877,
+  "macroF1Text": 0.7064425770308121,
+  "readCostPerDocUsd": 0.0011688299999999998,
+  "readLatencyP50Ms": 4285,
+  "readModels": [
+   "nvidia/Nemotron-3.5-Super-VL"
+  ],
+  "meanConfidence": 0.99,
+  "note": "Same 120 pairs on both paths; differences come only from what the intake extracted. Per-pair answers: /eval/raw/robust-image-super-120b-nothink.jsonl.",
+  "documents": [
+   {
+    "patientId": "1",
+    "summary": "A 19-year-old man presented to clinic with sexual concern. He recently engaged in a relationship and is worried about the satisfaction of his girlfriend. He has a \"baby face\" according to his girlfriend's statement and is not as muscular as his classmates. On physical examination, there is some pubic hair and poorly developed secondary sexual characteristics. He is unable to detect coffee smell during the examination, but the visual acuity is normal. Ultrasound reveals the testes volume of 1-2 ml. The hormonal evaluation showed serum testosterone level of 65 ng/dL with low levels of GnRH.",
+    "readCostUsd": 0.0011538,
+    "readLatencyMs": 4149,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 0.9,
+    "unreadable": []
+   },
+   {
+    "patientId": "2",
+    "summary": "A 32-year-old woman presents with vaginal spotting. Her last menstrual period was 10 weeks ago. She has regular menses lasting 6 days and repeating every 29 days. Medical history is significant for appendectomy and several complicated urinary tract infections. She has multiple male partners and is inconsistent with using barrier contraceptives. Vital signs are normal. Serum beta-hCG level is 1800 mIU/mL, and a repeat level after 2 days shows an abnormal rise to 2100 mIU/mL. Pelvic ultrasound reveals a thin endometrium with no gestational sac in the uterus.",
+    "readCostUsd": 0.0012078,
+    "readLatencyMs": 4285,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   },
+   {
+    "patientId": "6",
+    "summary": "A 61-year-old man presents with nonproductive cough and progressive dyspnea. He has hypertension, hypercholesterolemia, and peptic ulcer disease. He has smoked 2 packs of cigarettes daily for 30 years. Examination shows decreased breath sounds and percussive dullness at the base of the left lung; other vital signs are normal. CT scan shows left-sided pleural effusion and nodular thickening of the pleura. Pleural fluid was bloody on thoracentesis. Biopsy shows proliferation of epithelioid-type cells with very long microvilli.",
+    "readCostUsd": 0.0011816999999999997,
+    "readLatencyMs": 4610,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   },
+   {
+    "patientId": "7",
+    "summary": "A 3-year-old girl is assessed for short stature. She has short limbs and a relatively large head, a flat nasal bridge, and a small midface. Genetic testing shows an autosomal dominant point mutation in the FGFR3 gene consistent with achondroplasia in both the father and the child. She has not received any treatment yet, and this is her first visit after immigration to the US. Other mental and developmental examinations are unremarkable.",
+    "readCostUsd": 0.0010944,
+    "readLatencyMs": 4228,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   },
+   {
+    "patientId": "11",
+    "summary": "A 63-year-old man presents with recent unintentional weight loss and epigastric discomfort after meals. He has no known medical problems and takes no medications. Blood pressure is 130/75 and pulse rate is 88/min. He is not febrile. Upper endoscopy shows a lesion in the stomach with typical features of diffuse-type adenocarcinoma presenting with signet ring cells that do not form glands.",
+    "readCostUsd": 0.0011213999999999998,
+    "readLatencyMs": 4159,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   },
+   {
+    "patientId": "12",
+    "summary": "A 47-year-old man presents for a routine checkup with chronic cough and occasional but progressive dyspnea. He has hypertension and osteoarthritis. He smokes one pack of cigarettes daily and does not use alcohol or illicit drugs. He has a history of working as a construction worker. Examination shows decreased breath sounds and percussive dullness at the base of both lungs. Chest CT scan reveals mild bilateral pleural effusion and diffuse thickening of the pleura. The patient's documents show chronic exposure to asbestos. The specimen of the lungs revealed pulmonary fibrosis that is most predominant in the lower lobes, characterized by the presence of asbestos bodies (golden-brown beaded rods with translucent centers).",
+    "readCostUsd": 0.0011726999999999998,
+    "readLatencyMs": 4210,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 0.95,
+    "unreadable": []
+   },
+   {
+    "patientId": "16",
+    "summary": "A 39-year-old woman presents with arthralgias and nodules on her legs. She has no fever or other skin rashes, and her prior medical condition is unremarkable. She takes no medications. Physical examination shows moderate hepatomegaly, with tender lesions predominantly on the anterior surface of the lower extremities. She does not smoke and drinks alcohol occasionally. The patient has two male sexual partners. Vital signs are normal. Chest x-ray demonstrates enlarged hilar lymph nodes, and laboratory testing reveals an elevated ACE level. Biopsy of the skin lesion shows noncaseating granulomas that stain negative for fungi and acid-fast bacilli.",
+    "readCostUsd": 0.0011736,
+    "readLatencyMs": 4609,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   },
+   {
+    "patientId": "17",
+    "summary": "A 67-year-old man presents with slowly worsening vision in both eyes, worse at night, and is unable to drive at night. Pupils are normal in diameter in light and darkness. Other medical history is unremarkable. Ocular examination shows loss of the red reflex and blurry vision. Acuity testing shows 50/100 vision in both eyes with normal visual field testing. Blood pressure is 130/70 and pulse is 68/min; other physical examinations are normal.",
+    "readCostUsd": 0.0011636999999999997,
+    "readLatencyMs": 4285,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   },
+   {
+    "patientId": "21",
+    "summary": "A 47-year-old man with amyotrophic lateral sclerosis presents for follow-up of his neuromuscular disease. He has experienced gradual, progressive weakness of the left upper extremity over the last year and weakness in the right upper extremity over the last few months. Reflexes are brisk in the upper extremities and plantar responses are extensor. Mild gait ataxia is present. Current vital signs are blood pressure 120/75, pulse 80, and temperature 37 C. He is under treatment with Riluzole 50 mg twice daily.",
+    "readCostUsd": 0.0011943,
+    "readLatencyMs": 4465,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   },
+   {
+    "patientId": "22",
+    "summary": "A 15-year-old boy with mild intellectual disability and fragile X syndrome is brought to the office by his parents for a routine physical examination. He attends a school for students with learning disabilities and was adopted. His immunizations are up to date. Cytogenetic studies showed a small gap near the tip of the long arm of the X chromosome, consistent with fragile X syndrome, an X-linked disorder caused by an unstable expansion of trinucleotide repeats (CGG) in the FMR1 gene. He is not using any medications and vital signs are within normal levels. Blood chemistry results are within normal ranges.",
+    "readCostUsd": 0.0013455,
+    "readLatencyMs": 4883,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   },
+   {
+    "patientId": "26",
+    "summary": "A 33-year-old woman presents with progressive fatigue, decreased appetite, and 11-lb weight loss over the past 2 months. She has previously diagnosed Hashimoto disease and takes levothyroxine. She has no other medical conditions and does not use tobacco, alcohol, or illicit drugs. Physical examination shows generalized increased pigmentation of the skin. Serum cortisol levels before and after ACTH administration show no difference. She is diagnosed with primary adrenal insufficiency (Addison disease) and will start stable glucocorticoid replacement therapy.",
+    "readCostUsd": 0.0011223,
+    "readLatencyMs": 4129,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   },
+   {
+    "patientId": "27",
+    "summary": "A 31-year-old woman presents with a 3-day mildly pruritic, non-painful rash on her left arm. She is otherwise healthy and occasionally takes ibuprofen during the first few days of her menstrual period. Temperature is 37 C, blood pressure is 110/75 mm Hg, and pulse is 95/min. The lesion is consistent with erythema migrans. She recently traveled to New Hampshire and is diagnosed with Lyme disease. No other diagnoses, allergies, or relevant history are stated.",
+    "readCostUsd": 0.0011807999999999999,
+    "readLatencyMs": 4410,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   },
+   {
+    "patientId": "31",
+    "summary": "A 25-year-old woman presents to the clinic with her roommate. She has twice fallen asleep while talking and regularly falls asleep in the afternoon while reading or watching television, typically feeling refreshed after a brief nap. She sometimes hears a voice prior to falling asleep. She also complains of episodes of clumsiness that cause her to drop objects or fall. MSLT showed that the sleep latency was less than 8 minutes and that the patient enters rapid eye movement (REM) sleep almost immediately.",
+    "readCostUsd": 0.0011223,
+    "readLatencyMs": 4233,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   },
+   {
+    "patientId": "32",
+    "summary": "A 30-year-old man presented to the clinic with azoospermia. He is sexually active with his wife and does not use contraception, and they have been trying to conceive for the past year without success. His past medical history includes recurrent pneumonia, shortness of breath, and a persistent cough producing large amounts of thick sputum, with multiple lung infections during childhood. He does not smoke, use illicit drugs, or drink alcohol, and has no history of other medical conditions, allergies, or surgery. Physical examination showed clubbing of the digits. Ultrasound revealed bilateral absence of the vas deferens, and FEV1 was 75% on respiratory function testing.",
+    "readCostUsd": 0.0012113999999999998,
+    "readLatencyMs": 4518,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   },
+   {
+    "patientId": "36",
+    "summary": "A 47-year-old woman presents with dizziness, occasional nausea, and ringing in her right ear. She has difficulty hearing while holding her phone to the left ear, although hearing in her right ear is normal. The dizziness improves spontaneously, and she feels fine between episodes. Past medical history is notable for hypothyroidism and low vitamin D level, for which she is using levothyroxine and vitamin D pearl. She does not use tobacco or drink alcohol. Physical examination shows sensorineural hearing loss in the left ear. She has only one-man sexual partner and menopaused 2 years ago.",
+    "readCostUsd": 0.001152,
+    "readLatencyMs": 4303,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   },
+   {
+    "patientId": "37",
+    "summary": "A 47-year-old man presents with weight gain and fatigue and is unable to lift heavy objects or climb stairs. He has symmetric proximal muscle weakness of the upper and lower extremities. Family history is positive for DM type 2 and HTN in his father. Blood pressure is 165/90 mm Hg and pulse is 85/min. Fasting plasma glucose is 138 mg/dL and 24-hour urinary cortisol is twice the upper normal limit. Serum ACTH levels are high-normal. Findings are consistent with endogenous Cushing Syndrome.",
+    "readCostUsd": 0.0012293999999999999,
+    "readLatencyMs": 4505,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   },
+   {
+    "patientId": "41",
+    "summary": "A 61-year-old man presents with acute vision disturbance, including a sudden right-eye episode that resolved spontaneously in 15 minutes, along with right jaw pain while chewing, fatigue, and hip muscle aches over the last several months. He has a history of mild hyperlipidemia controlled by diet and lifestyle modifications. Examination shows blood pressure 130/70 mm Hg and pulse 66/min, with unremarkable neurological and normal visual examination. ESR is 103 mm/h, and temporal artery biopsy shows multinuclear giant cells and internal elastic membrane fragmentation. The document does not state any current medications or explicit negatives.",
+    "readCostUsd": 0.0011853,
+    "readLatencyMs": 4448,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 0.95,
+    "unreadable": []
+   },
+   {
+    "patientId": "42",
+    "summary": "A 9-year-old girl is evaluated for short stature and overweight body habitus. Her height is in the 5th percentile for her age. Physical examination reveals low-set ears, a high arched palate, a webbed neck, and cubitus valgus. Chromosomal analysis shows a 45, XO karyotype. Her mother is 170 cm tall and her father is 181 cm tall. No other diagnoses, medications, or laboratory values are stated in the document.",
+    "readCostUsd": 0.0011015999999999999,
+    "readLatencyMs": 3946,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   },
+   {
+    "patientId": "46",
+    "summary": "A 38-year-old man presents with cough and body ache that started 3 days ago. He had fever and chills at the beginning and has low grade fever at the time of visit. He feels tired and sleepy. His body ache and myalgia get better after using Tylenol. The PCR test for Covid is positive. His vital signs are within normal limits with a body temperature of 37.9 C. There is no lymphadenopathy or white exudates in the pharynx.",
+    "readCostUsd": 0.0011348999999999999,
+    "readLatencyMs": 4188,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   },
+   {
+    "patientId": "47",
+    "summary": "A 41-year-old woman presents to the dermatology clinic with facial redness, especially on her forehead and cheeks, that worsens in the summer and after sun exposure. She is otherwise healthy. Physical examination shows multiple papules and pustules on her forehead, cheeks, and nose on a background of erythema and telangiectasias, with no other lesions or nodules. Her vital signs are normal and her BMI is 21. She does not smoke or drink alcohol. She has an IUD and does not wish to have more children.",
+    "readCostUsd": 0.0011277,
+    "readLatencyMs": 4191,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "confidence": 1,
+    "unreadable": []
+   }
+  ],
+  "generatedAt": "2026-12-02T11:22:46.503Z"
+ },
+ "leakCheck": {
+  "calibration": {
+   "split": "TREC CT 2021",
+   "patients": 30,
+   "pairs": 150
+  },
+  "test": {
+   "split": "TREC CT 2022",
+   "patients": 50,
+   "pairs": 300
+  },
+  "exactDuplicatePatientNotes": 0,
+  "maxPatient8gramOverlap": 0.0103,
+  "sharedTrialIds": 1,
+  "sharedTrialIdsNote": "Same trial text can appear in both years with different patients and labels; no 2022 patient or label is ever shown to a model.",
+  "fewShotPoolSize": 150,
+  "fewShotPoolPatientsInTest": 0,
+  "verdict": "clean: no 2022 test patient appears in the 2021 calibration or few-shot data"
+ },
+ "budget": {
+  "caps": {
+   "anthropic": 30,
+   "openai": 25,
+   "total": 60
+  },
+  "spent": {
+   "nebius": 5.245439939999996,
+   "anthropic": 5.474771999999997,
+   "openai": 1.235138
+  },
+  "prior": [
+   {
+    "what": "earlier eval runner (fm/hh-eligo-eval aaebbfb) closed rows, as reported by that worker",
+    "provider": "anthropic",
+    "usd": 5
+   },
+   {
+    "what": "earlier eval runner (fm/hh-eligo-eval aaebbfb) closed rows, as reported by that worker",
+    "provider": "openai",
+    "usd": 5
+   }
+  ],
+  "updatedAt": "2026-12-02T11:27:50.265Z",
+  "totalUsd": 21.9553
+ }
+}

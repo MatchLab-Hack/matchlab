@@ -7,6 +7,7 @@ import { APP_NAME, DISCLAIMER, TAGLINE } from "@/app/brand";
 import { mono, sans, serif } from "@/app/fonts";
 import Nav from "@/app/components/Nav";
 import AppChrome from "@/app/components/AppChrome";
+import DemoSafe from "@/app/components/DemoSafe";
 
 export const metadata: Metadata = { title: `${APP_NAME} - ${TAGLINE}`, description: TAGLINE };
 export const dynamic = "force-dynamic";
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </footer>
         }>{children}</AppChrome>
+        <DemoSafe />
       </body>
     </html>
   );
