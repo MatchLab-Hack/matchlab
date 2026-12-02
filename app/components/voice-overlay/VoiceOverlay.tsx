@@ -146,7 +146,7 @@ export default function VoiceOverlay(p: VoiceOverlayProps) {
         </p>
         {reduced ? (
           <div className="my-24 h-[3px] w-[260px] overflow-hidden rounded-full bg-white/15">
-            <span ref={meter} className="block h-full w-full origin-left bg-[#a3d65c]" />
+            <span ref={meter} className="block h-full w-full origin-left bg-[#9db8f2]" />
           </div>
         ) : (
           <div className="orb-motion my-10" style={{ ["--orb-diameter" as string]: "min(64vw, 300px)" }} data-ambient-motion="true" data-entrance="true">
@@ -159,7 +159,7 @@ export default function VoiceOverlay(p: VoiceOverlayProps) {
             </div>
           </div>
         )}
-        <p className="h-[18px] max-w-[520px] truncate text-center text-[12px] text-[#a3d65c]/90">
+        <p className="h-[18px] max-w-[520px] truncate text-center text-[12px] text-[#9db8f2]/90">
           {mode === "thinking" ? (p.step || "Reasoning with NVIDIA Nemotron") : ""}
         </p>
         <div className="mt-3 flex min-h-[64px] w-full max-w-[560px] flex-col gap-[10px] text-center text-[14px] leading-snug" aria-live="polite">

@@ -3,8 +3,8 @@ import { useMemo } from "react";
 import type { MatchCriterion, MatchResult } from "@/engine";
 import { StippleMorph, patient, useStipple, type StippleShape } from "@/app/components/stipple-morph";
 
-/** Saturated tones (the morph keeps saturated pixels' own colour): met green, blocking red, unclear amber. */
-const TONE = { met: "#76b900", violated: "#e0654a", unclear: "#e8b84a" } as const;
+/** Saturated tones (the morph keeps saturated pixels' own colour): met blue, blocking red, unclear amber. */
+const TONE = { met: "#4f7fe8", violated: "#e0654a", unclear: "#e8b84a" } as const;
 const INK = { ink: "#e9e4da" };
 const MAX = 16;
 // The canvas is a 3:2 box; geometry in those units so the tooltip targets line up with the drawn dots.

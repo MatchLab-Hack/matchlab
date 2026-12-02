@@ -33,12 +33,12 @@ function palette(): Palette {
     paper: v("--ml-paper", "#f5f6f1"),
     muted: v("--ml-ink-muted", "#726f6c"),
     line: v("--ml-greige", "#574a3f"),
-    orchestrator: "#76b900", // NVIDIA green, the orchestrator orb (app/components/agent-chat/tokens.ts)
+    orchestrator: "#2a2d33", // graphite, the orchestrator orb (app/components/agent-chat/tokens.ts)
     triage: BOT_FAMILIES.lightningTriage.base, // the helpers that run in prod: Nemotron 3.5 Lightning stand-ins
     judge: BOT_FAMILIES.lightningJudge.base,
     met: v("--ml-sage", "#6d8352"),
     excluded: "#c35e49",
-    mark: "#c9e59a", // evidence marker: a light tint of the orchestrator green
+    mark: "#cbd8f6", // evidence marker: a light tint of the accent blue
     mono: `${monoFamily ? monoFamily + ", " : ""}ui-monospace, SFMono-Regular, Menlo, monospace`,
   };
 }

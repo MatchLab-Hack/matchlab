@@ -44,7 +44,7 @@ export default function AgentTrace({ trace, done = false, elapsedMs, costUsd, cl
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: ORB_COLORS.nemotron.core, boxShadow: `0 0 8px ${ORB_COLORS.nemotron.glow}` }} aria-hidden />
             Agent trace
             {m.advisory && (
-              <span className="ml-1.5 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[0.85rem] font-semibold leading-none" style={{ background: "rgba(118,185,0,0.12)", color: ORB_COLORS.nemotron.deep }}>
+              <span className="ml-1.5 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[0.85rem] font-semibold leading-none" style={{ background: "rgba(29,31,34,0.08)", color: ORB_COLORS.nemotron.deep }}>
                 Specialists advise, Nemotron decides
               </span>
             )}

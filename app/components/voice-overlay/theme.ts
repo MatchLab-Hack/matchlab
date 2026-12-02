@@ -1,8 +1,8 @@
 import { createOrbTheme } from "orbloom";
 
-/** orbloom (MIT, Ricky Bharti) spiral orb in MatchLab / NVIDIA green; shared by voice mode and the panel status orb. */
+/** orbloom (MIT, Ricky Bharti) spiral orb in MatchLab pearl white and accent blue on graphite; shared by voice mode and the panel status orb. */
 export const ORB_THEME = createOrbTheme({
   preset: "spiral-cyan-02",
-  id: "matchlab-green",
-  colors: { base: "#0C2410", accents: ["#76B900", "#A3D65C", "#E8F8D0"] },
+  id: "matchlab-pearl",
+  colors: { base: "#14161a", accents: ["#2257D6", "#9DB8F2", "#F4F5F8"] },
 });

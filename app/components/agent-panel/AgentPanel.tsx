@@ -90,7 +90,7 @@ export function AgentCarousel({ agents, selected, reading = false, working = fal
     return (
       <div className="ap-card">
         <div className="h-48 w-full"><StippleMorph shapes={MATCHLAB_SHAPES} palette={STIPPLE_INK} ariaLabel="Reading the document: page, patient, criteria" /></div>
-        <p className="ap-line mx-auto pb-[8px] text-center">Reading the document with <span className="text-[#a3d65c]">{agents.find((x) => x.id === "orchestrator")?.model ?? "NVIDIA Nemotron"}</span></p>
+        <p className="ap-line mx-auto pb-[8px] text-center">Reading the document with <span className="text-[#9db8f2]">{agents.find((x) => x.id === "orchestrator")?.model ?? "NVIDIA Nemotron"}</span></p>
         <style>{CSS}</style>
       </div>
     );
@@ -101,7 +101,7 @@ export function AgentCarousel({ agents, selected, reading = false, working = fal
       <div key={s.id} className="ap-slide" aria-live="polite">
         <Scene id={s.id} />
         <p className="ap-title">{s.title}</p>
-        <p className="ap-line"><span className="text-[#a3d65c]">{s.model ?? a?.model ?? "NVIDIA Nemotron"}</span> - {s.line}</p>
+        <p className="ap-line"><span className="text-[#9db8f2]">{s.model ?? a?.model ?? "NVIDIA Nemotron"}</span> - {s.line}</p>
       </div>
       <div className="flex justify-center gap-[6px] pb-[4px] pt-[8px]" role="tablist" aria-label="What the agents do">
         {SLIDES.map((x, n) => (
@@ -152,7 +152,7 @@ export function PipelineSteps({ trace, working, selected }: { trace: TraceStep[]
           const lit = r.done || r.running;
           return (
             <li key={r.key} className="flex items-center gap-[10px] text-[14px] leading-snug" style={{ opacity: lit ? 1 : 0.42 }}>
-              <span className={`flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full text-[10px] ${r.running ? "ap-pulse" : ""}`} style={{ background: r.error ? "#c2410c" : r.done ? "#76b900" : r.running ? "#a3d65c" : "var(--ac-line)", color: "#fff" }}>
+              <span className={`flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full text-[10px] ${r.running ? "ap-pulse" : ""}`} style={{ background: r.error ? "#c2410c" : r.done ? "#1d1f22" : r.running ? "#2257d6" : "var(--ac-line)", color: "#fff" }}>
                 {r.done ? "✓" : ""}
               </span>
               <span className="min-w-0 flex-1 text-[var(--ac-ink)]">{r.label}{r.n > 1 ? <span className="text-[var(--ac-faint)]"> · {r.n}</span> : null}</span>
@@ -186,22 +186,22 @@ const CSS = `
 .ap-doc{width:62px;height:78px;border-radius:6px;background:#f4f1ec;padding:9px 7px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 18px rgb(0 0 0/.35)}
 .ap-docline{height:4px;border-radius:2px;background:#cfc9bf;animation:ap-read 1.8s ease-in-out infinite}
 .ap-sort{display:flex;gap:8px}
-.ap-bin{position:relative;width:62px;height:74px;border-radius:8px;border:1px dashed rgb(163 214 92/.55);display:flex;flex-direction:column-reverse;align-items:center;gap:5px;padding:16px 0 6px}
+.ap-bin{position:relative;width:62px;height:74px;border-radius:8px;border:1px dashed rgb(157 184 242/.55);display:flex;flex-direction:column-reverse;align-items:center;gap:5px;padding:16px 0 6px}
 .ap-bin-out{border-color:rgb(244 241 236/.25)}
 .ap-binlabel{position:absolute;top:3px;font-size:9px;color:rgb(244 241 236/.6)}
-.ap-tile{width:40px;height:14px;border-radius:4px;background:#a3d65c;animation:ap-drop 2.6s cubic-bezier(.2,.8,.2,1) infinite}
+.ap-tile{width:40px;height:14px;border-radius:4px;background:#f4f5f8;animation:ap-drop 2.6s cubic-bezier(.2,.8,.2,1) infinite}
 .ap-tile-out{background:rgb(244 241 236/.35)}
 .ap-crit{display:flex;flex-direction:column;gap:9px}
 .ap-crit li{display:flex;align-items:center;gap:8px;animation:ap-tick 1.8s ease-in-out infinite}
 .ap-mark{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1a1614}
-.ap-mark-met{background:#76b900}.ap-mark-violated{background:#e0654a}.ap-mark-unclear{background:#e8b84a}
+.ap-mark-met{background:#f4f5f8}.ap-mark-violated{background:#e0654a}.ap-mark-unclear{background:#e8b84a}
 .ap-critline{width:58px;height:4px;border-radius:2px;background:rgb(244 241 236/.35)}
 .ap-pulse{animation:ap-pulse 1.1s ease-in-out infinite}
 @keyframes ap-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@keyframes ap-read{0%,100%{background:#cfc9bf}40%{background:#76b900}}
+@keyframes ap-read{0%,100%{background:#cfc9bf}40%{background:#9db8f2}}
 @keyframes ap-drop{0%{opacity:0;transform:translateY(-22px)}25%,80%{opacity:1;transform:none}100%{opacity:0}}
 @keyframes ap-tick{0%,100%{opacity:.55}50%{opacity:1}}
-@keyframes ap-pulse{0%,100%{box-shadow:0 0 0 0 rgb(163 214 92/.55)}50%{box-shadow:0 0 0 5px rgb(163 214 92/0)}}
+@keyframes ap-pulse{0%,100%{box-shadow:0 0 0 0 rgb(157 184 242/.55)}50%{box-shadow:0 0 0 5px rgb(157 184 242/0)}}
 .ap-still *,.ap-still{animation:none!important}
 @media (prefers-reduced-motion:reduce){.ap-slide,.ap-docline,.ap-tile,.ap-crit li,.ap-pulse{animation:none!important}}
 `;

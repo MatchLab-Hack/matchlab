@@ -6,9 +6,9 @@
   --b3: #8fb3df;
   --b4: #4a7ae0;
   --b5: #2257d6;
-  --nv: #76b900;
-  --nv2: #4f8a00;
-  --eli: #1e9e5a;
+  --nv: #1d1f22;
+  --nv2: #2257d6;
+  --eli: #1d1f22;
   --exc: #d9443f;
   --nrel: #9aa1ae;
   --amb: #e3a008;
@@ -101,7 +101,7 @@
 .pr .motif .orb { position: absolute; left: 50%; top: 50%; }
 .pr .motif .og { width: 96px; height: 96px; margin: -48px 0 0 -48px; }
 .pr .motif .og i { background: radial-gradient(circle at 34% 28%, #fff 0%, rgba(255,255,255,.85) 9%, #c4ef6a 24%, var(--nv) 52%, var(--nv2) 86%, #3c6a00 100%);
-  box-shadow: 0 0 40px 6px rgba(118,185,0,.3), inset -6px -8px 16px rgba(30,60,0,.28); animation: pd-think 3.2s var(--e-sine) infinite; }
+  box-shadow: 0 0 40px 6px rgba(34,87,214,.3), inset -6px -8px 16px rgba(18,20,24,.28); animation: pd-think 3.2s var(--e-sine) infinite; }
 .pr .motif .ob { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
 .pr .motif .ob i { background: radial-gradient(circle at 34% 28%, #fff 0%, #e8efff 18%, #9db8f0 55%, #4a7ae0 100%); box-shadow: 0 0 14px rgba(201,103,38,.45); }
 .pr .on .motif .ob { animation: pd-orbit 9s linear infinite; }
@@ -185,10 +185,10 @@
 .pr .orb i { position: absolute; inset: 0; border-radius: 50%; }
 .pr .orb.boss { position: absolute; left: 560px; top: 470px; width: 230px; height: 230px; }
 .pr .orb.boss i { background: radial-gradient(circle at 34% 28%, #ffffff 0%, rgba(255,255,255,.85) 9%, #c4ef6a 24%, var(--nv) 52%, var(--nv2) 86%, #3c6a00 100%);
-  box-shadow: 0 0 60px 10px rgba(118,185,0,.35), 0 30px 60px rgba(40,80,0,.25), inset -14px -18px 34px rgba(30,60,0,.28), inset 10px 12px 24px rgba(255,255,255,.4);
+  box-shadow: 0 0 60px 10px rgba(34,87,214,.35), 0 30px 60px rgba(18,20,24,.25), inset -14px -18px 34px rgba(18,20,24,.28), inset 10px 12px 24px rgba(255,255,255,.4);
   animation: pd-think 3.2s var(--e-sine) infinite; }
-.pr .orb.boss::after { content: ""; position: absolute; inset: -26px; border-radius: 50%; border: 2px solid rgba(118,185,0,.35); animation: pd-halo 3.2s var(--e-sine) infinite; }
-@keyframes pd-think { 50% { transform: scale(1.035); box-shadow: 0 0 90px 22px rgba(118,185,0,.42), 0 30px 60px rgba(40,80,0,.25), inset -14px -18px 34px rgba(30,60,0,.28), inset 10px 12px 24px rgba(255,255,255,.5); } }
+.pr .orb.boss::after { content: ""; position: absolute; inset: -26px; border-radius: 50%; border: 2px solid rgba(34,87,214,.35); animation: pd-halo 3.2s var(--e-sine) infinite; }
+@keyframes pd-think { 50% { transform: scale(1.035); box-shadow: 0 0 90px 22px rgba(34,87,214,.42), 0 30px 60px rgba(18,20,24,.25), inset -14px -18px 34px rgba(18,20,24,.28), inset 10px 12px 24px rgba(255,255,255,.5); } }
 @keyframes pd-halo { 0% { transform: scale(.92); opacity: .9; } 100% { transform: scale(1.22); opacity: 0; } }
 .pr .orb.sm { display: inline-block; width: 34px; height: 34px; flex-shrink: 0; }
 .pr .orb.sm i, .pr .sorb i { background: radial-gradient(circle at 34% 28%, #fff 0%, #e8efff 18%, #9db8f0 55%, #4a7ae0 100%);
@@ -248,7 +248,7 @@
 .pr .logobar .mono { display: block; width: 30px; height: 30px; background: #6b7180;
   -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
 .pr .logobar .trec { font-size: 22px; font-weight: 600; letter-spacing: .04em; color: #5f6676; }
-.pr .mini.hl { background: rgba(118,185,0,.14); box-shadow: inset 0 0 0 1.5px rgba(118,185,0,.55); color: #2f5200; font-weight: 600; }
+.pr .mini.hl { background: rgba(34,87,214,.14); box-shadow: inset 0 0 0 1.5px rgba(34,87,214,.55); color: #1a46b0; font-weight: 600; }
 .pr .ribbons { position: absolute; inset: 0; width: 1920px; height: 1080px; filter: drop-shadow(0 0 12px rgba(255,236,214,.9)) drop-shadow(0 0 3px rgba(255,255,255,.8)); }
 .pr .ribbons path { fill: none; stroke: rgba(255,255,255,.55); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .pr .on .ribbons path { animation: pd-draw 2.2s var(--e-out) var(--d) forwards, pd-shimmer 6s var(--e-sine) calc(var(--d) + 2.2s) infinite alternate; }
@@ -289,7 +289,7 @@
 .pr .brow .bc { text-align: right; font-size: 20px; color: var(--ink2); }
 .pr .on .brow .bf { transform: scaleX(1); }
 .pr .on .brow .bv { opacity: 1; }
-.pr .brow.hero .bf { opacity: 1; box-shadow: 0 0 18px rgba(118,185,0,.55); }
+.pr .brow.hero .bf { opacity: 1; box-shadow: 0 0 18px rgba(34,87,214,.55); }
 .pr .brow.hero .bn { font-weight: 600; }
 .pr .brow.closed .bf { opacity: 1; background: repeating-linear-gradient(135deg, var(--c) 0 7px, color-mix(in srgb, var(--c) 55%, #fff) 7px 14px); }
 .pr .brow.closed .bn { color: var(--ink2); }
@@ -325,7 +325,7 @@
 .pr .rnode { position: relative; flex: 1; padding: 32px 32px 36px; display: flex; flex-direction: column; gap: 10px; min-height: 290px; }
 .pr .rnode small { color: var(--b4); }
 .pr .rnode.now small { color: var(--nv2); }
-.pr .rnode.now { box-shadow: 0 30px 70px rgba(26,22,20,.14), inset 0 0 0 2.5px rgba(118,185,0,.65), inset 0 3px 0 #fff; }
+.pr .rnode.now { box-shadow: 0 30px 70px rgba(26,22,20,.14), inset 0 0 0 2.5px rgba(34,87,214,.65), inset 0 3px 0 #fff; }
 .pr .rnode b { font-size: 32px; font-weight: 600; letter-spacing: -.01em; line-height: 1.15; }
 .pr .rnode span { font-size: 24px; line-height: 1.35; color: var(--ink2); }
 .pr .wwash { position: absolute; left: 50%; top: 50%; width: 2600px; height: 2600px; margin: -1300px 0 0 -1300px; border-radius: 50%; opacity: 0; pointer-events: none;
