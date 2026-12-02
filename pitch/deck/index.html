@@ -21,15 +21,15 @@
 
   <!-- 1 HOOK -->
   <section class="slide" data-light="hook" data-label="Hook"
-    data-n="0:00-0:15 · Hook, one concrete patient (fictional, say so). 'This is Anna, 61, an example patient. Type 2 diabetes, early kidney disease. A trial at her own hospital was recruiting exactly her, but her record sat in a scanned letter and nobody had time to check it. She never heard about it. That is why about 80 percent of trials miss their recruitment target.' MatchLab screens 50 patients in under two and a half minutes for 25 cents, instead of about an hour of manual chart review.' Measured on production: 50 of 50 OK, 145 s, $0.25, 83 eligible matches, 8.7% 'please check' cards. Manual baseline: Beck et al. 2020. TrialGPT (Nat. Commun. 2024) reported 42.6% less screening time. No efficacy claims.">
+    data-n="0:00-0:15 · Hook, one concrete patient (fictional, say so). 'This is Anna, an example patient. She is 58 and has stomach cancer. A trial nearby could have helped her, but her record sat in a scanned letter and nobody screened it. She never heard about it. That is why about 80 percent of trials miss their recruitment target.' MatchLab screens 50 patients in under two and a half minutes for 25 cents, instead of about an hour of manual chart review.' Measured on production: 50 of 50 OK, 145 s, $0.25, 83 eligible matches, 8.7% 'please check' cards. Manual baseline: Beck et al. 2020. TrialGPT (Nat. Commun. 2024) reported 42.6% less screening time. No efficacy claims.">
     <div class="kicker a" style="--d:.1s">MatchLab · clinical trial matching</div>
     <div class="motif m1 a" style="--d:2.2s" aria-hidden="true"><span class="orb og"><i></i></span><span class="orb ob o1"><i></i></span><span class="orb ob o2"><i></i></span><span class="orb ob o3"><i></i></span><span class="orb ob o4"><i></i></span><span class="orb ob o5"><i></i></span></div>
     <div class="kline c" style="top:230px"><span class="kin" data-k data-start=".35">A trial fit her. Nobody screened <em>her record.</em></span></div>
     <div class="pcard gcard a rise" style="--d:1.2s">
       <div class="ex">Example patient · fictional</div>
-      <div class="pname"><img class="ic" src="assets/icons/doc.png" alt="">Anna, 61</div>
-      <p>Type 2 diabetes, early kidney disease, three medication changes this year.</p>
-      <p class="sub">A trial at her own hospital was recruiting exactly her. Her record sat in a scanned letter, and no one had time to check it against pages of criteria.</p>
+      <div class="pname"><img class="ic" src="assets/icons/doc.png" alt="">Anna, 58</div>
+      <p>Stomach cancer (gastric adenocarcinoma). Referral letter on file.</p>
+      <p class="sub">A gastric cancer trial at a nearby site was recruiting. Her record sat in a scanned letter, and no one had time to check it against pages of criteria.</p>
     </div>
     <div class="hookcol">
       <div class="gpill a pop" style="--d:1.9s"><img class="ic" src="assets/icons/flask.png" alt=""><span class="num count" data-to="80" data-suf="%" data-delay="2.0"></span><span class="lbl">of trials miss their<br>recruitment target</span></div>
@@ -74,7 +74,7 @@
         <div class="chip a left" style="--d:3.68s"><img class="ic" src="assets/icons/coin.png" alt=""><span>Free for the hospital</span></div>
       </div>
       <div class="stage3d p3">
-        <div class="panel3d fall" style="--d:2.6s"><img src="assets/shots/result-top.jpg" alt="MatchLab result: ranked trials with criteria marked met, quoted evidence, cost and time of the screening"></div>
+        <div class="panel3d fall" style="--d:2.6s"><img src="assets/shots/agent-result.jpg" alt="MatchLab agent chat: agents on the left, the screening result in the conversation, the live orb trace on the right"></div>
       </div>
       <div class="tag t-met a pop" style="--d:3.9s"><svg viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>Met</div>
       <div class="tag t-unc a pop" style="--d:4.05s"><svg viewBox="0 0 20 20"><path d="M7.7 7.6a2.4 2.4 0 114 1.8c-.8.6-1.7 1.1-1.7 2.3"/><circle cx="10" cy="14.7" r=".6"/></svg>Unclear</div>
@@ -89,9 +89,9 @@
     <div class="crit a" style="--d:0s"><b></b>Demo clarity · 10%</div>
     <div class="kline c" style="top:150px"><span class="kin" data-k data-start=".2">Live demo: one letter, three <em>clicks.</em></span></div>
     <div class="fan stage3d">
-      <div class="fcard f1 a rise" style="--d:1.0s"><div class="step"><b>1</b>Upload or paste</div><div class="shot glass"><img src="assets/shots/home.jpg" alt="Screen page: patient input and example patients"></div></div>
+      <div class="fcard f1 a rise" style="--d:1.0s"><div class="step"><b>1</b>Upload the letter</div><div class="shot glass"><img src="assets/shots/doc.jpg" alt="A doctor's letter read by Nemotron 3.5 Super VL into a patient summary"></div></div>
       <div class="fcard f2 a rise" style="--d:1.2s"><div class="step"><b>2</b>Ranked trials, quoted evidence</div><div class="shot glass"><img src="assets/shots/result-top.jpg" alt="Result: ranked trials with evidence"></div></div>
-      <div class="fcard f3 a rise" style="--d:1.4s"><div class="step"><b>3</b>Ask MatchLab</div><div class="shot glass"><img src="assets/shots/ask.jpg" alt="Ask MatchLab answer grounded in quoted sentences"></div></div>
+      <div class="fcard f3 a rise" style="--d:1.4s"><div class="step"><b>3</b>Ask the agent</div><div class="shot glass"><img src="assets/shots/agent.jpg" alt="Agent chat answer with the quoted evidence and the live trace"></div></div>
     </div>
     <div class="urlpill a pop" style="--d:2.0s"><i class="live"></i>matchlab-app.pages.dev<div class="ripple r4"></div></div>
     <svg class="cursor c4" viewBox="0 0 76 76" aria-hidden="true"><path d="M6 4.5 L66 30 Q71 32.5 66 35 L39.5 41.5 L33 67 Q30.5 72 28 67 Z"/></svg>
@@ -118,27 +118,29 @@
       <div class="mini a" style="--d:2.5s">json_schema outputs</div>
       <div class="mini a" style="--d:2.58s">temperature 0</div>
       <div class="mini a" style="--d:2.66s">retries, then fallback model</div>
-      <div class="mini a" style="--d:2.74s">response cache</div>
+      <div class="mini hl a" style="--d:2.74s">letter photos via Super VL: 90% identical verdicts</div>
       <div class="mini a" style="--d:2.82s">PII scrubber before every call</div>
-      <div class="mini a" style="--d:2.9s">Ask agent answers with citations</div>
     </div>
-    <div class="src">Architecture and model table: matchlab-app.pages.dev/models · gpt-oss-120b, Claude and GPT: evaluation comparisons only, never in the product path · No fine-tuning: not supported on Token Factory today.</div>
+    <div class="logobar a" style="--d:3.0s">
+      <span class="lbh">Built on open models and open data</span>
+      <span class="lg">NVIDIA Nemotron</span><span class="lg">Nebius Token Factory</span><span class="lg">Qwen3 Embedding</span><span class="lg">ClinicalTrials.gov API</span><span class="lg">TREC CT 2022</span>
+    </div>
   </section>
 
   <!-- 6 ADVANTAGE -->
   <section class="slide dark" data-light="blue" data-label="Measurable model advantage · 20%"
-    data-n="3:40-4:15 · Criterion: Measurable model advantage (20%). 'We measured on TREC Clinical Trials 2022: 300 patient-trial pairs from 50 patients we never trained or tuned on. Nemotron Super, which makes the MatchLab verdict, reaches 0.735 macro-F1 against 0.403 with no model: plus 82 percent, at a sixth of a cent per patient and under a second. That is on par with Claude Opus at one thirty-eighth of the cost, and it is open weights we can run in the EU or on-prem.' Honest: do not say 'better than Claude' (no significance test; CIs overlap). Super VL alone is its own row at 0.703. Closed models are comparison only; some closed prices are assumed. Then: 'Calibrated on TREC 2021 in 7 minutes, no training: the pipeline went from 0.442 to 0.622.' Full table, confidence intervals and raw data: /eval.">
+    data-n="3:40-4:15 · Criterion: Measurable model advantage (20%). 'We measured on TREC Clinical Trials 2022: 300 patient-trial pairs from 50 patients we never trained or tuned on. Nemotron Super, which makes the MatchLab verdict, reaches 0.729 macro-F1 against 0.403 with no model: plus 81 percent, at under a fifth of a cent per patient and under a second. That is on par with Claude Opus at 1/30 of the cost, and significantly better than GPT-6.2 Sol, Nemotron Ultra and DeepSeek. And it is open weights we can run in the EU or on-prem.' Honest: say 'on par', never 'better than Claude' (Opus .728, p = 1.0; Sonnet .701, p = .24). Same prompt and schema for every model. If asked about documents: 20 patients as letter photos through Super VL gave 90% identical verdicts (F1 .704 vs .706 from text). Full table, confidence intervals and raw data: /eval.">
     <svg class="ribbons" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"></svg>
     <div class="crit a light" style="--d:0s"><b></b>Measurable model advantage · 20%</div>
     <h2 class="kl white"><span data-k data-start=".2">Measured on 300 pairs we never <em>trained on.</em></span></h2>
     <div class="adv">
       <div class="advl">
-        <div class="ppill a slide-in" style="--d:1.0s"><span class="num count" data-to="82" data-pre="+" data-suf="%" data-delay="1.2" data-dur="1.6"></span><span class="lbl">macro-F1 vs no model<br><b>.735</b> vs <b>.403</b></span></div>
+        <div class="ppill a slide-in" style="--d:1.0s"><span class="num count" data-to="81" data-pre="+" data-suf="%" data-delay="1.2" data-dur="1.6"></span><span class="lbl">macro-F1 vs no model<br><b>.729</b> vs <b>.403</b></span></div>
         <div class="prow">
-          <div class="spill a pop" style="--d:1.9s"><span class="count" data-to="0.0016" data-dec="4" data-pre="$" data-delay="2.0"></span><small>per patient</small></div>
-          <div class="spill a pop" style="--d:2.05s"><span class="count" data-to="0.8" data-dec="1" data-suf=" s" data-delay="2.15"></span><small>median latency</small></div>
+          <div class="spill a pop" style="--d:1.9s"><span class="count" data-to="0.0017" data-dec="4" data-pre="$" data-delay="2.0"></span><small>per patient</small></div>
+          <div class="spill a pop" style="--d:2.05s"><span class="count" data-to="0.7" data-dec="1" data-suf=" s" data-delay="2.15"></span><small>median latency</small></div>
         </div>
-        <div class="calib a" style="--d:2.4s"><b>On par with Claude Opus 5.5</b> (.725) at <b>1/38 of the cost</b>, on open weights we can run in the EU or on-prem.</div>
+        <div class="calib a" style="--d:2.4s"><b>On par with Claude Opus at 1/30 of the cost</b> (.728, p = 1.0), and significantly better than GPT-6.2 Sol, Nemotron Ultra and DeepSeek. Open weights, EU or on-prem.</div>
       </div>
       <div class="board glass a rise" style="--d:1.3s">
         <div class="bh"><span>TREC CT 2022 · macro-F1</span><span>$ / patient</span></div>
@@ -146,7 +148,7 @@
         <p class="bnote" id="closedNote"></p>
       </div>
     </div>
-    <div class="src">TREC Clinical Trials 2022, 300 balanced pairs (100 eligible, 100 excluded, 100 not relevant), 50 patients, never trained or tuned on. Nemotron Super with thinking off, 95% CI .680-.789 (1000 patient-cluster resamples); Claude Opus 5.5 .672-.775, so "on par", not "better". Cost ratio uses an assumed Opus price ($5/$25 per 1M tokens). Context only, different setup: TrialGPT (Nat. Commun. 2024). Full table and raw data: matchlab-app.pages.dev/eval</div>
+    <div class="src">TREC Clinical Trials 2022, 300 balanced pairs (100 eligible, 100 excluded, 100 not relevant), 50 patients, never trained or tuned on. Same prompt and schema for every model. Nemotron Super 120B (thinking off) 95% CI .675-.787 (patient-cluster bootstrap); vs Claude Opus 5.5 p = 1.0 (on par), vs Sonnet 5.5 p = .24; significantly better than GPT-6.2 Sol, Sol Healthcare, Ultra and DeepSeek. Context only, different setup: TrialGPT (Nat. Commun. 2024). Full table and raw data: matchlab-app.pages.dev/eval</div>
   </section>
 
   <!-- 7 WHY OPEN -->
@@ -233,7 +235,7 @@
 
   <!-- 12 CLOSE -->
   <section class="slide" data-light="lockup" data-label="MatchLab"
-    data-n="4:50-5:00 · Close. 'MatchLab: the right trial for the right patient, on open models. Plus 82 percent over no model, on par with Claude Opus at 1/38 of the cost. We are looking for our first pilot trial sites. Try it at matchlab-app.pages.dev.'">
+    data-n="4:50-5:00 · Close. 'MatchLab: the right trial for the right patient, on open models. Plus 81 percent over no model, on par with Claude Opus at 1/30 of the cost. We are looking for our first pilot trial sites. Try it at matchlab-app.pages.dev.'">
     <div class="wwash"></div>
     <div class="motif m12 a" style="--d:1.6s" aria-hidden="true"><span class="orb og"><i></i></span><span class="orb ob o1"><i></i></span><span class="orb ob o2"><i></i></span><span class="orb ob o3"><i></i></span><span class="orb ob o4"><i></i></span><span class="orb ob o5"><i></i></span></div>
     <div class="lockup">

@@ -265,8 +265,14 @@ h2.kl.white { color: #fff; }
 .trial.eli .vt { color: var(--eli); } .trial.exc .vt { color: var(--exc); } .trial.nrel .vt { color: var(--nrel); } .trial.amb .vt { color: #b7791f; }
 .legend { position: absolute; left: 1010px; top: 856px; white-space: nowrap; display: flex; align-items: center; gap: 14px; font-size: 22px; color: var(--ink2); }
 .legend b { color: var(--ink); font-weight: 600; }
-.rel { position: absolute; left: 120px; right: 120px; top: 930px; display: flex; flex-wrap: wrap; gap: 12px; }
+.rel { position: absolute; left: 120px; right: 120px; top: 912px; display: flex; flex-wrap: wrap; gap: 12px; }
 .mini { height: 46px; padding: 0 20px; border-radius: 23px; display: flex; align-items: center; font-size: 20px; font-weight: 500; color: var(--ink); background: rgba(255,255,255,.75); box-shadow: inset 0 0 0 1.5px #fff, 0 8px 18px rgba(54,86,160,.08); }
+
+.logobar { position: absolute; left: 120px; right: 120px; bottom: 34px; height: 64px; display: flex; align-items: center; gap: 44px; padding-top: 14px; border-top: 1.5px solid rgba(95,102,118,.18); }
+.logobar .lbh { font-size: 18px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); margin-right: 8px; }
+.logobar .lg { font-size: 22px; font-weight: 500; color: #4a505c; white-space: nowrap; }
+.logobar img { height: 34px; width: auto; display: block; }
+.mini.hl { background: rgba(118,185,0,.14); box-shadow: inset 0 0 0 1.5px rgba(118,185,0,.55); color: #2f5200; font-weight: 600; }
 
 /* ---------- 6 advantage (blue) ---------- */
 .ribbons { position: absolute; inset: 0; width: 1920px; height: 1080px; filter: drop-shadow(0 0 12px rgba(190,220,255,.9)) drop-shadow(0 0 3px rgba(255,255,255,.8)); }
@@ -294,21 +300,21 @@ h2.kl.white { color: #fff; }
 .calib b { font-weight: 600; }
 .board { flex: 1; border-radius: 34px; padding: 30px 40px 26px; background: linear-gradient(160deg, rgba(255,255,255,.93), rgba(255,255,255,.8)); }
 .bh { display: flex; justify-content: space-between; font-size: 19px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); margin-bottom: 14px; }
-.brow { display: grid; grid-template-columns: 330px 1fr 100px; align-items: center; gap: 16px; height: 49px; }
-.brow.vl .bf { background: linear-gradient(90deg, #cfe9a0, #a8d84a); }
-.brow.closed .bf { background: repeating-linear-gradient(135deg, #d3d9e6 0 8px, #c3cbdc 8px 16px); }
-.brow .bn { font-size: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brow { display: grid; grid-template-columns: 330px 1fr 100px; align-items: center; gap: 16px; height: 44px; }
+.brow .bn { font-size: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 12px; }
+.brow .dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; background: var(--c); }
+.brow.closed .dot { background: transparent; box-shadow: inset 0 0 0 2.5px var(--c); }
 .brow .bn small { color: var(--ink2); font-weight: 400; font-size: 18px; }
 .brow .bt { position: relative; height: 30px; }
-.brow .bf { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 15px; background: linear-gradient(90deg, #c9d6f2, #9fb6e6); transform: scaleX(0); transform-origin: left;
+.brow .bf { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 15px; background: var(--c); opacity: .82; transform: scaleX(0); transform-origin: left;
   transition: transform 1.1s var(--e-out) var(--d); }
 .brow .bv { position: absolute; top: 0; height: 30px; line-height: 30px; padding-left: 12px; font-size: 21px; font-weight: 600; opacity: 0; transition: opacity .4s ease calc(var(--d) + .6s); }
 .brow .bc { text-align: right; font-size: 20px; color: var(--ink2); }
 .on .brow .bf { transform: scaleX(1); }
 .on .brow .bv { opacity: 1; }
-.brow.nv .bf { background: linear-gradient(90deg, #a8d84a, var(--nv)); box-shadow: 0 0 18px rgba(118,185,0,.45); }
-.brow.nv .bn { font-weight: 600; }
-.brow.base .bf { background: #d9dde5; }
+.brow.hero .bf { opacity: 1; box-shadow: 0 0 18px rgba(118,185,0,.55); }
+.brow.hero .bn { font-weight: 600; }
+.brow.closed .bf { opacity: 1; background: repeating-linear-gradient(135deg, var(--c) 0 7px, color-mix(in srgb, var(--c) 55%, #fff) 7px 14px); }
 .brow.closed .bn { color: var(--ink2); }
 .bnote { font-size: 18px; color: var(--ink2); margin-top: 10px; line-height: 1.4; }
 

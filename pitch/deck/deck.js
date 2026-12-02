@@ -2,30 +2,34 @@
 (() => {
   "use strict";
 
-  // Eval rows: TREC CT 2022, 300 pairs, macro-F1, from public/eval/trec-summary.csv (fm/hh-scaffold, merging to main).
-  // Full table with every row and 95% CIs: matchlab-app.pages.dev/eval
+  // Eval rows: TREC CT 2022, 300 pairs, macro-F1, fair protocol (same prompt and schema for every model),
+  // from public/eval/bench.json (benchmark lead, fm/hh-bench). Full table with 95% CIs: matchlab-app.pages.dev/eval
+  // Model colours (benchmark lead's scheme): Nemotron = NVIDIA greens, Claude = clay, GPT = dark grey,
+  // DeepSeek = blue, gpt-oss = grey-green, no model = light grey. Open weights = filled dot, closed = hollow dot.
+  const COL = { nv: "#76b900", nv2: "#9fcf3a", nv3: "#5a8f00", claude: "#d97757", gpt: "#3b3f46", deepseek: "#4d6bfe", oss: "#8aa38f", none: "#cfd4dd" };
   const EVAL = [
-    { name: "Nemotron Super", note: "MatchLab", f1: 0.735, cost: "$0.0016", nv: true },
-    { name: "Claude Opus 5.5", note: "closed", f1: 0.725, cost: "$0.0612", closed: true },
-    { name: "Claude Sonnet 5.5", note: "closed", f1: 0.707, cost: "$0.0311", closed: true },
-    { name: "Nemotron 3.5 Super VL", f1: 0.703, cost: "$0.0086", vl: true },
-    { name: "DeepSeek V4.1 Flash", f1: 0.647, cost: "$0.0035" },
-    { name: "GPT-6.2 Astra", note: "closed", f1: 0.646, cost: "$0.0028", closed: true },
-    { name: "Nemotron Ultra", f1: 0.634, cost: "$0.0125" },
-    { name: "GPT-6.2 Sol Healthcare", note: "closed", f1: 0.625, cost: "$0.0276", closed: true },
-    { name: "gpt-oss-120b", f1: 0.615, cost: "$0.0015" },
-    { name: "No model", note: "BM25", f1: 0.403, cost: "$0", base: true },
+    { name: "Nemotron Super 120B", f1: 0.729, cost: "$0.0017", c: COL.nv, hero: true },
+    { name: "Claude Opus 5.5", f1: 0.728, cost: "$0.0490", c: COL.claude, closed: true },
+    { name: "Nemotron 3 Nano 30B", f1: 0.715, cost: "$0.0007", c: COL.nv2 },
+    { name: "Nemotron 3.5 Super VL", f1: 0.705, cost: "$0.0016", c: COL.nv3 },
+    { name: "Claude Sonnet 5.5", f1: 0.701, cost: "$0.0206", c: COL.claude, closed: true },
+    { name: "Nemotron 3 Ultra 550B", f1: 0.648, cost: "$0.0124", c: COL.nv2 },
+    { name: "DeepSeek V4.1 Flash", f1: 0.638, cost: "$0.0036", c: COL.deepseek },
+    { name: "GPT-6.2 Sol Healthcare", f1: 0.635, cost: "$0.0114", c: COL.gpt, closed: true },
+    { name: "gpt-oss-120b", f1: 0.628, cost: "$0.0015", c: COL.oss },
+    { name: "GPT-6.2 Sol", f1: 0.622, cost: "$0.0114", c: COL.gpt, closed: true },
+    { name: "No model", note: "BM25", f1: 0.403, cost: "$0", c: COL.none },
   ];
-  const CLOSED_NOTE = "Closed models: comparison only, never in the product. Some closed prices are assumed (see /eval). Nemotron Super with thinking off; Super VL is its own row.";
+  const CLOSED_NOTE = "● open weights   ○ closed, comparison only, never in the product. Same prompt and schema for every model, thinking off where it applies.";
 
-  // Real result from the live demo (patient 3): 6 trials ranked by Qwen3-Embedding-8B.
+  // Real result from the live agent chat (demo patient 3, production, 2026-12-02): 6 trials, ranked.
   const TRIALS = [
     { nct: "NCT00007150", t: "Treatment of Hemochromatosis", v: "eli", vt: "eligible" },
-    { nct: "NCT00361777", t: "Screening Tests for Cushing's Syndrome", v: "amb", vt: "unclear" },
-    { nct: "NCT01541813", t: "Rare Iron Overloads", v: "eli", vt: "eligible" },
-    { nct: "NCT01441141", t: "Pain Severity in Sickle Cell Disease", v: "exc", vt: "excluded" },
+    { nct: "NCT01541813", t: "Rare Iron Overloads", v: "exc", vt: "excluded" },
+    { nct: "NCT00361777", t: "Screening Tests for Cushing's", v: "nrel", vt: "not relevant" },
+    { nct: "NCT01441141", t: "Pain Severity in Sickle Cell", v: "nrel", vt: "not relevant" },
     { nct: "NCT03926832", t: "Sleep Apnea in Sarcoidosis", v: "nrel", vt: "not relevant" },
-    { nct: "NCT00224081", t: "DRIVE: IV Iron, Elevated Ferritin", v: "nrel", vt: "not relevant" },
+    { nct: "NCT00224081", t: "DRIVE: IV Iron, High Ferritin", v: "nrel", vt: "not relevant" },
   ];
 
   // Living light presets: [x, y, scale, opacity] per blob (A blue, B soft blue, C white, D deep), plus blue wash.
@@ -164,10 +168,11 @@
     const max = 0.84;
     EVAL.forEach((r, i) => {
       const row = document.createElement("div");
-      row.className = "brow" + (r.nv ? " nv" : "") + (r.vl ? " vl" : "") + (r.closed ? " closed" : "") + (r.base ? " base" : "");
+      row.className = "brow" + (r.hero ? " hero" : "") + (r.closed ? " closed" : "");
       const w = (r.f1 / max) * 100;
       row.style.setProperty("--d", (1.6 + i * 0.08).toFixed(2) + "s");
-      row.innerHTML = `<div class="bn">${r.name}${r.note ? ` <small>${r.note}</small>` : ""}</div>` +
+      row.style.setProperty("--c", r.c);
+      row.innerHTML = `<div class="bn"><i class="dot"></i>${r.name}${r.note ? ` <small>${r.note}</small>` : ""}</div>` +
         `<div class="bt"><div class="bf" style="width:${w}%"></div><div class="bv" style="left:${w}%">.${Math.round(r.f1 * 1000)}</div></div>` +
         `<div class="bc">${r.cost}</div>`;
       host.appendChild(row);
