@@ -153,6 +153,7 @@ async def main():
     ap.add_argument("--rules-file", default="", help="student only: learned rules appended to the system prompt")
     ap.add_argument("--hint", action="store_true", help="teacher sees the physicians' label (train/dev hard cases only)")
     ap.add_argument("--only-misses", default="", help="glob(s), comma-separated: skip pairs any of these runs matched")
+    ap.add_argument("--retry-errors-of", default="", help="run file: only pairs whose row there is an API error")
     ap.add_argument("--tag", required=True)
     a = ap.parse_args()
     if bool(a.split) == bool(a.testset):
@@ -182,6 +183,11 @@ async def main():
         for v in by.values():
             random.Random(0).shuffle(v)
         pairs = [p for trio in zip(*by.values()) for p in trio][: a.limit]
+    if a.retry_errors_of:
+        errs = {(r["year"], r["topic"], r["nct_id"]) for r in map(json.loads, open(ROOT / a.retry_errors_of))
+                if str(r.get("why_invalid") or "").startswith("error:")}
+        pairs = [p for p in pairs if (p["year"], p["topic"], p["nct_id"]) in errs]
+        print(f"--retry-errors-of: {len(pairs)} pairs had an API error", flush=True)
     if a.only_misses:
         done = matched_pairs(a.only_misses)
         before = len(pairs)
