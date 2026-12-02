@@ -165,7 +165,7 @@ export default function BatchScreen() {
                 <th className="w-44 px-3 py-3">Verdict</th>
                 <th className="w-[26%] px-3 py-3">Open questions</th>
                 <th className="w-28 px-3 py-3 text-right">Cost</th>
-                <th className="w-24 px-6 py-3 text-right">Time</th>
+                <th className="w-28 px-6 py-3 text-right">Time</th>
               </tr>
             </thead>
             <tbody>
@@ -198,8 +198,8 @@ export default function BatchScreen() {
                         </p>
                       ) : <p className="text-muted">None</p>)}
                     </td>
-                    <td className="tnum px-3 py-3.5 text-right text-ink">{r.res ? usd(r.res.costUsd) : ""}</td>
-                    <td className="tnum px-6 py-3.5 text-right text-ink">{r.res ? `${(r.res.latencyMs / 1000).toFixed(1)} s` : ""}</td>
+                    <td className="tnum whitespace-nowrap px-3 py-3.5 text-right text-ink">{r.res ? usd(r.res.costUsd) : ""}</td>
+                    <td className="tnum whitespace-nowrap px-6 py-3.5 text-right text-ink">{r.res ? `${(r.res.latencyMs / 1000).toFixed(1)} s` : ""}</td>
                   </tr>
                 );
               })}

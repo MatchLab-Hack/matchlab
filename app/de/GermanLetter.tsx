@@ -38,6 +38,56 @@ type DocumentResponse = {
 
 const join = (xs?: string[]) => (xs?.length ? xs.join("; ") : "");
 
+// Translation of the transcribed text: Nemotron Super honours /no_think, so long parts fit the route's 2048-token budget.
+const TRANSLATE_MODEL = "nvidia/nemotron-3-super-120b-a12b";
+const GERMAN = /\b(und|der|die|das|mit|seit|bei|Patientin|Patient|Diagnosen?|Befund|links|rechts)\b/g;
+const looksGerman = (s: string) => (s.match(GERMAN)?.length ?? 0) >= 4;
+
+async function translate(text: string): Promise<{ text: string; costUsd: number; latencyMs: number }> {
+  const prompt = `/no_think
+Translate this part of a pseudonymized German clinical note into English for a clinical trial study nurse.
+Keep every clinical fact, number and unit; write decimals with a point; keep the line structure and placeholders such as [NAME] or [DATE] unchanged; leave out greeting and closing lines; add nothing.
+Reply with the English text only.
+
+${text}`;
+  let costUsd = 0, latencyMs = 0;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await fetch("/api/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: prompt, model: TRANSLATE_MODEL }) });
+    const d = (await res.json().catch(() => ({}))) as { output?: string; costUsd?: number; latencyMs?: number; error?: string };
+    if (!res.ok || typeof d.output !== "string") throw new Error(d.error ?? `translation failed (${res.status})`);
+    costUsd += d.costUsd ?? 0;
+    latencyMs += d.latencyMs ?? 0;
+    if (d.output.trim()) return { text: d.output.trim(), costUsd, latencyMs };
+  }
+  // Still empty (token budget spent on reasoning): keep the German part rather than drop facts.
+  return { text, costUsd, latencyMs };
+}
+
+/** Lines grouped into parts of about `max` characters, so each translation stays far below the route's 2048-token budget. */
+function chunks(s: string, max = 400): string[] {
+  const out: string[] = [];
+  for (const line of s.split("\n")) {
+    if (out.length && out[out.length - 1].length + line.length < max) out[out.length - 1] += "\n" + line;
+    else out.push(line);
+  }
+  return out.filter((c) => c.trim());
+}
+
+/** The intake transcribes verbatim, so a German letter comes back German: parallel text-only Nemotron calls (crew route /api/run) turn it into English. */
+async function toEnglish(r: Reading): Promise<Reading> {
+  if (!looksGerman(r.note + " " + r.facts.map(([, v]) => v).join(" "))) return r;
+  const factBlock = r.facts.map(([, v], i) => `${i + 1}. ${v}`).join("\n");
+  const [facts, ...parts] = await Promise.all([factBlock ? translate(factBlock) : Promise.resolve({ text: "", costUsd: 0, latencyMs: 0 }), ...chunks(r.note).map((c) => translate(c))]);
+  const values = new Map(facts.text.split("\n").map((l) => l.match(/^\s*(\d+)\.\s*(.+)$/)).filter((m): m is RegExpMatchArray => !!m).map((m) => [Number(m[1]) - 1, m[2].trim()]));
+  return {
+    ...r,
+    note: parts.map((p) => p.text).join("\n"),
+    facts: r.facts.map(([k, v], i) => [k, values.get(i) ?? v]),
+    costUsd: r.costUsd + facts.costUsd + parts.reduce((a, p) => a + p.costUsd, 0),
+    latencyMs: r.latencyMs + Math.max(facts.latencyMs, ...parts.map((p) => p.latencyMs)),
+  };
+}
+
 /** Calls the crew's Super VL intake (POST /api/intake); falls back to POST /api/document if that is the one deployed. No reader of our own. */
 async function readLetter(doc: PreparedDoc): Promise<Reading> {
   const r = await fetch("/api/intake", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ images: [doc.dataUrl] }) });
@@ -136,7 +186,7 @@ export default function GermanLetter() {
       if (id !== run.current) return;
       setNow(Date.now());
       setSt({ s: "reading", doc, t0: Date.now() });
-      const reading = await readLetter(doc);
+      const reading = await toEnglish(await readLetter(doc));
       if (id !== run.current) return;
       setNote(reading.note);
       setSt({ s: "read", doc, reading });
