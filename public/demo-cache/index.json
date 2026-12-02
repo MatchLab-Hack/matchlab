@@ -1,14 +1,4 @@
 {
-<<<<<<< HEAD
-  "recordedAt": "2026-12-02T11:31:51.384Z",
-  "base": "https://matchlab-app.pages.dev",
-  "files": [
-    "patients.json",
-    "patient-1.json",
-    "patient-2.json",
-    "patient-3.json",
-    "agent-patient-1.json",
-=======
   "recordedAt": "2026-12-02T11:41:54.836Z",
   "base": "https://matchlab-app.pages.dev",
   "files": [
@@ -18,7 +8,6 @@
     "patient-30.json",
     "patient-44.json",
     "agent-patient-50.json",
->>>>>>> fm/hh-ui-polish
     "doc-doctor-letter.json",
     "doc-lab-report.json",
     "doc-medication-plan.json"

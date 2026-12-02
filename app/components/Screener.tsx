@@ -5,10 +5,7 @@ import AskPanel from "./AskPanel";
 import { openAgentChat } from "./agent-chat/open";
 import DocumentIntake from "./DocumentIntake";
 import { TIME_SAVED, demoOrder } from "./demo";
-<<<<<<< HEAD
 import { AgentToggle, AgentTrace, useAgentRun } from "./agent-trace";
-=======
->>>>>>> fm/hh-ui-polish
 import { Card, ModelBadge, Spinner, StatusChip, StatusIcon, VerdictPill, usd, type Status } from "./ui";
 
 type Patient = { id: string; text: string };
