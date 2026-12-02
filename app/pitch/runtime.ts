@@ -116,6 +116,7 @@ export function initDeck(root: HTMLElement): () => void {
         return;
       }
       const t0 = parseFloat(el.dataset.start || ".2") * 1000;
+      const step = parseFloat(el.dataset.step || ".115") * 1000;
       if (isLine) {
         el.style.transition = "none";
         centre(el, 0);
@@ -125,7 +126,7 @@ export function initDeck(root: HTMLElement): () => void {
       ws.forEach((w, i) => later(() => {
         w.classList.add("in");
         if (isLine) centre(el, i);
-      }, t0 + i * 115));
+      }, t0 + i * step));
     });
   }
 
