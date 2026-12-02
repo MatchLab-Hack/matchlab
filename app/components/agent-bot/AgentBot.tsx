@@ -1,74 +1,87 @@
+"use client";
 /**
- * <AgentBot family="nemotron" size={40} state="thinking" />: the MatchLab agent avatar.
- * Data in, no global state. Layers: contact shadow, thinking halo, body (the only element that moves for breathe
- * and hop, so the fur filter is rasterized once), eyes (own SVG, so blinking never re-runs the filter), "?" badge.
- * prefers-reduced-motion: completely static.
+ * <AgentBot family="nemotron" size={40} state="thinking" />: the MatchLab agent avatar, a thin wrapper around
+ * <BotAvatar> from bot-avatars (MIT, libraries.dev). Consumers keep the old props; the look per role lives in
+ * avatarFor() (tokens.ts). Each avatar is one 2D canvas; bot-avatars pauses offscreen canvases and honours
+ * prefers-reduced-motion. At most MAX_ANIMATED avatars animate at once, the rest render a still frame.
  */
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import BotAvatar from "bot-avatars";
 import "./agent-bot.css";
-import { BotAccessories, BotBadge, BotBody, BotEyes, detailFor, hashSeed, isAsleep, type BotAccessory } from "./BotSvg";
-import { AGENT_GLOW, AGENT_WHITE, BOT_FAMILIES, badgeColor, botColor, botShades, type BotFamilyId, type BotState, type BotTone } from "./tokens";
+import { avatarFor, badgeColor, hashSeed, isAsleep, type BotAccessory, type BotFamilyId, type BotState, type BotTone } from "./tokens";
 
 export interface AgentBotProps {
   family: BotFamilyId;
-  /** Box size in px (the body fills about two thirds of it). */
+  /** Box size in px. */
   size?: number;
   state?: BotState;
-  /** Verdict colour when state is "done". */
+  /** Verdict colour when state is "done" (a small badge, the body never changes colour). */
   tone?: BotTone;
-  /** Any stable id (trial id, agent id): desyncs the idle motion and the fur pattern between bots. */
+  /** Any stable id (trial id, agent id): desyncs blink and glance timing between bots. */
   seed?: string | number;
   /** Accessible label; without it the bot is decorative. */
   title?: string;
   className?: string;
-  /** Job accessories (never change the bot's colour): see accessoriesFor(). */
+  /** Role accessories: they pick the avatar's role look (see avatarFor()). */
   accessories?: BotAccessory[];
+  /** Render one still frame (no animation). */
+  still?: boolean;
 }
 
-export function AgentBot({ family, size = 40, state = "idle", tone, seed, title, className = "", accessories = [] }: AgentBotProps) {
-  const color = botColor(family, state, tone);
-  const h = hashSeed(seed ?? family);
+const MAX_ANIMATED = 12;
+let animated = 0;
+
+/** true while this avatar holds one of the MAX_ANIMATED animation slots. */
+function useAnimSlot(want: boolean): boolean {
+  const [has, setHas] = useState(false);
+  useEffect(() => {
+    if (!want || animated >= MAX_ANIMATED) return;
+    animated += 1;
+    setHas(true);
+    return () => {
+      animated -= 1;
+      setHas(false);
+    };
+  }, [want]);
+  return has;
+}
+
+export function AgentBot({ family, size = 40, state = "idle", tone, seed, title, className = "", accessories = [], still = false }: AgentBotProps) {
+  const look = avatarFor(family, accessories);
   const asleep = isAsleep(state, tone);
-  const style = {
-    width: size,
-    height: size,
-    "--ab-size": `${size}px`,
-    // White agent orbs: a cool rim for the thinking ring and a cool glow, so the halo reads on paper and on dark cards.
-    "--ab-c": color === AGENT_WHITE ? botShades(color).deep : color,
-    "--ab-glow": color === AGENT_WHITE ? AGENT_GLOW : `${botShades(color).light}`,
-    "--ab-d": `${-(h % 97) / 10}s`,
-  } as CSSProperties;
+  const working = state === "thinking";
+  const live = useAnimSlot(!still);
+  const badge = badgeColor(state, tone);
+  // The avatar's canvas overscans its box; 0.86 keeps the body about as large as the old orbs in the same slot.
+  // Headphones stick out sideways, so the orchestrator droid gets a little less to stay inside its box.
+  const inner = Math.round(size * (look.headphones ? 0.76 : 0.86));
+  const h = hashSeed(seed ?? family);
   return (
     <span
-      className={`ab ab-${asleep ? "asleep" : state} ${className}`}
-      style={style}
+      className={`ab ${className}`}
+      style={{ width: size, height: size } as CSSProperties}
       role={title ? "img" : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
       data-family={family}
+      data-state={asleep ? "sleeping" : working ? "working" : "default"}
     >
-      <span className="ab-shadow" />
-      {state === "thinking" && <span className="ab-halo" />}
-      <span className="ab-body">
-        <svg viewBox="0 0 100 100" className="ab-svg" aria-hidden>
-          <BotBody family={family} state={state} tone={tone} seed={seed} detail={detailFor(size)} />
-        </svg>
-        <svg viewBox="0 0 100 100" className="ab-svg ab-face" aria-hidden>
-          <BotEyes family={family} state={state} tone={tone} detail={detailFor(size)} />
-        </svg>
-        {accessories.length > 0 && (
-          <svg viewBox="0 0 100 100" className="ab-svg ab-acc" aria-hidden>
-            <BotAccessories accessories={accessories} detail={detailFor(size)} state={state} shape={BOT_FAMILIES[family].shape} color={color} />
-          </svg>
-        )}
-      </span>
-      {badgeColor(state, tone) && (
-        <svg viewBox="0 0 100 100" className="ab-svg ab-badges" aria-hidden>
-          <BotBadge state={state} tone={tone} />
-        </svg>
-      )}
+      <BotAvatar
+        {...look}
+        size={inner}
+        state={asleep ? "sleeping" : working ? "working" : "default"}
+        seed={(h % 1000) / 1000}
+        theme="light"
+        interactive={!still}
+        paused={!live}
+        aria-hidden
+      />
+      {badge && <span className="ab-badge" style={{ background: badge }}>{state === "disagree" ? "?" : ""}</span>}
     </span>
   );
 }
 
-export { BOT_FAMILIES };
+/** A still avatar (same look, no animation): for dense lists and static pages. */
+export function StaticBot(props: Omit<AgentBotProps, "still">) {
+  return <AgentBot {...props} still />;
+}

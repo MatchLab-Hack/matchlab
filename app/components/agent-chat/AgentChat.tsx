@@ -509,7 +509,7 @@ export default function AgentChat({ composerAccessory, composerBar }: { composer
             <div className="flex flex-col items-stretch gap-[8px]">
               {msgs.length === 0 && (
                 <div className="mx-auto flex max-w-[520px] flex-col items-center pt-[12vh] text-center">
-                  <Orb tint={ORB.orchestrator} size={56} />
+                  <Orb tint={ORB.orchestrator} family="nemotron" size={56} />
                   <p className="ac-serif mt-[14px] text-[26px] text-[var(--ac-ink)]">Talk to MatchLab</p>
                   <p className="mt-[6px] text-[15px] leading-[1.5] text-[var(--ac-sub)]">Describe a patient, ask anything, or press + to attach a doctor&rsquo;s letter. Every answer comes live from NVIDIA Nemotron on Nebius Token Factory.</p>
                 </div>

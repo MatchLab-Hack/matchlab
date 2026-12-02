@@ -10,6 +10,7 @@
  * State: idle (breathes, looks around, blinks; the orchestrator waves), thinking (hops + pulse), done (a verdict
  * badge), disagree (a "?" badge). States never change the body colour.
  */
+import type { BotAvatarType } from "bot-avatars";
 import { ORB_COLORS } from "../agent-trace/orbs/tokens";
 
 /** "orb" = the round glass sphere of the thinking orbs (MatchLab agents); the others are plush comparison bots. */
@@ -53,12 +54,58 @@ export const BOT_FAMILIES = {
 export type BotFamilyId = keyof typeof BOT_FAMILIES;
 
 /** Job accessories per agent role (the eval's comparison bots and the Nemotron check bots have none). */
-export function accessoriesFor(role: "orchestrator" | "triage" | "judge" | "nemotron" | "comparison"): ("jacket" | "quiff" | "glasses" | "hardHat" | "judgeWig")[] {
+export function accessoriesFor(role: "orchestrator" | "triage" | "judge" | "nemotron" | "comparison"): BotAccessory[] {
   if (role === "orchestrator") return ["jacket", "quiff", "glasses"];
   if (role === "triage") return ["hardHat"];
   if (role === "judge") return ["judgeWig"];
   return [];
 }
+
+/** Role accessory ids the consumers pass; they select the role look in avatarFor(). */
+export type BotAccessory = "jacket" | "quiff" | "glasses" | "hardHat" | "judgeWig";
+
+/** The bot-avatars props that make one role's look (each role its own shape). */
+export interface BotAvatarLook {
+  type: BotAvatarType;
+  color: string;
+  shading: "fabric" | "plastic";
+  hat?: "beanie";
+  glasses?: "square" | "round";
+  headphones?: boolean;
+  bowTie?: boolean;
+  accessoryColor?: string;
+}
+
+const ACC_GRAPHITE = "#2a2f3a";
+const ACC_YELLOW = "#f2c230";
+const ACC_BLUE = "#2257d6";
+
+/**
+ * Look per role: the orchestrator is a pearl white droid with square glasses and headphones (it listens to voice);
+ * triage a square in a yellow beanie; the eligibility judge a hexagon with round glasses and a bow tie; the per-trial
+ * Nemotron checkers small white pebbles. Comparison bots keep their brand colour on their own shape (no green).
+ */
+export function avatarFor(family: BotFamilyId, accessories: readonly BotAccessory[] = []): BotAvatarLook {
+  const white = { color: AGENT_WHITE, shading: "fabric" as const };
+  if (family === "claude") return { type: "cloud", color: BOT_FAMILIES.claude.base, shading: "fabric" };
+  if (family === "gpt") return { type: "circle", color: BOT_FAMILIES.gpt.base, shading: "plastic" };
+  if (family === "deepseek") return { type: "drop", color: BOT_FAMILIES.deepseek.base, shading: "fabric" };
+  if (accessories.includes("hardHat") || family === "qwenTriage" || family === "lightningTriage") return { type: "square", ...white, hat: "beanie", accessoryColor: ACC_YELLOW };
+  if (accessories.includes("judgeWig") || family === "qwenJudge" || family === "lightningJudge") return { type: "hexagon", ...white, glasses: "round", bowTie: true, accessoryColor: ACC_BLUE };
+  if (accessories.includes("glasses") || accessories.includes("quiff") || accessories.includes("jacket")) return { type: "droid", ...white, glasses: "square", headphones: true, accessoryColor: ACC_GRAPHITE };
+  return { type: "pebble", ...white };
+}
+
+/** Stable 0..996 hash of a seed (trial id, agent id). */
+export function hashSeed(seed: string | number | undefined): number {
+  const s = String(seed ?? "");
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return Math.abs(h) % 997;
+}
+
+/** A finished bot with nothing to report (not relevant, error) sleeps. */
+export const isAsleep = (state: BotState, tone?: BotTone) => state === "done" && (tone === "notRelevant" || tone === "error");
 
 /** Honest bot for a specialist: Qwen colours only when the fine-tuned endpoint ran, else the Lightning stand-in. */
 export function specialistFamily(kind: "triage" | "judge", model?: string): BotFamilyId {

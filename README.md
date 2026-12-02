@@ -100,6 +100,10 @@ Batu, Youssef, Ansor Juraev. Built at Accel AI Innovate Berlin, December 2, 2026
 - Decision support only: the physician decides.
 - Synthetic and public TREC demo patients only.
 
+## Credits
+
+The agent avatars are [bot-avatars](https://libraries.dev/bots) 0.2.2 by Jakub Antalik ([source](https://github.com/Jakubantalik/Libraries.dev/tree/main/packages/bot-avatars)), MIT License.
+
 ## Live links
 
 [matchlab-app.pages.dev](https://matchlab-app.pages.dev) · [/agent](https://matchlab-app.pages.dev/agent) · [/eval](https://matchlab-app.pages.dev/eval) · [/pitch](https://matchlab-app.pages.dev/pitch)
