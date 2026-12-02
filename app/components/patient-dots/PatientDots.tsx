@@ -1,82 +1,60 @@
 "use client";
-import type { MatchCriterion, MatchResult, MatchTrial } from "@/engine";
+import type { MatchCriterion } from "@/engine";
+import { StatusIcon } from "@/app/components/ui";
 import s from "./dots.module.css";
 
 /**
- * Patient visualization in a dot style: one dot per patient (PatientDots) or per criterion (CriterionDots).
- * Placeholder look until the captain's reference screenshot arrives; colours follow the app tokens.
+ * Patient visualization in the "dots" style: one dot per criterion of a trial, met / violated / unclear.
+ * Each dot carries its own shape (check, cross, question mark), so the status never depends on colour alone.
+ * Look is provisional until the captain's reference screenshot; only this file needs to change for it.
  */
 
-export type DotVerdict = MatchTrial["verdict"] | "error";
-export type PatientDot = { id: string; state: "queued" | "running" | "done" | "error"; verdict?: DotVerdict; hint?: string };
+type Status = MatchCriterion["status"];
+const ORDER: Status[] = ["met", "violated", "unclear"];
+const FILL: Record<Status, string> = { met: "bg-met", violated: "bg-viol", unclear: "bg-unc" };
 
-const FILL: Record<DotVerdict, string> = {
-  eligible: "bg-met",
-  excluded: "bg-viol",
-  not_relevant: "bg-muted/45",
-  error: "bg-unc",
-};
-const NAME: Record<DotVerdict, string> = { eligible: "Eligible match", excluded: "Excluded only", not_relevant: "No relevant trial", error: "Failed" };
-
-/** Best verdict over a patient's trials: any eligible beats excluded beats not relevant. */
-export function bestVerdict(res?: Pick<MatchResult, "trials">): MatchTrial["verdict"] | undefined {
-  if (!res) return undefined;
-  if (res.trials.some((t) => t.verdict === "eligible")) return "eligible";
-  if (res.trials.some((t) => t.verdict === "excluded")) return "excluded";
-  return "not_relevant";
+export function criteriaSummary(criteria: MatchCriterion[]) {
+  const n = (k: Status) => criteria.filter((c) => c.status === k).length;
+  return `${criteria.length} criteria: ${ORDER.map((k) => `${n(k)} ${k}`).join(", ")}`;
 }
 
-export function PatientDots({ patients, onSelect, columns = 10 }: { patients: PatientDot[]; onSelect?: (id: string) => void; columns?: number }) {
-  const count = (v: DotVerdict) => patients.filter((p) => p.state !== "queued" && p.state !== "running" && (p.state === "error" ? "error" : p.verdict) === v).length;
-  const legend = (["eligible", "excluded", "not_relevant", "error"] as const).filter((v) => v !== "error" || count("error") > 0);
+function Dot({ c, i, size }: { c: MatchCriterion; i: number; size: "sm" | "md" }) {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid w-fit gap-1.5 sm:gap-2.5" style={{ gridTemplateColumns: `repeat(${columns}, auto)` }} role="group" aria-label="Patients by best verdict">
-        {patients.map((p, i) => {
-          const v: DotVerdict | undefined = p.state === "error" ? "error" : p.state === "done" ? p.verdict : undefined;
-          const label = `Patient #${p.id}: ${v ? NAME[v] : p.state === "running" ? "screening" : "queued"}${p.hint ? `. ${p.hint}` : ""}`;
-          const look = v ? FILL[v] : p.state === "running" ? "bg-accent/70" : "bg-transparent ring-2 ring-inset ring-line-strong";
-          return (
-            <button
-              key={p.id}
-              type="button"
-              title={label}
-              aria-label={label}
-              onClick={() => onSelect?.(p.id)}
-              className={`${s.dot} ${p.state === "running" ? s.running : ""} h-5 w-5 rounded-full sm:h-6 sm:w-6 ${look}`}
-              style={{ animationDelay: `${Math.min(i, 60) * 12}ms` }}
-            />
-          );
-        })}
-      </div>
-      <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-[0.85rem] text-muted">
-        {legend.map((v) => (
-          <span key={v} className="inline-flex items-center gap-2">
-            <span className={`h-2.5 w-2.5 rounded-full ${FILL[v]}`} />
-            {NAME[v]} <span className="tnum font-semibold text-ink">{count(v)}</span>
-          </span>
-        ))}
-      </div>
-    </div>
+    <span
+      title={`${c.kind === "inclusion" ? "Inclusion" : "Exclusion"}, ${c.status}: ${c.text}`}
+      className={`${s.dot} inline-flex shrink-0 items-center justify-center rounded-full text-white ${size === "sm" ? "h-4 w-4" : "h-5 w-5"} ${FILL[c.status]}`}
+      style={{ animationDelay: `${Math.min(i, 40) * 35}ms` }}
+    >
+      <StatusIcon status={c.status} size={size === "sm" ? 10 : 13} />
+    </span>
   );
 }
 
-const CRIT: Record<MatchCriterion["status"], string> = { met: "bg-met", violated: "bg-viol", unclear: "bg-unc" };
-
-/** One dot per criterion of a trial: met / violated / unclear, animated in calmly. */
-export function CriterionDots({ criteria }: { criteria: MatchCriterion[] }) {
+/** One dot per criterion, inclusion criteria first, then exclusion criteria after a thin divider. */
+export function CriterionDots({ criteria, size = "md" }: { criteria: MatchCriterion[]; size?: "sm" | "md" }) {
+  if (!criteria.length) return <span className="text-[0.85rem] text-muted">No criteria checked</span>;
+  const inc = criteria.filter((c) => c.kind === "inclusion");
+  const exc = criteria.filter((c) => c.kind === "exclusion");
   return (
-    <div className="flex flex-wrap gap-1.5" role="list" aria-label="Criteria">
-      {criteria.map((c, i) => (
-        <span
-          key={i}
-          role="listitem"
-          title={`${c.kind === "inclusion" ? "Inclusion" : "Exclusion"} · ${c.status}: ${c.text}`}
-          aria-label={`${c.kind} criterion ${c.status}: ${c.text}`}
-          className={`${s.dot} h-3.5 w-3.5 rounded-full ${CRIT[c.status]} ${c.kind === "exclusion" ? "ring-2 ring-surface ring-offset-1 ring-offset-ink/15" : ""}`}
-          style={{ animationDelay: `${i * 35}ms` }}
-        />
+    <span role="img" aria-label={criteriaSummary(criteria)} className="inline-flex flex-wrap items-center gap-1">
+      {inc.map((c, i) => <Dot key={`i${i}`} c={c} i={i} size={size} />)}
+      {inc.length > 0 && exc.length > 0 && <span aria-hidden className="mx-1 h-4 w-px bg-line-strong" />}
+      {exc.map((c, i) => <Dot key={`e${i}`} c={c} i={inc.length + i} size={size} />)}
+    </span>
+  );
+}
+
+/** Legend with the same shapes, so the dots read without colour. */
+export function CriterionLegend() {
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.85rem] text-muted">
+      {ORDER.map((k) => (
+        <span key={k} className="inline-flex items-center gap-1.5">
+          <span aria-hidden className={`inline-flex h-4 w-4 items-center justify-center rounded-full text-white ${FILL[k]}`}><StatusIcon status={k} size={10} /></span>
+          Criterion {k}
+        </span>
       ))}
-    </div>
+      <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-4 w-px bg-line-strong" />Inclusion, then exclusion</span>
+    </span>
   );
 }

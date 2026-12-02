@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MatchResponse, MatchTrial } from "@/app/components/types";
 import { Card, ModelBadge, Spinner, VerdictPill, usd } from "@/app/components/ui";
-import { PatientDots, bestVerdict } from "@/app/components/patient-dots/PatientDots";
+import { CriterionDots, CriterionLegend } from "@/app/components/patient-dots/PatientDots";
 
 type Row = { id: string; snippet: string; state: "queued" | "running" | "done" | "error"; res?: MatchResponse; err?: string };
 
@@ -99,12 +99,6 @@ export default function BatchScreen() {
   const pct = rows.length ? (done / rows.length) * 100 : 0;
   const shown = useMemo(() => (onlyElig ? rows.filter((r) => r.res?.trials.some((t) => t.verdict === "eligible")) : rows), [rows, onlyElig]);
   const finished = rows.length > 0 && !running;
-  const dots = rows.map((r) => ({ id: r.id, state: r.state, verdict: bestVerdict(r.res), hint: bestTrial(r.res) ? `Best trial ${bestTrial(r.res)!.nctId}` : r.err }));
-
-  function focusRow(id: string) {
-    if (onlyElig) setOnlyElig(false);
-    requestAnimationFrame(() => document.getElementById(`patient-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
-  }
 
   return (
     <div className="flex flex-col gap-7">
@@ -137,7 +131,6 @@ export default function BatchScreen() {
               <Kpi label="With eligible trial" value={String(withMatch)} sub={`${questions} open questions`} />
             </div>
             <div className="ml-auto flex flex-col items-end gap-4">
-              <PatientDots patients={dots} onSelect={focusRow} />
               <div className="flex flex-wrap justify-end gap-2"><ModelBadge id="Qwen/Qwen3-Embedding-8B" withRole={false} /><ModelBadge id={criteriaModel} withRole={false} /></div>
               {stub && <span className="rounded-full bg-unc-soft px-3 py-1 text-[0.9rem] font-semibold text-unc">canned demo outputs</span>}
             </div>
@@ -150,8 +143,11 @@ export default function BatchScreen() {
 
       {rows.length > 0 && (
         <Card className="overflow-hidden">
-          <div className="flex items-center justify-between border-b border-line px-6 py-4">
-            <h2 className="text-xl font-semibold">Shortlist</h2>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line px-6 py-4">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <h2 className="text-xl font-semibold">Shortlist</h2>
+              <CriterionLegend />
+            </div>
             <label className="flex cursor-pointer items-center gap-3 font-semibold text-ink">
               <input type="checkbox" checked={onlyElig} onChange={(e) => setOnlyElig(e.target.checked)} className="h-5 w-5 accent-[#2257d6]" />
               Only patients with an eligible trial
@@ -163,7 +159,7 @@ export default function BatchScreen() {
               <tr className="border-b border-line bg-canvas text-[0.9rem] uppercase tracking-wider text-muted">
                 <th className="w-[22%] px-6 py-3">Patient</th>
                 <th className="px-3 py-3">Best trial</th>
-                <th className="w-44 px-3 py-3">Verdict</th>
+                <th className="w-56 px-3 py-3">Verdict, criteria</th>
                 <th className="w-[26%] px-3 py-3">Open questions</th>
                 <th className="w-28 px-3 py-3 text-right">Cost</th>
                 <th className="w-28 px-6 py-3 text-right">Time</th>
@@ -176,7 +172,7 @@ export default function BatchScreen() {
                 return (
                   <tr key={r.id} id={`patient-${r.id}`} className="scroll-mt-24 border-b border-line align-top last:border-0 hover:bg-accent-soft/40">
                     <td className="px-6 py-3.5">
-                      <Link href={`/?patient=${r.id}`} className="text-[1.1rem] font-bold text-accent hover:underline">#{r.id}</Link>
+                      <Link href={`/screen?patient=${r.id}`} className="text-[1.1rem] font-bold text-accent hover:underline">#{r.id}</Link>
                       <p className="line-clamp-2 text-[0.9rem] text-muted">{r.snippet}</p>
                     </td>
                     <td className="px-3 py-3.5">
@@ -190,7 +186,7 @@ export default function BatchScreen() {
                         </p>
                       ) : <p className="text-muted">No candidate trial</p>)}
                     </td>
-                    <td className="px-3 py-3.5">{best && <VerdictPill verdict={best.verdict} />}</td>
+                    <td className="px-3 py-3.5">{best && <div className="flex flex-col items-start gap-2"><VerdictPill verdict={best.verdict} /><CriterionDots criteria={best.criteria} size="sm" /></div>}</td>
                     <td className="px-3 py-3.5">
                       {r.state === "done" && (qs.length ? (
                         <p className="line-clamp-2 text-[0.95rem] text-ink" title={qs.join("\n")}>

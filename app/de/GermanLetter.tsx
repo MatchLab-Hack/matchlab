@@ -13,23 +13,14 @@ const DEMOS = [
   { src: diabetes.src, name: "arztbrief-diabetes.jpg", label: "Diabetes letter" },
 ];
 
-/** What the crew's Super VL document intake returns, normalized for this page. */
-type Reading = { note: string; facts: [string, string][]; unreadable: string[]; costUsd: number; latencyMs: number; model: string };
-
-type IntakeResponse = {
-  error?: string;
-  note?: string;
-  summary?: { age: number | null; sex: string; diagnoses: string[]; stage_biomarkers: string[]; medications: string[]; labs: { name: string; value: string; unit: string }[]; ecog: string | null; prior_treatments: string[] };
-  unreadable?: { page: number; text: string; reason: string }[];
-  costUsd?: number;
-  latencyMs?: number;
-  model?: string;
-};
+/** What the crew's Super VL reader (POST /api/document, engine/document.ts) returns, normalized for this page. */
+type Reading = { note: string; facts: [string, string][]; unreadable: string[]; costUsd: number; latencyMs: number; model: string; confidence?: number };
 
 type DocumentResponse = {
   error?: string;
   summary?: string;
-  extracted?: { age?: number | string | null; sex?: string | null; diagnoses?: string[]; labs?: { name: string; value: string | number; unit?: string }[]; medications?: string[] };
+  extracted?: { age?: number | string | null; sex?: string | null; diagnoses?: string[]; labs?: { name: string; value: string | number; unit?: string }[]; medications?: string[]; key_findings?: string[] };
+  confidence?: number;
   unreadable_parts?: string[];
   costUsd?: number;
   latencyMs?: number;
@@ -38,7 +29,7 @@ type DocumentResponse = {
 
 const join = (xs?: string[]) => (xs?.length ? xs.join("; ") : "");
 
-// Translation of the transcribed text: Nemotron Super honours /no_think, so long parts fit the route's 2048-token budget.
+// Translation safety net: Nemotron Super honours /no_think, so long parts fit the route's 2048-token budget.
 const TRANSLATE_MODEL = "nvidia/nemotron-3-super-120b-a12b";
 const GERMAN = /\b(und|der|die|das|mit|seit|bei|Patientin|Patient|Diagnosen?|Befund|links|rechts)\b/g;
 const looksGerman = (s: string) => (s.match(GERMAN)?.length ?? 0) >= 4;
@@ -73,7 +64,7 @@ function chunks(s: string, max = 400): string[] {
   return out.filter((c) => c.trim());
 }
 
-/** The intake transcribes verbatim, so a German letter comes back German: parallel text-only Nemotron calls (crew route /api/run) turn it into English. */
+/** Safety net: if the reader ever answers in German, parallel text-only Nemotron calls (crew route /api/run) turn it into English. Skips itself for English output. */
 async function toEnglish(r: Reading): Promise<Reading> {
   if (!looksGerman(r.note + " " + r.facts.map(([, v]) => v).join(" "))) return r;
   const factBlock = r.facts.map(([, v], i) => `${i + 1}. ${v}`).join("\n");
@@ -88,38 +79,20 @@ async function toEnglish(r: Reading): Promise<Reading> {
   };
 }
 
-/** Calls the crew's Super VL intake (POST /api/intake); falls back to POST /api/document if that is the one deployed. No reader of our own. */
+/** Calls the crew's Super VL reader (POST /api/document). No reader of our own. */
 async function readLetter(doc: PreparedDoc): Promise<Reading> {
-  const r = await fetch("/api/intake", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ images: [doc.dataUrl] }) });
-  if (r.status !== 404) {
-    const d = (await r.json().catch(() => ({}))) as IntakeResponse;
-    if (!r.ok || d.error || typeof d.note !== "string") throw new Error(d.error ?? `request failed (${r.status})`);
-    const s = d.summary;
-    const facts: [string, string][] = s
-      ? ([
-          ["Patient", [s.age != null ? `${s.age} years` : "", s.sex !== "unknown" ? s.sex : ""].filter(Boolean).join(", ")],
-          ["Diagnoses", join(s.diagnoses)],
-          ["Stage, markers", join(s.stage_biomarkers)],
-          ["Labs", join(s.labs.map((l) => `${l.name} ${l.value}${l.unit ? ` ${l.unit}` : ""}`))],
-          ["Medication", join(s.medications)],
-          ["Prior treatment", join(s.prior_treatments)],
-          ["ECOG", s.ecog ?? ""],
-        ] as [string, string][]).filter(([, v]) => v)
-      : [];
-    return { note: d.note, facts, unreadable: (d.unreadable ?? []).map((u) => `${u.text} (${u.reason})`), costUsd: d.costUsd ?? 0, latencyMs: d.latencyMs ?? 0, model: d.model ?? "nvidia/Nemotron-3.5-Super-VL" };
-  }
-  const r2 = await fetch("/api/document", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ image: doc.dataUrl, filename: doc.name }) });
-  if (r2.status === 404) throw new Error("the document reading service is not deployed yet.");
-  const d = (await r2.json().catch(() => ({}))) as DocumentResponse;
-  if (!r2.ok || d.error || typeof d.summary !== "string") throw new Error(d.error ?? `request failed (${r2.status})`);
+  const r = await fetch("/api/document", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ image: doc.dataUrl, filename: doc.name }) });
+  const d = (await r.json().catch(() => ({}))) as DocumentResponse;
+  if (!r.ok || d.error || typeof d.summary !== "string") throw new Error(d.error ?? `request failed (${r.status})`);
   const x = d.extracted ?? {};
   const facts = ([
-    ["Patient", [x.age != null && x.age !== "" ? `${x.age} years` : "", x.sex ?? ""].filter(Boolean).join(", ")],
+    ["Patient", [x.age != null && x.age !== "" ? `${x.age} years` : "", x.sex && x.sex !== "unknown" ? x.sex : ""].filter(Boolean).join(", ")],
     ["Diagnoses", join(x.diagnoses)],
     ["Labs", join(x.labs?.map((l) => `${l.name} ${l.value}${l.unit ? ` ${l.unit}` : ""}`))],
     ["Medication", join(x.medications)],
+    ["Key findings", join(x.key_findings)],
   ] as [string, string][]).filter(([, v]) => v);
-  return { note: d.summary, facts, unreadable: d.unreadable_parts ?? [], costUsd: d.costUsd ?? 0, latencyMs: d.latencyMs ?? 0, model: d.model ?? "nvidia/Nemotron-3.5-Super-VL" };
+  return { note: d.summary, facts, unreadable: d.unreadable_parts ?? [], costUsd: d.costUsd ?? 0, latencyMs: d.latencyMs ?? 0, model: d.model ?? "nvidia/Nemotron-3.5-Super-VL", confidence: d.confidence };
 }
 
 type Step =
@@ -280,7 +253,7 @@ export default function GermanLetter() {
         <Card className="flex min-h-[36rem] flex-col">
           <div className="flex items-center justify-between gap-3 border-b border-line px-6 py-4">
             <h2 className="text-xl font-semibold">English summary</h2>
-            <ModelBadge id="nvidia/Nemotron-3.5-Super-VL" withRole={false} />
+            <ModelBadge id={reading?.model ?? "nvidia/Nemotron-3.5-Super-VL"} withRole={false} />
           </div>
           <div className="flex flex-1 flex-col gap-4 px-6 py-5">
             {st.s === "idle" && <p className="text-muted">The summary appears here once the letter is read. Names, dates of birth and addresses are left out.</p>}
@@ -292,7 +265,7 @@ export default function GermanLetter() {
             )}
             {reading && (
               <>
-                <p className="tnum text-[0.9rem] text-muted">Read in {(reading.latencyMs / 1000).toFixed(1)} s · {usd(reading.costUsd)}</p>
+                <p className="tnum text-[0.9rem] text-muted">Read in {(reading.latencyMs / 1000).toFixed(1)} s · {usd(reading.costUsd)}{typeof reading.confidence === "number" ? ` · confidence ${Math.round(reading.confidence * 100)}%` : ""}</p>
                 {reading.facts.length > 0 && (
                   <dl className="grid grid-cols-[9rem_1fr] gap-x-4 gap-y-2 text-[0.95rem]">
                     {reading.facts.map(([k, v]) => (
