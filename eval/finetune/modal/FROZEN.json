@@ -1,0 +1,12 @@
+{
+ "id": "ft-qwen3-8b-rs",
+ "model": "rs-ep2",
+ "k_per_class": 0,
+ "order": "reason",
+ "baseModel": "Qwen/Qwen3-8B",
+ "adapter": "LoRA r16/alpha32/dropout .05, all linear layers, lr 1e-4, warmup 5%, effective batch 16, 2 epochs; trained on Modal B200 (eval/finetune/modal/train.py); served with vLLM 0.15.1 on Modal L40S, thinking off",
+ "data": "1,381 train / 59 val TREC 2021 pairs (45 non-calib patients, 2022 test trials dropped): Nemotron 3 Super 120B (thinking off; best open teacher on 2021 calib, .661 vs DeepSeek V4.1 Flash .657, Ultra .602, gpt-oss-120b .598) answered blind with {reason, label}; kept only when its label equals the physician label (1,440 of 2,200)",
+ "selectedOn": "TREC CT 2021 calibration only (150 pairs): base Qwen3-8B .556, epoch 1 .627, epoch 2 .647 macro-F1 -> epoch 2. No 2022 answer read before this commit.",
+ "protocol": "Protocol A prompt and parser, temperature 0, max_tokens 2048 (vLLM max-model-len 8192)",
+ "frozenAt": "2026-12-02T13:36:38Z"
+}
