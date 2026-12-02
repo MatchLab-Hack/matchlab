@@ -1,12 +1,13 @@
 /** Agent chat design tokens (light, calm). Orb tints follow VISION.md: orchestrator NVIDIA green, specialists own tints. */
+/** Verdict colours come from the landing tokens (met / viol / unc); the orchestrator stays NVIDIA green. */
 export const ORB = {
   orchestrator: "#76b900",
-  triage: "#16a3b8",
-  judge: "#7b61ff",
-  eligible: "#22a06b",
-  excluded: "#e5484d",
-  not_relevant: "#a3a8b0",
-  unclear: "#f5a524",
+  triage: "#5f87a3",
+  judge: "#8a6a9a",
+  eligible: "#6d8352",
+  excluded: "#c35e49",
+  not_relevant: "#a5a29c",
+  unclear: "#cc9c42",
 } as const;
 
 export type AgentId = "orchestrator" | "triage" | "judge";
