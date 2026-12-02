@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { __setTransport } from "@/engine/llm";
+
 import {
   DOC_FALLBACK,
+  __setDocumentTransport,
   DOC_MODEL,
   DocumentInputError,
   STUB_DOCUMENT,
@@ -21,7 +22,7 @@ const good = {
   unreadable_parts: [],
 };
 
-afterEach(() => __setTransport(null));
+afterEach(() => __setDocumentTransport(null));
 
 describe("document output parsing", () => {
   it("parses plain and fenced JSON", () => {
@@ -92,24 +93,24 @@ describe("readDocument", () => {
     expect(r.pages).toBe(1);
     for (const k of ["summary", "extracted", "confidence", "unreadable_parts", "costUsd", "latencyMs", "model"]) expect(r).toHaveProperty(k);
   });
-  it("sends the image with json_schema at temperature 0 and prices Super VL", async () => {
-    const seen: { model: string; opts: Record<string, unknown>; parts: unknown[] }[] = [];
-    __setTransport(async (model, messages, opts) => {
-      seen.push({ model, opts: opts as Record<string, unknown>, parts: messages[0].content as unknown[] });
+  it("sends the image to Super VL with a timeout and a generous token budget, and prices it", async () => {
+    const seen: { model: string; opts: { timeoutMs: number; maxTokens: number }; parts: unknown[] }[] = [];
+    __setDocumentTransport(async (model, messages, opts) => {
+      seen.push({ model, opts, parts: messages[0].content as unknown[] });
       return { text: JSON.stringify(good), usage: { inputTokens: 2_000_000, outputTokens: 1_000_000 }, stub: false };
     });
     const r = await readDocument([PNG]);
     expect(seen).toHaveLength(1);
     expect(seen[0].model).toBe(DOC_MODEL);
-    expect(seen[0].opts.temperature).toBe(0);
-    expect(seen[0].opts.jsonSchema).toBeTruthy();
+    expect(seen[0].opts.timeoutMs).toBeGreaterThan(0);
+    expect(seen[0].opts.maxTokens).toBeGreaterThanOrEqual(8000);
     expect(seen[0].parts).toContainEqual({ type: "image_url", image_url: { url: PNG } });
     expect(r.costUsd).toBeCloseTo(2 * 0.3 + 0.9, 6);
     expect(r.fallbackUsed).toBe(false);
   });
   it("retries once, then falls back to the second vision model", async () => {
     const calls: string[] = [];
-    __setTransport(async (model) => {
+    __setDocumentTransport(async (model) => {
       calls.push(model);
       if (model === DOC_MODEL) throw new Error("503");
       return { text: JSON.stringify(good), usage: { inputTokens: 10, outputTokens: 10 }, stub: false };
@@ -118,12 +119,22 @@ describe("readDocument", () => {
     expect(calls).toEqual([DOC_MODEL, DOC_MODEL, DOC_FALLBACK]);
     expect(r.model).toBe(DOC_FALLBACK);
     expect(r.fallbackUsed).toBe(true);
+    expect(r.attempts.map((a) => [a.model, a.error])).toEqual([[DOC_MODEL, "503"], [DOC_MODEL, "503"]]);
   });
   it("falls back on unparseable output and fails cleanly when every model fails", async () => {
-    __setTransport(async (model) => ({ text: model === DOC_MODEL ? "no json" : JSON.stringify(good), usage: { inputTokens: 1, outputTokens: 1 }, stub: false }));
+    __setDocumentTransport(async (model) => ({ text: model === DOC_MODEL ? "no json" : JSON.stringify(good), usage: { inputTokens: 1, outputTokens: 1 }, stub: false }));
     expect((await readDocument([PNG])).model).toBe(DOC_FALLBACK);
-    __setTransport(async () => ({ text: "no json", usage: { inputTokens: 1, outputTokens: 1 }, stub: false }));
+    __setDocumentTransport(async () => ({ text: "no json", usage: { inputTokens: 1, outputTokens: 1 }, stub: false }));
     await expect(readDocument([PNG])).rejects.toThrow(/Could not read the document/);
+  });
+  it("never sends the image to a text-only model, even when every vision model fails", async () => {
+    const calls: string[] = [];
+    __setDocumentTransport(async (model) => {
+      calls.push(model);
+      throw new Error("timeout");
+    });
+    await expect(readDocument([PNG])).rejects.toThrow();
+    expect(calls).toEqual([DOC_MODEL, DOC_MODEL, DOC_FALLBACK, DOC_FALLBACK]);
   });
   it("prices unknown models at zero", () => {
     expect(documentCostUsd("unknown/model", { inputTokens: 100, outputTokens: 100 })).toBe(0);

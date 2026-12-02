@@ -3,7 +3,7 @@ import { DocumentInputError, MAX_PAGES, MAX_TOTAL_BYTES, readDocument } from "@/
 
 // Contract: see the header of engine/document.ts. Nothing is stored.
 export const runtime = "nodejs";
-export const maxDuration = 180;
+export const maxDuration = 200;
 
 async function imagesFrom(req: Request): Promise<string[]> {
   const type = req.headers.get("content-type") ?? "";

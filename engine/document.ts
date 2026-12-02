@@ -33,18 +33,21 @@
  *       redactions: number,                 // PII scrubber hits on the model output
  *       pages: number,
  *       stub: boolean,                      // true without NEBIUS_API_KEY (canned demo output)
+ *       attempts: { model, ms, error }[],   // failed attempts before the answer; empty on first-try success
  *     }
  *   400 bad input, 413 too large, 415 unsupported type (PDF), 500 model failure: { error: string }.
  *
  * Then: POST /api/match { text: summary } runs the usual flow.
  *
- * Model call: json_schema output, temperature 0, reasoning on with a generous token budget,
- * per-call timeout, one retry per model (engine/llm), then the fallback vision model.
+ * Model call: json_schema output, temperature 0, reasoning off by default (DOC_THINKING) with a generous token budget,
+ * per-call timeout, one retry per model, then the fallback vision model. It has its own call path on purpose:
+ * the shared engine/llm fallback chain for Super VL ends in text-only models, which cannot read an image.
  * The image necessarily shows identifiers, so this call is the pseudonymisation step itself
  * (Token Factory, zero data retention); the rule-based scrubber then runs on everything the model wrote.
  */
+import OpenAI from "openai";
 import { z } from "zod";
-import { chat, type LLMResult, type Message } from "./llm";
+import { createClient, isStubMode, type Message } from "./llm";
 import { scrubPII } from "./pii";
 
 export const DOC_MODEL = "nvidia/Nemotron-3.5-Super-VL";
@@ -61,8 +64,19 @@ export const MAX_PAGES = 4;
 export const MAX_TOTAL_BYTES = 8 * 1024 * 1024;
 export const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 
-const TIMEOUT_MS = 60_000;
+// Time budget. Super VL takes 10-45 s per page under event load (it reasons first), so one attempt may run long,
+// but the fallback always keeps FALLBACK_RESERVE_MS and the whole read ends within DEADLINE_MS (route maxDuration is 200 s).
+const ATTEMPT_TIMEOUT_MS = 70_000;
+const FALLBACK_RESERVE_MS = 50_000;
+const MIN_ATTEMPT_MS = 15_000;
+const DEADLINE_MS = 170_000;
 const MAX_TOKENS = 16_000;
+/**
+ * Reasoning before the answer: off. Live comparison on the three demo documents (2026-12-02, Super VL):
+ * reasoning off read 5.6-8.3 s and $0.0014-0.0019 per page, reasoning on 19.6-23.8 s and $0.0042-0.0051,
+ * with the same extracted diagnoses, labs, medications and ages. Reading a page is transcription, not deliberation.
+ */
+export const DOC_THINKING = false;
 
 export const LabSchema = z.object({ name: z.string(), value: z.string(), unit: z.string() });
 
@@ -93,6 +107,8 @@ export type DocumentResult = DocumentOutput & {
   redactions: number;
   pages: number;
   stub: boolean;
+  /** Failed attempts before the answer (empty on a first-try success): why a fallback happened. */
+  attempts: { model: string; ms: number; error: string }[];
 };
 
 /** Strict JSON schema sent as response_format (written by hand so every field is required, as strict mode wants). */
@@ -264,58 +280,83 @@ function messages(images: string[]): Message[] {
   ];
 }
 
+type Usage = { inputTokens: number; outputTokens: number };
+type RawResult = { text: string; usage: Usage; stub: boolean };
+export type DocumentTransport = (model: string, messages: Message[], opts: { timeoutMs: number; maxTokens: number; thinking: boolean }) => Promise<RawResult>;
+
+/** Token Factory call: strict json_schema first, json_object if the model rejects it (400). No SDK-internal retries. */
+const realTransport: DocumentTransport = async (model, messages, o) => {
+  const client = createClient("nebius");
+  const base = {
+    model,
+    messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
+    temperature: 0,
+    seed: 0,
+    max_tokens: o.maxTokens,
+    ...(o.thinking ? {} : { chat_template_kwargs: { enable_thinking: false } }),
+  };
+  const formats = [{ type: "json_schema", json_schema: { name: "document", schema: DOCUMENT_JSON_SCHEMA, strict: true } }, { type: "json_object" }];
+  let lastErr: unknown;
+  for (const response_format of formats) {
+    try {
+      const res = await client.chat.completions.create({ ...base, response_format } as OpenAI.Chat.ChatCompletionCreateParamsNonStreaming, { timeout: o.timeoutMs, maxRetries: 0 });
+      return { text: res.choices[0]?.message?.content ?? "", usage: { inputTokens: res.usage?.prompt_tokens ?? 0, outputTokens: res.usage?.completion_tokens ?? 0 }, stub: false };
+    } catch (e) {
+      lastErr = e;
+      if (!(e instanceof OpenAI.APIError && e.status === 400)) throw e;
+    }
+  }
+  throw lastErr;
+};
+
+const stubTransport: DocumentTransport = async () => ({ text: JSON.stringify(STUB_DOCUMENT), usage: { inputTokens: 0, outputTokens: 0 }, stub: true });
+
+let transportOverride: DocumentTransport | null = null;
+/** Test hook. */
+export function __setDocumentTransport(t: DocumentTransport | null) {
+  transportOverride = t;
+}
+
 export interface ReadDocumentOptions {
-  /** Model chain, first to last. Default: Nemotron 3.5 Super VL, then the fallback vision model. */
+  /** Vision model chain, first to last. Default: Nemotron 3.5 Super VL, then the fallback vision model. */
   models?: string[];
+  /** Per-attempt timeout cap (default 70 s); the overall deadline and the fallback reserve still apply. */
   timeoutMs?: number;
+  /** Let the model reason before answering (default DOC_THINKING). */
+  thinking?: boolean;
 }
 
 /**
  * Reads 1..4 page images (base64 data URLs) and returns the pseudonymised summary plus structured extraction.
- * Each model gets one retry on transport errors (engine/llm); an unparseable answer moves on to the next model.
- * Cost and latency are summed over every attempt, including failed ones.
+ * Each model gets up to two attempts (an error, a timeout or an unparseable answer each count as one), then the next model.
+ * Only vision models are ever called. Cost and latency cover every attempt, including failed ones. Nothing is cached.
  */
 export async function readDocument(images: string[], opts: ReadDocumentOptions = {}): Promise<DocumentResult> {
   validateImages(images);
   const chain = opts.models ?? [DOC_MODEL, DOC_FALLBACK];
+  const msgs = messages(images);
   const start = performance.now();
+  const elapsed = () => performance.now() - start;
+  const attempts: DocumentResult["attempts"] = [];
   let costUsd = 0;
-  let lastErr: unknown;
   for (let i = 0; i < chain.length; i++) {
     const model = chain[i];
-    let r: LLMResult;
-    try {
-      r = await chat(messages(images), {
-        model,
-        temperature: 0,
-        maxTokens: MAX_TOKENS,
-        timeoutMs: opts.timeoutMs ?? TIMEOUT_MS,
-        json: true,
-        jsonSchema: DOCUMENT_JSON_SCHEMA,
-        noCache: true, // nothing stored, not even in memory
-        stubJson: () => STUB_DOCUMENT,
-      });
-    } catch (e) {
-      lastErr = e;
-      continue;
-    }
-    costUsd += documentCostUsd(model, r.usage);
-    try {
-      const { output, redactions } = scrubDocumentOutput(parseDocumentOutput(r.output));
-      return {
-        ...output,
-        costUsd,
-        latencyMs: Math.round(performance.now() - start),
-        model,
-        fallbackUsed: i > 0,
-        redactions,
-        pages: images.length,
-        stub: r.stub,
-      };
-    } catch (e) {
-      lastErr = e;
+    const send = transportOverride ?? (isStubMode(model) ? stubTransport : realTransport);
+    const reserve = i < chain.length - 1 ? FALLBACK_RESERVE_MS : 0;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const timeoutMs = Math.floor(Math.min(opts.timeoutMs ?? ATTEMPT_TIMEOUT_MS, DEADLINE_MS - elapsed() - reserve));
+      if (timeoutMs < MIN_ATTEMPT_MS) break;
+      const t0 = elapsed();
+      try {
+        const r = await send(model, msgs, { timeoutMs, maxTokens: MAX_TOKENS, thinking: opts.thinking ?? DOC_THINKING });
+        costUsd += documentCostUsd(model, r.usage);
+        const { output, redactions } = scrubDocumentOutput(parseDocumentOutput(r.text));
+        return { ...output, costUsd, latencyMs: Math.round(elapsed()), model, fallbackUsed: i > 0, redactions, pages: images.length, stub: r.stub, attempts };
+      } catch (e) {
+        attempts.push({ model, ms: Math.round(elapsed() - t0), error: (e instanceof Error ? e.message : String(e)).slice(0, 200) });
+      }
     }
   }
-  const why = lastErr instanceof Error ? lastErr.message : String(lastErr);
-  throw new Error(`Could not read the document (${chain.join(", ")}): ${why.slice(0, 300)}`);
+  const last = attempts.at(-1);
+  throw new Error(`Could not read the document (${chain.join(", ")})${last ? `: ${last.error}` : ""}`);
 }
