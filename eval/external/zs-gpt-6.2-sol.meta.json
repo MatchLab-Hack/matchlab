@@ -1,0 +1,8 @@
+{
+ "label": "GPT-6.2 Sol, zero-shot (fine-tune prompt)",
+ "kind": "closed-model",
+ "models": [
+  "gpt-6.2-sol"
+ ],
+ "note": "Zero-shot, same criteria prompt and parser as the LoRA fine-tune eval (training/archive/common). See eval/BASELINES.md."
+}

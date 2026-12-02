@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T11:27:52.629Z",
+ "generatedAt": "2026-12-02T11:43:59.211Z",
  "dataset": {
   "name": "TREC Clinical Trials 2022 (test)",
   "pairs": 300,
@@ -804,76 +804,76 @@
    "headline": false,
    "provenance": null,
    "pendingNote": null,
-   "status": "partial",
-   "coverage": 0.9667,
+   "status": "done",
+   "coverage": 1,
    "metrics": {
     "n": 300,
     "patients": 50,
     "accuracy": {
-     "value": 0.6167,
-     "lo": 0.55,
-     "hi": 0.6767
+     "value": 0.64,
+     "lo": 0.5833,
+     "hi": 0.6933
     },
     "macroF1": {
-     "value": 0.6134,
-     "lo": 0.5468,
-     "hi": 0.6736
+     "value": 0.627,
+     "lo": 0.5626,
+     "hi": 0.6833
     },
     "perClass": [
      {
-      "precision": 0.6149,
-      "recall": 0.91,
-      "f1": 0.7339,
+      "precision": 0.62,
+      "recall": 0.93,
+      "f1": 0.744,
       "support": 100
      },
      {
-      "precision": 0.5495,
-      "recall": 0.5,
-      "f1": 0.5236,
+      "precision": 0.5579,
+      "recall": 0.53,
+      "f1": 0.5436,
       "support": 100
      },
      {
-      "precision": 0.8627,
-      "recall": 0.44,
-      "f1": 0.5828,
+      "precision": 0.8364,
+      "recall": 0.46,
+      "f1": 0.5935,
       "support": 100
      }
     ],
     "confusion": [
      [
-      91,
+      93,
       6,
-      0,
-      3
+      1,
+      0
      ],
      [
       39,
-      50,
-      7,
-      4
+      53,
+      8,
+      0
      ],
      [
       18,
-      35,
-      44,
-      3
+      36,
+      46,
+      0
      ]
     ],
     "invalid": {
-     "rate": 0.0333,
+     "rate": 0,
      "apiErrors": 0,
      "truncated": 0,
      "unparseable": 0,
      "refusals": 0,
-     "missing": 10
+     "missing": 0
     },
-    "costTotalUsd": 0.1761,
-    "costPerPatientUsd": 0.0035223252,
-    "costPer1kPairsUsd": 0.5870542,
-    "latencyP50Ms": 10791,
-    "latencyP95Ms": 48041,
-    "tokensIn": 220375,
-    "tokensOut": 678724
+    "costTotalUsd": 0.186,
+    "costPerPatientUsd": 0.0037190867999999998,
+    "costPer1kPairsUsd": 0.6198478000000001,
+    "latencyP50Ms": 11509,
+    "latencyP95Ms": 51314,
+    "tokensIn": 228375,
+    "tokensOut": 717716
    }
   },
   {
@@ -1381,6 +1381,174 @@
    }
   },
   {
+   "id": "claude-opus-5-5-high",
+   "label": "Claude Opus 5.5, effort high",
+   "group": "closed",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); provider default sampling (temperature not accepted by the model), default reasoning; output_config.effort = high (more thinking than the default medium; Opus 5.5 cannot turn thinking off)",
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "comparisonOnly": true,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.7167,
+     "lo": 0.67,
+     "hi": 0.7633
+    },
+    "macroF1": {
+     "value": 0.7159,
+     "lo": 0.667,
+     "hi": 0.762
+    },
+    "perClass": [
+     {
+      "precision": 0.7944,
+      "recall": 0.85,
+      "f1": 0.8213,
+      "support": 100
+     },
+     {
+      "precision": 0.5966,
+      "recall": 0.71,
+      "f1": 0.6484,
+      "support": 100
+     },
+     {
+      "precision": 0.7973,
+      "recall": 0.59,
+      "f1": 0.6782,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      85,
+      13,
+      2,
+      0
+     ],
+     [
+      16,
+      71,
+      13,
+      0
+     ],
+     [
+      6,
+      35,
+      59,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 2.6096,
+    "costPerPatientUsd": 0.052192479999999986,
+    "costPer1kPairsUsd": 8.698746666666665,
+    "latencyP50Ms": 2106,
+    "latencyP95Ms": 4345,
+    "tokensIn": 369291,
+    "tokensOut": 56623
+   }
+  },
+  {
+   "id": "claude-sonnet-5-5-nothink",
+   "label": "Claude Sonnet 5.5, thinking off",
+   "group": "closed",
+   "config": "Protocol A (product verdict prompt, free text, label regex, max_tokens 16000, no retry on bad answers, no fallback); provider default sampling (temperature not accepted by the model), default reasoning; thinking off (thinking.type = between_tools, the Sonnet 5.5 way to disable it)",
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "comparisonOnly": true,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.6967,
+     "lo": 0.6367,
+     "hi": 0.75
+    },
+    "macroF1": {
+     "value": 0.6881,
+     "lo": 0.6247,
+     "hi": 0.7431
+    },
+    "perClass": [
+     {
+      "precision": 0.6528,
+      "recall": 0.94,
+      "f1": 0.7705,
+      "support": 100
+     },
+     {
+      "precision": 0.65,
+      "recall": 0.52,
+      "f1": 0.5778,
+      "support": 100
+     },
+     {
+      "precision": 0.8289,
+      "recall": 0.63,
+      "f1": 0.7159,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      94,
+      5,
+      1,
+      0
+     ],
+     [
+      36,
+      52,
+      12,
+      0
+     ],
+     [
+      14,
+      23,
+      63,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.9976,
+    "costPerPatientUsd": 0.01995224000000002,
+    "costPer1kPairsUsd": 3.3253733333333364,
+    "latencyP50Ms": 1320,
+    "latencyP95Ms": 2051,
+    "tokensIn": 368991,
+    "tokensOut": 25963
+   }
+  },
+  {
    "id": "gpt-6.2-sol",
    "label": "GPT-6.2 Sol",
    "group": "closed",
@@ -1634,17 +1802,87 @@
   },
   {
    "id": "pipe-hybrid",
-   "label": "Product hybrid mode: direct verdict + criterion breakdown for display",
+   "label": "Product hybrid check: direct verdict + criterion breakdown",
    "group": "system",
-   "config": "MATCHLAB_VERDICT_MODE=hybrid: verdict from the direct call, Super 120B no-think criterion breakdown for display; disagreement shown as unclear",
+   "config": "engine/orchestrator runPairOrchestrated config 'nemotron' (fm/hh-orchestrator 5257da0) = deepCheckTrial, the product's Nemotron check: Super 120B direct verdict plus the Super 120B no-think criterion breakdown (MATCHLAB_VERDICT_MODE=hybrid). Cost and latency include the breakdown.",
    "models": [
     "nvidia/nemotron-3-super-120b-a12b"
    ],
    "comparisonOnly": false,
    "headline": false,
    "provenance": null,
-   "pendingNote": "Waiting for the builder's 300-pair hybrid measurement.",
-   "status": "pending"
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.74,
+     "lo": 0.6833,
+     "hi": 0.7967
+    },
+    "macroF1": {
+     "value": 0.7354,
+     "lo": 0.6775,
+     "hi": 0.7949
+    },
+    "perClass": [
+     {
+      "precision": 0.7658,
+      "recall": 0.85,
+      "f1": 0.8057,
+      "support": 100
+     },
+     {
+      "precision": 0.7073,
+      "recall": 0.58,
+      "f1": 0.6374,
+      "support": 100
+     },
+     {
+      "precision": 0.7383,
+      "recall": 0.79,
+      "f1": 0.7633,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      85,
+      10,
+      5,
+      0
+     ],
+     [
+      19,
+      58,
+      23,
+      0
+     ],
+     [
+      7,
+      14,
+      79,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.2805,
+    "costPerPatientUsd": 0.005610736000000004,
+    "costPer1kPairsUsd": 0.9351226666666673,
+    "latencyP50Ms": 4177,
+    "latencyP95Ms": 9377,
+    "tokensIn": 0,
+    "tokensOut": 0
+   }
   },
   {
    "id": "pipe-cascade-demo",
@@ -1819,29 +2057,257 @@
   },
   {
    "id": "system-full",
-   "label": "Full system: orchestrator + triage specialist + eligibility judge",
+   "label": "Full agent system: triage specialist -> judge -> Nemotron check",
    "group": "system",
-   "config": "engine/orchestrator per-stage runners on all 300 pairs",
-   "models": [],
-   "comparisonOnly": false,
-   "headline": false,
-   "provenance": null,
-   "pendingNote": "Waiting for the orchestrator per-stage runners.",
-   "status": "pending"
-  },
-  {
-   "id": "triage-8b",
-   "label": "Triage specialist (Qwen3-8B LoRA) alone",
-   "group": "specialist",
-   "config": "Specialist A alone on all 300 pairs, its triage label mapped to the 3 classes",
+   "config": "engine/orchestrator runPairOrchestrated config 'orchestrated' (fm/hh-orchestrator 5257da0), exactly the live agent-mode logic: fine-tuned triage A (live on Modal) gates, the judge decides, the product's Nemotron check (hybrid) runs on kept pairs, combine() merges. Judge B was not live yet, so the orchestrator's stand-in (Nemotron Lightning) played the judge.",
    "models": [
-    "Qwen3-8B LoRA"
+    "Qwen3-8B LoRA (triage)",
+    "nvidia/Nemotron-3_5-Lightning (judge stand-in)",
+    "nvidia/nemotron-3-super-120b-a12b"
    ],
    "comparisonOnly": false,
    "headline": false,
    "provenance": null,
-   "pendingNote": "Waiting for the live triage endpoint.",
-   "status": "pending"
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.7233,
+     "lo": 0.6667,
+     "hi": 0.7833
+    },
+    "macroF1": {
+     "value": 0.7164,
+     "lo": 0.6565,
+     "hi": 0.7755
+    },
+    "perClass": [
+     {
+      "precision": 0.7087,
+      "recall": 0.9,
+      "f1": 0.793,
+      "support": 100
+     },
+     {
+      "precision": 0.7143,
+      "recall": 0.55,
+      "f1": 0.6215,
+      "support": 100
+     },
+     {
+      "precision": 0.75,
+      "recall": 0.72,
+      "f1": 0.7347,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      90,
+      5,
+      5,
+      0
+     ],
+     [
+      26,
+      55,
+      19,
+      0
+     ],
+     [
+      11,
+      17,
+      72,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.244,
+    "costPerPatientUsd": 0.004879277,
+    "costPer1kPairsUsd": 0.8132128333333333,
+    "latencyP50Ms": 4517,
+    "latencyP95Ms": 12161,
+    "tokensIn": 0,
+    "tokensOut": 0
+   }
+  },
+  {
+   "id": "triage-8b",
+   "label": "Triage specialist alone (Qwen3-8B, fine-tuned on Token Factory)",
+   "group": "specialist",
+   "config": "Specialist A alone: its own specialist prompt (specialist_format.py), one call per pair, temperature 0, verdict from label-token log-probabilities; LoRA job ftjob-078be26b (1 epoch on 3,540 TREC 2021 judgments), served with vLLM on one Modal L40S. Cost = GPU time / pairs.",
+   "models": [
+    "Qwen/Qwen3-8B + MatchLab LoRA"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.6,
+     "lo": 0.53,
+     "hi": 0.6633
+    },
+    "macroF1": {
+     "value": 0.5876,
+     "lo": 0.5157,
+     "hi": 0.6544
+    },
+    "perClass": [
+     {
+      "precision": 0.589,
+      "recall": 0.86,
+      "f1": 0.6992,
+      "support": 100
+     },
+     {
+      "precision": 0.55,
+      "recall": 0.44,
+      "f1": 0.4889,
+      "support": 100
+     },
+     {
+      "precision": 0.6757,
+      "recall": 0.5,
+      "f1": 0.5747,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      86,
+      11,
+      3,
+      0
+     ],
+     [
+      35,
+      44,
+      21,
+      0
+     ],
+     [
+      25,
+      25,
+      50,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.0113,
+    "costPerPatientUsd": 0.0002267927614155555,
+    "costPer1kPairsUsd": 0.03779879356925925,
+    "latencyP50Ms": 1045,
+    "latencyP95Ms": 1498,
+    "tokensIn": 225826,
+    "tokensOut": 2772
+   }
+  },
+  {
+   "id": "triage-8b-base",
+   "label": "Qwen3-8B untuned, same specialist prompt",
+   "group": "specialist",
+   "config": "Same prompt, serving and parser as the triage specialist, base weights (no fine-tune): the control for what the fine-tune adds.",
+   "models": [
+    "Qwen/Qwen3-8B"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.63,
+     "lo": 0.5767,
+     "hi": 0.68
+    },
+    "macroF1": {
+     "value": 0.6352,
+     "lo": 0.5821,
+     "hi": 0.6853
+    },
+    "perClass": [
+     {
+      "precision": 0.8507,
+      "recall": 0.57,
+      "f1": 0.6826,
+      "support": 100
+     },
+     {
+      "precision": 0.4936,
+      "recall": 0.77,
+      "f1": 0.6016,
+      "support": 100
+     },
+     {
+      "precision": 0.7143,
+      "recall": 0.55,
+      "f1": 0.6215,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      57,
+      40,
+      3,
+      0
+     ],
+     [
+      4,
+      77,
+      19,
+      0
+     ],
+     [
+      6,
+      39,
+      55,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.0061,
+    "costPerPatientUsd": 0.00012252473273496168,
+    "costPer1kPairsUsd": 0.02042078878916028,
+    "latencyP50Ms": 577,
+    "latencyP95Ms": 768,
+    "tokensIn": 225826,
+    "tokensOut": 2921
+   }
   },
   {
    "id": "judge-32b",
@@ -2037,76 +2503,76 @@
    "headline": false,
    "provenance": null,
    "pendingNote": null,
-   "status": "partial",
-   "coverage": 0.83,
+   "status": "done",
+   "coverage": 1,
    "metrics": {
     "n": 300,
     "patients": 50,
     "accuracy": {
-     "value": 0.54,
-     "lo": 0.4567,
-     "hi": 0.6233
+     "value": 0.6567,
+     "lo": 0.6,
+     "hi": 0.7167
     },
     "macroF1": {
-     "value": 0.6048,
-     "lo": 0.5319,
-     "hi": 0.67
+     "value": 0.6805,
+     "lo": 0.6225,
+     "hi": 0.7377
     },
     "perClass": [
      {
-      "precision": 0.6962,
-      "recall": 0.55,
-      "f1": 0.6145,
+      "precision": 0.734,
+      "recall": 0.69,
+      "f1": 0.7113,
       "support": 100
      },
      {
-      "precision": 0.6125,
-      "recall": 0.49,
-      "f1": 0.5444,
+      "precision": 0.6344,
+      "recall": 0.59,
+      "f1": 0.6114,
       "support": 100
      },
      {
-      "precision": 0.7532,
-      "recall": 0.58,
-      "f1": 0.6554,
+      "precision": 0.75,
+      "recall": 0.69,
+      "f1": 0.7188,
       "support": 100
      }
     ],
     "confusion": [
      [
-      55,
+      69,
       21,
-      4,
-      20
+      5,
+      5
      ],
      [
-      14,
-      49,
       15,
-      22
+      59,
+      18,
+      8
      ],
      [
       10,
-      10,
-      58,
-      22
+      13,
+      69,
+      8
      ]
     ],
     "invalid": {
-     "rate": 0.2133,
+     "rate": 0.07,
      "apiErrors": 0,
-     "truncated": 13,
+     "truncated": 21,
      "unparseable": 0,
      "refusals": 0,
-     "missing": 51
+     "missing": 0
     },
-    "costTotalUsd": 1.7041,
-    "costPerPatientUsd": 0.03408130199999997,
-    "costPer1kPairsUsd": 5.680216999999995,
-    "latencyP50Ms": 23183,
-    "latencyP95Ms": 62628,
-    "tokensIn": 224348,
-    "tokensOut": 1818623
+    "costTotalUsd": 2.1165,
+    "costPerPatientUsd": 0.04232958599999996,
+    "costPer1kPairsUsd": 7.0549309999999945,
+    "latencyP50Ms": 22804,
+    "latencyP95Ms": 61131,
+    "tokensIn": 273746,
+    "tokensOut": 2260395
    }
   },
   {
@@ -3200,21 +3666,21 @@
    "a": "super-120b-nothink",
    "b": "lightning",
    "deltaMacroF1": {
-    "value": 0.1157,
-    "lo": 0.0586,
-    "hi": 0.1816,
+    "value": 0.1021,
+    "lo": 0.0481,
+    "hi": 0.1652,
     "p": 0
    },
    "deltaAccuracy": {
-    "value": 0.1167,
-    "lo": 0.0567,
-    "hi": 0.1833,
-    "p": 0
+    "value": 0.0933,
+    "lo": 0.0433,
+    "hi": 0.15,
+    "p": 0.002
    },
    "mcnemar": {
-    "onlyA": 61,
-    "onlyB": 26,
-    "p": 0.0002
+    "onlyA": 55,
+    "onlyB": 27,
+    "p": 0.0026
    },
    "significant": true,
    "reading": "super-120b-nothink better than lightning (macro-F1, 95% paired CI excludes 0)"
@@ -3357,6 +3823,52 @@
    "significant": false,
    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
   },
+  "claude-opus-5-5-high": {
+   "a": "super-120b-nothink",
+   "b": "claude-opus-5-5-high",
+   "deltaMacroF1": {
+    "value": 0.0132,
+    "lo": -0.0374,
+    "hi": 0.0623,
+    "p": 0.608
+   },
+   "deltaAccuracy": {
+    "value": 0.0167,
+    "lo": -0.0333,
+    "hi": 0.0633,
+    "p": 0.546
+   },
+   "mcnemar": {
+    "onlyA": 37,
+    "onlyB": 32,
+    "p": 0.6305
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  "claude-sonnet-5-5-nothink": {
+   "a": "super-120b-nothink",
+   "b": "claude-sonnet-5-5-nothink",
+   "deltaMacroF1": {
+    "value": 0.0411,
+    "lo": -0.0094,
+    "hi": 0.0969,
+    "p": 0.114
+   },
+   "deltaAccuracy": {
+    "value": 0.0367,
+    "lo": -0.01,
+    "hi": 0.09,
+    "p": 0.158
+   },
+   "mcnemar": {
+    "onlyA": 40,
+    "onlyB": 29,
+    "p": 0.2284
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
   "gpt-6.2-sol": {
    "a": "super-120b-nothink",
    "b": "gpt-6.2-sol",
@@ -3426,6 +3938,29 @@
    "significant": false,
    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
   },
+  "pipe-hybrid": {
+   "a": "super-120b-nothink",
+   "b": "pipe-hybrid",
+   "deltaMacroF1": {
+    "value": -0.0063,
+    "lo": -0.0309,
+    "hi": 0.0169,
+    "p": 0.672
+   },
+   "deltaAccuracy": {
+    "value": -0.0067,
+    "lo": -0.03,
+    "hi": 0.0167,
+    "p": 0.73
+   },
+   "mcnemar": {
+    "onlyA": 7,
+    "onlyB": 9,
+    "p": 0.8036
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
   "pipe-cascade-demo": {
    "a": "super-120b-nothink",
    "b": "pipe-cascade-demo",
@@ -3471,6 +4006,75 @@
    },
    "significant": true,
    "reading": "super-120b-nothink better than pipe-cascade-vl (macro-F1, 95% paired CI excludes 0)"
+  },
+  "system-full": {
+   "a": "super-120b-nothink",
+   "b": "system-full",
+   "deltaMacroF1": {
+    "value": 0.0128,
+    "lo": -0.0181,
+    "hi": 0.0444,
+    "p": 0.44
+   },
+   "deltaAccuracy": {
+    "value": 0.01,
+    "lo": -0.02,
+    "hi": 0.04,
+    "p": 0.614
+   },
+   "mcnemar": {
+    "onlyA": 12,
+    "onlyB": 9,
+    "p": 0.6636
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  "triage-8b": {
+   "a": "super-120b-nothink",
+   "b": "triage-8b",
+   "deltaMacroF1": {
+    "value": 0.1415,
+    "lo": 0.0747,
+    "hi": 0.215,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.1333,
+    "lo": 0.07,
+    "hi": 0.2067,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 63,
+    "onlyB": 23,
+    "p": 0
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than triage-8b (macro-F1, 95% paired CI excludes 0)"
+  },
+  "triage-8b-base": {
+   "a": "super-120b-nothink",
+   "b": "triage-8b-base",
+   "deltaMacroF1": {
+    "value": 0.0939,
+    "lo": 0.0425,
+    "hi": 0.1436,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.1033,
+    "lo": 0.0533,
+    "hi": 0.15,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 55,
+    "onlyB": 24,
+    "p": 0.0006
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than triage-8b-base (macro-F1, 95% paired CI excludes 0)"
   },
   "cf-super-120b-nothink": {
    "a": "super-120b-nothink",
@@ -3522,21 +4126,21 @@
    "a": "super-120b-nothink",
    "b": "cf-super-vl",
    "deltaMacroF1": {
-    "value": 0.1243,
-    "lo": 0.0587,
-    "hi": 0.1981,
-    "p": 0
+    "value": 0.0486,
+    "lo": 0.0026,
+    "hi": 0.0999,
+    "p": 0.038
    },
    "deltaAccuracy": {
-    "value": 0.1933,
-    "lo": 0.11,
-    "hi": 0.2867,
+    "value": 0.0767,
+    "lo": 0.03,
+    "hi": 0.1267,
     "p": 0
    },
    "mcnemar": {
-    "onlyA": 81,
-    "onlyB": 23,
-    "p": 0
+    "onlyA": 50,
+    "onlyB": 27,
+    "p": 0.0117
    },
    "significant": true,
    "reading": "super-120b-nothink better than cf-super-vl (macro-F1, 95% paired CI excludes 0)"
@@ -3845,6 +4449,54 @@
    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
   },
   {
+   "why": "2021-selected Nemotron config vs Claude Opus 5.5",
+   "a": "super-vl",
+   "b": "claude-opus-5-5",
+   "deltaMacroF1": {
+    "value": -0.0377,
+    "lo": -0.0849,
+    "hi": 0.0041,
+    "p": 0.086
+   },
+   "deltaAccuracy": {
+    "value": -0.04,
+    "lo": -0.09,
+    "hi": 0.0033,
+    "p": 0.082
+   },
+   "mcnemar": {
+    "onlyA": 14,
+    "onlyB": 26,
+    "p": 0.0807
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  {
+   "why": "2021-selected Nemotron config vs GPT-6.2 Sol",
+   "a": "super-vl",
+   "b": "gpt-6.2-sol",
+   "deltaMacroF1": {
+    "value": 0.069,
+    "lo": 0.023,
+    "hi": 0.1135,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.05,
+    "lo": 0.01,
+    "hi": 0.09,
+    "p": 0.02
+   },
+   "mcnemar": {
+    "onlyA": 36,
+    "onlyB": 21,
+    "p": 0.0627
+   },
+   "significant": true,
+   "reading": "super-vl better than gpt-6.2-sol (macro-F1, 95% paired CI excludes 0)"
+  },
+  {
    "why": "demo model vs GPT-6.2 Sol",
    "a": "super-120b-nothink",
    "b": "gpt-6.2-sol",
@@ -4037,10 +4689,76 @@
    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
   },
   {
-   "why": "full system vs one Super call",
+   "why": "full agent system vs one Super call",
    "a": "system-full",
    "b": "super-120b-nothink",
-   "pending": true
+   "deltaMacroF1": {
+    "value": -0.0128,
+    "lo": -0.0444,
+    "hi": 0.0181,
+    "p": 0.44
+   },
+   "deltaAccuracy": {
+    "value": -0.01,
+    "lo": -0.04,
+    "hi": 0.02,
+    "p": 0.614
+   },
+   "mcnemar": {
+    "onlyA": 9,
+    "onlyB": 12,
+    "p": 0.6636
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  {
+   "why": "hybrid check vs one Super call",
+   "a": "pipe-hybrid",
+   "b": "super-120b-nothink",
+   "deltaMacroF1": {
+    "value": 0.0063,
+    "lo": -0.0169,
+    "hi": 0.0309,
+    "p": 0.672
+   },
+   "deltaAccuracy": {
+    "value": 0.0067,
+    "lo": -0.0167,
+    "hi": 0.03,
+    "p": 0.73
+   },
+   "mcnemar": {
+    "onlyA": 9,
+    "onlyB": 7,
+    "p": 0.8036
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  {
+   "why": "demo model vs the fine-tuned 8B specialist",
+   "a": "super-120b-nothink",
+   "b": "triage-8b",
+   "deltaMacroF1": {
+    "value": 0.1415,
+    "lo": 0.0747,
+    "hi": 0.215,
+    "p": 0
+   },
+   "deltaAccuracy": {
+    "value": 0.1333,
+    "lo": 0.07,
+    "hi": 0.2067,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 63,
+    "onlyB": 23,
+    "p": 0
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than triage-8b (macro-F1, 95% paired CI excludes 0)"
   }
  ],
  "ablation": [
@@ -4248,11 +4966,91 @@
    }
   },
   {
-   "piece": "Triage specialist + judge in front",
-   "with": "system-full",
+   "piece": "Fine-tuning the 8B triage specialist",
+   "with": "triage-8b",
+   "without": "triage-8b-base",
+   "note": "Same prompt and serving; LoRA weights vs base Qwen3-8B.",
+   "result": {
+    "a": "triage-8b",
+    "b": "triage-8b-base",
+    "deltaMacroF1": {
+     "value": -0.0476,
+     "lo": -0.1124,
+     "hi": 0.0115,
+     "p": 0.106
+    },
+    "deltaAccuracy": {
+     "value": -0.03,
+     "lo": -0.0933,
+     "hi": 0.0267,
+     "p": 0.34
+    },
+    "mcnemar": {
+     "onlyA": 54,
+     "onlyB": 63,
+     "p": 0.4597
+    },
+    "significant": false,
+    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+   }
+  },
+  {
+   "piece": "Criterion breakdown next to the verdict (hybrid)",
+   "with": "pipe-hybrid",
    "without": "super-120b-nothink",
-   "note": "Pending the orchestrator runners.",
-   "result": null
+   "note": "The product's Nemotron check vs the bare verdict call.",
+   "result": {
+    "a": "pipe-hybrid",
+    "b": "super-120b-nothink",
+    "deltaMacroF1": {
+     "value": 0.0063,
+     "lo": -0.0169,
+     "hi": 0.0309,
+     "p": 0.672
+    },
+    "deltaAccuracy": {
+     "value": 0.0067,
+     "lo": -0.0167,
+     "hi": 0.03,
+     "p": 0.73
+    },
+    "mcnemar": {
+     "onlyA": 9,
+     "onlyB": 7,
+     "p": 0.8036
+    },
+    "significant": false,
+    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+   }
+  },
+  {
+   "piece": "Specialist triage + judge in front of the Nemotron check",
+   "with": "system-full",
+   "without": "pipe-hybrid",
+   "note": "Full agent system vs the product's Nemotron check alone, same code path.",
+   "result": {
+    "a": "system-full",
+    "b": "pipe-hybrid",
+    "deltaMacroF1": {
+     "value": -0.0191,
+     "lo": -0.0489,
+     "hi": 0.0126,
+     "p": 0.26
+    },
+    "deltaAccuracy": {
+     "value": -0.0167,
+     "lo": -0.0467,
+     "hi": 0.0133,
+     "p": 0.354
+    },
+    "mcnemar": {
+     "onlyA": 7,
+     "onlyB": 12,
+     "p": 0.3593
+    },
+    "significant": false,
+    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+   }
   }
  ],
  "pareto": {
@@ -4263,8 +5061,9 @@
   "front": [
    "bm25",
    "nano",
-   "lightning-nothink",
-   "pipe-super-nothink"
+   "pipe-super-nothink",
+   "pipe-hybrid",
+   "triage-8b-base"
   ]
  },
  "faithfulness": [
@@ -4681,11 +5480,11 @@
   },
   {
    "row": "cf-super-vl",
-   "answersWithContent": 237,
-   "quotes": 1036,
-   "verbatim": 968,
-   "verbatimRate": 0.9344,
-   "notVerbatimRate": 0.0656,
+   "answersWithContent": 280,
+   "quotes": 1264,
+   "verbatim": 1177,
+   "verbatimRate": 0.9312,
+   "notVerbatimRate": 0.0688,
    "sample": [
     {
      "patientId": "32",
@@ -4784,6 +5583,22 @@
      "verbatim": true
     },
     {
+     "patientId": "45",
+     "nctId": "NCT01959581",
+     "criterion": "Blindness or severe sensory motor impairments that would prohibit the child from completing the study assessment",
+     "status": "met",
+     "evidence": "The infant is otherwise healthy.",
+     "verbatim": true
+    },
+    {
+     "patientId": "48",
+     "nctId": "NCT04759131",
+     "criterion": "Weight above or equal to 10 kg.",
+     "status": "met",
+     "evidence": "His weight is 70 Kg.",
+     "verbatim": true
+    },
+    {
      "patientId": "22",
      "nctId": "NCT02136849",
      "criterion": "Patient has severe intellectual disability (IQ <35) or moderate intellectual disability (IQ <50), isolated or syndromic, and remains undiagnosed.",
@@ -4832,12 +5647,12 @@
      "verbatim": true
     },
     {
-     "patientId": "43",
-     "nctId": "NCT03415165",
-     "criterion": "OLP lesions with the diagnosis confirmed both clinically and histopathologically.",
+     "patientId": "42",
+     "nctId": "NCT02329054",
+     "criterion": "Pregnancy.",
      "status": "met",
-     "evidence": "There are some white ulcerated papules on her buccal mucosa. Biopsy reveals prominent hyperkeratosis with a thickened granular layer. There is an infiltration of mononuclear cells in the superficial dermis that involves the overlying epidermis. The rete ridges have a sawtooth appearance.",
-     "verbatim": false
+     "evidence": "A 9-year-old girl is brought to the office for evaluation of short stature and overweight body habitus.",
+     "verbatim": true
     },
     {
      "patientId": "42",
@@ -4880,6 +5695,14 @@
      "verbatim": true
     },
     {
+     "patientId": "47",
+     "nctId": "NCT02289352",
+     "criterion": "Females of childbearing potential must not be pregnant or lactating at screening/randomization (negative urine pregnancy test) and must agree to use reliable contraception (e.g., IUD) throughout the s",
+     "status": "unclear",
+     "evidence": "She has IUD and doesn't wish to have more kids.",
+     "verbatim": true
+    },
+    {
      "patientId": "10",
      "nctId": "NCT03291015",
      "criterion": "Age less than 20 years or greater than 60 years.",
@@ -4902,6 +5725,14 @@
      "status": "met",
      "evidence": "She has heavy menstrual cycles each month.",
      "verbatim": false
+    },
+    {
+     "patientId": "46",
+     "nctId": "NCT04519125",
+     "criterion": "Pregnancy, lactation or pregnancy desire during the period of the study",
+     "status": "met",
+     "evidence": "The patient is a 38-year-old man with cough and body ache that started 3 days ago.",
+     "verbatim": true
     },
     {
      "patientId": "14",
@@ -4968,6 +5799,22 @@
      "verbatim": true
     },
     {
+     "patientId": "47",
+     "nctId": "NCT04646356",
+     "criterion": "Women participant who are pregnant or breastfeeding or plan to become pregnant during the duration of the study",
+     "status": "met",
+     "evidence": "She has IUD and doesn't wish to have more kids.",
+     "verbatim": true
+    },
+    {
+     "patientId": "43",
+     "nctId": "NCT00832585",
+     "criterion": "History of active tuberculosis or currently undergoing treatment for TB",
+     "status": "met",
+     "evidence": "The patient has no other medical conditions and takes no medications.",
+     "verbatim": true
+    },
+    {
      "patientId": "20",
      "nctId": "NCT01660048",
      "criterion": "unfit for a general anaesthetic",
@@ -4977,10 +5824,10 @@
     },
     {
      "patientId": "43",
-     "nctId": "NCT01503294",
-     "criterion": "fever > 100.4oF",
-     "status": "violated",
-     "evidence": "Vital signs are normal.",
+     "nctId": "NCT03888846",
+     "criterion": "Has concomitant administration of strong CYP1A2 inhibitors (including e.g. ciprofloxacin or fluvoxamine) and other drugs that may increase the exposure to pentoxifylline",
+     "status": "met",
+     "evidence": "The patient has no other medical conditions and takes no medications.",
      "verbatim": true
     },
     {
@@ -4997,6 +5844,14 @@
      "criterion": "Aged 0 to <= 17 years, inclusive, at study entry.",
      "status": "met",
      "evidence": "A 3-year-old girl is brought to the clinic by her parents for assessment of her short stature.",
+     "verbatim": true
+    },
+    {
+     "patientId": "46",
+     "nctId": "NCT03162731",
+     "criterion": "Patients must be 18 years of age and older",
+     "status": "met",
+     "evidence": "The patient is a 38-year-old man with cough and body ache that started 3 days ago.",
      "verbatim": true
     },
     {
@@ -5030,65 +5885,9 @@
      "status": "met",
      "evidence": "The remainder of the examination and history is normal.",
      "verbatim": true
-    },
-    {
-     "patientId": "33",
-     "nctId": "NCT00371124",
-     "criterion": "Previous or current use of atropine or pirenzepine",
-     "status": "met",
-     "evidence": "takes no medications.",
-     "verbatim": true
-    },
-    {
-     "patientId": "26",
-     "nctId": "NCT03936699",
-     "criterion": "Subject has a history of moderate/severe migraines or other severe headache disorders requiring the treatment of Topiramate.",
-     "status": "met",
-     "evidence": "She has no other medical conditions and does not use tobacco, alcohol, or illicit drugs.",
-     "verbatim": true
-    },
-    {
-     "patientId": "16",
-     "nctId": "NCT00872612",
-     "criterion": "Both males and females",
-     "status": "met",
-     "evidence": "A 39-year-old woman comes to the clinic complaining of arthralgias and nodules on her legs.",
-     "verbatim": true
-    },
-    {
-     "patientId": "12",
-     "nctId": "NCT03208933",
-     "criterion": "History of unstable or deteriorating cardiac or pulmonary disease (other than IPF) within the previous 6 months",
-     "status": "unclear",
-     "evidence": "occasional but progressive dyspnea",
-     "verbatim": true
-    },
-    {
-     "patientId": "43",
-     "nctId": "NCT01503294",
-     "criterion": "significant carotid or cerebrovascular disease",
-     "status": "met",
-     "evidence": "The patient has no other medical conditions and takes no medications.",
-     "verbatim": true
-    },
-    {
-     "patientId": "25",
-     "nctId": "NCT02307916",
-     "criterion": "Active otitis media or chronic otorrhea from the middle ear",
-     "status": "unclear",
-     "evidence": "A 50-year-old woman comes to the clinic with intermittent ear discharge and sense of hearing loss on her left ear.",
-     "verbatim": true
-    },
-    {
-     "patientId": "26",
-     "nctId": "NCT02282150",
-     "criterion": "Diagnosed with adrenal insufficiency due to hypopituitarism",
-     "status": "violated",
-     "evidence": "Stable glucocorticoid replacement therapy starts for her with the diagnosis for primary adrenal insufficiency (Addison disease)",
-     "verbatim": true
     }
    ],
-   "sampleVerbatimRate": 0.94
+   "sampleVerbatimRate": 0.96
   },
   {
    "row": "cf-super-vl-nothink",
@@ -5861,6 +6660,224 @@
   "fewShotPoolPatientsInTest": 0,
   "verdict": "clean: no 2022 test patient appears in the 2021 calibration or few-shot data"
  },
+ "configsTried": [
+  {
+   "model": "Nemotron 3 Super 120B",
+   "test": [
+    "super-120b",
+    "super-120b-nothink",
+    "super-120b-nothink-fewshot",
+    "pipe-super-nothink (product code path)",
+    "cf-super-120b, cf-super-120b-nothink (protocol B)"
+   ],
+   "calibration": [
+    "super-120b .597",
+    "super-120b-nothink .650"
+   ],
+   "used": "super-120b-nothink (demo config)",
+   "how": "Thinking off also wins on 2021 (+.053, not significant). Few-shot cannot be checked on 2021 (its examples are 2021 cases). The demo runs this config; it was not the overall 2021 winner (see Super VL)."
+  },
+  {
+   "model": "Nemotron 3.5 Super VL",
+   "test": [
+    "super-vl",
+    "super-vl-nothink",
+    "cf-super-vl, cf-super-vl-nothink (protocol B)"
+   ],
+   "calibration": [
+    "super-vl .680",
+    "super-vl-nothink .580"
+   ],
+   "used": "super-vl (2021 winner among all Nemotron configs)",
+   "how": "Chosen on 2021. On 2022 it scores .691; vs Claude Opus 5.5 -.038 (not significant), so the on-par claim also holds for the calibration-selected config."
+  },
+  {
+   "model": "Claude Opus 5.5",
+   "test": [
+    "claude-opus-5-5 (default effort medium)",
+    "claude-opus-5-5-high (effort high)"
+   ],
+   "calibration": [],
+   "used": "claude-opus-5-5",
+   "how": "Best of the two on the test set (.728 vs .716): the most favourable choice for the closed model."
+  },
+  {
+   "model": "Claude Sonnet 5.5",
+   "test": [
+    "claude-sonnet-5-5 (adaptive thinking)",
+    "claude-sonnet-5-5-nothink"
+   ],
+   "calibration": [],
+   "used": "claude-sonnet-5-5",
+   "how": "Best of the two on the test set (.701 vs .688): favourable to the closed model."
+  },
+  {
+   "model": "GPT-6.2 Sol / Sol Healthcare",
+   "test": [
+    "gpt-6.2-sol",
+    "gpt-6.2-sol-healthcare"
+   ],
+   "calibration": [],
+   "used": "both shown",
+   "how": "One configuration each (provider default reasoning)."
+  },
+  {
+   "model": "Nemotron 3.5 Lightning",
+   "test": [
+    "lightning",
+    "lightning-nothink"
+   ],
+   "calibration": [],
+   "used": "both shown",
+   "how": "Both rows on the leaderboard."
+  },
+  {
+   "model": "Other open models",
+   "test": [
+    "ultra",
+    "nano",
+    "deepseek-v4.1-flash",
+    "gpt-oss-120b",
+    "qwen3.8-27b"
+   ],
+   "calibration": [],
+   "used": "one config each",
+   "how": "Model default reasoning, one run each."
+  }
+ ],
+ "calibrationSelection": {
+  "split": "TREC CT 2021 (calibration, 150 pairs, 30 patients)",
+  "purpose": "choose the configuration per model family without looking at the 2022 test set",
+  "protocol": "A",
+  "rows": [
+   {
+    "id": "super-vl",
+    "label": "Nemotron 3.5 Super VL, thinking on",
+    "n": 150,
+    "answered": 150,
+    "macroF1": {
+     "value": 0.6797,
+     "lo": 0.6061,
+     "hi": 0.7546
+    },
+    "accuracy": {
+     "value": 0.68,
+     "lo": 0.6067,
+     "hi": 0.76
+    },
+    "invalidRate": 0,
+    "costUsd": 0.2113
+   },
+   {
+    "id": "super-120b-nothink",
+    "label": "Nemotron 3 Super 120B, thinking off (demo verdict model)",
+    "n": 150,
+    "answered": 150,
+    "macroF1": {
+     "value": 0.6503,
+     "lo": 0.559,
+     "hi": 0.7391
+    },
+    "accuracy": {
+     "value": 0.6533,
+     "lo": 0.5667,
+     "hi": 0.74
+    },
+    "invalidRate": 0,
+    "costUsd": 0.0438
+   },
+   {
+    "id": "super-120b",
+    "label": "Nemotron 3 Super 120B, thinking on",
+    "n": 150,
+    "answered": 150,
+    "macroF1": {
+     "value": 0.5968,
+     "lo": 0.5199,
+     "hi": 0.6664
+    },
+    "accuracy": {
+     "value": 0.6133,
+     "lo": 0.5467,
+     "hi": 0.6733
+    },
+    "invalidRate": 0,
+    "costUsd": 0.0911
+   },
+   {
+    "id": "super-vl-nothink",
+    "label": "Nemotron 3.5 Super VL, thinking off",
+    "n": 150,
+    "answered": 150,
+    "macroF1": {
+     "value": 0.5804,
+     "lo": 0.5015,
+     "hi": 0.6498
+    },
+    "accuracy": {
+     "value": 0.5933,
+     "lo": 0.52,
+     "hi": 0.66
+    },
+    "invalidRate": 0,
+    "costUsd": 0.0418
+   }
+  ],
+  "winner": "super-vl",
+  "comparisons": [
+   {
+    "a": "super-vl",
+    "b": "super-120b-nothink",
+    "deltaMacroF1": {
+     "value": 0.0294,
+     "lo": -0.0349,
+     "hi": 0.0937,
+     "p": 0.384
+    },
+    "mcnemar": {
+     "onlyA": 17,
+     "onlyB": 13,
+     "p": 0.5846647117286957
+    }
+   },
+   {
+    "a": "super-vl",
+    "b": "super-120b",
+    "deltaMacroF1": {
+     "value": 0.0829,
+     "lo": 0.0227,
+     "hi": 0.1496,
+     "p": 0.008
+    },
+    "mcnemar": {
+     "onlyA": 19,
+     "onlyB": 9,
+     "p": 0.08715855330228851
+    }
+   },
+   {
+    "a": "super-vl",
+    "b": "super-vl-nothink",
+    "deltaMacroF1": {
+     "value": 0.0993,
+     "lo": 0.0443,
+     "hi": 0.1535,
+     "p": 0
+    },
+    "mcnemar": {
+     "onlyA": 19,
+     "onlyB": 6,
+     "p": 0.01463329792022713
+    }
+   }
+  ],
+  "generatedAt": "2026-12-02T11:41:47.764Z"
+ },
+ "sampleSize": {
+  "pairs": 300,
+  "patients": 50,
+  "typicalCiHalfWidth": "about 5 to 6 points of macro-F1 or accuracy (patient-cluster bootstrap); differences smaller than that are usually not significant"
+ },
  "budget": {
   "caps": {
    "anthropic": 30,
@@ -5868,8 +6885,8 @@
    "total": 60
   },
   "spent": {
-   "nebius": 5.245439939999996,
-   "anthropic": 5.474771999999997,
+   "nebius": 6.068285879999997,
+   "anthropic": 9.082007999999998,
    "openai": 1.235138
   },
   "prior": [
@@ -5882,9 +6899,14 @@
     "what": "earlier eval runner (fm/hh-eligo-eval aaebbfb) closed rows, as reported by that worker",
     "provider": "openai",
     "usd": 5
+   },
+   {
+    "what": "orchestrator code path rows (system-full, pipe-hybrid), Token Factory + Modal estimate from the engine cost fields",
+    "provider": "nebius",
+    "usd": 0.5245
    }
   ],
-  "updatedAt": "2026-12-02T11:27:50.265Z",
-  "totalUsd": 21.9553
+  "updatedAt": "2026-12-02T11:43:51.963Z",
+  "totalUsd": 26.9099
  }
 }

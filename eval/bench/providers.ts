@@ -20,7 +20,8 @@ export interface CallResult {
   error?: string;
 }
 
-export interface CallOpts { maxTokens: number; thinking?: boolean; timeoutMs?: number }
+/** extra: provider-specific request fields of a row's variant (e.g. Claude output_config.effort or thinking mode). */
+export interface CallOpts { maxTokens: number; thinking?: boolean; timeoutMs?: number; extra?: Record<string, unknown> }
 
 const MAX_TOKENS_NOTE = "max_tokens 16000 for every model (output cap incl. reasoning tokens where the provider counts them)";
 export const PROTOCOL_NOTES = {
@@ -46,7 +47,7 @@ async function once(model: string, system: string, user: string, o: CallOpts): P
   const t0 = performance.now();
   if (p === "anthropic") {
     const r = await post("https://api.anthropic.com/v1/messages", { "x-api-key": process.env.ANTHROPIC_API_KEY ?? "", "anthropic-version": "2023-06-01" },
-      { model, max_tokens: o.maxTokens, system, messages: [{ role: "user", content: user }] }, timeoutMs);
+      { model, max_tokens: o.maxTokens, system, messages: [{ role: "user", content: user }], ...(o.extra ?? {}) }, timeoutMs);
     if (r.status !== 200) throw new HttpError(r.status, `anthropic ${r.status}: ${String(r.json?.error?.message ?? r.text).slice(0, 200)}`);
     const b = r.json;
     const stop = b.stop_reason === "max_tokens" ? "length" : b.stop_reason === "end_turn" ? "stop" : b.stop_reason;
@@ -59,6 +60,7 @@ async function once(model: string, system: string, user: string, o: CallOpts): P
   if (isOpenAI) body.max_completion_tokens = o.maxTokens;
   else { body.max_tokens = o.maxTokens; body.temperature = 0; }
   if (o.thinking === false && !isOpenAI) body.chat_template_kwargs = { enable_thinking: false };
+  Object.assign(body, o.extra ?? {});
   const r = await post(url, { authorization: `Bearer ${key ?? ""}` }, body, timeoutMs);
   if (r.status !== 200) throw new HttpError(r.status, `${p} ${r.status}: ${String(r.json?.error?.message ?? r.json?.detail ?? r.text).slice(0, 200)}`);
   const ch = r.json.choices?.[0];

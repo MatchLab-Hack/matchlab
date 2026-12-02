@@ -1,0 +1,78 @@
+{
+ "model": "nvidia/Nemotron-3_5-Lightning+nothink",
+ "n": 300,
+ "accuracy": 0.42,
+ "macro_f1": 0.3595,
+ "parse_failures": 1,
+ "confusion": {
+  "eligible->eligible": 17,
+  "eligible->excluded": 67,
+  "eligible->not_relevant": 16,
+  "excluded->eligible": 1,
+  "excluded->excluded": 91,
+  "excluded->not_relevant": 8,
+  "not_relevant->excluded": 81,
+  "not_relevant->not_relevant": 18,
+  "not_relevant->None": 1
+ },
+ "tokens_in": 273746,
+ "tokens_out": 289345,
+ "per_class": {
+  "eligible": {
+   "precision": 0.9444,
+   "recall": 0.17,
+   "f1": 0.2881
+  },
+  "excluded": {
+   "precision": 0.3808,
+   "recall": 0.91,
+   "f1": 0.5369
+  },
+  "not_relevant": {
+   "precision": 0.4286,
+   "recall": 0.18,
+   "f1": 0.2535
+  }
+ },
+ "invalid": {
+  "api_errors": 0,
+  "unparseable": 1,
+  "truncated_length": 1,
+  "rate": 0.0033
+ },
+ "latency_ms": {
+  "p50": 2605.4,
+  "p95": 9381.8,
+  "mean": 3824.1
+ },
+ "price_usd_per_1m": {
+  "input": 0.06,
+  "output": 0.24
+ },
+ "regions": [
+  "eu-north1"
+ ],
+ "cost_usd_total": 0.08587,
+ "usd_per_1000_pairs": 0.2862,
+ "ci95": {
+  "accuracy": {
+   "value": 0.42,
+   "lo": 0.38,
+   "hi": 0.4633333333333333
+  },
+  "macro_f1": {
+   "value": 0.35950995877436176,
+   "lo": 0.3066115285312018,
+   "hi": 0.4146362554723688
+  }
+ },
+ "settings": {
+  "prompt": "training/archive/common/matchlab_common.py SYSTEM_PROMPT + user_prompt",
+  "parse": "eval_adapter.verdict_of",
+  "temperature": 0,
+  "max_tokens": 16000,
+  "zero_shot": true,
+  "thinking": "off (chat_template_kwargs.enable_thinking=false)"
+ },
+ "generated_at": "2026-12-02T11:43:27+0100"
+}

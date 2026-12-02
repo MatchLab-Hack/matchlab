@@ -1,0 +1,128 @@
+{
+ "split": "TREC CT 2021 (calibration, 150 pairs, 30 patients)",
+ "purpose": "choose the configuration per model family without looking at the 2022 test set",
+ "protocol": "A",
+ "rows": [
+  {
+   "id": "super-vl",
+   "label": "Nemotron 3.5 Super VL, thinking on",
+   "n": 150,
+   "answered": 150,
+   "macroF1": {
+    "value": 0.6797,
+    "lo": 0.6061,
+    "hi": 0.7546
+   },
+   "accuracy": {
+    "value": 0.68,
+    "lo": 0.6067,
+    "hi": 0.76
+   },
+   "invalidRate": 0,
+   "costUsd": 0.2113
+  },
+  {
+   "id": "super-120b-nothink",
+   "label": "Nemotron 3 Super 120B, thinking off (demo verdict model)",
+   "n": 150,
+   "answered": 150,
+   "macroF1": {
+    "value": 0.6503,
+    "lo": 0.559,
+    "hi": 0.7391
+   },
+   "accuracy": {
+    "value": 0.6533,
+    "lo": 0.5667,
+    "hi": 0.74
+   },
+   "invalidRate": 0,
+   "costUsd": 0.0438
+  },
+  {
+   "id": "super-120b",
+   "label": "Nemotron 3 Super 120B, thinking on",
+   "n": 150,
+   "answered": 150,
+   "macroF1": {
+    "value": 0.5968,
+    "lo": 0.5199,
+    "hi": 0.6664
+   },
+   "accuracy": {
+    "value": 0.6133,
+    "lo": 0.5467,
+    "hi": 0.6733
+   },
+   "invalidRate": 0,
+   "costUsd": 0.0911
+  },
+  {
+   "id": "super-vl-nothink",
+   "label": "Nemotron 3.5 Super VL, thinking off",
+   "n": 150,
+   "answered": 150,
+   "macroF1": {
+    "value": 0.5804,
+    "lo": 0.5015,
+    "hi": 0.6498
+   },
+   "accuracy": {
+    "value": 0.5933,
+    "lo": 0.52,
+    "hi": 0.66
+   },
+   "invalidRate": 0,
+   "costUsd": 0.0418
+  }
+ ],
+ "winner": "super-vl",
+ "comparisons": [
+  {
+   "a": "super-vl",
+   "b": "super-120b-nothink",
+   "deltaMacroF1": {
+    "value": 0.0294,
+    "lo": -0.0349,
+    "hi": 0.0937,
+    "p": 0.384
+   },
+   "mcnemar": {
+    "onlyA": 17,
+    "onlyB": 13,
+    "p": 0.5846647117286957
+   }
+  },
+  {
+   "a": "super-vl",
+   "b": "super-120b",
+   "deltaMacroF1": {
+    "value": 0.0829,
+    "lo": 0.0227,
+    "hi": 0.1496,
+    "p": 0.008
+   },
+   "mcnemar": {
+    "onlyA": 19,
+    "onlyB": 9,
+    "p": 0.08715855330228851
+   }
+  },
+  {
+   "a": "super-vl",
+   "b": "super-vl-nothink",
+   "deltaMacroF1": {
+    "value": 0.0993,
+    "lo": 0.0443,
+    "hi": 0.1535,
+    "p": 0
+   },
+   "mcnemar": {
+    "onlyA": 19,
+    "onlyB": 6,
+    "p": 0.01463329792022713
+   }
+  }
+ ],
+ "generatedAt": "2026-12-02T11:41:47.764Z"
+}
