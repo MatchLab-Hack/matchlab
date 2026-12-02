@@ -150,7 +150,7 @@ const STEPS = [
   { at: 0, label: "Removing personal data from the note", model: "PII scrubber" },
   { at: 0.4, label: "Retrieving candidate trials", model: "Qwen/Qwen3-Embedding-8B" },
   { at: 1.4, label: "Pre-filtering irrelevant trials", model: "nvidia/Nemotron-3_5-Lightning" },
-  { at: 3, label: "Checking every criterion against the note", model: "nvidia/nemotron-3-super-120b-a12b" },
+  { at: 3, label: "Checking every criterion against the note", model: "nvidia/Nemotron-3.5-Super-VL" },
 ];
 
 function Loading({ elapsed }: { elapsed: number }) {
@@ -360,7 +360,7 @@ export default function Screener() {
             <Chevron className="-rotate-90 text-muted/70" size={16} />
             <ModelBadge id="nvidia/Nemotron-3_5-Lightning" />
             <Chevron className="-rotate-90 text-muted/70" size={16} />
-            <ModelBadge id="nvidia/nemotron-3-super-120b-a12b" />
+            <ModelBadge id="nvidia/Nemotron-3.5-Super-VL" />
           </div>
         </div>
       ) : (

@@ -7,6 +7,7 @@ import { clip } from "./text";
 import { formatExamples, selectExamples, type Example } from "./fewshot";
 import { decide, type CriterionResult, type DecideParams, type Label } from "./ranking";
 import { parseCriteria, tokens, trialToPrompt, type Trial } from "./trials";
+import { classifyPair, representativeVote, SUPERVL_CONFIG } from "./supervl";
 
 export const screenSchema = z.object({ verdict: z.enum(["likely", "unlikely"]), reason: z.string() });
 export const criteriaSchema = z.object({
@@ -123,6 +124,22 @@ export interface CascadeOptions {
   /** Dynamic few-shot from similar labelled TREC CT 2021 cases (default off here, on in matchPatient). */
   fewShot?: boolean;
   fewShotK?: number;
+  /** Stage 2 = frozen Super VL pipeline (engine/supervl.json: decomposition, retrieval few-shot, votes, bias). Default on. */
+  superVL?: boolean;
+}
+
+/** Stage 2 via the frozen Super VL pipeline; returns criteria for the UI plus the voted label and a ranking score. */
+async function checkSuperVL(patient: string, t: Trial, fewShot: boolean) {
+  const cfg = fewShot ? SUPERVL_CONFIG : { ...SUPERVL_CONFIG, members: SUPERVL_CONFIG.members.map((m) => ({ ...m, fewShotK: 0 })) };
+  const r = await classifyPair(patient, t, cfg);
+  const v = representativeVote(r);
+  const criteria: CriterionResult[] = (v.criteria ?? []).map((c) => ({
+    type: c.type, text: c.text, status: c.status, evidence: c.evidence,
+    reason: c.status === "violated" ? (c.type === "exclusion" ? "The note shows this excluded feature." : "The note shows the patient fails this criterion.") : c.status === "met" ? "Consistent with the note." : "The note does not say.",
+    question: c.status === "unclear" ? `Does the patient meet this: "${clip(c.text, 80)}"?` : "",
+  }));
+  const score = r.label === 2 ? 0.4 + 0.6 * r.shares[2] : r.label === 1 ? 0.05 + 0.15 * r.shares[1] : 0;
+  return { criteria, label: r.label as Label, score, costUsd: r.costUsd, usage: { inputTokens: r.inputTokens, outputTokens: r.outputTokens }, models: [...new Set(r.votes.map((x) => x.model))], fallbackUsed: r.votes.some((x) => x.fallbackUsed) };
 }
 
 export async function runCascade(rawPatient: string, trials: Trial[], opts: CascadeOptions = {}): Promise<CascadeResult> {
@@ -152,28 +169,38 @@ export async function runCascade(rawPatient: string, trials: Trial[], opts: Casc
   const likely = screened.filter((s) => s.screen.verdict === "likely").slice(0, opts.maxSurvivors ?? 8);
   let fsCost = 0, fsCases = 0;
   let shots = new Map<string, Example[]>();
-  if (opts.fewShot && likely.length) {
+  if (opts.fewShot && likely.length && !((opts.superVL ?? true) && !opts.criteriaModel)) {
     try {
       const sel = await selectExamples(patient, likely.map((x) => x.t), opts.fewShotK ?? 3);
       shots = sel.byTrial; fsCost = sel.costUsd; fsCases = sel.distinct;
     } catch { /* few-shot is best effort */ }
   }
+  const useSuperVL = (opts.superVL ?? true) && !opts.criteriaModel;
   const checked = await pool(likely, conc, async (s) => {
     try {
+      if (useSuperVL) {
+        const r = await checkSuperVL(patient, s.t, opts.fewShot ?? true);
+        r.models.forEach((m) => note({ model: m, fallbackUsed: r.fallbackUsed && m !== SUPERVL_CONFIG.model })); c2 += r.costUsd; tin += r.usage.inputTokens; tout += r.usage.outputTokens;
+        return { ...s, criteria: r.criteria, voted: { label: r.label, score: r.score } };
+      }
       const r = await checkCriteria(patient, s.t, criteriaModel, shots.get(s.t.nctId) ?? []);
       note(r); c2 += r.costUsd; tin += r.usage.inputTokens; tout += r.usage.outputTokens;
-      return { ...s, criteria: r.criteria };
+      return { ...s, criteria: r.criteria, voted: null };
     } catch (e) {
       errors++;
-      return { ...s, criteria: null as CriterionResult[] | null };
+      return { ...s, criteria: null as CriterionResult[] | null, voted: null };
     }
   });
-  const byNct = new Map(checked.filter((c) => c.criteria).map((c) => [c.t.nctId, c.criteria as CriterionResult[]]));
+  const byNct = new Map(checked.filter((c) => c.criteria).map((c) => [c.t.nctId, c]));
+  if (useSuperVL && byNct.size && (opts.fewShot ?? true)) fsCases = Math.max(0, ...SUPERVL_CONFIG.members.map((m) => m.fewShotK)); // retrieved TREC 2021 cases shown per trial
 
   const results: TrialResult[] = screened.map((s) => {
-    const criteria = byNct.get(s.t.nctId) ?? [];
-    const d = decide(s.screen.verdict === "likely" && byNct.has(s.t.nctId), criteria, opts.params);
-    return { nctId: s.t.nctId, title: s.t.title, conditions: s.t.conditions, screen: s.screen, criteria, label: d.label, score: d.score, redFlags: d.redFlags };
+    const c = byNct.get(s.t.nctId);
+    const criteria = (c?.criteria ?? []) as CriterionResult[];
+    const d = decide(s.screen.verdict === "likely" && !!c, criteria, opts.params);
+    const label = c?.voted ? c.voted.label : d.label;
+    const score = c?.voted ? c.voted.score : d.score;
+    return { nctId: s.t.nctId, title: s.t.title, conditions: s.t.conditions, screen: s.screen, criteria, label, score, redFlags: d.redFlags };
   });
   results.sort((a, b) => b.score - a.score || a.nctId.localeCompare(b.nctId));
 
@@ -183,6 +210,6 @@ export async function runCascade(rawPatient: string, trials: Trial[], opts: Casc
     patient,
     redactions: scrubbed.redactions,
     stub: isStubMode(screenModel) || isStubMode(criteriaModel),
-    models: { screen: screenModel, criteria: criteriaModel, used: [...used], fallbacksUsed: [...fallbacksUsed] },
+    models: { screen: screenModel, criteria: (opts.superVL ?? true) && !opts.criteriaModel ? SUPERVL_CONFIG.model : criteriaModel, used: [...used], fallbacksUsed: [...fallbacksUsed] },
   };
 }

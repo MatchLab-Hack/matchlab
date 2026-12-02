@@ -36,6 +36,10 @@ export interface CallOptions {
   thinking?: boolean;
   /** Deterministic JSON used in stub mode (chatJSON only). */
   stubJson?: () => unknown;
+  /** Sampling seed (default 0); distinct seeds give distinct self-consistency votes. */
+  seed?: number;
+  /** false: never answer with a fallback model (evals must measure the requested model only). */
+  fallback?: boolean;
 }
 
 interface RawResult {
@@ -84,7 +88,7 @@ const realTransport: Transport = async (model, messages, opts) => {
     model,
     messages: messages as OpenAI.Chat.ChatCompletionMessageParam[],
     temperature: opts.temperature ?? 0,
-    seed: 0,
+    seed: opts.seed ?? 0,
     max_tokens: opts.maxTokens ?? 2048,
     ...(opts.thinking === false && provider === "nebius" ? { chat_template_kwargs: { enable_thinking: false } } : {}),
   };
@@ -140,16 +144,18 @@ async function once(model: string, messages: Message[], opts: CallOptions): Prom
   };
 }
 
-/** Cache + retry (2 attempts) + fallback model. Cached hits cost 0 and are flagged. */
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Cache + retry (3 attempts, exponential backoff with jitter for 429 / 5xx / timeouts) + fallback model. Cached hits cost 0 and are flagged. */
 async function call(messages: Message[], opts: CallOptions): Promise<LLMResult> {
   const model = opts.model ?? DEFAULT_MODEL;
-  const key = createHash("sha256").update(JSON.stringify([model, messages, opts.json, opts.temperature, opts.maxTokens, opts.thinking])).digest("hex");
+  const key = createHash("sha256").update(JSON.stringify([model, messages, opts.json, opts.temperature, opts.maxTokens, opts.thinking, opts.seed ?? 0])).digest("hex");
   const hit = !opts.noCache && !transportOverride ? CACHE.get(key) : undefined;
   if (hit) return { ...hit, latencyMs: 0, costUsd: 0, cached: true };
-  const chain = [model, ...(getModel(model)?.fallbacks ?? [])];
+  const chain = [model, ...(opts.fallback === false ? [] : getModel(model)?.fallbacks ?? [])];
   let lastErr: unknown;
   for (let ci = 0; ci < chain.length; ci++) {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt > 0 && !transportOverride) await sleep(1000 * 2 ** (attempt - 1) * (1 + Math.random()));
       try {
         const r = await once(chain[ci], messages, opts);
         const res = ci > 0 ? { ...r, fallbackUsed: true, requestedModel: model } : r;

@@ -5,8 +5,13 @@ export const dynamic = "force-dynamic";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Report is bundled at build time (scripts/bundle-data.mjs) so it also works on Cloudflare Workers.
+// Super VL pipeline rows come from public/eval/supervl.json and are merged on top (same pairs, same metrics code).
 function load(): any | null {
-  return (bundle.evalReport as any) ?? null;
+  const r = (bundle.evalReport as any) ?? null;
+  const s = (bundle.supervlReport as any) ?? null;
+  if (!s) return r;
+  const base = r ?? { dataset: { test: "TREC CT 2022", pairs: 300, patients: 50, bootstrap: "1000 patient-cluster resamples, seeded" }, configs: [] };
+  return { ...base, supervl: s, stub: false, configs: [...s.rows, ...base.configs.filter((c: any) => !s.rows.some((x: any) => x.id === c.id))] };
 }
 
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
@@ -49,7 +54,8 @@ export default function EvalPage() {
   const cal = r.calibration;
   const cfgs: any[] = r.configs;
   const by = (id: string) => cfgs.find((c) => c.id === id)?.summary;
-  const casc = by("cascade"), oss = by("gpt-oss-120b"), claude = by("claude"), sup = by("nemotron-super"), base = by("bm25");
+  const casc = by("supervl-pipeline") ?? by("cascade"), oss = by("gpt-oss-120b"), claude = by("claude"), sup = by("nemotron-super"), base = by("bm25");
+  const svl = r.supervl, zs = by("supervl-zero-shot");
   const ratio = (a?: number, b?: number) => (a && b ? b / a : null);
   const pub = r.published;
   const measured = cfgs.filter((c) => c.summary);
@@ -66,7 +72,8 @@ export default function EvalPage() {
   const rSup = ratio(casc?.costPerPatientUsd, sup?.costPerPatientUsd);
   if (casc && sup && rSup && rSup >= 1.05) hl.push({ big: `${rSup.toFixed(1)}x`, text: "cheaper per patient than Nemotron Super alone" });
   if (casc && base && casc.accuracy.value > base.accuracy.value) hl.push({ big: `+${((casc.accuracy.value - base.accuracy.value) * 100).toFixed(1)} pts`, text: "accuracy over the no-model keyword baseline" });
-  if (casc) hl.push({ big: pct(casc.accuracy.value), text: `cascade accuracy on 3 classes, chance is 33%` });
+  if (svl && casc && zs && casc.accuracy.value > zs.accuracy.value) hl.unshift({ big: `+${((casc.accuracy.value - zs.accuracy.value) * 100).toFixed(1)} pts`, text: "Super VL pipeline over zero-shot Super VL, same model, no weights changed" });
+  if (casc) hl.push({ big: pct(casc.accuracy.value), text: `${svl ? "Super VL pipeline" : "cascade"} accuracy on 3 classes, chance is 33%` });
 
   return (
     <div className="fade-up flex flex-col gap-8 pt-4">
@@ -75,7 +82,8 @@ export default function EvalPage() {
         <p className="mt-3 max-w-[62rem] text-[1.15rem] leading-relaxed text-muted">
           {r.dataset.test}: {r.dataset.pairs} patient-trial pairs from {r.dataset.patients} patients, three classes (eligible, excluded, not relevant). Bars show accuracy with 95% confidence intervals ({r.dataset.bootstrap}).
         </p>
-        {r.stub && <p role="alert" className="mt-4 inline-block rounded-full bg-unc-soft px-4 py-1.5 text-[0.9rem] font-medium text-unc">Stub mode: these numbers are NOT real. Set NEBIUS_API_KEY and re-run the eval.</p>}
+        {(r.stub || measured.some((c) => c.summary.stub)) && <p role="alert" className="mt-4 inline-block rounded-full bg-unc-soft px-4 py-1.5 text-[0.9rem] font-medium text-unc">Rows marked stub are NOT real numbers. Set NEBIUS_API_KEY and re-run the eval.</p>}
+        {svl && <p className="mt-3 max-w-[62rem] leading-relaxed text-body"><span className="font-semibold text-ink">Super VL pipeline:</span> prompts, retrieved examples, votes and per-class bias were chosen on TREC CT 2021 only, frozen at {String(svl.frozenConfig.frozenAt).slice(0, 16).replace("T", " ")} UTC, then run once on these 2022 pairs. 2021 dev accuracy {pct(svl.frozenConfig.dev2021.selected.accuracy)}. Single-model rows use one shared zero-shot prompt; only the Super VL row has decomposition, few-shot and voting.</p>}
       </div>
 
       {hl.length > 0 && (
@@ -109,7 +117,7 @@ export default function EvalPage() {
           <tbody>
             {ranked.map((c, i) => {
               const s = c.summary;
-              const strong = c.id === "cascade";
+              const strong = c.id === (svl ? "supervl-pipeline" : "cascade");
               return (
                 <tr key={c.id} className={`border-b border-line align-middle transition-colors duration-150 ${strong ? "bg-accent-soft/70" : "hover:bg-canvas/70"}`}>
                   <td className="max-w-[26rem] px-7 py-4">
@@ -117,7 +125,7 @@ export default function EvalPage() {
                       <span className="tnum w-6 shrink-0 font-semibold text-muted">{i + 1}</span>
                       <div>
                         <div className="text-[1.05rem] font-semibold leading-snug text-ink">{c.label}</div>
-                        <div className="mt-1 flex items-center gap-2"><Kind k={c.kind} />{strong && <ModelBadge id="nvidia/nemotron-3-super-120b-a12b" withRole={false} />}</div>
+                        <div className="mt-1 flex items-center gap-2"><Kind k={c.kind} />{strong && <ModelBadge id={svl ? "nvidia/Nemotron-3.5-Super-VL" : "nvidia/nemotron-3-super-120b-a12b"} withRole={false} />}{s.stub && <span className="rounded-full bg-unc-soft px-2.5 py-0.5 text-[0.8rem] font-medium text-unc">stub</span>}</div>
                       </div>
                     </div>
                   </td>

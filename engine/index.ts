@@ -1,7 +1,7 @@
 /**
  * MatchLab engine. Public contract (see VISION.md): matchPatient(note, opts?) => Promise<MatchResult>.
  * Pipeline: PII scrub -> retrieval (Qwen3-Embedding-8B over cached trials) -> pre-filter (Nemotron Lightning)
- * -> criterion check (Nemotron Super 120B) -> ranked result with cost and latency.
+ * -> core reasoning (Nemotron 3.5 Super VL pipeline, engine/supervl.ts, frozen config engine/supervl.json) -> ranked result with cost and latency.
  * Additive optional fields (`meta`, `screen`, `reason`, `redFlags`) are used by the UI; the contract fields are unchanged.
  */
 import { runCascade } from "./cascade";

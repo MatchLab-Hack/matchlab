@@ -73,7 +73,7 @@ export function trialToPrompt(t: Trial, maxChars = 6000): string {
 // ---- data access (local cache first, live API fallback) ----
 // Data comes from the build-time bundle (scripts/bundle-data.mjs) so it works on Workers; ELIGO_DATA_DIR opts into live fs reads.
 export const DATA_DIR = process.env.ELIGO_DATA_DIR || "";
-export const bundle = bundledData as unknown as { trials: Record<string, Json>; patients: Json[]; pairs: Json[]; candidates: Json[]; evalReport: unknown };
+export const bundle = bundledData as unknown as { trials: Record<string, Json>; patients: Json[]; pairs: Json[]; candidates: Json[]; evalReport: unknown; supervlReport?: unknown };
 const trialCache = new Map<string, Trial>();
 
 export function loadTrialLocal(nctId: string): Trial | null {
