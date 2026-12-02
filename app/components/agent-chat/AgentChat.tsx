@@ -15,7 +15,7 @@ import { OrbTrace } from "./OrbTrace";
 import { ChoiceCard, CriteriaCard, FollowupsCard, RecheckCard, SpecialistCard, TrialsCard, VerdictDot, WhatIfCard } from "./Cards";
 import { AGENTS, DEMO_PATIENTS, ORB, STORAGE_KEY, VERDICT_LABEL, type AgentId } from "./tokens";
 import { decodeSession, encodeSession, type AgentSession } from "./open";
-import { agentModeOn, agentStepToChat, screeningBody, screenWithAgent, screenWithPipeline } from "./screening";
+import { agentStepToChat, screeningBody, screenWithAgent, screenWithPipeline } from "./screening";
 import { ReasoningBlock } from "./ReasoningBlock";
 import type { TraceStep as AgentStep } from "@/engine/orchestrator/types";
 import { ACCEPT, prepareDocument } from "@/app/components/docImage";
@@ -181,13 +181,12 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
     setScreenT0(t0); setScreenMs(0); setRawSteps([]);
     try {
       let d: MatchResult | null = null;
-      if (await agentModeOn()) {
-        d = await screenWithAgent(b.body, (st) => {
-          stepsRef.current.set(st.id, agentStepToChat(st));
-          setTrace([...stepsRef.current.values()].slice(-60));
-          setRawSteps((r) => [...r, st]);
-        }).catch(() => null);
-      }
+      // /api/agent streams in both modes (pipeline: retrieve -> Nemotron checks -> done; orchestrator: with specialists).
+      d = await screenWithAgent(b.body, (st) => {
+        stepsRef.current.set(st.id, agentStepToChat(st));
+        setTrace([...stepsRef.current.values()].slice(-60));
+        setRawSteps((r) => [...r, st]);
+      }).catch(() => null);
       if (!d) {
         stepsRef.current = new Map();
         const now = Math.round(performance.now() - t0);

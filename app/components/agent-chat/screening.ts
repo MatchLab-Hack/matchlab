@@ -68,10 +68,3 @@ export async function screenWithPipeline(body: ScreeningInput, f: Fetch = fetch)
   if (!r.ok) throw new Error(d.error ?? `Screening failed (${r.status})`);
   return d as MatchResult;
 }
-
-let agentInfo: Promise<boolean> | null = null;
-/** Whether the orchestrator (agent mode) is on for this deployment; asked once per page. */
-export function agentModeOn(f: Fetch = fetch): Promise<boolean> {
-  agentInfo ??= f("/api/agent").then((r) => (r.ok ? r.json() : null)).then((d) => !!d?.enabled).catch(() => false);
-  return agentInfo;
-}

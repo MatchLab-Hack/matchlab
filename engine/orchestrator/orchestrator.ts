@@ -48,6 +48,8 @@ export interface OrchestrateOptions {
   readDocument?: DocumentReader;
   /** false = skip the orchestrator model and let the controller run the plan (eval hook, stub mode). */
   planner?: boolean;
+  /** Pipeline mode (MATCHLAB_AGENT_MODE=pipeline): no specialists, no orchestrator model; only the Nemotron checks, streamed. */
+  pipeline?: boolean;
   /** Advisory mode: called with the Nemotron result as soon as it is ready, before the specialists finish. */
   onPartial?: (r: OrchestratedResult) => void;
 }
@@ -89,7 +91,8 @@ const NAME = { eligible: "likely eligible", excluded: "excluded", not_relevant: 
 function fallbackExplanation(trials: AgentTrial[], checked: number, candidates: number): string {
   const best = trials.find((t) => t.verdict === "eligible");
   const open = trials.filter((t) => t.agent?.status === UNCLEAR_PLEASE_CHECK).length;
-  const head = `${candidates} trials screened by specialist subagents, ${checked} checked criterion by criterion by Nemotron.`;
+  const specialists = trials.some((t) => t.agent?.triage || t.agent?.judge);
+  const head = specialists ? `${candidates} trials screened by specialist subagents, ${checked} checked criterion by criterion by Nemotron.` : `${candidates} candidate trials retrieved, ${checked} checked criterion by criterion by Nemotron.`;
   const mid = best ? ` Best match: ${best.nctId} (${best.title}), ${NAME[best.verdict]}.` : " No trial came out eligible.";
   const tail = open ? ` ${open} trial(s) need a nurse check where the specialist and Nemotron disagree.` : "";
   return head + mid + tail;
@@ -159,6 +162,7 @@ export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOpti
   const usePlanner = opts.planner !== false && (!!plannerOverride || !isStubMode(ORCHESTRATOR_MODEL));
   const planner = plannerOverride ?? realPlanner;
   const advisory = cfg.gate > 1;
+  if (opts.pipeline) return orchestratePipeline(s);
   if (advisory) return orchestrateAdvisory(s, opts, usePlanner ? planner : null);
   const plan = startStep(s, { step: "plan", agent: "orchestrator", model: ORCHESTRATOR_MODEL, summary: "Planning the screening", mode: advisory ? "advisory" : "gate" });
   let planText = "";
@@ -206,6 +210,22 @@ export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOpti
   if (disagreements(s).some((id) => !s.questions.has(id))) { completed.push("ask_nurse"); await toolAskNurse(s, {}); }
 
   return assemble(s, { usePlanner, plannerError, planText, explanation, turns, orchCost, planCostUsd: plan.costUsd, completed, lastToolEnd, final: true });
+}
+
+/**
+ * Pipeline mode stream (MATCHLAB_AGENT_MODE=pipeline): the product's fast path with a live trace for the chat.
+ * read_document (if any) -> retrieve the top trials -> Nemotron check of each (direct verdict + criterion breakdown,
+ * in parallel) -> done. No specialist fan-out, no orchestrator model call.
+ */
+async function orchestratePipeline(s: RunState): Promise<OrchestratedResult> {
+  const { cfg } = s;
+  const plan = startStep(s, { step: "plan", agent: "orchestrator", model: "controller", summary: "Planning the screening", mode: "pipeline" });
+  endStep(s, plan, { summary: `Plan: retrieve the top ${cfg.maxDeep} trials, then Nemotron checks each one criterion by criterion.` });
+  if (s.images.length) await toolReadDocument(s);
+  await toolSearchTrials(s, { k: cfg.maxDeep });
+  if (!s.order.length) throw new Error("No candidate trials found");
+  await toolDeepCheck(s, { nct_ids: [...s.order] });
+  return assemble(s, { usePlanner: false, plannerError: "", planText: plan.summary, explanation: "", turns: 0, orchCost: 0, planCostUsd: 0, completed: [], lastToolEnd: -1, final: true });
 }
 
 /**
@@ -339,13 +359,13 @@ function assemble(s: RunState, x: Assembly): OrchestratedResult {
       errors: s.errors,
       fallbacksUsed: [...s.fallbacks],
       fewShot: { enabled: false, cases: 0, costUsd: 0 },
-      preFilter: true,
+      preFilter: s.triage.size > 0,
       screenModel: specialistModelId("triage"),
       criteriaModel: criteriaModelNow(),
     },
     trace: s.trace.map((t) => ({ ...t })),
     agent: {
-      mode: "orchestrator",
+      mode: s.trace.some((t) => t.step === "plan" && t.mode === "pipeline") ? "pipeline" : "orchestrator",
       advisory,
       orchestratorModel: ORCHESTRATOR_MODEL,
       triageModel: specialistModelId("triage"),
