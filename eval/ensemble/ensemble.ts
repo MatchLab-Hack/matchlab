@@ -119,11 +119,11 @@ function score() {
   const ens = ensembleSamples(members, "2022");
   const s = summarize(ens);
   const opus = ensembleSamples(["claude-opus-5-5"], "2022");
-  const id = `ensemble-${members.length}`;
+  const id = `ensemble-vote-${members.length}`;
   const label = `Voting ensemble: ${members.join(" + ")} (parallel, plurality)`;
   const note = `Members run protocol A in parallel (their leaderboard answers); ${rule.rule}. Members and rule chosen on TREC 2021 only (rule commit ${commit.slice(0, 7)}). Cost = sum of members; latency = max of members per pair.`;
   const models = [...new Set(members.map((m) => ({ "super-120b-nothink": "nvidia/nemotron-3-super-120b-a12b", "super-vl-nothink": "nvidia/Nemotron-3.5-Super-VL", nano: "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B", "lightning-nothink": "nvidia/Nemotron-3_5-Lightning", "gpt-oss-120b": "openai/gpt-oss-120b" })[m] ?? m))];
-  const row = { id, label, kind: "open-ensemble", models, note, summary: s };
+  const row = { id, label, kind: "open-cascade", models, note, summary: s };
   fs.writeFileSync(path.join(DIR, "config-row.json"), JSON.stringify(row, null, 2) + "\n");
   const results = {
     split: "TREC CT 2022 (300 pairs, 50 patients), scored once with the frozen rule",
