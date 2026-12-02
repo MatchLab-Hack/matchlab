@@ -312,7 +312,7 @@ export default function Screener() {
   return (
     <div className="flex flex-col gap-6">
       {showHero ? (
-        <div className="fade-up mx-auto flex w-full max-w-[1200px] flex-col gap-10 pt-10">
+        <div className="fade-up mx-auto flex w-full max-w-[1200px] flex-col gap-8 pt-4">
           <div>
             <h1 className="text-[3rem] font-semibold leading-[1.08]">Find the right trial for this patient.</h1>
             <p className="mt-4 max-w-[46rem] text-[1.3rem] leading-relaxed text-muted">Paste a patient summary. MatchLab checks every inclusion and exclusion criterion, quotes the evidence from the note and tells you what to ask next.</p>
