@@ -1,7 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AgentBot, accessoriesFor } from "@/app/components/agent-bot";
-import { StippleReading, useStipple } from "@/app/components/stipple-morph";
+import { MATCHLAB_SHAPES, StippleMorph, useStipple } from "@/app/components/stipple-morph";
+
+/** Light ink: the stipple's default dark ink would vanish on the dark card. Stable object so the morph does not restart. */
+const STIPPLE_INK = { ink: "#e9e4da" };
 import type { TraceStep } from "@/engine/agent-chat";
 
 type AgentId = "orchestrator" | "triage" | "judge";
@@ -90,7 +93,7 @@ export function AgentCarousel({ agents, selected, reading = false }: { agents: P
     // MATCHLAB_STIPPLE: while Nemotron 3.5 Super VL reads the document, the page morphs into the patient and the criteria.
     return (
       <div className="ap-card">
-        <StippleReading active className="h-48 w-full" />
+        <div className="h-48 w-full"><StippleMorph shapes={MATCHLAB_SHAPES} palette={STIPPLE_INK} ariaLabel="Reading the document: page, patient, criteria" /></div>
         <p className="ap-line mx-auto pb-[8px] text-center">Reading the document with <span className="text-[#a3d65c]">{agents.find((x) => x.id === "orchestrator")?.model ?? "NVIDIA Nemotron"}</span></p>
         <style>{CSS}</style>
       </div>

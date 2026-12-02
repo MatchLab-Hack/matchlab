@@ -6,6 +6,7 @@
  * The conversation lives only in this tab: it is sent with every turn and never stored on the server.
  */
 import { AgentCarousel, PipelineSteps } from "@/app/components/agent-panel/AgentPanel";
+import PatientMorph from "@/app/components/agent-panel/PatientMorph";
 import "./agent-chat.css";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -600,6 +601,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
                   </div>
                   <figcaption className="mt-[8px] text-center text-[13.5px] text-[var(--ac-sub)]">MatchLab&rsquo;s live trace</figcaption>
                 </figure>
+                {!screening && <PatientMorph result={session?.result} />}
                 <PanelSection title="Steps">
                   <PipelineSteps trace={trace} working={busy || screening} selected={agent} />
                 </PanelSection>
