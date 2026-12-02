@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { VERDICT_NAME, type MatchCriterion, type MatchResponse, type MatchTrial } from "./types";
 import AskPanel from "./AskPanel";
 import DocumentIntake from "./DocumentIntake";
+import { TIME_SAVED } from "./demo";
 import { Card, ModelBadge, Spinner, StatusChip, StatusIcon, VerdictPill, usd, type Status } from "./ui";
 
 type Patient = { id: string; text: string };
@@ -239,6 +240,12 @@ function Summary({ res }: { res: MatchResponse }) {
         {m && m.fallbacksUsed.length > 0 && <p className="rounded-full bg-unc-soft px-3 py-0.5 text-[0.85rem] font-medium text-unc">Fallback model used: {m.fallbacksUsed.join(", ")}</p>}
         {m && m.errors > 0 && <p className="text-[0.85rem] font-medium text-viol">{m.errors} model call(s) failed</p>}
       </div>
+      <div className="w-full border-t border-line pt-4">
+        <p className="text-[1rem] font-medium text-ink">{TIME_SAVED.claim}.</p>
+        <p className="mt-0.5 text-[0.8rem] text-muted">
+          {TIME_SAVED.manual} (<a href={TIME_SAVED.url} target="_blank" rel="noreferrer" className="underline decoration-muted/40 hover:text-ink">{TIME_SAVED.source}</a>), {TIME_SAVED.vendor}.
+        </p>
+      </div>
     </Card>
   );
 }
@@ -414,7 +421,7 @@ export default function Screener() {
             <section className="flex flex-col gap-4">
               <div className="flex items-baseline justify-between px-1">
                 <h2 className="text-[1.2rem] font-semibold">Ranked trials</h2>
-                <span className="text-[0.9rem] text-muted">{ranked.length} shortlisted · {screenedOut.length} dropped by the pre-filter</span>
+                <span className="text-[0.9rem] text-muted">{ranked.length} shortlisted{screenedOut.length > 0 && ` · ${screenedOut.length} dropped by the pre-filter`}</span>
               </div>
               {ranked.length === 0 && <Card className="px-6 py-5 text-muted">No candidate passed screening. Try another patient or add more detail to the note.</Card>}
               {ranked.map((t, i) => (
