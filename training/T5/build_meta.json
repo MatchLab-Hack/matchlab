@@ -37,7 +37,9 @@
     "patients": 5,
     "trials": 1536,
     "tokens": 1527397
-   }
+   },
+   "train_rows": 10615,
+   "val_rows": 1565
   },
   "sigir": {
    "source": "ncbi-nlp/TrialGPT dataset/sigir (mirror of CSIRO csiro:17152, CC BY-SA 4.0)",
@@ -74,7 +76,9 @@
     },
     "patients": 6,
     "tokens": 110404
-   }
+   },
+   "train_rows": 1707,
+   "val_rows": 133
   }
  },
  "train": {

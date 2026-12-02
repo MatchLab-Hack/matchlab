@@ -1,0 +1,108 @@
+{
+ "seed": 20261202,
+ "sources": {
+  "trec21": {
+   "seed": 20210001,
+   "per_label": 0,
+   "nr_ratio": 1.0,
+   "patients_used": 45,
+   "val_patients": [
+    "20",
+    "28",
+    "42",
+    "44",
+    "61"
+   ],
+   "dropped": {
+    "no_eligibility": 1
+   },
+   "train": {
+    "n": 9069,
+    "labels": {
+     "eligible": 2741,
+     "not_relevant": 3191,
+     "excluded": 3137
+    },
+    "patients": 40,
+    "trials": 8242,
+    "tokens": 8994314
+   },
+   "val": {
+    "n": 1294,
+    "labels": {
+     "excluded": 500,
+     "not_relevant": 445,
+     "eligible": 349
+    },
+    "patients": 5,
+    "trials": 1280,
+    "tokens": 1238074
+   },
+   "train_rows": 9069,
+   "val_rows": 1294
+  },
+  "sigir": {
+   "source": "ncbi-nlp/TrialGPT dataset/sigir (mirror of CSIRO csiro:17152, CC BY-SA 4.0)",
+   "dropped": {},
+   "excluded_trials_in_2022_qrels": 518,
+   "trial_overlap_with_2022_test_pairs": 4,
+   "patients_near_duplicate_of_2022_topic": 0,
+   "max_jaccard_vs_2022": 0.023,
+   "max_jaccard_vs_2021": 0.012,
+   "val_patients": [
+    "sigir-201412",
+    "sigir-201425",
+    "sigir-201427",
+    "sigir-201514",
+    "sigir-201516",
+    "sigir-201520"
+   ],
+   "train": {
+    "n": 1435,
+    "labels": {
+     "excluded": 567,
+     "not_relevant": 537,
+     "eligible": 331
+    },
+    "patients": 52,
+    "tokens": 1109879
+   },
+   "val": {
+    "n": 110,
+    "labels": {
+     "not_relevant": 54,
+     "eligible": 32,
+     "excluded": 24
+    },
+    "patients": 6,
+    "tokens": 90318
+   },
+   "train_rows": 1435,
+   "val_rows": 110
+  },
+  "trec23": {
+   "train_rows": 1141,
+   "val_rows": 144,
+   "train_share": 0.098
+  }
+ },
+ "train": {
+  "n": 11645,
+  "labels": {
+   "eligible": 3468,
+   "not_relevant": 4124,
+   "excluded": 4053
+  },
+  "tokens": 11238870
+ },
+ "val": {
+  "n": 1548,
+  "labels": {
+   "excluded": 572,
+   "not_relevant": 547,
+   "eligible": 429
+  },
+  "tokens": 1472587
+ },
+ "max_jaccard_vs_2022_notes": 0.031
+}
