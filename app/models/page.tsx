@@ -1,11 +1,11 @@
-import { MODELS } from "@/lib/models";
+import { MODELS } from "@/engine/models";
 
 const STEPS = [
-  ["Patient note", "PII scrubber removes names, dates of birth, IDs, phone, email, addresses"],
-  ["Stage 0 - retrieval", "Qwen3-Embedding-8B ranks cached ClinicalTrials.gov trials for pasted text (sample patients use their candidate list)"],
-  ["Stage 1 - screening", "Nemotron 3.5 Lightning: likely / unlikely per trial (cheap, parallel)"],
-  ["Stage 2 - criteria", "gpt-oss-120b: met / violated / unknown per criterion with verbatim evidence and nurse questions"],
-  ["Ranked list", "Eligible / excluded / not relevant, red flags, cost and latency per run"],
+  ["Patient note", "PII scrubber removes names, dates of birth, IDs, phone, email, addresses before any model call"],
+  ["Stage 0 - retrieval", "Qwen3-Embedding-8B ranks cached ClinicalTrials.gov trials against the note"],
+  ["Stage 1 - pre-filter", "Nemotron 3.5 Lightning: likely / unlikely per trial (cheap, parallel)"],
+  ["Stage 2 - criterion check", "Nemotron 3 Super 120B: met / violated / unclear per criterion, verbatim evidence, nurse questions"],
+  ["Ranked list", "Eligible / excluded / not relevant, red flags, cost and latency of this screening"],
 ];
 
 export default function ModelsPage() {
@@ -22,7 +22,7 @@ export default function ModelsPage() {
           </li>
         ))}
       </ol>
-      <p className="text-sm text-stone-600">Reliability: temperature 0 and fixed seed, json_schema structured output (json_object fallback), 2 attempts per model then fallback model, response cache, per-call timeouts. Fallbacks: Lightning to Qwen3-30B-A3B-Instruct-2507, gpt-oss-120b to Nemotron 3 Super 120B.</p>
+      <p className="text-sm text-stone-600">Reliability: temperature 0 and fixed seed, json_schema structured output (json_object fallback), 2 attempts per model then fallback model, response cache, per-call timeouts. Fallbacks (labelled in the result): Lightning to Nemotron 3 Nano 30B A3B, Super to Nemotron 3 Ultra 550B then gpt-oss-120b. gpt-oss-120b and Claude are eval comparisons only, not in the demo path.</p>
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead><tr className="border-b border-stone-300"><th className="p-2">Model</th><th className="p-2">Provider</th><th className="p-2">Weights</th><th className="p-2">Roles</th><th className="p-2">In $/1M</th><th className="p-2">Out $/1M</th></tr></thead>

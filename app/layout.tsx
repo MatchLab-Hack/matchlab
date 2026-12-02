@@ -1,8 +1,8 @@
 import "./globals.css";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { isStubMode } from "@/lib/llm";
-import { APP_NAME, DISCLAIMER, TAGLINE } from "@/lib/brand";
+import { isStubMode } from "@/engine/llm";
+import { APP_NAME, DISCLAIMER, TAGLINE } from "@/app/brand";
 
 export const metadata: Metadata = { title: `${APP_NAME} - ${TAGLINE}`, description: TAGLINE };
 export const dynamic = "force-dynamic";

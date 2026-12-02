@@ -1,41 +1,42 @@
-# health-hack
+# Eligo
 
-Hackathon scaffold: Next.js (App Router, TypeScript, Tailwind) + OpenAI-compatible client for Nebius Token Factory + eval harness.
+Matches patient summaries to clinical trials with criterion-by-criterion reasoning on open NVIDIA Nemotron models (Nebius Token Factory).
+See `VISION.md` for the product, scoring criteria and ownership.
 
-Production: https://health-hack-ten.vercel.app (pages: `/`, `/eval`, `/models`)
+Production: https://health-hack-ten.vercel.app (`/`, `/batch`, `/eval`, `/models`)
+
+## Layout
+- `engine/` - pipeline. `matchPatient(note, opts?) => MatchResult` (`engine/index.ts`). Retrieval, pre-filter, criterion check, PII scrubber, cost tracking, LLM client, model registry.
+- `app/` - Next.js UI (App Router): single flow `/`, batch `/batch`, `/models`, `/eval`, API routes.
+- `eval/` - benchmark runner (owned by the eval builder).
+- `data/` - TREC CT 2022 patients and pairs, TREC CT 2021 calibration split, 449 cached trials.
+- `pitch/` - captain's material.
+- `lib/` - compatibility re-exports of `engine/` for eval code.
 
 ## Run
 ```
 npm install
-cp .env.example .env.local   # optional; without NEBIUS_API_KEY the app runs in stub mode
+cp .env.example .env.local    # optional; without NEBIUS_API_KEY the app runs in stub mode
 npm run dev
 npm test
 npm run build
 ```
 
-## Env vars
-- `NEBIUS_API_KEY` - Token Factory key. Missing = stub mode (canned deterministic responses, "stub mode" badge in the header).
-- `NEBIUS_BASE_URL` - default `https://api.tokenfactory.nebius.com/v1/` (endpoint verified reachable, returns 401 without key; confirm against Nebius docs when the key arrives).
-- `OPENAI_API_KEY`, `OPENAI_BASE_URL` - optional closed baseline (`gpt-4o-mini`), disclosed as closed on `/models`.
+## Env vars (never commit keys; `.env*` is gitignored)
+- `NEBIUS_API_KEY` - Token Factory key. Missing = stub mode (deterministic canned outputs, visible badge).
+- `NEBIUS_BASE_URL` - default `https://api.tokenfactory.nebius.com/v1/`.
+- `ANTHROPIC_API_KEY` - optional closed baseline for the eval (OpenAI-compatible endpoint, `ANTHROPIC_BASE_URL` to override).
+- `OPENAI_API_KEY`, `OPENAI_BASE_URL` - optional.
 
-Keys are read server-side only (`lib/llm.ts`, `app/api/run/route.ts`).
+## Models (see `/models`)
+Retrieval `Qwen/Qwen3-Embedding-8B`, pre-filter `nvidia/Nemotron-3_5-Lightning`, criterion check `nvidia/nemotron-3-super-120b-a12b`.
+Fallbacks: Lightning -> Nemotron 3 Nano 30B A3B; Super -> Nemotron 3 Ultra 550B -> gpt-oss-120b (labelled in the UI).
+Comparison only: gpt-oss-120b, Claude.
+Ids and prices in `engine/models.ts` are placeholders until verified against the Token Factory catalog (TODO).
 
-## Code map
-- `lib/models.ts` - model registry (id, provider, role, modality, price per 1M tokens). Model ids and prices are placeholders (TODO, marked `*` on `/models`) until the catalog report lands.
-- `lib/llm.ts` - `chat()`, `chatJSON(schema)` (zod, one retry), `vision()` (image or PDF as base64 data URL). All return `{output, usage, latencyMs, costUsd, model}`.
-- `app/api/run/route.ts` - POST `{text?, fileDataUrl?, model?}`.
-- `eval/` - harness; tasks in `eval/tasks/` (prompt builder, scorer, rule-based baseline).
-
-## Eval
-```
-npm run eval -- --dataset eval/datasets/sample-labs.jsonl --models none,openai/gpt-oss-120b,gpt-4o-mini --runs 3
-```
-Optional: `--task lab-extract --concurrency 4 --timeout 60000`.
-Dataset rows: `{id, input: {text?, imagePath?}, expected}`. Model `none` runs the rule-based baseline.
-Writes `eval/results/<timestamp>.csv|.md` (git-ignored) and `public/eval/latest.json`, which `/eval` renders (stable eval-sheet link). In stub mode the report is flagged as not real. Commit `public/eval/latest.json` after a real run, then redeploy.
+## Reliability and privacy
+Temperature 0, seed 0, json_schema output (json_object fallback), zod validation with one retry, 2 attempts per model then fallback chain, in-memory response cache, per-call timeouts.
+PII scrubber runs before every model call (including embeddings). Nothing is stored.
 
 ## Deploy
-```
-vercel deploy --prod
-```
-Set secrets later with `vercel env add NEBIUS_API_KEY production`, then redeploy.
+`vercel deploy --prod` (project `health-hack`, stable alias above). Cloudflare: `npm run deploy:cf` once the Cloudflare branch is merged.
