@@ -3,7 +3,7 @@
   python -m unittest tests.test_specialist -v
   MATCHLAB300_PATH=/path/to/trec2022_300.jsonl ...   # also checks TS/Python prompt parity on all 300 real pairs
 
-The TS checks run integrations/matchlab/specialist.ts with Node's built-in type stripping (Node >= 23.6);
+The TS checks run integrations/matchlab/specialist.ts.txt with Node's built-in type stripping (Node >= 23.6);
 they are skipped when node is missing.
 """
 import json
@@ -21,7 +21,7 @@ from trialmatch import specialist as sp  # noqa: E402
 from trialmatch import testsets  # noqa: E402
 from trialmatch.core import STUDENT_SYSTEM, user_message  # noqa: E402
 
-TS = ROOT / "integrations/matchlab/specialist.ts"
+TS = ROOT / "integrations/matchlab/specialist.ts.txt"
 NODE = shutil.which("node")
 
 ROW = {  # a matchlab300-style row (ClinicalTrials.gov v2 fields)
@@ -261,8 +261,12 @@ class TestTypeScriptDropIn(unittest.TestCase):
         cls.rows = rows
         cls.notes = [r.get("patient_text", NOTE) for r in rows]
         inp = {"note": NOTE, "notes": cls.notes, "rows": rows, "camel": [camel(r) for r in rows], "responses": RESPONSES}
-        p = subprocess.run([NODE, "--no-warnings", "--input-type=module", "-e", NODE_RUNNER % TS.as_uri()],
-                           input=json.dumps(inp), capture_output=True, text=True, timeout=120)
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:  # stored as .ts.txt (keeps the app's tsc away); Node needs .ts
+            ts = Path(tmp) / "specialist.ts"
+            shutil.copy(TS, ts)
+            p = subprocess.run([NODE, "--no-warnings", "--input-type=module", "-e", NODE_RUNNER % ts.as_uri()],
+                               input=json.dumps(inp), capture_output=True, text=True, timeout=120)
         if p.returncode:
             raise AssertionError(p.stderr[-2000:])
         cls.out = json.loads(p.stdout)

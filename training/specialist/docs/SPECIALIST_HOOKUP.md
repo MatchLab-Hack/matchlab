@@ -13,7 +13,7 @@ Our model needs its own training prompt and about 200-450 output tokens, so the 
 
 ## The change (2 lines + env)
 
-1. Copy `integrations/matchlab/specialist.ts` to `engine/orchestrator/trialmatch.ts`.
+1. Copy `integrations/matchlab/specialist.ts.txt` to `engine/orchestrator/trialmatch.ts`.
 2. In `engine/orchestrator/specialist.ts`:
    ```ts
    import { callTrialMatch, isTrialMatch } from "./trialmatch";          // with the other imports
