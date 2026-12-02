@@ -27,6 +27,8 @@ export interface TraceStep {
   title?: string;
   verdict?: Verdict;
   confidence?: number;
+  /** On the plan step: "advisory" = specialists advise (order the checks), Nemotron decides every verdict; "gate" = triage may drop trials. */
+  mode?: "advisory" | "gate";
 }
 
 export interface SpecialistVerdict {
@@ -65,6 +67,8 @@ export type AgentTrial = MatchTrial & { agent?: TrialAgentInfo };
 
 export interface AgentMeta {
   mode: "orchestrator";
+  /** true when MATCHLAB_TRIAGE_GATE > 1: specialists advise, Nemotron decides. */
+  advisory: boolean;
   orchestratorModel: string;
   triageModel: string;
   triageLive: boolean;

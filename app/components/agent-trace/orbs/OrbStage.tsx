@@ -61,6 +61,7 @@ const OUTCOME: Record<TrialRow["outcome"], { text: string; cls: string }> = {
   excluded: { text: "Excluded", cls: "bg-viol-soft text-viol" },
   not_relevant: { text: "Not relevant", cls: "bg-ink/[0.05] text-muted" },
   dropped: { text: "Dropped by triage", cls: "bg-ink/[0.05] text-muted" },
+  unchecked: { text: "Not checked by Nemotron", cls: "bg-ink/[0.05] text-muted" },
   unclear: { text: "Unclear, please check", cls: "bg-unc-soft text-unc" },
   error: { text: "Check failed", cls: "bg-ink/[0.05] text-muted" },
 };
@@ -101,7 +102,7 @@ export default function OrbStage({ model }: { model: TraceModel }) {
               const y = rowY(i);
               const f = fan(y);
               const done = r.outcome !== "running" && r.outcome !== "waiting";
-              const tone = r.disagree ? "disagree" : done && (r.outcome === "dropped" || r.outcome === "not_relevant" || r.outcome === "error") ? "notRelevant" : "triage";
+              const tone = r.disagree ? "disagree" : done && (r.outcome === "dropped" || r.outcome === "unchecked" || r.outcome === "not_relevant" || r.outcome === "error") ? "notRelevant" : "triage";
               return (
                 <g key={r.nctId}>
                   <path d={f.out} className={styles.line} stroke={ORB_COLORS[tone].core} strokeOpacity={tone === "notRelevant" ? 0.35 : 0.5} strokeWidth={1.5} style={{ "--len": `${f.len}`, "--delay": `${i * ORB_TIMINGS.staggerMs}ms` } as CSSProperties} />
@@ -154,7 +155,7 @@ export default function OrbStage({ model }: { model: TraceModel }) {
                 )}
                 <div className={`${styles.rowLabel} flex min-w-0 items-center gap-3`} style={{ left: xL, top: y, width: Math.max(120, W - xL - 4), "--delay": `${d + 120}ms` } as CSSProperties}>
                   <span className="tnum shrink-0 text-[0.9rem] font-semibold text-accent">{r.nctId}</span>
-                  <span className={`min-w-0 flex-1 truncate text-[0.95rem] ${r.outcome === "dropped" ? "text-muted" : "text-ink"}`} title={r.title}>{r.title}</span>
+                  <span className={`min-w-0 flex-1 truncate text-[0.95rem] ${r.outcome === "dropped" || r.outcome === "unchecked" ? "text-muted" : "text-ink"}`} title={r.title}>{r.title}</span>
                   <span className={`shrink-0 rounded-full px-2.5 py-1 text-[0.8rem] font-semibold leading-none transition-colors duration-300 ${label.cls}`}>{label.text}</span>
                 </div>
               </div>

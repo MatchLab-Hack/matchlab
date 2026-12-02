@@ -456,7 +456,7 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
                 <details className="group rounded-2xl px-6 py-4 transition-colors duration-200 open:bg-surface open:shadow-card">
                   <summary className="flex cursor-pointer list-none items-center gap-2 font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
                     <Chevron className="-rotate-90 transition-transform duration-200 group-open:rotate-0" size={18} />
-                    {screenedOut.length} trials {agentRun ? "dropped by the triage specialist or outside the top checks" : "dropped by the Nemotron Lightning pre-filter"}
+                    {screenedOut.length} trials {agentRun ? ((res as { agent?: { advisory?: boolean } }).agent?.advisory ? "ranked below the top checks by the specialists, not checked by Nemotron" : "dropped by the triage specialist or outside the top checks") : "dropped by the Nemotron Lightning pre-filter"}
                   </summary>
                   <ul className="mt-3 flex flex-col gap-3.5 pl-[26px]">
                     {screenedOut.map((t) => (

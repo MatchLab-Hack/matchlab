@@ -15,7 +15,7 @@ export interface TrialRow {
   deep?: TraceStep;
   nurse?: TraceStep;
   /** Final state of the row for its label. */
-  outcome: "running" | "eligible" | "excluded" | "not_relevant" | "unclear" | "dropped" | "waiting" | "error";
+  outcome: "running" | "eligible" | "excluded" | "not_relevant" | "unclear" | "dropped" | "unchecked" | "waiting" | "error";
   /** The specialists and Nemotron disagree on eligibility (amber + "?"). */
   disagree: boolean;
 }
@@ -37,6 +37,8 @@ export interface TraceModel {
   totalCostUsd: number;
   elapsedMs: number;
   running: boolean;
+  /** Specialists advise (order the checks, flag disagreements), Nemotron decides every verdict. */
+  advisory: boolean;
 }
 
 const PHASES: { step: StepName; label: string }[] = [
@@ -81,9 +83,11 @@ export function buildTraceModel(trace: TraceStep[], opts: { done?: boolean } = {
     else if (r.deep?.status === "error") r.outcome = "error";
     else if (r.deep?.verdict) r.outcome = r.deep.verdict;
     else if (r.triage?.verdict === "not_relevant" && r.triage.status === "done" && (r.judge === undefined) && (anyDeep || finished)) r.outcome = "dropped";
+    else if (finished && anyDeep) r.outcome = "unchecked"; // specialists ranked it below the trials Nemotron checked
     else if (finished && last?.verdict) r.outcome = last.agent === "triage" && last.verdict !== "not_relevant" ? "waiting" : last.verdict;
     else r.outcome = "waiting";
   }
+  const advisory = steps.some((s) => s.step === "plan" && s.mode === "advisory");
 
   const phases: Phase[] = [];
   for (const p of PHASES) {
@@ -116,6 +120,7 @@ export function buildTraceModel(trace: TraceStep[], opts: { done?: boolean } = {
     totalCostUsd,
     elapsedMs: Math.max(0, ...steps.map((s) => s.endedMs ?? s.startedMs)),
     running,
+    advisory,
   };
 }
 
