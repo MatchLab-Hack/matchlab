@@ -63,8 +63,7 @@ function Chevron({ className = "", size = 20 }: { className?: string; size?: num
 }
 
 function kindLabel(c: MatchCriterion) {
-  if (c.kind === "inclusion") return "Inclusion";
-  return c.status === "violated" ? "Exclusion applies" : c.status === "unclear" ? "Exclusion" : "Exclusion does not apply";
+  return c.kind === "inclusion" ? "Inclusion criterion" : "Exclusion criterion";
 }
 
 function CriterionRow({ c, activeEv, onHover, onPin }: { c: MatchCriterion; activeEv: string | null; onHover: (e: string | null) => void; onPin: (e: string) => void }) {
@@ -79,11 +78,11 @@ function CriterionRow({ c, activeEv, onHover, onPin }: { c: MatchCriterion; acti
       className={`grid grid-cols-[9rem_1fr] gap-6 rounded-xl px-4 py-4 transition-colors duration-150 ${c.evidence ? "cursor-pointer" : ""} ${isActive ? "bg-accent-soft" : c.evidence ? "hover:bg-canvas" : ""}`}
     >
       <div className="flex flex-col items-start gap-1.5 pt-0.5">
-        <StatusChip status={c.status} />
+        <StatusChip status={c.status} kind={c.kind} />
         <span className="text-[0.8rem] leading-snug text-muted">{kindLabel(c)}</span>
       </div>
       <div className="min-w-0">
-        <p className={`text-[1.02rem] leading-relaxed text-ink ${more ? "" : "line-clamp-2"}`}>{c.text}</p>
+        <p title={more ? undefined : c.text} className={`text-[1.02rem] leading-relaxed text-ink ${more ? "" : "line-clamp-2"}`}>{c.text}</p>
         {long && <button onClick={(e) => { e.stopPropagation(); setMore(!more); }} className="mt-0.5 text-[0.85rem] font-medium text-accent hover:text-accent-strong">{more ? "Show less" : "Show full text"}</button>}
         {c.evidence ? (
           <p className="mt-2.5 rounded-lg bg-ink/[0.035] px-3.5 py-2.5 leading-relaxed text-ink">&ldquo;{c.evidence}&rdquo;</p>
@@ -126,7 +125,7 @@ function TrialCard({ t, rank, open, onToggle, activeEv, onHover, onPin, note }: 
             <a href={`https://clinicaltrials.gov/study/${t.nctId}`} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="text-[0.9rem] font-medium text-accent hover:underline">{t.nctId}</a>
             <ScoreBar v={t.score} />
           </div>
-          <h3 className="mt-2.5 text-[1.2rem] font-semibold leading-snug">{t.title}</h3>
+          <h3 title={t.title} className="mt-2.5 text-[1.2rem] font-semibold leading-snug">{t.title}</h3>
           {disagree && (
             <p className="mt-2.5 rounded-lg bg-unc-soft px-3.5 py-2.5 leading-relaxed text-unc">
               <span className="font-semibold">The direct verdict ({VERDICT_NAME[t.verdict].toLowerCase()}) and the criterion check disagree.</span> Check the criteria below before referring.
@@ -398,6 +397,8 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="mr-1.5 text-[0.9rem] text-muted">How it works</span>
+            <ModelBadge id="nvidia/Nemotron-3.5-Super-VL" />
+            <Chevron className="-rotate-90 text-muted/70" size={16} />
             <ModelBadge id="Qwen/Qwen3-Embedding-8B" />
             <Chevron className="-rotate-90 text-muted/70" size={16} />
             <ModelBadge id={criteriaModel} />
@@ -412,9 +413,9 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
           <span className="h-5 w-px bg-line-strong" aria-hidden />
           <span className="text-[1.15rem] font-semibold text-ink">{patientId ? `Patient ${patientId}` : docSource ? `From document: ${docSource}` : "Custom note"}</span>
           {agentChat && res && !busy && (
-            <button type="button" onClick={() => openAgentChat({ note: res.meta?.note ?? text, result: res, patientLabel: patientId ? `Patient ${patientId}` : docSource ? `From ${docSource}` : "Custom note" })} className="press inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-strong">
+            <button type="button" onClick={() => openAgentChat({ note: res.meta?.note ?? text, result: res, patientLabel: patientId ? `Patient ${patientId}` : docSource ? `From ${docSource}` : "Custom note" })} className="press inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-strong" title="Open the agent with this patient and result">
               <span className="h-2 w-2 rounded-full bg-nv" aria-hidden />
-              Open in agent chat
+              Ask in agent
             </button>
           )}
           {patients.length > 0 && (

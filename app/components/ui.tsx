@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { criterionLabel, type CriterionKind } from "./criterion-label";
 
 export type Status = "met" | "violated" | "unclear";
 
@@ -16,12 +17,13 @@ const CHIP: Record<Status, string> = {
 };
 const CHIP_LABEL: Record<Status, string> = { met: "Met", violated: "Violated", unclear: "Unclear" };
 
-export function StatusChip({ status, count }: { status: Status; count?: number }) {
+/** With `kind`, a single criterion's chip reads by criterion type ("Not excluded" / "Excludes" for exclusions). */
+export function StatusChip({ status, count, kind }: { status: Status; count?: number; kind?: CriterionKind }) {
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.85rem] font-semibold leading-none whitespace-nowrap ${CHIP[status]}`}>
       <StatusIcon status={status} size={15} />
       {count !== undefined ? <span className="tnum">{count}</span> : null}
-      {CHIP_LABEL[status]}
+      {kind ? criterionLabel(kind, status) : CHIP_LABEL[status]}
     </span>
   );
 }
@@ -45,9 +47,10 @@ export function VerdictPill({ verdict, check }: { verdict: "eligible" | "exclude
 export function modelShort(id: string): { name: string; role: string } {
   const s = id.toLowerCase();
   if (s.includes("qwen") && s.includes("embed")) return { name: "Qwen3-Embedding-8B", role: "Retrieval" };
-  if (s.includes("lightning")) return { name: "Nemotron Lightning", role: "Pre-filter" };
-  if (s.includes("super-vl") || s.includes("super_vl")) return { name: "Nemotron 3.5 Super VL", role: "Criterion check" };
-  if (s.includes("super")) return { name: "Nemotron Super 120B", role: "Criterion check" };
+  // Current roles: Super VL reads documents and orchestrates, Super 120B judges; Lightning only stands in for a specialist endpoint.
+  if (s.includes("lightning")) return { name: "Nemotron 3.5 Lightning", role: "Specialist stand-in" };
+  if (s.includes("super-vl") || s.includes("super_vl")) return { name: "Nemotron 3.5 Super VL", role: "Reads and orchestrates" };
+  if (s.includes("super")) return { name: "Nemotron 3 Super 120B", role: "Judges" };
   if (s.includes("nemotron")) return { name: "Nemotron " + id.split("/").pop(), role: "Fallback" };
   if (s.includes("gpt-oss")) return { name: "gpt-oss-120b", role: "Fallback" };
   return { name: id.split("/").pop() ?? id, role: "" };
