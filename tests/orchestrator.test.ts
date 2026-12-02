@@ -226,6 +226,34 @@ describe("orchestrator", () => {
     expect(r.agent.controllerCompleted).toEqual(expect.arrayContaining(["screen_trial", "deep_check"]));
   });
 
+  it("chat events: one phase event per step, honest model names, totals", async () => {
+    __setPlanner(scripted([], ""));
+    const r = await orchestrate({ note: note() }, { cfg: { gate: 1.01 } });
+    const { eventsFor } = await import("@/engine/orchestrator/events");
+    const ev = eventsFor(r.trace);
+    expect(ev.map((e) => e.step)).toEqual(["retrieve", "triage_fanout", "judge_fanout", "deep_check", "done"]);
+    expect(ev.every((e) => e.status === "done")).toBe(true);
+    expect(ev[0].label).toMatch(/^Found \d+ candidate trials$/);
+    const tri = ev[1];
+    expect(tri.agents).toHaveLength(r.meta!.candidates);
+    expect(tri.agents.every((a) => a.role === "triage" && a.nctId)).toBe(true);
+    expect(ev[3].label).toMatch(/^Nemotron checked \d+ trials/);
+    expect(ev[4].totals.costUsd).toBeGreaterThanOrEqual(0);
+  });
+
+  it("follow-up: rerunTrial runs only the asked agents for one trial", async () => {
+    const nct = (await orchestrate({ note: note() }, { planner: false })).trials[0].nctId;
+    const before = { t: calls.triage.length, j: calls.judge.length };
+    const { rerunTrial } = await import("@/engine/orchestrator");
+    const r = await rerunTrial({ note: note(), nctId: nct, kinds: ["judge", "deep"] });
+    expect(r.trials).toHaveLength(1);
+    expect(r.trials[0].nctId).toBe(nct);
+    expect(calls.triage.length).toBe(before.t);
+    expect(calls.judge.length).toBe(before.j + 1);
+    expect(r.trials[0].criteria.length).toBeGreaterThan(0);
+    expect(r.trace.some((s) => s.step === "screen_trial")).toBe(false);
+  });
+
   it("advisory mode (gate > 1): nothing dropped, Nemotron decides, trace says so and still fans out / in", async () => {
     __setPlanner(scripted([], ""));
     const partials: OrchestratedResult[] = [];
