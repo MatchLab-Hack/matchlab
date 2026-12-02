@@ -327,6 +327,11 @@ function miniBot(ctx: CanvasRenderingContext2D, x: number, y: number, R: number,
   ctx.fillStyle = shade(tint, -0.78);
   const dx = right ? R * 0.14 : -R * 0.14;
   for (const ex of [-0.34, 0.34]) { ctx.beginPath(); ctx.ellipse(x + ex * R + dx, y - R * 0.05, R * 0.13, R * 0.22, 0, 0, Math.PI * 2); ctx.fill(); }
+  // Hard hat, as the agent-bot triage accessory: yellow dome with a brim
+  ctx.fillStyle = "#f6c21c";
+  ctx.beginPath(); ctx.ellipse(x, y - R * 0.78, R * 0.72, R * 0.62, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = "#e8ac00";
+  roundRect(ctx, x - R * 0.95, y - R * 0.84, R * 1.9, R * 0.22, R * 0.1); ctx.fill();
   ctx.globalAlpha = 1;
 }
 
