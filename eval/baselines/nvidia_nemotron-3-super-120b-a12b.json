@@ -1,0 +1,78 @@
+{
+ "model": "nvidia/nemotron-3-super-120b-a12b",
+ "n": 300,
+ "accuracy": 0.6667,
+ "macro_f1": 0.6644,
+ "parse_failures": 0,
+ "confusion": {
+  "eligible->eligible": 60,
+  "eligible->excluded": 30,
+  "eligible->not_relevant": 10,
+  "excluded->eligible": 16,
+  "excluded->excluded": 58,
+  "excluded->not_relevant": 26,
+  "not_relevant->eligible": 4,
+  "not_relevant->excluded": 14,
+  "not_relevant->not_relevant": 82
+ },
+ "tokens_in": 273746,
+ "tokens_out": 965290,
+ "per_class": {
+  "eligible": {
+   "precision": 0.75,
+   "recall": 0.6,
+   "f1": 0.6667
+  },
+  "excluded": {
+   "precision": 0.5686,
+   "recall": 0.58,
+   "f1": 0.5743
+  },
+  "not_relevant": {
+   "precision": 0.6949,
+   "recall": 0.82,
+   "f1": 0.7523
+  }
+ },
+ "invalid": {
+  "api_errors": 0,
+  "unparseable": 0,
+  "truncated_length": 0,
+  "rate": 0.0
+ },
+ "latency_ms": {
+  "p50": 10439.8,
+  "p95": 26581.2,
+  "mean": 12779.3
+ },
+ "price_usd_per_1m": {
+  "input": 0.3,
+  "output": 0.9
+ },
+ "regions": [
+  "us-central1"
+ ],
+ "cost_usd_total": 0.95088,
+ "usd_per_1000_pairs": 3.1696,
+ "ci95": {
+  "accuracy": {
+   "value": 0.6666666666666666,
+   "lo": 0.6133333333333333,
+   "hi": 0.7133333333333334
+  },
+  "macro_f1": {
+   "value": 0.6644058901302974,
+   "lo": 0.6112793394638717,
+   "hi": 0.7113305621147767
+  }
+ },
+ "settings": {
+  "prompt": "training/archive/common/matchlab_common.py SYSTEM_PROMPT + user_prompt",
+  "parse": "eval_adapter.verdict_of",
+  "temperature": 0,
+  "max_tokens": 16000,
+  "zero_shot": true,
+  "thinking": "model default"
+ },
+ "generated_at": "2026-12-02T11:43:19+0100"
+}

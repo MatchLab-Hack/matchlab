@@ -1,0 +1,79 @@
+{
+ "model": "claude-sonnet-5-5",
+ "n": 300,
+ "accuracy": 0.7067,
+ "macro_f1": 0.7103,
+ "parse_failures": 0,
+ "confusion": {
+  "eligible->eligible": 71,
+  "eligible->excluded": 21,
+  "eligible->not_relevant": 8,
+  "excluded->eligible": 19,
+  "excluded->excluded": 76,
+  "excluded->not_relevant": 5,
+  "not_relevant->eligible": 2,
+  "not_relevant->excluded": 33,
+  "not_relevant->not_relevant": 65
+ },
+ "tokens_in": 435611,
+ "tokens_out": 284284,
+ "per_class": {
+  "eligible": {
+   "precision": 0.7717,
+   "recall": 0.71,
+   "f1": 0.7396
+  },
+  "excluded": {
+   "precision": 0.5846,
+   "recall": 0.76,
+   "f1": 0.6609
+  },
+  "not_relevant": {
+   "precision": 0.8333,
+   "recall": 0.65,
+   "f1": 0.7303
+  }
+ },
+ "invalid": {
+  "api_errors": 0,
+  "unparseable": 0,
+  "truncated_length": 0,
+  "rate": 0.0
+ },
+ "latency_ms": {
+  "p50": 4739.2,
+  "p95": 10831.2,
+  "mean": 5366.9
+ },
+ "price_usd_per_1m": {
+  "input": 2,
+  "output": 10
+ },
+ "regions": null,
+ "cost_usd_total": 3.71406,
+ "usd_per_1000_pairs": 12.3802,
+ "ci95": {
+  "accuracy": {
+   "value": 0.7066666666666667,
+   "lo": 0.65,
+   "hi": 0.7633333333333333
+  },
+  "macro_f1": {
+   "value": 0.7102633257341368,
+   "lo": 0.6524400313561537,
+   "hi": 0.7667182738746998
+  }
+ },
+ "settings": {
+  "prompt": "training/archive/common/matchlab_common.py SYSTEM_PROMPT + user_prompt",
+  "parse": "eval_adapter.verdict_of",
+  "temperature": null,
+  "max_tokens": 16000,
+  "zero_shot": true,
+  "thinking": "model default",
+  "provider_adaptations": [
+   "no_temperature"
+  ]
+ },
+ "generated_at": "2026-12-02T12:11:03+0100"
+}
