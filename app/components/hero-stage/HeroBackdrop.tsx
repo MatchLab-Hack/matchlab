@@ -1,15 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { buildScene, drawScene, LOOP, STATIC_T, type Palette } from "./scene";
+import { AgentBot, BOT_FAMILIES } from "@/app/components/agent-bot";
+import { buildScene, drawScene, layout, LOOP, orchestratorPop, orchestratorThinking, STATIC_T, type Palette } from "./scene";
+
+const BOT_SIZE = 64; // CSS px box at 1920 wide; scaled with the scene below that
 
 // Animated backdrop for the landing hero: a canvas behind the headline, never in the layout flow.
 // Off unless MATCHLAB_HERO_ANIMATION=on at build time; ?hero=on or ?hero=off overrides it for previews.
 // Starts after the page has loaded and the browser is idle (LCP stays the headline), pauses off-screen and in
-// hidden tabs, hides below 1100 px where the side zones are too narrow, and shows one static frame for
+// hidden tabs, hides below 1280 px where the side zones are too narrow, and shows one static frame for
 // prefers-reduced-motion.
 
 const FLAG = process.env.MATCHLAB_HERO_ANIMATION === "on";
-const MIN_WIDTH = 1100;
+const MIN_WIDTH = 1280;
 
 function enabled() {
   const q = new URLSearchParams(window.location.search).get("hero");
@@ -29,8 +32,8 @@ function palette(): Palette {
     muted: v("--ml-ink-muted", "#726f6c"),
     line: v("--ml-greige", "#574a3f"),
     orchestrator: "#76b900", // NVIDIA green, the orchestrator orb (app/components/agent-chat/tokens.ts)
-    triage: "#5f87a3",
-    judge: "#8a6a9a",
+    triage: BOT_FAMILIES.lightningTriage.base, // the helpers that run in prod: Nemotron 3.5 Lightning stand-ins
+    judge: BOT_FAMILIES.lightningJudge.base,
     met: v("--ml-sage", "#6d8352"),
     excluded: "#c35e49",
     mark: "#c9e59a", // evidence marker: a light tint of the orchestrator green
@@ -41,7 +44,9 @@ function palette(): Palette {
 export default function HeroBackdrop() {
   const [on, setOn] = useState(false);
   const [shown, setShown] = useState(false);
+  const [botState, setBotState] = useState<"idle" | "thinking">("idle");
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const botRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setOn(enabled()); }, []);
 
@@ -57,6 +62,21 @@ export default function HeroBackdrop() {
     let w = 0, h = 0, raf = 0, visible = true, started = false, cancelled = false;
     let clock = 0, last = 0; // seconds of animation played; only advances while visible
 
+    // The orchestrator is the Nemotron bot (an HTML element over the canvas); the loop moves it with transform/opacity
+    // only and flips its state between thinking and idle at most twice per loop.
+    let botThinking: boolean | null = null;
+    const placeBot = (t: number) => {
+      const el = botRef.current;
+      if (!el) return;
+      if (t < 0) { el.style.opacity = "0"; return; }
+      const { orbX, orbY, s } = layout(w);
+      const pop = orchestratorPop(t);
+      el.style.opacity = String(Math.min(1, Math.max(0, pop * 1.4)));
+      el.style.transform = `translate3d(${(orbX - BOT_SIZE / 2).toFixed(1)}px, ${(orbY - BOT_SIZE / 2).toFixed(1)}px, 0) scale(${(s * Math.max(0.001, pop)).toFixed(3)})`;
+      const think = orchestratorThinking(t);
+      if (think !== botThinking) { botThinking = think; setBotState(think ? "thinking" : "idle"); }
+    };
+
     const size = () => {
       const r = canvas.getBoundingClientRect();
       const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -67,11 +87,12 @@ export default function HeroBackdrop() {
     const frame = (now: number) => {
       raf = 0;
       if (!scene || cancelled) return;
-      if (w < MIN_WIDTH) { ctx.clearRect(0, 0, w, h); return; }
-      if (fixedT !== null) { drawScene(ctx, scene, fixedT, w, h); return; }
+      if (w < MIN_WIDTH) { ctx.clearRect(0, 0, w, h); placeBot(-1); return; }
+      if (fixedT !== null) { drawScene(ctx, scene, fixedT, w, h, true); placeBot(fixedT); return; }
       clock += Math.min(0.05, last ? (now - last) / 1000 : 0);
       last = now;
-      drawScene(ctx, scene, clock % LOOP, w, h);
+      drawScene(ctx, scene, clock % LOOP, w, h, true);
+      placeBot(clock % LOOP);
       if (visible && !document.hidden) raf = requestAnimationFrame(frame);
     };
     const kick = () => { if (!raf && started) { last = 0; raf = requestAnimationFrame(frame); } };
@@ -109,14 +130,18 @@ export default function HeroBackdrop() {
 
   if (!on) return null;
   return (
-    <canvas
-      ref={canvasRef}
+    <div
       aria-hidden
       className="hero-backdrop"
       style={{
-        position: "absolute", left: 0, top: 0, width: "100%", height: 720, zIndex: 0, pointerEvents: "none",
+        position: "absolute", left: 0, top: 0, width: "100%", height: 720, zIndex: 0, pointerEvents: "none", overflow: "hidden",
         opacity: shown ? 1 : 0, transition: "opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1)",
       }}
-    />
+    >
+      <canvas ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+      <div ref={botRef} style={{ position: "absolute", left: 0, top: 0, width: BOT_SIZE, height: BOT_SIZE, opacity: 0, transformOrigin: "50% 50%", willChange: "transform, opacity" }}>
+        <AgentBot family="nemotron" size={BOT_SIZE} state={botState} seed="hero" />
+      </div>
+    </div>
   );
 }
