@@ -84,27 +84,22 @@ export const STAGE_HTML = `<div id="stage" aria-live="polite">
   <!-- 3 PRODUCT -->
   <section class="slide" data-light="right" data-label="Product and user value · 25%"
     data-n="0:45-1:15 · Criterion: Product and user value (25%, the biggest weight). 'Introducing MatchLab. The nurse takes a photo of a doctor's letter, a lab report or a medication list. Nemotron 3.5 Super VL, our orchestrator agent, reads it into a pseudonymised summary, ranks the open trials and checks every inclusion and exclusion criterion: met, violated or unclear, each with the sentence it is based on. The nurse can talk to the agent about any patient and trial. Unclear is an answer: it becomes the next question to ask the patient. Free for the hospital.'">
-    <div class="intro" aria-hidden="true">
-      <div class="introrow"><span>Introducing</span><div class="tile glass"><svg viewBox="0 0 34 34"><circle cx="13.5" cy="17" r="7" stroke="url(#gMark)" stroke-width="2.6" fill="none"/><circle cx="20.5" cy="17" r="7" stroke="url(#gMark)" stroke-width="2.6" fill="none" opacity=".6"/></svg><div class="ripple"></div></div><span>MatchLab</span></div>
-      <svg class="cursor c3" viewBox="0 0 76 76"><path d="M6 4.5 L66 30 Q71 32.5 66 35 L39.5 41.5 L33 67 Q30.5 72 28 67 Z"/></svg>
-    </div>
-    <div class="flash"></div>
     <div class="phase2">
-      <div class="crit a" style="--d:2.1s"><b></b>Product and user value · 25%</div>
-      <h2 class="kl narrow"><span data-k data-start="2.25">A photo of the letter in. A reasoned <em>shortlist out.</em></span></h2>
+      <div class="crit a" style="--d:0s"><b></b>Product and user value · 25%</div>
+      <h2 class="kl narrow"><span data-k data-start=".05" data-step=".02">A photo of the letter in. A reasoned <em>shortlist out.</em></span></h2>
       <div class="feats">
-        <div class="chip a left" style="--d:3.2s"><img class="ic" src="${A.doc_png}" alt=""><span>Photo, scan or pasted summary</span></div>
-        <div class="chip a left" style="--d:3.32s"><img class="ic" src="${A.check_png}" alt=""><span>Every criterion: met, violated, unclear</span></div>
-        <div class="chip a left" style="--d:3.44s"><img class="ic" src="${A.flask_png}" alt=""><span>The evidence sentence, quoted</span></div>
-        <div class="chip a left" style="--d:3.56s"><img class="ic" src="${A.chat_png}" alt=""><span>Unclear becomes the next question</span></div>
-        <div class="chip a left" style="--d:3.68s"><img class="ic" src="${A.coin_png}" alt=""><span>Free for the hospital</span></div>
+        <div class="chip a left" style="--d:.9s"><img class="ic" src="${A.doc_png}" alt=""><span>Photo, scan or pasted summary</span></div>
+        <div class="chip a left" style="--d:1.02s"><img class="ic" src="${A.check_png}" alt=""><span>Every criterion: met, violated, unclear</span></div>
+        <div class="chip a left" style="--d:1.14s"><img class="ic" src="${A.flask_png}" alt=""><span>The evidence sentence, quoted</span></div>
+        <div class="chip a left" style="--d:1.26s"><img class="ic" src="${A.chat_png}" alt=""><span>Unclear becomes the next question</span></div>
+        <div class="chip a left" style="--d:1.38s"><img class="ic" src="${A.coin_png}" alt=""><span>Free for the hospital</span></div>
       </div>
       <div class="stage3d p3">
-        <div class="panel3d fall" style="--d:2.6s"><img src="${A.agent_result_jpg}" alt="MatchLab agent chat: agents on the left, the screening result in the conversation, the live orb trace on the right"></div>
+        <div class="panel3d fall" style="--d:.4s"><img src="${A.agent_result_jpg}" alt="MatchLab agent chat: agents on the left, the screening result in the conversation, the live orb trace on the right"></div>
       </div>
-      <div class="tag t-met a pop" style="--d:3.9s"><svg viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>Met</div>
-      <div class="tag t-unc a pop" style="--d:4.05s"><svg viewBox="0 0 20 20"><path d="M7.7 7.6a2.4 2.4 0 114 1.8c-.8.6-1.7 1.1-1.7 2.3"/><circle cx="10" cy="14.7" r=".6"/></svg>Unclear</div>
-      <div class="tag t-vio a pop" style="--d:4.2s"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>Violated</div>
+      <div class="tag t-met a pop" style="--d:1.6s"><svg viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>Met</div>
+      <div class="tag t-unc a pop" style="--d:1.75s"><svg viewBox="0 0 20 20"><path d="M7.7 7.6a2.4 2.4 0 114 1.8c-.8.6-1.7 1.1-1.7 2.3"/><circle cx="10" cy="14.7" r=".6"/></svg>Unclear</div>
+      <div class="tag t-vio a pop" style="--d:1.9s"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>Violated</div>
       <div class="src">Live product, demo patient from TREC CT 2022 (synthetic, no real patient data). Decision support for a human coordinator: not a diagnosis, not a treatment recommendation.</div>
     </div>
   </section>
