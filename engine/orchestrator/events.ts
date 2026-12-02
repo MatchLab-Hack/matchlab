@@ -94,7 +94,8 @@ export function eventFor(trace: TraceStep[], step: AgentEventStep): AgentEvent |
   const start = Math.min(...mine.map((s) => s.startedMs));
   const end = Math.max(...mine.map((s) => s.endedMs ?? s.startedMs));
   const costUsd = (parents.length ? parents : kids).reduce((a, s) => a + s.costUsd, 0);
-  const n = kids.length;
+  // fan-out parents announce their size ("Fan-out: 6 triage subagents ..."); children register one by one
+  const n = Math.max(kids.length, ...parents.filter((s) => s.step === "screen_trial" || s.step === "judge_trial").map((s) => Number(/(\d+)/.exec(s.summary)?.[1] ?? 0)));
   const doneKids = kids.filter((s) => s.status !== "running");
   const model = modelName(kids[0]?.agent ?? parents[0].agent, kids[0]?.model ?? parents[0].model);
   const totals: AgentEvent["totals"] = { ms: Math.round(end - start), costUsd, trials: n };
@@ -124,11 +125,13 @@ export function eventFor(trace: TraceStep[], step: AgentEventStep): AgentEvent |
     case "deep_check": {
       const checks = kids.filter((s) => s.agent === "nemotron");
       const el = checks.filter((s) => s.status === "done" && s.verdict === "eligible").length;
-      totals.trials = checks.length;
+      // the parent announces the total up front ("Nemotron checks 6 trial(s)"); children register one by one
+      const announced = Math.max(0, ...parents.filter((s) => s.agent === "nemotron").map((s) => Number(/checks (\d+)/.exec(s.summary)?.[1] ?? 0)));
+      totals.trials = Math.max(announced, checks.length);
       totals.checked = checks.filter((s) => s.status !== "running").length;
       totals.eligible = el;
       totals.unclear = nurse.length;
-      label = running ? `Nemotron checks top ${checks.length} criterion by criterion` : `Nemotron checked ${checks.length} trials: ${el} likely eligible${nurse.length ? `, ${nurse.length} unclear, please check` : ""}`;
+      label = running ? `Nemotron checks top ${totals.trials} criterion by criterion` : `Nemotron checked ${totals.trials} trials: ${el} likely eligible${nurse.length ? `, ${nurse.length} unclear, please check` : ""}`;
       break;
     }
     case "done": {

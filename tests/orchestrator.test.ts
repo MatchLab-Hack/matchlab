@@ -226,6 +226,22 @@ describe("orchestrator", () => {
     expect(r.agent.controllerCompleted).toEqual(expect.arrayContaining(["screen_trial", "deep_check"]));
   });
 
+  it("pipeline stream (MATCHLAB_AGENT_MODE=pipeline): retrieve -> Nemotron checks -> done, no specialists, no orchestrator call", async () => {
+    let plannerCalls = 0;
+    __setPlanner(async () => { plannerCalls++; return { content: "", toolCalls: [], usage: { inputTokens: 0, outputTokens: 0 } }; });
+    const r = await orchestrate({ note: note() }, { pipeline: true });
+    const { eventsFor } = await import("@/engine/orchestrator/events");
+    expect(eventsFor(r.trace).map((e) => e.step)).toEqual(["retrieve", "deep_check", "done"]);
+    expect(calls.triage).toHaveLength(0);
+    expect(calls.judge).toHaveLength(0);
+    expect(plannerCalls).toBe(0);
+    expect(r.agent.mode).toBe("pipeline");
+    expect(r.meta!.preFilter).toBe(false);
+    expect(r.trials.length).toBeLessThanOrEqual(DEFAULT_COMBINE.maxDeep);
+    expect(r.trials.every((t) => t.criteria.length > 0 && t.agent?.status === "agreed")).toBe(true);
+    expect(r.agent.explanation).toMatch(/candidate trials retrieved/);
+  });
+
   it("chat events: one phase event per step, honest model names, totals", async () => {
     __setPlanner(scripted([], ""));
     const r = await orchestrate({ note: note() }, { cfg: { gate: 1.01 } });
