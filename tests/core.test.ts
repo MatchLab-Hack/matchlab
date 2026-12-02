@@ -142,3 +142,12 @@ describe("ask citation guard", () => {
     expect(b.grounded).toBe(false);
   });
 });
+
+describe("pii dates of birth", () => {
+  it("scrubs dotted, slashed and ISO dates of birth whole", () => {
+    for (const t of ["DOB: 01.01.1957", "Born on 01.01.1957.", "Date of birth: 1957-01-01", "dob 01/01/1957"]) {
+      const r = scrubPII(`Patient ${t} presents with cough.`).text;
+      expect(r).not.toMatch(/1957|\.01\./);
+    }
+  });
+});
