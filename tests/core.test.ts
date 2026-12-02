@@ -182,3 +182,17 @@ describe("criterion polarity", () => {
     } finally { __setTransport(null); }
   });
 });
+
+import { POST as runPOST } from "@/app/api/run/route";
+describe("/api/run privacy", () => {
+  afterEach(() => __setTransport(null));
+  it("scrubs PII before the model sees the text and ignores files", async () => {
+    let seen = "";
+    __setTransport(async (_m, msgs) => { seen = JSON.stringify(msgs); return { text: "ok", usage: { inputTokens: 1, outputTokens: 1 }, stub: false }; });
+    const res = await runPOST(new Request("http://x/api/run", { method: "POST", body: JSON.stringify({ text: "Herr Max Mustermann, DOB: 01.01.1957, tel +49 30 1234 5678, max@example.org hat Husten.", fileDataUrl: "data:image/png;base64,AAAA" }) }));
+    expect(res.status).toBe(200);
+    expect(seen).not.toMatch(/Mustermann|1957|1234|max@example/);
+    expect(seen).toContain("Husten");
+    expect(seen).not.toContain("base64");
+  });
+});

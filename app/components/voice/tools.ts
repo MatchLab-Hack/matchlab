@@ -39,6 +39,11 @@ export type RouterDeps = {
    * so it shows in the conversation and the trace. Resolves to the reply, or null/undefined to fall back to /api/ask.
    */
   askAgent?: (text: string) => unknown;
+  /**
+   * Agent chat mode: run the screening in the chat (visible with its reasoning block) instead of a silent /api/match call.
+   * Resolves to the result and its patient note, or null to fall back to the direct route.
+   */
+  screenPatient?: (input: { patientId?: string; text?: string }) => Promise<{ note: string; result: MatchResult } | null>;
 };
 
 export const AGENT_CHAT_ENDPOINT = "/api/agent-chat";
@@ -179,7 +184,21 @@ export function createVoiceToolRouter(deps: RouterDeps) {
 
   async function screen(args: Record<string, unknown>): Promise<ToolOutcome> {
     const pid = str(args.patient_id).replace(/^(patient|#)\s*/i, "");
+    const summary = str(args.patient_summary).slice(0, 4000);
     const ctx = deps.getContext();
+    // A described patient (or a named demo patient) in the agent chat: the chat runs the live screening on screen.
+    if ((pid || summary.length >= 20) && deps.screenPatient) {
+      const got = await deps.screenPatient(pid ? { patientId: pid } : { text: summary }).catch(() => null);
+      if (got?.result?.trials?.length) {
+        deps.setContext?.(got);
+        return { name: "screen_patient", args, ok: true, output: { patient: pid ? `synthetic demo patient ${pid}` : "the patient you described", ...compactResult(got.result) }, raw: got.result };
+      }
+    }
+    if (!pid && summary.length >= 20) {
+      const result = await post<MatchResult>(deps.fetch, ep.match, { text: summary });
+      deps.setContext?.({ note: summary, result });
+      return { name: "screen_patient", args, ok: true, output: { patient: "the patient you described", ...compactResult(result) }, raw: result };
+    }
     // The patient on screen is already screened: read that result back instead of paying for a second run.
     if (!pid && ctx.result?.trials.length) {
       return { name: "screen_patient", args, ok: true, output: { patient: "patient on screen", ...compactResult(ctx.result) }, raw: ctx.result };

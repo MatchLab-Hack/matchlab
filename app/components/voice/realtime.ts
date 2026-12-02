@@ -206,7 +206,12 @@ export async function startVoiceSession(o: VoiceSessionOptions): Promise<VoiceSe
     }, 1000);
     status("live");
   } catch (e) {
-    const msg = e instanceof Error ? (e.name === "NotAllowedError" ? "Microphone access was blocked." : e.message) : "Voice could not start.";
+    const msg = e instanceof Error
+      ? e.name === "NotAllowedError" || e.name === "SecurityError" ? "Microphone access was blocked. You can keep typing."
+        : e.name === "NotFoundError" || e.name === "OverconstrainedError" ? "No microphone found. You can keep typing."
+        : e.name === "NotReadableError" ? "The microphone is busy in another app. You can keep typing."
+        : e.message
+      : "Voice could not start.";
     await stop(msg);
     status("error", msg);
   }

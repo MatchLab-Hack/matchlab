@@ -5,10 +5,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { mono, sans, serif } from "@/app/fonts";
 import { fmtScore, shortName, usd, type ConfigStat, type LandingStats } from "./format";
+import HeroBackdrop from "@/app/components/hero-stage/HeroBackdrop";
 import { HeroFloat, HeroStage, Mark, StepCriteria, StepEvidence, StepIntake, StepRetrieval } from "./visuals";
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
-const DEMO = "/screen";
+// The agent is the app: every "Try MatchLab" goes there. The classic screen stays at /screen.
+const DEMO = "/agent";
+const CTA = "Try MatchLab";
 
 function Arrow() {
   return <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 10h12M11 5l5 5-5 5" /></svg>;
@@ -205,7 +208,8 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
             <a className="ml-nav-link ml-nav-hide" href="#privacy">Privacy</a>
             <span className="ml-nav-sep ml-nav-hide" />
             <Link className="ml-nav-link" href="/eval">Eval</Link>
-            <Link className="ml-btn ml-nav-cta" href={DEMO}>Try the demo</Link>
+            <Link className="ml-nav-link ml-nav-hide" href="/partners">How it&apos;s built</Link>
+            <Link className="ml-btn ml-nav-cta" href={DEMO}>{CTA}</Link>
           </nav>
         </div>
       </header>
@@ -213,12 +217,13 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
       <main>
         <section className="ml-hero" data-theme-section="light">
           <div className="ml-swirl" aria-hidden><i /><i /><i /></div>
+          <HeroBackdrop />
           <div className="ml-container ml-hero-copy">
             <DotHeadline text="The right trial for every patient." start={intro === "run"} />
             <p className="ml-lead ml-intro" style={v({ "--intro-delay": "0.55s" })}>
               MatchLab reads a patient&apos;s letter or summary, checks every inclusion and exclusion criterion, quotes the evidence and asks what is missing. On open NVIDIA Nemotron models, in seconds.
             </p>
-            <Link className="ml-btn ml-intro" href={DEMO} style={v({ "--intro-delay": "0.8s" })}>Try the demo</Link>
+            <Link className="ml-btn ml-intro" href={DEMO} style={v({ "--intro-delay": "0.8s" })}>{CTA}</Link>
           </div>
           <div className="ml-wide">
             <div className="ml-stage-wrap" style={{ maxWidth: 1312, marginInline: "auto" }}>
@@ -258,6 +263,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
                 </li>
               ))}
             </ul>
+            <p className="ml-stack-more" data-reveal><Link className="ml-link" href="/partners">How MatchLab is built, with the numbers <Arrow /></Link></p>
           </div>
         </section>
 
@@ -284,7 +290,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
               ))}
             </div>
             <div style={{ display: "flex", justifyContent: "center", marginTop: 96 }} data-reveal>
-              <Link className="ml-btn" href={DEMO}>Try the demo</Link>
+              <Link className="ml-btn" href={DEMO}>{CTA}</Link>
             </div>
           </div>
         </section>
@@ -298,22 +304,22 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
               <div data-reveal>
                 <div className="ml-card-visual" data-tone="copper">
                   <div>
-                    <div className="ml-glass"><small>Before any model call</small>Patient <span className="ml-redact" style={{ width: 64 }} />, born <span className="ml-redact" style={{ width: 52 }} />, MRN <span className="ml-redact" style={{ width: 44 }} /></div>
+                    <div className="ml-glass"><small>Patient text, before the model call</small>Patient <span className="ml-redact" style={{ width: 64 }} />, born <span className="ml-redact" style={{ width: 52 }} />, MRN <span className="ml-redact" style={{ width: 44 }} /></div>
                     <div className="ml-glass"><small>What the model sees</small>A 47-year-old man with chronic cough and progressive dyspnea…</div>
                   </div>
                   <div className="ml-glass" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><span className="ml-tag">names</span><span className="ml-tag">dates of birth</span><span className="ml-tag">IDs</span><span className="ml-tag">contact data</span></div>
                 </div>
-                <div className="ml-card-text"><h3>Scrubs identifiers first.</h3><p>A PII scrubber removes names, dates of birth, IDs and contact data before every model call. Nothing is stored.</p></div>
+                <div className="ml-card-text"><h3>Scrubs identifiers first.</h3><p>Personal data is removed from patient text before every model call. Document photos are read by Nemotron 3.5 Super VL first; the extracted summary is scrubbed before matching. No database: demo patients are synthetic or public TREC cases.</p></div>
               </div>
               <div data-reveal style={v({ "--d": "80ms" })}>
                 <div className="ml-card-visual" data-tone="greige">
                   <div className="ml-glass"><small>Criterion check</small>nvidia/nemotron-3-super-120b-a12b <span className="ml-tag" style={{ marginLeft: 6 }}>open weights</span></div>
                   <div className="ml-connector" />
-                  <div className="ml-glass" style={{ alignSelf: "center" }}>Nebius Token Factory · zero data retention</div>
+                  <div className="ml-glass" style={{ alignSelf: "center" }}>Nebius Token Factory · open models</div>
                   <div className="ml-connector" />
                   <div className="ml-glass"><small>Next step</small>On-prem or EU dedicated endpoint per hospital</div>
                 </div>
-                <div className="ml-card-text"><h3>Open weights, EU-hostable.</h3><p>Open NVIDIA Nemotron models run without data retention today and can move on-prem or to a dedicated EU endpoint.</p></div>
+                <div className="ml-card-text"><h3>Open weights, EU-hostable.</h3><p>Open NVIDIA Nemotron models run on Nebius Token Factory today and can move on-prem or to a dedicated EU endpoint.</p></div>
               </div>
               <div data-reveal style={v({ "--d": "160ms" })}>
                 <div className="ml-card-visual" data-tone="graphite">
@@ -333,7 +339,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
             <h2 className="ml-h2" data-reveal>Put MatchLab to work on your next trial.</h2>
             <p className="ml-lead" data-reveal style={v({ "--d": "80ms" })}>Upload a doctor&apos;s letter or paste a summary and get ranked trials, criterion-level evidence and the questions to ask, in seconds. Or screen all 50 demo patients at once.</p>
             <div className="ml-cta-actions" data-reveal style={v({ "--d": "160ms" })}>
-              <Link className="ml-btn" href={DEMO}>Try the demo</Link>
+              <Link className="ml-btn" href={DEMO}>{CTA}</Link>
               <Link className="ml-btn ml-btn-ghost" href="/batch">Screen all 50 patients</Link>
             </div>
           </div>
@@ -342,12 +348,12 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
 
       <footer className="ml-footer" data-theme-section="dark">
         <div className="ml-foot-grid">
-          <div className="ml-foot-col"><h4>Product</h4><ul><li><Link href={DEMO}>Screen</Link></li><li><Link href="/batch">Batch</Link></li><li><Link href="/eval">Eval</Link></li><li><Link href="/models">Models</Link></li></ul></div>
-          <div className="ml-foot-col"><h4>Built with</h4><ul><li><span>NVIDIA Nemotron</span></li><li><span>Nebius Token Factory</span></li><li><span>ClinicalTrials.gov</span></li><li><span>TREC CT 2022</span></li></ul></div>
+          <div className="ml-foot-col"><h4>Product</h4><ul><li><Link href={DEMO}>{CTA}</Link></li><li><Link href="/screen">Screen</Link></li><li><Link href="/batch">Batch</Link></li><li><Link href="/eval">Eval</Link></li><li><Link href="/partners">How it&apos;s built</Link></li></ul></div>
+          <div className="ml-foot-col"><h4>Built with</h4><ul><li><span>NVIDIA Nemotron</span></li><li><span>Nebius Token Factory</span></li><li><span>ClinicalTrials.gov</span></li><li><span>TREC CT 2022</span></li><li><Link href="/partners">How MatchLab is built</Link></li></ul></div>
           <div className="ml-foot-col"><h4>Team</h4><ul><li><span>Team MatchLab</span></li><li><span>Accel AI Innovate</span></li><li><span>Berlin, Dec 2026</span></li></ul></div>
           <div className="ml-foot-col">
             <div className="ml-foot-status"><span><span className="ml-dot-live" />Demo patients only</span><span>Built in Berlin</span></div>
-            <p className="ml-foot-legal" style={{ marginTop: 40 }}>Clinical trial matching on open models. Decision support for trial coordinators, the physician decides. Not medical advice. No data is stored.</p>
+            <p className="ml-foot-legal" style={{ marginTop: 40 }}>Clinical trial matching on open models. Decision support only. The physician decides. Not medical advice. No database: demo patients are synthetic or public TREC cases.</p>
             <span className="ml-foot-mark"><Mark size={96} dotted /></span>
           </div>
         </div>

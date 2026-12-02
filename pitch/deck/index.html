@@ -117,9 +117,9 @@
     <div class="rel">
       <div class="mini a" style="--d:2.5s">json_schema outputs</div>
       <div class="mini a" style="--d:2.58s">temperature 0</div>
-      <div class="mini a" style="--d:2.66s">retries, then fallback model</div>
-      <div class="mini hl a" style="--d:2.74s">letter photos via Super VL: 90% identical verdicts</div>
-      <div class="mini a" style="--d:2.82s">PII scrubber before every call</div>
+      <div class="mini a" style="--d:2.66s">retries + fallback model</div>
+      <div class="mini hl a" style="--d:2.74s">letter photos: 90% identical verdicts</div>
+      <div class="mini a" style="--d:2.82s">personal data removed first</div>
     </div>
     <div class="logobar a" style="--d:3.0s">
       <span class="lbh">Built on open models and open data</span>
@@ -158,7 +158,7 @@
 
   <!-- 7 WHY OPEN -->
   <section class="slide" data-light="right" data-label="Why open models"
-    data-n="4:15-4:25 · Why open models. 'Hospitals cannot send patient data to a closed US API. Y Combinator's Winter 2027 requests ask for exactly this.' Honest note if asked: public Token Factory endpoints have no contractual EU region; production uses a Nebius EU dedicated endpoint with zero data retention, or open weights on-prem.">
+    data-n="4:15-4:25 · Why open models. 'Hospitals cannot send patient data to a closed US API. Y Combinator's Winter 2027 requests ask for exactly this.' Honest note if asked: public Token Factory endpoints have no contractual EU region; a pilot would use a Nebius EU dedicated endpoint, or open weights on-prem.">
     <div class="kicker a" style="--d:0s">Why open models · Europe</div>
     <h2 class="kl"><span data-k data-start=".15">Hospitals can't send patient data to <em>an AI API.</em></span></h2>
     <div class="quotes">
@@ -168,7 +168,7 @@
     </div>
     <div class="who row2">
       <div class="chip a left" style="--d:1.7s"><img class="ic" src="assets/icons/shield.png" alt=""><span>Open Nemotron weights: EU infrastructure or on-prem</span></div>
-      <div class="chip a left" style="--d:1.82s"><img class="ic" src="assets/icons/chip.png" alt=""><span>Production: Nebius EU dedicated endpoint, zero data retention</span></div>
+      <div class="chip a left" style="--d:1.82s"><img class="ic" src="assets/icons/chip.png" alt=""><span>Pilot path: a Nebius EU dedicated endpoint</span></div>
     </div>
     <div class="src">Y Combinator Requests for Startups, Winter 2027, ycombinator.com/rfs (accessed 2026-12-02, verbatim excerpts). Today the demo uses public Token Factory endpoints with no contractual EU region.</div>
   </section>
@@ -208,34 +208,34 @@
 
   <!-- 10 RESPONSIBLE -->
   <section class="slide" data-light="left" data-label="Responsible design · 5%"
-    data-n="4:40-4:45 · Criterion: Responsible design (5%). 'Personal data is scrubbed before any model call, nothing is stored, unclear instead of guessing, and the coordinator always decides.'">
+    data-n="4:40-4:45 · Criterion: Responsible design (5%). 'Personal data is removed from patient text before every model call. Document photos are read by Nemotron 3.5 Super VL first, and the extracted summary is scrubbed before matching. There is no database: demo patients are synthetic or public TREC cases. Unclear instead of guessing. Decision support only: the physician decides.' Do not say 'nothing stored' or 'zero data retention'.">
     <div class="crit a" style="--d:0s"><b></b>Responsible design · 5%</div>
     <h2 class="kl"><span data-k data-start=".15">Decision support, safe <em>by default.</em></span></h2>
     <div class="resp">
       <div class="rgrid">
-        <div class="chip a pop" style="--d:.9s"><img class="ic" src="assets/icons/shield.png" alt=""><span>PII scrubber before every model call: names, dates of birth, IDs, phone, email, addresses</span></div>
+        <div class="chip a pop" style="--d:.9s"><img class="ic" src="assets/icons/shield.png" alt=""><span>Personal data is removed from patient text before every model call; photos are read by Super VL first and the summary is scrubbed before matching</span></div>
         <div class="chip a pop" style="--d:1.02s"><img class="ic" src="assets/icons/chat.png" alt=""><span>"Unclear" instead of guessing, with the next question to ask</span></div>
         <div class="chip a pop" style="--d:1.14s"><img class="ic" src="assets/icons/check.png" alt=""><span>Decision support only: the coordinator and physician decide</span></div>
-        <div class="chip a pop" style="--d:1.26s"><img class="ic" src="assets/icons/chip.png" alt=""><span>Nothing stored, zero data retention on Token Factory</span></div>
+        <div class="chip a pop" style="--d:1.26s"><img class="ic" src="assets/icons/chip.png" alt=""><span>No database: demo patients are synthetic or public TREC cases</span></div>
       </div>
       <div class="gcard limits a rise" style="--d:1.5s"><h3>Honest limits</h3><ul><li>Demo patients are synthetic or public benchmark cases</li><li>No efficacy or diagnostic claims</li><li>Public endpoint: no contractual EU region today</li><li>About 1 in 4 benchmark verdicts is still wrong: the nurse always checks</li></ul></div>
     </div>
-    <div class="src">PII scrubber, no storage and zero data retention as stated on matchlab-app.pages.dev/models and in the app footer. Eligible precision / recall from /eval.</div>
+    <div class="src">As implemented in the MatchLab code: the scrubber runs on patient text before every model call; there is no database. Benchmark error rate from /eval.</div>
   </section>
 
   <!-- 11 ROADMAP -->
   <section class="slide" data-light="center" data-label="Roadmap"
-    data-n="4:45-4:50 · Roadmap. 'Nemotron itself cannot be fine-tuned on Token Factory yet, so it stays unmodified as the orchestrator. Day 2: fine-tune Nemotron and a swarm of specialists on our physician-labelled data, served on a dedicated EU endpoint. The pipeline is ready.' Do not claim any trained-model result unless it is on /eval.">
+    data-n="4:45-4:50 · Roadmap. 'Today every verdict comes from open Nemotron, unmodified. We fine-tuned on Token Factory: an 8B specialist scored .674 versus .635 untuned, not yet significant, at about 1/7 of the cost per check. Next: reasoning-distilled data. Then a pilot on a dedicated EU endpoint and on-prem.' Never claim a fine-tuned model runs in the product: it is not used in the live verdict (production advisory specialists are Nemotron 3.5 Lightning stand-ins; 'Specialists advise, Nemotron decides'). Selected on the 2021 held-out set, not on test; .674 CI .618-.731, +.039 vs untuned, p = .16 (not significant); the .729 demo configuration is significantly better than the specialist. Never say 'better' for the specialist.">
     <div class="kicker a" style="--d:0s">Roadmap</div>
     <div class="kline c" style="top:160px"><span class="kin" data-k data-start=".15">From open models to <em>your own model.</em></span></div>
     <div class="road">
       <svg class="wire" viewBox="0 0 1680 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 20 H1680"/></svg>
       <div class="rnode gcard a pop now" style="--d:1.0s"><small>Today</small><b>Live on open Nemotron</b><span>Super VL reads and orchestrates, Super judges; no Nemotron training</span></div>
-      <div class="rnode gcard a pop" style="--d:1.25s"><small>Day 2</small><b>Fine-tune Nemotron and a swarm of specialists</b><span>on our physician-labelled data (3,540 TREC 2021 pairs); pipeline ready</span></div>
-      <div class="rnode gcard a pop" style="--d:1.5s"><small>Pilot</small><b>EU dedicated endpoint</b><span>2-3 trial sites, zero data retention</span></div>
+      <div class="rnode gcard a pop" style="--d:1.25s"><small>Next</small><b>Fine-tuned 8B specialist: .674 vs .635 untuned</b><span>on Token Factory, not yet significant, at ~1/7 of the cost per check. Next: reasoning-distilled data</span></div>
+      <div class="rnode gcard a pop" style="--d:1.5s"><small>Pilot</small><b>EU dedicated endpoint</b><span>2-3 trial sites</span></div>
       <div class="rnode gcard a pop" style="--d:1.75s"><small>Scale</small><b>On-prem</b><span>open weights inside the hospital</span></div>
     </div>
-    <div class="src">Nemotron is not fine-tunable on Token Factory yet (organizers), so it runs unmodified today. Training set: 3,540 TREC 2021 pairs and 3,935 trials, prepared in the MatchLab-Hack/nemotron-training repo. Tested only on TREC CT 2022, never trained on.</div>
+    <div class="src">Nemotron runs unmodified today. Specialist: Qwen3-8B, LoRA fine-tuned on Token Factory with TREC 2021 pairs, selected on 2021 held-out data; macro-F1 .674 (95% CI .618-.731) on the 300 TREC CT 2022 test pairs vs .635 untuned (+.039, p = .16, not significant), about 1/7 of Nemotron Super's cost per check. Not used in the live verdict. All runs on /eval.</div>
   </section>
 
   <!-- 12 CLOSE -->

@@ -128,6 +128,7 @@
 .ml-stack-list li:hover .ml-logo-mono { background-color: var(--brand); }
 .ml-stack-text { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-sm); line-height: 1.5; color: var(--ink-muted); }
 .ml-stack-text b { font-weight: 500; color: var(--ink); }
+.ml-stack-more { margin-top: 24px; font-size: var(--text-sm); }
 @media (max-width: 860px) { .ml-stack-list { grid-template-columns: 1fr; } }
 
 /* TREC publishes no logo file, only a text wordmark on trec.nist.gov: set as plain text. */
