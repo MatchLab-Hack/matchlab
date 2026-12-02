@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { DEMO_DOCS, demoDocName } from "./demo";
 import { ACCEPT, prepareDocument, type PreparedDoc } from "./docImage";
 import { Card, Spinner, usd } from "./ui";
 
@@ -23,13 +24,6 @@ export type DocResult = {
 };
 
 type DemoDoc = { file: string; label: string };
-
-// Demo documents live in public/demo-docs/ (made on branch fm/hh-vl-intake); only the ones that exist are offered.
-const DEMO_DOCS: DemoDoc[] = [
-  { file: "/demo-docs/doctor-letter.png", label: "Doctor's letter" },
-  { file: "/demo-docs/lab-report.png", label: "Lab report" },
-  { file: "/demo-docs/medication-plan.png", label: "Medication plan" },
-];
 
 type State =
   | { s: "idle" }
@@ -100,7 +94,7 @@ export default function DocumentIntake({ onSummary, onClear }: { onSummary: (sum
   useEffect(() => {
     let live = true;
     (async () => {
-      const list = DEMO_DOCS;
+      const list: DemoDoc[] = [...DEMO_DOCS];
       const ok = await Promise.all(list.map((d) => fetch(d.file, { method: "HEAD" }).then((r) => r.ok).catch(() => false)));
       if (live) setDemos(list.filter((_, i) => ok[i]).slice(0, 3));
     })();
@@ -153,7 +147,7 @@ export default function DocumentIntake({ onSummary, onClear }: { onSummary: (sum
     try {
       const b = await (await fetch(d.file)).blob();
       if (id !== run.current) return;
-      await take(b, d.file.split("/").pop() ?? d.label, id);
+      await take(b, demoDocName(d.file), id);
     } catch (e) {
       if (id === run.current) setSt({ s: "error", msg: e instanceof Error ? e.message : String(e) });
     }
