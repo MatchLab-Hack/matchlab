@@ -1,0 +1,32 @@
+{
+  "id": "super-nothink-vote3",
+  "label": "Nemotron 3 Super 120B, thinking off, 3-prompt vote (error analysis on TREC 2021)",
+  "kind": "open-model",
+  "models": [
+    "nvidia/nemotron-3-super-120b-a12b"
+  ],
+  "note": "Protocol A, but 3 system prompts per pair (base, order-missing, order-strict; eval/prompt-fix/frozen.json, sha 19eb86babdf3) sent in parallel and majority-voted (no majority: base); chosen on TREC 2021 only; temperature 0; reasoning off (enable_thinking=false); cost = sum of the calls, latency = slowest call",
+  "summary": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+      "value": 0.7,
+      "lo": 0.6433,
+      "hi": 0.7567
+    },
+    "macroF1": {
+      "value": 0.6998,
+      "lo": 0.6451,
+      "hi": 0.7558
+    },
+    "eligiblePrecision": 0.7416,
+    "eligibleRecall": 0.66,
+    "eligibleF1": 0.6984,
+    "costPerPairUsd": 0.0009289830000000001,
+    "costPerPatientUsd": 0.005573898000000001,
+    "latencyP50Ms": 2489,
+    "latencyP95Ms": 3385,
+    "errors": 0,
+    "stub": false
+  }
+}

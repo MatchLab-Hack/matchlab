@@ -41,3 +41,16 @@ See `variants.json` (exact text) and `configs-tried.md` (scores).
 
 Single-prompt rules only move errors between cells; on 2021 no single prompt beats the product prompt.
 The variants are nearly unbiased in different directions, so a 3-prompt majority vote is the frozen change (3 parallel calls per pair, about 3x cost).
+
+## TREC 2022 (one run of the frozen vote3, after the commit that froze it)
+
+| | acc (95% CI) | macro-F1 (95% CI) | $/patient | p50 / p95 |
+|---|---|---|---|---|
+| vote3 (this) | 0.700 (0.643 to 0.757) | 0.700 (0.645 to 0.756) | 0.0056 | 2.49 s / 3.39 s |
+| super-nothink (product prompt, trec.json) | 0.733 (0.680 to 0.790) | 0.729 (0.675 to 0.787) | 0.0017 | 0.69 s / 1.27 s |
+| Claude Opus 5.5 (trec.json) | 0.730 (0.680 to 0.780) | 0.728 (0.680 to 0.779) | 0.049 | 1.87 s / 3.94 s |
+
+Result: the change does not transfer. On 2022 the base member of the vote alone scores 0.737 (same as the stored row), but the two rule prompts score 0.670 and 0.667, so the vote lands at 0.700, below both the product prompt and Opus (CIs overlap; no paired test run).
+The 2021 gain was about 2 pairs of 150 and was noise. Recommendation: keep the product prompt; the per-pair file can still join an ensemble.
+Latency is inflated by a congested Token Factory queue during this run (2021 reruns of the unchanged base prompt also showed p50 about 8.8 s) and by waiting for the slowest of 3 calls.
+Spend: 2021 calibration runs about $0.30, the 2022 run $0.279, total about $0.58 of the $3 cap.
