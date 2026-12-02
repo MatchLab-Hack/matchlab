@@ -1,7 +1,7 @@
 {
  "testset": "matchlab300",
  "testset_note": "Shared 300-pair TREC CT 2022 set from MatchLab-Hack/matchlab: 50 unseen patients x 6 trials, 100 eligible / 100 excluded / 100 not relevant, labelled by physicians.",
- "generated_at": "2026-12-02T12:50:38+01:00",
+ "generated_at": "2026-12-02T13:40:16+01:00",
  "bootstrap": {
   "resamples": 2000,
   "seed": 0,
@@ -9,6 +9,48 @@
  },
  "trials_per_patient_for_cost": 500,
  "rows": [
+  {
+   "name": "DeepSeek V4.1 Flash (teacher, thinking off)",
+   "tag": "deepseek",
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "status": "done",
+   "run_file": "deepseek_matchlab300.jsonl",
+   "n": 300,
+   "patients": 50,
+   "accuracy": 0.7066666666666667,
+   "accuracy_ci95_pairs": [
+    0.6566666666666666,
+    0.7566666666666667
+   ],
+   "accuracy_ci95_patients": [
+    0.6533333333333333,
+    0.7566666666666667
+   ],
+   "macro_f1": 0.6969591923614912,
+   "macro_f1_ci95_pairs": [
+    0.6442389173912291,
+    0.7455397852376947
+   ],
+   "macro_f1_ci95_patients": [
+    0.6426000257659034,
+    0.7492515950755225
+   ],
+   "strict_accuracy": 0.5966666666666667,
+   "ndcg10": 0.9375177287960764,
+   "valid_rate": 0.84,
+   "no_prediction": 0,
+   "dangerous_rate": 0.28,
+   "dangerous_count": 28,
+   "gold_excluded": 100,
+   "dangerous_ci95_patients": [
+    0.19,
+    0.37
+   ],
+   "coverage_accuracy": null,
+   "mean_latency_s": 6.1098390531539915,
+   "usd_per_pair": 0.0005817251999999999,
+   "usd_per_patient_500_trials": 0.29086259999999997
+  },
   {
    "name": "Qwen3-30B-A3B Instruct",
    "tag": "qwen30b",
@@ -50,6 +92,48 @@
    "mean_latency_s": 6.640451579093933,
    "usd_per_pair": 0.00016426846666666684,
    "usd_per_patient_500_trials": 0.08213423333333342
+  },
+  {
+   "name": "Qwen3-32B, untrained (same prompt)",
+   "tag": "qwen32_base",
+   "model": "base",
+   "status": "done",
+   "run_file": "qwen32_base_matchlab300.jsonl",
+   "n": 300,
+   "patients": 50,
+   "accuracy": 0.6466666666666666,
+   "accuracy_ci95_pairs": [
+    0.59,
+    0.6966666666666667
+   ],
+   "accuracy_ci95_patients": [
+    0.5933333333333334,
+    0.7
+   ],
+   "macro_f1": 0.6394824559723739,
+   "macro_f1_ci95_pairs": [
+    0.5835090418768927,
+    0.6897823892163735
+   ],
+   "macro_f1_ci95_patients": [
+    0.5843564944312051,
+    0.6946978923460461
+   ],
+   "strict_accuracy": 0.33666666666666667,
+   "ndcg10": 0.9057928689102442,
+   "valid_rate": 0.56,
+   "no_prediction": 0,
+   "dangerous_rate": 0.16,
+   "dangerous_count": 16,
+   "gold_excluded": 100,
+   "dangerous_ci95_patients": [
+    0.08,
+    0.25
+   ],
+   "coverage_accuracy": null,
+   "mean_latency_s": 14.023788093725841,
+   "usd_per_pair": null,
+   "usd_per_patient_500_trials": null
   },
   {
    "name": "Nemotron 3.5 Super VL",
@@ -136,16 +220,16 @@
    "usd_per_patient_500_trials": 0.05458710000000002
   },
   {
-   "name": "Qwen3-Nemotron-32B + TrialMatch LoRA",
+   "name": "Qwen3-32B + TrialMatch LoRA, wave 1",
    "tag": null,
-   "model": "nvidia/Qwen3-Nemotron-32B-RLBFF (LoRA)",
+   "model": "Qwen/Qwen3-32B + LoRA (wave 1)",
    "status": "pending",
    "n": 0
   },
   {
-   "name": "DeepSeek V4.1 Flash (teacher)",
+   "name": "Qwen3-32B + TrialMatch LoRA, wave 2",
    "tag": null,
-   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "model": "Qwen/Qwen3-32B + LoRA (wave 2)",
    "status": "pending",
    "n": 0
   }

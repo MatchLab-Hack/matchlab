@@ -28,26 +28,33 @@ DISPLAY = {
     "zai-org/GLM-5.4": "GLM-5.4",
     "nvidia/Nemotron-3-Ultra-550b-a55b": "Nemotron 3 Ultra",
 }
-SPECIALIST = "Qwen3-Nemotron-32B + TrialMatch LoRA"
 TEACHER = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+# Served on our own Modal vLLM: the model id there is "base" or "trialmatch", so rows are named by run tag.
+TAG_NAMES = {
+    "qwen32_base": "Qwen3-32B, untrained (same prompt)",
+    "qwen32_w1": "Qwen3-32B + TrialMatch LoRA, wave 1",
+    "qwen32_w2": "Qwen3-32B + TrialMatch LoRA, wave 2",
+    "deepseek": "DeepSeek V4.1 Flash (teacher, thinking off)",
+}
+SPECIALIST = TAG_NAMES["qwen32_w2"]
 
 
 def is_specialist(tag, model):
-    return "qwen3-nemotron-32b" in model.lower() or "qwen3-32b" in model.lower() or tag.startswith(("specialist", "lora"))
+    return tag in ("qwen32_w1", "qwen32_w2")
 
 
 # Rows that must appear even before their run exists: (name, model id, matcher)
 PLANNED = [
-    (SPECIALIST, "nvidia/Qwen3-Nemotron-32B-RLBFF (LoRA)", is_specialist),
-    (DISPLAY[TEACHER], TEACHER, lambda tag, model: model == TEACHER),
+    (TAG_NAMES["qwen32_w1"], "Qwen/Qwen3-32B + LoRA (wave 1)", lambda tag, model: tag == "qwen32_w1"),
+    (TAG_NAMES["qwen32_w2"], "Qwen/Qwen3-32B + LoRA (wave 2)", lambda tag, model: tag == "qwen32_w2"),
+    (TAG_NAMES["qwen32_base"], "Qwen/Qwen3-32B", lambda tag, model: tag == "qwen32_base"),
 ]
 
 
 def name_for(tag, model, same_model_count):
-    if is_specialist(tag, model):
-        name = SPECIALIST
-    else:
-        name = DISPLAY.get(model, model or tag)
+    if tag in TAG_NAMES:
+        return TAG_NAMES[tag]
+    name = DISPLAY.get(model, model or tag)
     return f"{name} [{tag}]" if same_model_count > 1 else name
 
 

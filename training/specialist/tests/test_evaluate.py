@@ -145,7 +145,7 @@ class Tables(unittest.TestCase):
         self.assertEqual(names["Nemotron 3.5 Lightning"]["n"], 300)
         pending = [r for r in js["rows"] if r["status"] == "pending"]
         self.assertTrue(any("LoRA" in r["name"] for r in pending))
-        self.assertTrue(any("DeepSeek" in r["name"] for r in pending))
+        self.assertTrue(any("untrained" in r["name"] for r in pending))  # base row planned before its run
         self.assertIn("pending", md)
         self.assertIn("generated_at", js)
 
