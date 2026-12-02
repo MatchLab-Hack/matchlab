@@ -29,6 +29,7 @@ async function main() {
         snap.patients.push(r.patient);
         snap.pairs.push(...r.pairs);
         snap.models = [...new Set([...snap.models, ...res.models])];
+        snap.verdictMode = res.meta?.verdictMode; // which engine mode produced the snapshot (must match /screen)
         save();
         console.log(`#${p.id} ${res.trials.length} trials $${res.costUsd.toFixed(4)} ${(res.latencyMs / 1000).toFixed(1)}s${res.meta?.stub ? " STUB" : ""}`);
       } catch (e) {

@@ -3668,6 +3668,92 @@
     "tokensIn": 228375,
     "tokensOut": 132738
    }
+  },
+  {
+   "id": "ensemble-vote-3",
+   "label": "Nemotron voting ensemble: Super 120B + Nano + Super VL, thinking off, in parallel",
+   "group": "system",
+   "config": "Members run protocol A in parallel (their leaderboard answers); plurality vote of the members' protocol-A labels; an invalid answer abstains; a tie goes to the earliest member in `members` order (2021 single-model macro-F1 rank) that voted for a tied class; all members abstain = invalid. Members and rule chosen on TREC 2021 only (rule commit c37a5c6). Cost = sum of members; latency = max of members per pair. Rule frozen on TREC 2021 calibration (eval/ensemble/rule.json, 7 voting groups tried, all listed there); 2022 scored once from the members' stored Protocol A answers.",
+   "models": [
+    "nvidia/nemotron-3-super-120b-a12b",
+    "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B",
+    "nvidia/Nemotron-3.5-Super-VL"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": "eval/ensemble (PR #12)",
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.7467,
+     "lo": 0.6967,
+     "hi": 0.8
+    },
+    "macroF1": {
+     "value": 0.7461,
+     "lo": 0.6943,
+     "hi": 0.7996
+    },
+    "perClass": [
+     {
+      "precision": 0.7909,
+      "recall": 0.87,
+      "f1": 0.8286,
+      "support": 100
+     },
+     {
+      "precision": 0.6408,
+      "recall": 0.66,
+      "f1": 0.6502,
+      "support": 100
+     },
+     {
+      "precision": 0.8161,
+      "recall": 0.71,
+      "f1": 0.7594,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      87,
+      12,
+      1,
+      0
+     ],
+     [
+      19,
+      66,
+      15,
+      0
+     ],
+     [
+      4,
+      25,
+      71,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.1971,
+    "costPerPatientUsd": 0.003941920000000001,
+    "costPer1kPairsUsd": 0.6569866666666668,
+    "latencyP50Ms": 1401,
+    "latencyP95Ms": 3451,
+    "tokensIn": 0,
+    "tokensOut": 0
+   }
   }
  ],
  "vsReference": {

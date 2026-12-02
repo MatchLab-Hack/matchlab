@@ -31,13 +31,13 @@ function openQuestions(t?: MatchTrial) {
 
 async function matchOnce(patientId: string): Promise<MatchResponse> {
   let last = "failed";
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (attempt) await new Promise((ok) => setTimeout(ok, 1000 * 2 ** attempt)); // 2, 4, 8, 16 s: rides out short bursts of Worker 1101 / provider 429
     const r = await fetch("/api/match", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ patientId }) });
     const d = (await r.json().catch(() => ({}))) as MatchResponse;
     if (r.ok && !d.error) return d;
     last = d.error ?? `request failed (${r.status})`;
     if (r.status < 500) break; // only retry server or provider errors (Token Factory 429/529 under load)
-    await new Promise((ok) => setTimeout(ok, 1500));
   }
   throw new Error(last);
 }
@@ -132,7 +132,7 @@ export default function BatchScreen() {
           <div className="flex flex-wrap items-start gap-x-16 gap-y-6">
             <div className="flex flex-wrap items-start gap-x-14 gap-y-4">
               <Kpi label="Patients screened" value={`${done} / ${rows.length}`} />
-              <Kpi label="Total cost" value={usd(cost)} sub={done ? `${usd(cost / done)} per patient` : undefined} />
+              <Kpi label="Total cost" value={usd(cost)} sub={done > failed ? `${usd(cost / (done - failed))} per patient` : undefined} />
               <Kpi label="Total time" value={`${(wall / 1000).toFixed(1)} s`} sub={done ? `${(wall / 1000 / done).toFixed(2)} s per patient` : undefined} />
               <Kpi label="With eligible trial" value={String(withMatch)} sub={`${questions} open questions`} />
             </div>

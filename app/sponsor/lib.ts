@@ -18,7 +18,7 @@ export type Pair = {
 
 export type PatientRun = { id: string; snippet: string; costUsd: number; latencyMs: number; stub: boolean };
 
-export type Snapshot = { createdAt: string; models: string[]; patients: PatientRun[]; pairs: Pair[] };
+export type Snapshot = { createdAt: string; verdictMode?: "pipeline" | "hybrid"; models: string[]; patients: PatientRun[]; pairs: Pair[] };
 
 export type TrialSummary = { nctId: string; title: string; screened: number; eligible: number; excluded: number; notRelevant: number; questions: number; costUsd: number };
 
