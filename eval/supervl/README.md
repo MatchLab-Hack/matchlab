@@ -10,10 +10,10 @@ All rows: same 300 pairs, patient-cluster bootstrap (1,000 resamples, seed 20221
 | Row id | Configuration | Acc % (95% CI) | Macro-F1 % (95% CI) | Recall NR / EX / EL | $ / 1,000 pairs | p50 / p95 latency |
 |---|---|---|---|---|---|---|
 | `supervl-pipeline` | Super VL pipeline **with** 6 retrieved 2021 examples per vote (frozen) | **73.3 (67.3-78.3)** | **73.1 (67.1-78.2)** | 0.83 / 0.59 / 0.78 | 18.07 | 9.1 s / 36.8 s |
-| `supervl-pipeline-no-shots` | Same frozen pipeline **without** retrieved examples (post-hoc ablation) | see `results-2022-ablation-no-shots.json` | | | | |
+| `supervl-pipeline-no-shots` | Same frozen votes **without** retrieved examples (post-hoc ablation, run after the frozen test, not used to choose) | 69.0 (63.0-74.7) | 68.3 (62.1-74.0) | 0.86 / 0.51 / 0.70 | 9.93 | 7.2 s / 30.2 s |
 | `supervl-zero-shot` | Super VL, one call, `/eval` direct-label prompt | 70.7 (65.0-75.7) | 70.6 (64.9-75.6) | 0.84 / 0.69 / 0.59 | 1.42 | 3.9 s / 15.5 s |
 
-$ per 1,000 patients (6 trials each in this set): pipeline 108.45, zero-shot 8.54. Latency of a pipeline pair = slowest of its 10 parallel votes, measured with 32 votes in flight.
+Retrieved 2021 examples add 4.3 points on 2022 (73.3 vs 69.0), the same direction as on 2021. $ per 1,000 patients (6 trials each in this set): pipeline 108.45, without examples 59.61, zero-shot 8.54. Latency of a pipeline pair = slowest of its 10 parallel votes, measured with 32 votes in flight.
 
 ### Against the existing rows (PR #3, `baselines-2022`): this is pipeline vs zero-shot
 The other models were run zero-shot (one call). Only the Super VL row has retrieval few-shot, decomposition and voting. Opus was not run through this pipeline (Anthropic budget).
