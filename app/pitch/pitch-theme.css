@@ -36,6 +36,32 @@
 .pr #wash { background: radial-gradient(ellipse 80% 75% at 50% 55%, #3a4150 0%, #2a2e36 34%, #1f2226 68%, #16181b 100%); }
 .pr { background: #16181b; }
 
+/* Landing look: paper ground with the landing's haze and grain on every slide */
+.pr #stage { background: var(--ml-paper); }
+.pr #stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(920px 650px at -150px 320px, rgb(87 74 63 / .16), transparent 70%),
+    radial-gradient(840px 610px at 2000px 390px, rgb(29 31 34 / .10), transparent 70%),
+    radial-gradient(1150px 500px at 960px 1210px, rgb(34 87 214 / .07), transparent 70%); }
+.pr #stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 19; background-image: var(--ml-grain); opacity: .08; mix-blend-mode: multiply; }
+
+/* Landing cards: small radii, hairline ring, soft card shadow, solid surface */
+.pr .gcard { border-radius: var(--ml-radius-xl); background: var(--ml-surface-solid); box-shadow: var(--ml-shadow-raised); }
+.pr .glass { border-radius: var(--ml-radius-xl); background: var(--ml-surface-solid); box-shadow: var(--ml-shadow-raised); }
+.pr .chip, .pr .rgrid .chip { border-radius: var(--ml-radius-lg); background: var(--ml-surface-solid); box-shadow: var(--ml-shadow-card); }
+.pr .gpill { border-radius: var(--ml-radius-xl); background: var(--ml-surface-solid); box-shadow: var(--ml-shadow-raised); }
+.pr .crit { border-radius: var(--ml-radius-lg); background: var(--ml-surface-solid); box-shadow: var(--ml-shadow-card); }
+.pr .crow { border-radius: var(--ml-radius-lg); }
+.pr .crow.us { background: var(--ml-ink); box-shadow: var(--ml-shadow-raised); }
+.pr .cta { border-radius: 999px; background: var(--ml-ink); color: #fff; box-shadow: var(--ml-shadow-raised); }
+.pr .pcard .ex { border-radius: var(--ml-radius-sm); color: var(--ml-ink-muted); background: var(--ml-surface-sunken); }
+
+/* Landing logo bar, top right of every slide */
+.pr .logobar { position: absolute; left: auto; right: 120px; top: 58px; width: max-content; z-index: 18; display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 26px;
+  border-radius: var(--ml-radius-lg); background: var(--ml-surface-solid); box-shadow: var(--ml-shadow-card); font-size: 24px; font-weight: 500; color: var(--ml-ink); }
+.pr .logobar svg { width: 30px; height: 30px; }
+.pr .logobar i { width: 1px; height: 24px; background: var(--ml-line-strong); }
+.pr .logobar small { font-size: 19px; color: var(--ml-ink-muted); font-weight: 500; }
+
 /* QR "Try it yourself" (-> /agent): demo and closing slide */
 .pr .qr { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px 18px 14px; border-radius: var(--ml-radius-xl);
   background: #fff; box-shadow: var(--ml-shadow-raised); }
@@ -43,7 +69,11 @@
 .pr .qr .qrph { border: 2px dashed var(--ml-line-strong); border-radius: var(--ml-radius-md); display: grid; place-items: center; font-size: 20px; color: var(--ink2); text-align: center; }
 .pr .qr span { font-size: 22px; font-weight: 600; color: var(--ink); }
 .pr .qr small { font-size: 17px; color: var(--ink2); }
-.pr .qr.qclose { right: 110px; top: 250px; }
+.pr .qr.qclose { right: 110px; top: 210px; }
+.pr .qr .gh { display: flex; align-items: center; gap: 10px; margin-top: 6px; padding: 10px 18px; border-radius: 999px; background: var(--ml-ink); color: #fff;
+  font-size: 19px; font-weight: 500; text-decoration: none; transition: transform var(--ml-dur-hover) var(--ml-ease-out); }
+.pr .qr .gh:hover { transform: translateY(-1px); }
+.pr .qr .gh svg { width: 20px; height: 20px; }
 .pr .qr.qclose img, .pr .qr.qclose .qrph { width: 260px; height: 260px; }
 .pr .qr.qdemo { right: 70px; top: 760px; padding: 12px 12px 10px; gap: 6px; }
 .pr .qr.qdemo img, .pr .qr.qdemo .qrph { width: 150px; height: 150px; }

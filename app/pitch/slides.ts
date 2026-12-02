@@ -45,6 +45,7 @@ export const STAGE_HTML = `<div id="stage" aria-live="polite">
     <div class="blob" id="bD"><i></i></div>
     <div class="blob" id="bC"><i></i></div>
   </div>
+  <div class="logobar" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="13.5" cy="17" r="7"/><circle cx="20.5" cy="17" r="7" opacity=".55"/></svg>MatchLab<i></i><small>NVIDIA Nemotron</small></div>
 
   <!-- 1 HOOK -->
   <section class="slide" data-light="hook" data-label="Hook"
@@ -227,7 +228,7 @@ export const STAGE_HTML = `<div id="stage" aria-live="polite">
     <div class="kline c" style="top:640px"><span class="kin small" data-k data-start="1.5">The right trial for the right patient, on <em>open models.</em></span></div>
     <div class="cta a pop" style="--d:2.6s"><i class="live"></i>matchlab-app.pages.dev</div>
     <div class="ask a" style="--d:2.8s">Looking for our first 2-3 pilot trial sites</div>
-    <div class="qr qclose a pop" style="--d:2.2s"><img src="${A.qr_agent_svg}" alt="QR code: matchlab-app.pages.dev/agent"><span>Try it yourself</span><small>matchlab-app.pages.dev/agent</small></div>
+    <div class="qr qclose a pop" style="--d:2.2s"><img src="${A.qr_agent_svg}" alt="QR code: matchlab-app.pages.dev/agent"><span>Try it yourself</span><small>matchlab-app.pages.dev/agent</small><a class="gh" href="https://github.com/MatchLab-Hack/matchlab" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub</a></div>
     <div class="powered a" style="--d:3.0s">Powered by NVIDIA Nemotron on Nebius Token Factory · Batu, Youssef, Ansor Juraev · Accel AI Innovate Berlin</div>
   </section>
 

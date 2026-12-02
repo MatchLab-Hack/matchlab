@@ -1,6 +1,9 @@
 // /pitch runtime: navigation, living light, kinetic words, counters, orbs and the eval board.
 // Ported from the static backup deck (pitch/deck/deck.js). Everything is scoped to the route root and removed on unmount.
-import { FAMILY_COLOR, NEMOTRON_SHADES } from "@/app/eval/palette";
+import { FAMILY_COLOR as EVAL_FAMILY_COLOR, NEMOTRON_SHADES } from "@/app/eval/palette";
+
+// Pitch look: graphite and one blue accent, no orange and no green, so the clay and teal families read as slate and grey here.
+const FAMILY_COLOR = { ...EVAL_FAMILY_COLOR, claude: "#7790a2", "gpt-oss": "#9aa1ae" };
 
 // TREC CT 2022, 300 pairs, macro-F1, fair protocol (same prompt and schema for every model): public/eval/bench.json.
 // Colours: app/eval/palette.ts. Open weights = filled dot, closed = hollow ring, the live model = larger dot with an ink ring.
