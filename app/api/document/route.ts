@@ -5,11 +5,35 @@ import { DocumentInputError, MAX_PAGES, MAX_TOTAL_BYTES, readDocument } from "@/
 export const runtime = "nodejs";
 export const maxDuration = 200;
 
-async function imagesFrom(req: Request): Promise<string[]> {
+// Base64 JSON is ~4/3 of the file size, plus slack for multipart framing.
+const MAX_BODY_BYTES = MAX_TOTAL_BYTES * 1.4 + 64 * 1024;
+const tooLarge = () => new DocumentInputError("Upload is larger than the 8 MB limit.", 413);
+
+// Read the body with a hard byte cap: content-length can be missing or false, so it is only a fast pre-check.
+async function capped(req: Request): Promise<Request> {
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) throw tooLarge();
+  const reader = req.body?.getReader();
+  if (!reader) return req;
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_BODY_BYTES) {
+      await reader.cancel();
+      throw tooLarge();
+    }
+    chunks.push(value);
+  }
+  const headers = new Headers(req.headers);
+  headers.delete("content-length"); // the original value may be false; the new body sets its own length
+  return new Request(req.url, { method: req.method, headers, body: Buffer.concat(chunks) });
+}
+
+async function imagesFrom(raw: Request): Promise<string[]> {
+  const req = await capped(raw);
   const type = req.headers.get("content-type") ?? "";
-  // Reject oversized bodies before reading them (base64 JSON is ~4/3 of the file size, plus slack for multipart framing).
-  const len = Number(req.headers.get("content-length") ?? 0);
-  if (len > MAX_TOTAL_BYTES * 1.4 + 64 * 1024) throw new DocumentInputError("Upload is larger than the 8 MB limit.", 413);
   if (type.startsWith("multipart/form-data")) {
     const form = await req.formData();
     const files = form.getAll("file").filter((f): f is File => typeof f !== "string");
