@@ -1,6 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { AgentBot, accessoriesFor } from "@/app/components/agent-bot";
+import { MATCHLAB_SHAPES, StippleMorph, useStipple } from "@/app/components/stipple-morph";
+
+/** Light ink: the stipple's default dark ink would vanish on the dark card. Stable object so the morph does not restart. */
+const STIPPLE_INK = { ink: "#e9e4da" };
 import type { TraceStep } from "@/engine/agent-chat";
 
 type AgentId = "orchestrator" | "triage" | "judge";
@@ -66,8 +70,9 @@ function Scene({ id, family }: { id: AgentId; family: string }) {
 const carousel: { slide: number; selected?: AgentId } = { slide: 0, selected: "orchestrator" };
 
 /** Idle dark card: three explanatory slides, auto-advance every 4 s, dots are clickable. */
-export function AgentCarousel({ agents, selected }: { agents: PanelAgent[]; selected?: AgentId }) {
+export function AgentCarousel({ agents, selected, reading = false }: { agents: PanelAgent[]; selected?: AgentId; reading?: boolean }) {
   const reduced = useReducedMotion();
+  const stipple = useStipple();
   const [i, setIdx] = useState(() => carousel.slide);
   const setI = (f: number | ((n: number) => number)) => setIdx((n) => (carousel.slide = typeof f === "function" ? f(n) : f));
   const [paused, setPaused] = useState(false);
@@ -84,6 +89,16 @@ export function AgentCarousel({ agents, selected }: { agents: PanelAgent[]; sele
   }, [reduced, paused, i]);
   const s = SLIDES[i];
   const a = agents.find((x) => x.id === s.id);
+  if (reading && stipple) {
+    // MATCHLAB_STIPPLE: while Nemotron 3.5 Super VL reads the document, the page morphs into the patient and the criteria.
+    return (
+      <div className="ap-card">
+        <div className="h-48 w-full"><StippleMorph shapes={MATCHLAB_SHAPES} palette={STIPPLE_INK} ariaLabel="Reading the document: page, patient, criteria" /></div>
+        <p className="ap-line mx-auto pb-[8px] text-center">Reading the document with <span className="text-[#a3d65c]">{agents.find((x) => x.id === "orchestrator")?.model ?? "NVIDIA Nemotron"}</span></p>
+        <style>{CSS}</style>
+      </div>
+    );
+  }
   return (
     <div className={`ap-card ${reduced ? "ap-still" : ""}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div key={s.id} className="ap-slide" aria-live="polite">
@@ -144,7 +159,7 @@ export function PipelineSteps({ trace, working, selected }: { trace: TraceStep[]
                 {r.done ? "✓" : ""}
               </span>
               <span className="min-w-0 flex-1 text-[var(--ac-ink)]">{r.label}{r.n > 1 ? <span className="text-[var(--ac-faint)]"> · {r.n}</span> : null}</span>
-              {r.done && r.ms > 0 && <span className="tnum shrink-0 text-[12.5px] text-[var(--ac-faint)]">{secs(r.ms)}</span>}
+              {r.done && r.ms >= 50 &&<span className="tnum shrink-0 text-[12.5px] text-[var(--ac-faint)]">{secs(r.ms)}</span>}
             </li>
           );
         })}
