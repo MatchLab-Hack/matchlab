@@ -233,13 +233,14 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
           </div>
           <div className="ml-trust ml-wide" data-reveal>
             <span className="ml-trust-label">Built on open models and open data</span>
-            <div className="ml-trust-row">
-              <span>NVIDIA Nemotron</span>
-              <span className="serif">Nebius Token Factory</span>
-              <span className="mono">ClinicalTrials.gov</span>
-              <span>Qwen3 Embedding</span>
-              <span className="serif">TREC CT 2022</span>
-            </div>
+            {/* Official logo files, unmodified; sources and terms in public/logos/SOURCES.md. Nominative use only. */}
+            <ul className="ml-trust-row">
+              <li><span className="ml-logo-slot"><span className="ml-logo-mono" role="img" aria-label="NVIDIA" style={v({ "--logo": "url(/logos/nvidia.svg)", "--brand": "#76B900" })} /></span><small>Nemotron</small></li>
+              <li><span className="ml-logo-slot"><img className="ml-logo" src="/logos/nebius.svg" alt="Nebius" width={131} height={36} style={{ height: 24 }} /></span><small>Token Factory</small></li>
+              <li><span className="ml-logo-slot"><span className="ml-logo-mono" role="img" aria-label="Qwen" style={v({ "--logo": "url(/logos/qwen.svg)", "--brand": "#6950EF" })} /></span><small>Qwen3 Embedding</small></li>
+              <li><span className="ml-logo-slot"><img className="ml-logo" src="/logos/clinicaltrials-gov.svg" alt="ClinicalTrials.gov" width={251} height={38} style={{ height: 26 }} /></span><small>ClinicalTrials.gov API</small></li>
+              <li><span className="ml-logo-slot"><span className="ml-logo-word">TREC</span></span><small>TREC CT 2022</small></li>
+            </ul>
           </div>
         </section>
 
