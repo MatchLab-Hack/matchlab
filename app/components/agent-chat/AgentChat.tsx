@@ -591,7 +591,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               <div className="mt-[16px] flex flex-col gap-[14px]">
                 <figure>
                   <div className="overflow-hidden rounded-[18px] bg-[#1a1614] p-[8px] shadow-[0_8px_24px_rgb(0_0_0/0.18)]">
-                    {trace.length === 0 && !busy && !screening ? <AgentCarousel agents={AGENTS} selected={agent} /> : (<>
+                    {(trace.length === 0 && !busy && !screening) || reading ? <AgentCarousel agents={AGENTS} selected={agent} reading={!!reading} /> : (<>
                     <OrbTrace trials={liveTrials} trace={trace} focus={focus} thinking={busy || screening} level={level} />
                     <div className="flex justify-center gap-[6px] pb-[4px] pt-[2px]">
                       {AGENTS.map((a) => <span key={a.id} className="h-[6px] w-[14px] rounded-full" style={{ background: a.tint, opacity: agent === a.id ? 1 : 0.45 }} />)}
