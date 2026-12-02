@@ -1,6 +1,42 @@
 # TrialMatch — plan
 
-## Decision (2026-12-02, 11:35): Nemotron 3.5 Super VL is the model, frozen; everything around it is trained
+## Decision (2026-12-02, 12:15, Ansor): train the specialist today; serving comes later
+Architecture (agreed with the MatchLab VISION): **Nemotron 3.5 Super VL is the orchestrator** (reads documents and
+photos, plans, deep-checks top trials, talks to the nurse; NVIDIA side challenge). **A fine-tuned specialist** screens
+each candidate trial in parallel and returns the label; disagreements go back to Super VL.
+
+**Today's training track (owner: Ansor, this repo):**
+- Student: `nvidia/Qwen3-Nemotron-32B-RLBFF` weights via `from_checkpoint` on base `Qwen/Qwen3-32B` (LoRA r16, alpha 32,
+  lr 1e-4, **1 epoch**, context 8192). Fallback if the job rejects the checkpoint: plain `Qwen/Qwen3-32B`, same data.
+  Batu's probe on his account reached `running`, so the request is accepted; not yet proven to train.
+- Teacher: DeepSeek V4.1 Flash 1017, thinking on, blind to the gold label; keep only answers that agree with the
+  physicians (one retry). Pilot answer verified: valid JSON, sensible verdicts, ~9 s, ~$0.001 per pair.
+- Data: all 3,540 training pairs (68 patients, 2021) + 164 dev pairs (7 patients). Never 2022.
+  `scripts/leak_check.py` must pass before upload.
+- Output the specialist learns: our compact JSON (per-criterion verdicts + label). The app's specialist slot needs only
+  the label; confidence comes from the label token's logprob at inference, no extra training.
+- Prices (console, 2026-12-02): LoRA fine-tuning Qwen3-32B 8K **$2.80 / 1M tokens** (~4.2M tokens per epoch, so about
+  $10-12); teacher about $5. **Budget cap for today: $40 total.** Account balance $232.77.
+- **Serving is not today's job.** Options, in order: (1) dedicated endpoint, Qwen3-32B on 1x H100 eu-north1, $4.70 per
+  GPU-hour, needs "custom weights" (beta, enabled on request by Nebius Support; request pending); (2) a per-token
+  "Qwen3-32B-LoRa" price exists ($0.10 / $0.30 per 1M), undocumented, test once a checkpoint exists; (3) Modal.
+  Do not create any endpoint without Ansor's go.
+
+### Run order for the training session
+| # | Step | Command | Cost / time |
+|---|---|---|---|
+| 1 | Teacher pilot, 60 dev pairs | `run_model.py --split dev --limit 60 --tag pilot_think --budget 1` | $0.10, 3 min |
+| 2 | Full teacher, train + dev (parallel is fine, cache is WAL) | `run_model.py --split train --tag teacher --retry-misses --budget 8` and `--split dev --tag teacher --retry-misses --budget 1` | ~$5, ~25 min |
+| 3 | SFT files + leak check | `build_sft.py` then `leak_check.py` | free |
+| 4 | Launch (dry run first) | `train_nemotron.py --epochs 1` then `train_nemotron.py --epochs 1 --go` | ~$10-12 |
+| 5 | Watch the job, every 60 s, with a deadline; record job id, events, loss | `fine_tuning.jobs.retrieve` / `list_events` | free |
+| 6 | Meanwhile: baselines on `--testset matchlab300` with `--system student --thinking off` (DeepSeek, Nemotron Lightning, Qwen3-30B-A3B, Super VL) for the later comparison | `run_model.py --testset matchlab300 ...` | ~$3 |
+
+If the job fails on `from_checkpoint`, relaunch with `--plain-qwen` right away and note the error here.
+
+---
+
+## Earlier decision (11:35): learned layers around a frozen Super VL (optional, not on today's path)
 The NVIDIA side challenge judges usage of **Nemotron 3.5 Super VL** only (organiser, 2026-12-02). We checked whether the
 Qwen3-Nemotron-32B workaround can be repeated for Super VL. It cannot, for reasons we verified:
 
@@ -39,7 +75,7 @@ fails an inclusion or meets an exclusion; otherwise eligible).
   trial text, same as the MatchLab /eval leaderboard). Check: the same 300 pairs with 2021-snapshot text
   (`--split shared`). Ranking: our 450-pair set (15 patients x 30, NDCG@10). `scripts/leak_check.py` must pass first.
 
-## Run order (about $10–15 total, about 75 min)
+## Run order for the learned layers (optional, about $10–15)
 | # | Step | Command | Est. cost / time |
 |---|---|---|---|
 | 1 | Teacher: DeepSeek on 1,200 training pairs | `run_model.py --split train --limit 1200 --tag teacher --retry-misses --budget 6` | $3–5, 20 min |
@@ -55,7 +91,7 @@ fails an inclusion or meets an exclusion; otherwise eligible).
 Stop rule: if step 6 is not done by 13:30, ship what is measured and put the rest on the roadmap slide.
 
 ## Roadmap (not today)
-- **Weight training, Track B:** LoRA of NVIDIA Qwen3-Nemotron-32B on Token Factory via `from_checkpoint`
+- **Serving the trained specialist** (training itself is today's track, see top): LoRA of NVIDIA Qwen3-Nemotron-32B on Token Factory via `from_checkpoint`
   (`scripts/test_nemotron_ft.py` probe, `scripts/train_nemotron.py` launcher). Probe run once by Batu:
   the job reached `running`, so the checkpoint was likely accepted, but it ignored cancel (README, Known issues). Serving needs a dedicated endpoint with
   custom weights (beta, Nebius unlock).

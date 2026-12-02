@@ -58,7 +58,8 @@ def load_env():
 class Cache:
     def __init__(self, path):
         path.parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(path)
+        self.db = sqlite3.connect(path, timeout=60)  # several runs may share the cache in parallel
+        self.db.execute("pragma journal_mode=wal")
         self.db.execute("create table if not exists r (k text primary key, v text)")
 
     def get(self, k):

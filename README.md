@@ -1,5 +1,7 @@
 # Teaching Nemotron 3.5 Super VL to screen patients for clinical trials
 
+> **Today (12:15): training the specialist** (Qwen3-Nemotron-32B via `from_checkpoint`, DeepSeek V4.1 Flash as teacher). Decisions, prices and run order: top of [docs/PLAN.md](docs/PLAN.md). Serving comes later.
+
 NVIDIA **Nemotron 3.5 Super VL** reads a patient note and a clinical trial, checks every eligibility criterion, and labels
 the pair `eligible`, `excluded` or `not_relevant`. Its weights can't be trained on Nebius Token Factory, so we keep the
 model as NVIDIA ships it and **train the three layers around it**, with **DeepSeek V4.1 Flash as teacher** and physician
