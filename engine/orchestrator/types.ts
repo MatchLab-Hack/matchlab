@@ -103,4 +103,16 @@ export interface CombineConfig {
   concurrency: number;
 }
 
-export const DEFAULT_COMBINE: CombineConfig = { gate: 0.9, override: 1.01, maxDeep: 6, judge: true, searchK: 10, concurrency: 10 };
+const num = (v: string | undefined, d: number) => (v !== undefined && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : d);
+/**
+ * Defaults. MATCHLAB_TRIAGE_GATE > 1 makes triage advisory only (it orders the deep check, never drops a trial),
+ * so labels equal the Nemotron check alone; MATCHLAB_JUDGE_OVERRIDE <= 1 lets a confident judge overrule Nemotron.
+ */
+export const DEFAULT_COMBINE: CombineConfig = {
+  gate: num(process.env.MATCHLAB_TRIAGE_GATE, 0.9),
+  override: num(process.env.MATCHLAB_JUDGE_OVERRIDE, 1.01),
+  maxDeep: 6,
+  judge: process.env.MATCHLAB_JUDGE !== "off",
+  searchK: 10,
+  concurrency: 10,
+};
