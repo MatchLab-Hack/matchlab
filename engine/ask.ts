@@ -46,6 +46,8 @@ Reply ONLY with JSON {"action":...,"status":"","index":0,"answer":"","citations"
 Use tools first (at most 3), then action "answer" with "answer" and "citations":[{"criterion":<index>,"evidence":"<verbatim evidence sentence, or "" if that criterion has no evidence>"}].
 Answer only from tool results. If the data does not contain the answer, answer exactly: ${NOT_IN_DATA}
 Each criterion has a "meaning" field: trust it, never invert it (for an exclusion criterion, "met" means the exclusion does NOT apply).
+For "unclear" criteria the follow-up question is the missing information: use criterion text and its question (get_evidence returns it) to say what is missing, and cite the criterion.
+In "answer" always name criteria by their wording, NEVER by number or index (indices are only for tool calls and the citations field).
 Never use outside medical knowledge and never guess.`;
 
 const sentences = (note: string) => note.split(/(?<=[.!?])\s+/).filter(Boolean);
@@ -54,13 +56,22 @@ const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
 /** Citation guard: keep only citations that point at a real criterion and quote real evidence. */
 export function guardCitations(cites: { criterion: number; evidence: string }[], criteria: MatchCriterion[], note: string): Citation[] {
   const out: Citation[] = [];
+  const seen = new Set<number>();
   for (const c of cites) {
     const crit = criteria[c.criterion];
-    if (!crit) continue;
+    if (!crit || seen.has(c.criterion)) continue;
     const ev = norm(c.evidence ?? "");
-    if (!ev) { if (!crit.evidence) out.push({ criterion: c.criterion, text: crit.text, evidence: "" }); continue; } // a criterion without evidence (e.g. unclear) may be cited by itself
-    const ok = (crit.evidence && norm(crit.evidence).includes(ev)) || norm(note).includes(ev);
-    if (ok) out.push({ criterion: c.criterion, text: crit.text, evidence: c.evidence.trim() });
+    if (!crit.evidence) {
+      // A criterion without evidence (e.g. unclear) is answerable from its text + follow-up question: cite the criterion itself.
+      if (ev && !norm(note).includes(ev)) continue; // but never with an invented quote
+      seen.add(c.criterion);
+      out.push({ criterion: c.criterion, text: crit.text, evidence: ev ? c.evidence.trim() : "" });
+      continue;
+    }
+    if (ev && (norm(crit.evidence).includes(ev) || norm(note).includes(ev))) {
+      seen.add(c.criterion);
+      out.push({ criterion: c.criterion, text: crit.text, evidence: c.evidence.trim() });
+    }
   }
   return out;
 }
@@ -73,7 +84,7 @@ export function meaning(c: MatchCriterion): string {
 
 function runTool(step: z.infer<typeof stepSchema>, criteria: MatchCriterion[], note: string): unknown {
   if (step.action === "get_criteria") return criteria.map((c, i) => ({ index: i, kind: c.kind, status: c.status, meaning: meaning(c), text: c.text })).filter((c) => !step.status || c.status === step.status);
-  if (step.action === "get_evidence") { const c = criteria[step.index]; return c ? { index: step.index, text: c.text, status: c.status, meaning: meaning(c), evidence: c.evidence ?? "", reason: c.reason ?? "" } : { error: "no such criterion" }; }
+  if (step.action === "get_evidence") { const c = criteria[step.index]; return c ? { index: step.index, text: c.text, status: c.status, meaning: meaning(c), evidence: c.evidence ?? "", reason: c.reason ?? "", question: c.question ?? "" } : { error: "no such criterion" }; }
   if (step.action === "get_patient_sentence") return sentences(note)[step.index] ?? { error: "no such sentence" };
   return null;
 }
