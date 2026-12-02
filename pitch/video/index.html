@@ -309,7 +309,7 @@
       <div id="s4" class="layer">
         <div id="k4" class="kwrap"><div id="l4" class="kline" style="top: 92px"><span class="w">Snap</span><span class="w">a</span><span class="w">photo</span><span class="w">of</span><span class="w">the</span><span class="w">doctor's</span><span class="w">letter.</span></div></div>
         <div id="k5" class="kwrap"><div id="l5" class="kline" style="top: 92px"><span class="w">Nemotron</span><span class="w">3.5</span><span class="w">Super</span><span class="w">VL</span><span class="w">reads</span><span class="w">it.</span></div></div>
-        <div id="k6" class="kwrap"><div id="l6" class="kline" style="top: 92px"><span class="w">Personal</span><span class="w">data</span><span class="w">removed</span><span class="w">first.</span></div></div>
+        <div id="k6" class="kwrap"><div id="l6" class="kline" style="top: 92px"><span class="w">Personal</span><span class="w">data</span><span class="w">removed</span><span class="w">from</span><span class="w">the</span><span class="w">text</span><span class="w">before</span><span class="w">matching.</span></div></div>
         <div class="stage3d">
           <div id="panel4" class="gpanel">
             <div id="vf">
@@ -343,7 +343,7 @@
               <div class="srow"><i></i>BP 130/75 mmHg · pulse 88/min</div>
               <div id="sumFoot">Read on production: $0.0013 · 1.5 s · name removed</div>
             </div>
-            <div id="shield" class="pill"><img src="assets/img/icon-shield.png" alt="" />Personal data removed</div>
+            <div id="shield" class="pill"><img src="assets/img/icon-shield.png" alt="" />Removed before matching</div>
           </div>
         </div>
       </div>
@@ -531,7 +531,7 @@
 
       // ---- scene clock: every time below derives from the voice-over starts ----
       const S = {
-        vo1: 0.45, vo2: 3.6, vo3: 9.2, vo4: 11.9, vo5: 14.7, vo6: 18.9, vo7: 21.8, vo8: 28.1, vo9: 33.1,
+        vo1: 0.45, vo2: 3.6, vo3: 9.2, vo4: 11.9, vo5: 14.7, vo6: 18.5, vo7: 21.8, vo8: 28.1, vo9: 33.1,
       };
       const A = 38.8;           // agent chat scene start (child clock)
       const B = A + 5.6;        // numbers scene start
@@ -703,13 +703,13 @@
         k5.out(18.45, 0.35);
         // privacy
         const v6 = S.vo6;
-        const k6 = kinetic("l6", seq([v6, v6 + 0.38, v6 + 0.68, v6 + 1.14], { 2: ["#8fb0f0", "#2257d6"], 3: ["#8fb0f0", "#2257d6"] }), { from: "#8fb0f0", to: "#101828" });
-        const RED = [v6 + 0.68, v6 + 0.83, v6 + 0.98];
+        const k6 = kinetic("l6", seq([v6, v6 + 0.34, v6 + 0.76, v6 + 1.18, v6 + 1.62, v6 + 1.74, v6 + 1.96, v6 + 2.4], { 2: ["#8fb0f0", "#2257d6"], 7: ["#8fb0f0", "#2257d6"] }), { from: "#8fb0f0", to: "#101828" });
+        const RED = [v6 + 0.76, v6 + 0.91, v6 + 1.06];
         [...document.querySelectorAll("#letter .red")].forEach((r, i) => tl.fromTo(r, { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power2.out" }, RED[i]));
-        const SHIELD = v6 + 0.75;
+        const SHIELD = v6 + 0.85;
         popIn("#shield", SHIELD, 0.5);
-        k6.out(20.85, 0.35);
-        tl.to("#panel4", { opacity: 0, scale: 1.5, y: -200, rotationX: -8, filter: "blur(12px)", duration: 0.4, ease: "power2.in" }, 20.95);
+        k6.out(21.4, 0.3);
+        tl.to("#panel4", { opacity: 0, scale: 1.5, y: -200, rotationX: -8, filter: "blur(12px)", duration: 0.35, ease: "power2.in" }, 21.4);
 
         /* ---------- S6 orchestrator orbs (VO 21.8) ---------- */
         const v7 = S.vo7;
@@ -721,7 +721,7 @@
         ];
         const VD = { el: "Eligible", un: "? Please check", nr: "Not relevant" };
         const cardsEl = document.getElementById("cards"), sorbsEl = document.getElementById("sorbs"), conn = document.getElementById("conn");
-        tl.fromTo("#orbWrap", { opacity: 0, scale: 0.3, filter: "blur(16px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.8, ease: "back.out(1.4)" }, 21.15);
+        tl.fromTo("#orbWrap", { opacity: 0, scale: 0.3, filter: "blur(16px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.7, ease: "back.out(1.4)" }, 21.6);
         tl.fromTo("#orbLabel", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 21.9);
         // calm breathing (finite)
         tl.to("#orb", { scale: 1.06, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: 5 }, 22.1);

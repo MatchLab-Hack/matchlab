@@ -20,7 +20,7 @@ VO_DIR = os.path.join(HERE, "..", "assets", "vo")
 # child clock (S, A, B, T, C, F), which starts D0 seconds later.
 D0 = 8.4
 O = dict(a=0.5, b=4.5, c=6.6, h=8.5)
-S = dict(vo1=0.45, vo2=3.6, vo3=9.2, vo4=11.9, vo5=14.7, vo6=18.9, vo7=21.8, vo8=28.1, vo9=33.1)
+S = dict(vo1=0.45, vo2=3.6, vo3=9.2, vo4=11.9, vo5=14.7, vo6=18.5, vo7=21.8, vo8=28.1, vo9=33.1)
 A = 38.8
 B = A + 5.6
 T = B + 5.7
@@ -68,7 +68,7 @@ WORDS = (
     + [v3, v3 + 0.56]
     + [v4 + d for d in (0, 0.26, 0.42, 0.68, 0.98, 1.08, 1.54)]
     + [v5 + d for d in (0, 0.5, 1.62, 1.94, 2.62, 3.24)]
-    + [v6 + d for d in (0, 0.38, 0.68, 1.14)]
+    + [v6 + d for d in (0, 0.34, 0.76, 1.18, 1.62, 1.74, 1.96, 2.4)]
     + [v7 + d for d in (0, 0.36, 1.02, 1.44, 1.9, 3.64, 3.96, 4.36, 4.92)]
     + [v8 + d for d in (0, 0.28, 0.72, 1.32, 2.52, 2.86)]
     + [v9, v9 + 0.44, v9 + 1.02]
@@ -117,12 +117,12 @@ for i, d in enumerate((1.3, 1.7, 2.1, 2.5, 2.9)):
 m.add(m.chime([1318.51], 0.6), v5 + 3.3, gain=0.035, pan=0.3)
 
 # S6 privacy: three redaction swipes, shield.
-for i, d in enumerate((0.68, 0.83, 0.98)):
+for i, d in enumerate((0.76, 0.91, 1.06)):
     m.add(m.tick(900 + i * 120, 0.06, 0.6), v6 + d, gain=0.07, pan=-0.35)
-m.add(m.pop(260, 600, 0.2), v6 + 0.75, gain=0.18, pan=-0.3)
+m.add(m.pop(260, 600, 0.2), v6 + 0.85, gain=0.18, pan=-0.3)
 
 # Orchestrator: orb lands, cards, specialists fan out and back, verdicts.
-m.add(m.pop(200, 480, 0.24), 21.4, gain=0.22)
+m.add(m.pop(200, 480, 0.24), 21.75, gain=0.22)
 for i in range(6):
     m.add(m.pop(rng.uniform(320, 380), rng.uniform(760, 880), 0.1), 22.55 + i * 0.08, gain=0.07, pan=(-0.5, 0.5)[i // 3])
 OUT0, IN0 = 23.6, 25.6
