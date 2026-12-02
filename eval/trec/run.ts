@@ -217,6 +217,10 @@ export async function runEval(opts: Options) {
     reports.push(d.rep);
   }
 
+  // Zero-shot baselines with the fine-tune prompt (eval/baselines.py --report), full 300-pair set only.
+  const zsFile = path.join(ROOT, "eval/baselines/app-configs.json");
+  if (!opts.limitPatients && fs.existsSync(zsFile)) reports.splice(reports.findIndex((r) => r.id === "trialgpt"), 0, ...JSON.parse(fs.readFileSync(zsFile, "utf8")));
+
   const trialgpt = JSON.parse(fs.readFileSync(path.join(ROOT, "eval/datasets/trialgpt.json"), "utf8"));
   const report = {
     generatedAt: new Date().toISOString(),
