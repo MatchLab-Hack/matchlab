@@ -1,227 +1,263 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MatchLab - pitch</title>
-<style>
-:root{--bg:#f6f8fb;--ink:#0f1b2d;--mute:#5b6b82;--acc:#0a7d6e;--acc2:#1d4ed8;--warn:#b45309;--card:#fff;--line:#d9e1ec}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%;background:#000;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink)}
-#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;background:var(--bg);overflow:hidden}
-.slide{position:absolute;inset:0;padding:90px 120px 110px;display:none;flex-direction:column}
-.slide.on{display:flex}
-h1{font-size:92px;line-height:1.05;letter-spacing:-2px}
-h2{font-size:64px;line-height:1.1;letter-spacing:-1px;margin-bottom:40px}
-.kick{font-size:26px;text-transform:uppercase;letter-spacing:4px;color:var(--acc);font-weight:700;margin-bottom:22px}
-p,li{font-size:38px;line-height:1.35}
-ul{padding-left:44px} li{margin:12px 0}
-.sub{color:var(--mute)}
-.big{font-size:230px;font-weight:800;color:var(--acc);letter-spacing:-8px;line-height:1}
-.row{display:flex;gap:40px;flex:1;min-height:0}
-.col{flex:1}
-.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:34px 40px}
-.card h3{font-size:36px;margin-bottom:10px}
-.card p,.card li{font-size:30px}
-.todo{border:3px dashed var(--warn);background:#fff7ed;color:var(--warn);border-radius:20px;padding:26px 32px;font-size:28px;font-weight:600}
-.src{position:absolute;left:120px;right:120px;bottom:36px;font-size:19px;color:var(--mute)}
-.src a{color:var(--mute)}
-table{border-collapse:collapse;width:100%;font-size:30px}
-th,td{padding:16px 20px;text-align:left;border-bottom:2px solid var(--line)}
-th{color:var(--mute);font-size:24px;text-transform:uppercase;letter-spacing:2px}
-td.t{color:var(--warn);font-weight:600}
-tr.us td{background:#e6f5f2;font-weight:700}
-.flow{display:flex;align-items:center;gap:26px;margin:20px 0 30px}
-.node{background:var(--card);border:3px solid var(--acc);border-radius:22px;padding:26px 30px;font-size:30px;text-align:center;flex:1}
-.node b{display:block;font-size:34px;margin-bottom:6px}
-.node small{font-size:24px;color:var(--mute)}
-.arr{font-size:60px;color:var(--acc)}
-blockquote{border-left:8px solid var(--acc2);padding:10px 30px;font-size:34px;margin:14px 0}
-blockquote span{display:block;font-size:22px;color:var(--mute);margin-top:6px}
-.pill{display:inline-block;background:#e6f5f2;color:var(--acc);border-radius:99px;padding:6px 22px;font-size:28px;font-weight:700;margin-right:10px}
-#notes{position:fixed;left:0;right:0;bottom:0;background:#0f1b2dee;color:#fff;font-size:22px;padding:18px 30px;display:none;z-index:9;max-height:30vh;overflow:auto;line-height:1.4}
-#hud{position:fixed;right:14px;top:10px;color:#fff8;font:14px monospace;z-index:9}
-.crit{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:8px 26px;font-size:26px;letter-spacing:1px;text-transform:none}
-.stat{font-size:84px;font-weight:800;color:var(--acc);letter-spacing:-3px;line-height:1.05;margin-bottom:10px}
-</style></head><body>
-<div id="stage">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='9' fill='%232257d6'/%3E%3Ccircle cx='13.5' cy='17' r='7' stroke='%23fff' stroke-width='2.6' fill='none'/%3E%3Ccircle cx='20.5' cy='17' r='7' stroke='%23fff' stroke-width='2.6' fill='none' opacity='.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<div id="stage" aria-live="polite">
 
-<!-- 1 HOOK -->
-<section class="slide" data-n="Hook (0:00-0:20). One sourced number: Tufts CSDD 2024, about $500,000 in lost sales per day of delay. Then the pain. No efficacy claims.">
-<div class="kick">MatchLab · trial matching for hospital trial sites</div>
-<div style="display:flex;align-items:center;gap:80px;flex:1">
-<div class="big">$500k</div>
-<div><h1>lost for every day a drug trial runs late</h1>
-<p class="sub" style="margin-top:30px">And about 80% of trials miss their initial enrollment target and timeline. Finding the right patients is the bottleneck.</p></div></div>
-<div class="src">Sources: Smith, DiMasi, Getz, Ther Innov Regul Sci 2024 (Tufts CSDD), https://pubmed.ncbi.nlm.nih.gov/38773058 · ~80% enrollment: https://pmc.ncbi.nlm.nih.gov/articles/PMC7673977 · accessed 2026-12-02 · </div>
-</section>
+  <!-- living light: never stops drifting, re-routed per slide -->
+  <div id="light" aria-hidden="true">
+    <div id="wash"></div>
+    <div class="blob" id="bB"><i></i></div>
+    <div class="blob" id="bA"><i></i></div>
+    <div class="blob" id="bD"><i></i></div>
+    <div class="blob" id="bC"><i></i></div>
+  </div>
 
-<!-- 2 PROBLEM -->
-<section class="slide" data-n="Criterion: Problem and company potential (20%). Customer is the trial coordinator at a hospital site; the sponsor pays. Market numbers are sourced and dated; analyst market sizes disagree, say so.">
-<div class="kick"><span class="crit">Criterion · Problem and company potential · 20%</span></div>
-<h2>Problem: recruitment is the bottleneck, and it is a paid-for problem</h2>
-<div style="display:flex;gap:34px;margin-bottom:26px">
-<div class="card col"><div class="stat">~80%</div><p>of trials miss initial enrollment target and timeline</p></div>
-<div class="card col"><div class="stat">$500k</div><p>lost sales per day of delay; $40k/day direct trial cost (Ph II/III)</p></div>
-<div class="card col"><div class="stat">$1.5-5.8B</div><p>patient recruitment services market 2024, depending on analyst</p></div>
+  <!-- 1 HOOK -->
+  <section class="slide" data-light="hook" data-label="Hook"
+    data-n="0:00-0:15 · Hook, one concrete patient (fictional, say so). 'This is Anna, 61, an example patient. Type 2 diabetes, early kidney disease. A trial at her own hospital was recruiting exactly her, but her record sat in a scanned letter and nobody had time to check it. She never heard about it. That is why about 80 percent of trials miss their recruitment target.' MatchLab screens 50 patients in [TODO: measured batch], instead of hours of manual chart review.' Source if asked: Beck et al. 2020 (about 1 hour for 50 patients); up to 12-17 hours is a vendor estimate; TrialGPT (Nat. Commun. 2024) reported 42.6% less screening time. No efficacy claims.">
+    <div class="kicker a" style="--d:.1s">MatchLab · clinical trial matching</div>
+    <div class="motif m1 a" style="--d:2.2s" aria-hidden="true"><span class="orb og"><i></i></span><span class="orb ob o1"><i></i></span><span class="orb ob o2"><i></i></span><span class="orb ob o3"><i></i></span><span class="orb ob o4"><i></i></span><span class="orb ob o5"><i></i></span></div>
+    <div class="kline c" style="top:230px"><span class="kin" data-k data-start=".35">A trial fit her. Nobody screened <em>her record.</em></span></div>
+    <div class="pcard gcard a rise" style="--d:1.2s">
+      <div class="ex">Example patient · fictional</div>
+      <div class="pname"><img class="ic" src="assets/icons/doc.png" alt="">Anna, 61</div>
+      <p>Type 2 diabetes, early kidney disease, three medication changes this year.</p>
+      <p class="sub">A trial at her own hospital was recruiting exactly her. Her record sat in a scanned letter, and no one had time to check it against pages of criteria.</p>
+    </div>
+    <div class="hookcol">
+      <div class="gpill a pop" style="--d:1.9s"><img class="ic" src="assets/icons/flask.png" alt=""><span class="num count" data-to="80" data-suf="%" data-delay="2.0"></span><span class="lbl">of trials miss their<br>recruitment target</span></div>
+      <div class="gpill tpill a pop" style="--d:2.2s"><img class="ic" src="assets/icons/chip.png" alt=""><span class="lbl"><b>50 patients in <span class="todo-l">[TODO: measured batch]</span></b><br>instead of hours of<br>manual chart review</span></div>
+    </div>
+    <div class="src">Anna is a fictional example. ~80% of trials miss their recruitment target: JMIR systematic review 2020, pmc.ncbi.nlm.nih.gov/articles/PMC7673977 (accessed 2026-12-02). Manual screening of 50 patients: about 1 hour (Beck et al. 2020, JCO Clinical Cancer Informatics, doi:10.1200/CCI.19.00079) up to 12-17 hours (vendor estimate, 15-20 min per chart). MatchLab: [TODO: measured batch] for 50 patients.</div>
+  </section>
+
+  <!-- 2 PROBLEM + COMPANY POTENTIAL -->
+  <section class="slide" data-light="left" data-label="Problem and company potential · 20%"
+    data-n="0:20-0:45 · Criterion: Problem and company potential (20%). 'This is a study nurse at a hospital trial site. Thousands of trials are recruiting, each with pages of free-text criteria, and her patient records are messy letters and scans. She matches by hand. Sponsors and CROs lose money every day a trial runs late, and they pay for recruitment.' Analyst market sizes disagree: say 'one and a half to almost six billion, depending on the analyst'.">
+    <div class="crit a" style="--d:0s"><b></b>Problem and company potential · 20%</div>
+    <h2 class="kl"><span data-k data-start=".2">Recruitment is the bottleneck, and someone <em>pays for it.</em></span></h2>
+    <div class="stats">
+      <div class="gcard a" style="--d:1.2s"><div class="big count" data-to="80" data-suf="%" data-delay="1.3"></div><p>of trials miss their initial enrollment target and timeline</p></div>
+      <div class="gcard a" style="--d:1.35s"><div class="big count" data-to="40" data-pre="$" data-suf="k" data-delay="1.45"></div><p>direct cost per day of a Phase II/III trial, plus ~$500k lost sales per day of delay</p></div>
+      <div class="gcard a" style="--d:1.5s"><div class="big">$1.5-5.8B</div><p>patient recruitment services market 2024, depending on the analyst</p></div>
+    </div>
+    <div class="who">
+      <div class="chip a left" style="--d:1.8s"><img class="ic" src="assets/icons/doc.png" alt=""><span><b>User</b> · the study nurse at a hospital trial site, screening records by hand against long free-text criteria</span></div>
+      <div class="chip a left" style="--d:1.95s"><img class="ic" src="assets/icons/coin.png" alt=""><span><b>Payer</b> · sponsors and CROs, who lose money every day a trial runs late</span></div>
+    </div>
+    <div class="src">Enrollment: JMIR 2020, PMC7673977 · Delay cost: Tufts CSDD 2024, PubMed 38773058, csdd.tufts.edu · Market: Exactitude $5.8B, SkyQuest $5.8B, Dataintelo $1.45B (analyst reports, low rigor) · accessed 2026-12-02</div>
+  </section>
+
+  <!-- 3 PRODUCT -->
+  <section class="slide" data-light="right" data-label="Product and user value · 25%"
+    data-n="0:45-1:15 · Criterion: Product and user value (25%, the biggest weight). 'Introducing MatchLab. The nurse takes a photo of a doctor's letter, a lab report or a medication list. Nemotron 3.5 Super VL, our orchestrator agent, reads it into a pseudonymised summary, ranks the open trials and checks every inclusion and exclusion criterion: met, violated or unclear, each with the sentence it is based on. The nurse can talk to the agent about any patient and trial. Unclear is an answer: it becomes the next question to ask the patient. Free for the hospital.'">
+    <div class="intro" aria-hidden="true">
+      <div class="introrow"><span>Introducing</span><div class="tile glass"><svg viewBox="0 0 34 34"><circle cx="13.5" cy="17" r="7" stroke="url(#gMark)" stroke-width="2.6" fill="none"/><circle cx="20.5" cy="17" r="7" stroke="url(#gMark)" stroke-width="2.6" fill="none" opacity=".6"/></svg><div class="ripple"></div></div><span>MatchLab</span></div>
+      <svg class="cursor c3" viewBox="0 0 76 76"><path d="M6 4.5 L66 30 Q71 32.5 66 35 L39.5 41.5 L33 67 Q30.5 72 28 67 Z"/></svg>
+    </div>
+    <div class="flash"></div>
+    <div class="phase2">
+      <div class="crit a" style="--d:2.1s"><b></b>Product and user value · 25%</div>
+      <h2 class="kl narrow"><span data-k data-start="2.25">A photo of the letter in. A reasoned <em>shortlist out.</em></span></h2>
+      <div class="feats">
+        <div class="chip a left" style="--d:3.2s"><img class="ic" src="assets/icons/doc.png" alt=""><span>Photo, scan or pasted summary</span></div>
+        <div class="chip a left" style="--d:3.32s"><img class="ic" src="assets/icons/check.png" alt=""><span>Every criterion: met, violated, unclear</span></div>
+        <div class="chip a left" style="--d:3.44s"><img class="ic" src="assets/icons/flask.png" alt=""><span>The evidence sentence, quoted</span></div>
+        <div class="chip a left" style="--d:3.56s"><img class="ic" src="assets/icons/chat.png" alt=""><span>Unclear becomes the next question</span></div>
+        <div class="chip a left" style="--d:3.68s"><img class="ic" src="assets/icons/coin.png" alt=""><span>Free for the hospital</span></div>
+      </div>
+      <div class="stage3d p3">
+        <div class="panel3d fall" style="--d:2.6s"><img src="assets/shots/result-top.jpg" alt="MatchLab result: ranked trials with criteria marked met, quoted evidence, cost and time of the screening"></div>
+      </div>
+      <div class="tag t-met a pop" style="--d:3.9s"><svg viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>Met</div>
+      <div class="tag t-unc a pop" style="--d:4.05s"><svg viewBox="0 0 20 20"><path d="M7.7 7.6a2.4 2.4 0 114 1.8c-.8.6-1.7 1.1-1.7 2.3"/><circle cx="10" cy="14.7" r=".6"/></svg>Unclear</div>
+      <div class="tag t-vio a pop" style="--d:4.2s"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg>Violated</div>
+      <div class="src">Live product, demo patient from TREC CT 2022 (synthetic, no real patient data). Decision support for a human coordinator: not a diagnosis, not a treatment recommendation.</div>
+    </div>
+  </section>
+
+  <!-- 4 DEMO -->
+  <section class="slide" data-light="center" data-label="Demo clarity · 10%"
+    data-n="1:15-3:15 · Criterion: Demo clarity (10%). Switch to the browser: matchlab-app.pages.dev. (1) Upload the synthetic doctor's letter photo: 'Nemotron 3.5 Super VL reads the scan and writes the pseudonymised summary.' Backup: click an example patient. (2) Screen: 'Retrieval ranks the trials, Nemotron checks every criterion and quotes the evidence.' Point at the live cost counter: under one cent. (3) Open the top trial: met, violated, unclear, each with its sentence; one red flag. (4) Ask MatchLab: 'What is missing to qualify?' 'It answers only from the criteria and the quoted evidence.' Close: 'The coordinator decides. MatchLab shows its reasoning.' If the API is slow: backup recording, or these three screens.">
+    <div class="crit a" style="--d:0s"><b></b>Demo clarity · 10%</div>
+    <div class="kline c" style="top:150px"><span class="kin" data-k data-start=".2">Live demo: one letter, three <em>clicks.</em></span></div>
+    <div class="fan stage3d">
+      <div class="fcard f1 a rise" style="--d:1.0s"><div class="step"><b>1</b>Upload or paste</div><div class="shot glass"><img src="assets/shots/home.jpg" alt="Screen page: patient input and example patients"></div></div>
+      <div class="fcard f2 a rise" style="--d:1.2s"><div class="step"><b>2</b>Ranked trials, quoted evidence</div><div class="shot glass"><img src="assets/shots/result-top.jpg" alt="Result: ranked trials with evidence"></div></div>
+      <div class="fcard f3 a rise" style="--d:1.4s"><div class="step"><b>3</b>Ask MatchLab</div><div class="shot glass"><img src="assets/shots/ask.jpg" alt="Ask MatchLab answer grounded in quoted sentences"></div></div>
+    </div>
+    <div class="urlpill a pop" style="--d:2.0s"><i class="live"></i>matchlab-app.pages.dev<div class="ripple r4"></div></div>
+    <svg class="cursor c4" viewBox="0 0 76 76" aria-hidden="true"><path d="M6 4.5 L66 30 Q71 32.5 66 35 L39.5 41.5 L33 67 Q30.5 72 28 67 Z"/></svg>
+    <div class="src">All demo data is synthetic or from the public TREC CT 2022 benchmark. Example buttons, live cost counter and a backup screen recording are ready.</div>
+  </section>
+
+  <!-- 5 TECH -->
+  <section class="slide" data-light="left" data-label="Technical execution and Token Factory use · 20%"
+    data-n="3:15-3:40 · Criterion: Technical execution and Token Factory use (20%). 'Super VL reads and orchestrates, Super judges. Nemotron 3.5 Super VL reads the document with its vision, plans the screening and talks to the nurse in the agent chat. Qwen3 Embedding ranks the trials. Nemotron Super judges every trial in parallel and breaks it down criterion by criterion with the quoted evidence. All on Nebius Token Factory: json_schema output, temperature 0, retries with a fallback model, a response cache.' Green orb = Super VL orchestrator, small orbs = parallel Super checks, green / red / grey = eligible / excluded / not relevant, amber = needs a check. gpt-oss-120b, Claude and GPT are eval comparisons only, never in the product path.">
+    <div class="crit a" style="--d:0s"><b></b>Technical execution and Token Factory use · 20%</div>
+    <h2 class="kl"><span data-k data-start=".2">Super VL reads and orchestrates. Super <em>judges.</em></span></h2>
+    <div class="arena">
+      <svg class="links" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+      <div class="docin gcard a left" style="--d:.9s"><img class="ic big" src="assets/icons/doc.png" alt=""><b>Letter, lab report<br>or medication list</b><span>photo, scan or text</span></div>
+      <svg class="docarrow a" style="--d:1.1s" viewBox="0 0 120 40" aria-hidden="true"><path pathLength="1" d="M4 20 H104 M92 9 L108 20 L92 31"/></svg>
+      <div class="orb boss a pop" style="--d:1.2s"><i></i></div>
+      <div class="bosslbl a" style="--d:1.4s"><small>Orchestrator</small><b>Nemotron 3.5 Super VL</b><span>reads the document, plans the screening, sends out the checks and talks to the nurse</span></div>
+      <div class="trialshead a" style="--d:1.5s">Trials ranked by <b>Qwen3-Embedding-8B</b></div>
+      <div class="trials"></div>
+      <div class="swarm" aria-hidden="true"></div>
+      <div class="legend a" style="--d:2.2s"><span class="orb sm"><i></i></span><span><b>Nemotron Super</b> judges every trial in parallel, verdicts flow back</span></div>
+    </div>
+    <div class="rel">
+      <div class="mini a" style="--d:2.5s">json_schema outputs</div>
+      <div class="mini a" style="--d:2.58s">temperature 0</div>
+      <div class="mini a" style="--d:2.66s">retries, then fallback model</div>
+      <div class="mini a" style="--d:2.74s">response cache</div>
+      <div class="mini a" style="--d:2.82s">PII scrubber before every call</div>
+      <div class="mini a" style="--d:2.9s">Ask agent answers with citations</div>
+    </div>
+    <div class="src">Architecture and model table: matchlab-app.pages.dev/models · gpt-oss-120b, Claude and GPT: evaluation comparisons only, never in the product path · No fine-tuning: not supported on Token Factory today.</div>
+  </section>
+
+  <!-- 6 ADVANTAGE -->
+  <section class="slide dark" data-light="blue" data-label="Measurable model advantage · 20%"
+    data-n="3:40-4:15 · Criterion: Measurable model advantage (20%). 'We measured on TREC Clinical Trials 2022: 300 patient-trial pairs from 50 patients we never trained or tuned on. Nemotron Super, which makes the MatchLab verdict, reaches 0.735 macro-F1 against 0.403 with no model: plus 82 percent, at a sixth of a cent per patient and under a second. That is on par with Claude Opus at one thirty-eighth of the cost, and it is open weights we can run in the EU or on-prem.' Honest: do not say 'better than Claude' (no significance test; CIs overlap). Super VL alone is its own row at 0.703. Closed models are comparison only; some closed prices are assumed. Then: 'Calibrated on TREC 2021 in 7 minutes, no training: the pipeline went from 0.442 to 0.622.' Full table, confidence intervals and raw data: /eval.">
+    <svg class="ribbons" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="crit a light" style="--d:0s"><b></b>Measurable model advantage · 20%</div>
+    <h2 class="kl white"><span data-k data-start=".2">Measured on 300 pairs we never <em>trained on.</em></span></h2>
+    <div class="adv">
+      <div class="advl">
+        <div class="ppill a slide-in" style="--d:1.0s"><span class="num count" data-to="82" data-pre="+" data-suf="%" data-delay="1.2" data-dur="1.6"></span><span class="lbl">macro-F1 vs no model<br><b>.735</b> vs <b>.403</b></span></div>
+        <div class="prow">
+          <div class="spill a pop" style="--d:1.9s"><span class="count" data-to="0.0016" data-dec="4" data-pre="$" data-delay="2.0"></span><small>per patient</small></div>
+          <div class="spill a pop" style="--d:2.05s"><span class="count" data-to="0.8" data-dec="1" data-suf=" s" data-delay="2.15"></span><small>median latency</small></div>
+        </div>
+        <div class="calib a" style="--d:2.4s"><b>On par with Claude Opus 5.5</b> (.725) at <b>1/38 of the cost</b>, on open weights we can run in the EU or on-prem.</div>
+      </div>
+      <div class="board glass a rise" style="--d:1.3s">
+        <div class="bh"><span>TREC CT 2022 · macro-F1</span><span>$ / patient</span></div>
+        <div class="bars"></div>
+        <p class="bnote" id="closedNote"></p>
+      </div>
+    </div>
+    <div class="src">TREC Clinical Trials 2022, 300 balanced pairs (100 eligible, 100 excluded, 100 not relevant), 50 patients, never trained or tuned on. Nemotron Super with thinking off, 95% CI .680-.789 (1000 patient-cluster resamples); Claude Opus 5.5 .672-.775, so "on par", not "better". Cost ratio uses an assumed Opus price ($5/$25 per 1M tokens). Context only, different setup: TrialGPT (Nat. Commun. 2024). Full table and raw data: matchlab-app.pages.dev/eval</div>
+  </section>
+
+  <!-- 7 WHY OPEN -->
+  <section class="slide" data-light="right" data-label="Why open models"
+    data-n="4:15-4:25 · Why open models. 'Hospitals cannot send patient data to a closed US API. Y Combinator's Winter 2027 requests ask for exactly this.' Honest note if asked: public Token Factory endpoints have no contractual EU region; production uses a Nebius EU dedicated endpoint with zero data retention, or open weights on-prem.">
+    <div class="kicker a" style="--d:0s">Why open models · Europe</div>
+    <h2 class="kl"><span data-k data-start=".15">Hospitals can't send patient data to <em>an AI API.</em></span></h2>
+    <div class="quotes">
+      <blockquote class="gcard a" style="--d:1.1s">"...they can't send it to an AI API."<span>Brad Flora, YC RFS "AI for the Air-Gapped Economy" (names hospitals)</span></blockquote>
+      <blockquote class="gcard a" style="--d:1.25s">"...improve them on their own data, run them where they choose..."<span>Jon Xu, YC RFS "Own Your Intelligence"</span></blockquote>
+      <blockquote class="gcard a" style="--d:1.4s">"...matching or beating general-purpose models at orders of magnitude less inference compute"<span>Diana Hu, YC RFS "Vertical Foundation Models"</span></blockquote>
+    </div>
+    <div class="who row2">
+      <div class="chip a left" style="--d:1.7s"><img class="ic" src="assets/icons/shield.png" alt=""><span>Open Nemotron weights: EU infrastructure or on-prem</span></div>
+      <div class="chip a left" style="--d:1.82s"><img class="ic" src="assets/icons/chip.png" alt=""><span>Production: Nebius EU dedicated endpoint, zero data retention</span></div>
+    </div>
+    <div class="src">Y Combinator Requests for Startups, Winter 2027, ycombinator.com/rfs (accessed 2026-12-02, verbatim excerpts). Today the demo uses public Token Factory endpoints with no contractual EU region.</div>
+  </section>
+
+  <!-- 8 BUSINESS -->
+  <section class="slide" data-light="left" data-label="Company potential · business model"
+    data-n="4:25-4:35 · Company potential, who pays. 'The hospital uses MatchLab for free, because hospitals have little budget. Sponsors and CROs pay per qualified referral, because every day of delay costs them money.' The category is proven: Deep 6 AI was acquired by Tempus, Triomics raised for on-prem LLMs in US cancer centers.">
+    <div class="kicker a" style="--d:0s">Company potential · business model</div>
+    <h2 class="kl"><span data-k data-start=".15">Free for hospitals. Sponsors pay per <em>qualified referral.</em></span></h2>
+    <div class="money">
+      <div class="mnode gcard a pop" style="--d:1.1s"><img class="ic" src="assets/icons/doc.png" alt=""><b>Hospital trial site</b><span>uses MatchLab free</span></div>
+      <div class="marrow a" style="--d:1.35s"><svg viewBox="0 0 220 40"><path pathLength="1" d="M4 20 H200 M186 8 L204 20 L186 32"/></svg><span>qualified referral</span></div>
+      <div class="mnode gcard a pop" style="--d:1.6s"><img class="ic" src="assets/icons/flask.png" alt=""><b>Sponsor or CRO</b><span>pays per qualified referral</span></div>
+    </div>
+    <div class="who row2">
+      <div class="chip a left" style="--d:2.0s"><img class="ic" src="assets/icons/check.png" alt=""><span><b>Start</b> · 2-3 pilot sites, then EU dedicated or on-prem endpoints</span></div>
+      <div class="chip a left" style="--d:2.12s"><img class="ic" src="assets/icons/coin.png" alt=""><span><b>Proven demand</b> · Deep 6 AI (acquired by Tempus), Triomics, Phases (YC), Inato</span></div>
+    </div>
+    <div class="src">Business model: VISION.md. Competitor facts from public company pages and press; see the competition slide.</div>
+  </section>
+
+  <!-- 9 COMPETITION -->
+  <section class="slide" data-light="right" data-label="Competition"
+    data-n="4:35-4:40 · Competition. 'The closest is Triomics: on-prem LLMs, but in US cancer centers. We are the European version on open models, free for the hospital.'">
+    <div class="kicker a" style="--d:0s">Competition</div>
+    <h2 class="kl"><span data-k data-start=".15">Closest: Triomics. Our wedge: <em>Europe, open models.</em></span></h2>
+    <div class="ctable">
+      <div class="crow head a" style="--d:1.0s"><span>Player</span><span>Where</span><span>Approach</span></div>
+      <div class="crow gcard a left" style="--d:1.1s"><span>Triomics</span><span>US cancer centers</span><span>own on-prem LLM</span></div>
+      <div class="crow gcard a left" style="--d:1.2s"><span>Deep 6 AI (Tempus)</span><span>US</span><span>EHR mining, acquired by Tempus</span></div>
+      <div class="crow gcard a left" style="--d:1.3s"><span>Phases (YC), Inato</span><span>US, global</span><span>recruitment platforms</span></div>
+      <div class="crow gcard a left" style="--d:1.4s"><span>myTomorrows, OASYS NOW, Monsana</span><span>EU</span><span>patient access and site networks</span></div>
+      <div class="crow gcard us a left" style="--d:1.6s"><span>MatchLab</span><span>EU-first</span><span>open Nemotron weights, EU or on-prem, sponsor pays per referral</span></div>
+    </div>
+    <div class="src">Public company websites and press, accessed 2026-12-02. TrialGPT (NIH) is research, not a product.</div>
+  </section>
+
+  <!-- 10 RESPONSIBLE -->
+  <section class="slide" data-light="left" data-label="Responsible design · 5%"
+    data-n="4:40-4:45 · Criterion: Responsible design (5%). 'Personal data is scrubbed before any model call, nothing is stored, unclear instead of guessing, and the coordinator always decides.'">
+    <div class="crit a" style="--d:0s"><b></b>Responsible design · 5%</div>
+    <h2 class="kl"><span data-k data-start=".15">Decision support, safe <em>by default.</em></span></h2>
+    <div class="resp">
+      <div class="rgrid">
+        <div class="chip a pop" style="--d:.9s"><img class="ic" src="assets/icons/shield.png" alt=""><span>PII scrubber before every model call: names, dates of birth, IDs, phone, email, addresses</span></div>
+        <div class="chip a pop" style="--d:1.02s"><img class="ic" src="assets/icons/chat.png" alt=""><span>"Unclear" instead of guessing, with the next question to ask</span></div>
+        <div class="chip a pop" style="--d:1.14s"><img class="ic" src="assets/icons/check.png" alt=""><span>Decision support only: the coordinator and physician decide</span></div>
+        <div class="chip a pop" style="--d:1.26s"><img class="ic" src="assets/icons/chip.png" alt=""><span>Nothing stored, zero data retention on Token Factory</span></div>
+      </div>
+      <div class="gcard limits a rise" style="--d:1.5s"><h3>Honest limits</h3><ul><li>Demo patients are synthetic or public benchmark cases</li><li>No efficacy or diagnostic claims</li><li>Public endpoint: no contractual EU region today</li><li>About 1 in 4 benchmark verdicts is still wrong: the nurse always checks</li></ul></div>
+    </div>
+    <div class="src">PII scrubber, no storage and zero data retention as stated on matchlab-app.pages.dev/models and in the app footer. Eligible precision / recall from /eval.</div>
+  </section>
+
+  <!-- 11 ROADMAP -->
+  <section class="slide" data-light="center" data-label="Roadmap"
+    data-n="4:45-4:50 · Roadmap. 'Nemotron itself cannot be fine-tuned on Token Factory yet, so it stays unmodified as the orchestrator. Day 2: fine-tune Nemotron and a swarm of specialists on our physician-labelled data, served on a dedicated EU endpoint. The pipeline is ready.' Do not claim any trained-model result unless it is on /eval.">
+    <div class="kicker a" style="--d:0s">Roadmap</div>
+    <div class="kline c" style="top:160px"><span class="kin" data-k data-start=".15">From open models to <em>your own model.</em></span></div>
+    <div class="road">
+      <svg class="wire" viewBox="0 0 1680 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 20 H1680"/></svg>
+      <div class="rnode gcard a pop now" style="--d:1.0s"><small>Today</small><b>Live on open Nemotron</b><span>Super VL reads and orchestrates, Super judges; no Nemotron training</span></div>
+      <div class="rnode gcard a pop" style="--d:1.25s"><small>Day 2</small><b>Fine-tune Nemotron and a swarm of specialists</b><span>on our physician-labelled data (3,540 TREC 2021 pairs); pipeline ready</span></div>
+      <div class="rnode gcard a pop" style="--d:1.5s"><small>Pilot</small><b>EU dedicated endpoint</b><span>2-3 trial sites, zero data retention</span></div>
+      <div class="rnode gcard a pop" style="--d:1.75s"><small>Scale</small><b>On-prem</b><span>open weights inside the hospital</span></div>
+    </div>
+    <div class="src">Nemotron is not fine-tunable on Token Factory yet (organizers), so it runs unmodified today. Training set: 3,540 TREC 2021 pairs and 3,935 trials, prepared in the MatchLab-Hack/nemotron-training repo. Tested only on TREC CT 2022, never trained on.</div>
+  </section>
+
+  <!-- 12 CLOSE -->
+  <section class="slide" data-light="lockup" data-label="MatchLab"
+    data-n="4:50-5:00 · Close. 'MatchLab: the right trial for the right patient, on open models. Plus 82 percent over no model, on par with Claude Opus at 1/38 of the cost. We are looking for our first pilot trial sites. Try it at matchlab-app.pages.dev.'">
+    <div class="wwash"></div>
+    <div class="motif m12 a" style="--d:1.6s" aria-hidden="true"><span class="orb og"><i></i></span><span class="orb ob o1"><i></i></span><span class="orb ob o2"><i></i></span><span class="orb ob o3"><i></i></span><span class="orb ob o4"><i></i></span><span class="orb ob o5"><i></i></span></div>
+    <div class="lockup">
+      <div class="mark a pop" style="--d:1.0s"><svg viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="url(#gTile)"/><circle cx="13.5" cy="17" r="7" stroke="#fff" stroke-width="2.6" fill="none"/><circle cx="20.5" cy="17" r="7" stroke="#fff" stroke-width="2.6" fill="none" opacity=".6"/></svg></div>
+      <div class="word a" style="--d:1.15s">Match<span>Lab</span></div>
+    </div>
+    <div class="kline c" style="top:640px"><span class="kin small" data-k data-start="1.5">The right trial for the right patient, on <em>open models.</em></span></div>
+    <div class="cta a pop" style="--d:2.6s"><i class="live"></i>matchlab-app.pages.dev</div>
+    <div class="ask a" style="--d:2.8s">Looking for our first 2-3 pilot trial sites</div>
+    <div class="powered a" style="--d:3.0s">Powered by NVIDIA Nemotron on Nebius Token Factory · Batu, Youssef, Ansor Juraev · Accel AI Innovate Berlin</div>
+  </section>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="gMark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a7ae0"/><stop offset="1" stop-color="#2257d6"/></linearGradient>
+      <linearGradient id="gTile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a7ae0"/><stop offset="1" stop-color="#1f4fc4"/></linearGradient>
+    </defs>
+  </svg>
+
+  <div id="bar"><i></i></div>
+  <div id="hud"></div>
 </div>
-<ul><li>User: the trial coordinator at a hospital site screens patients by hand against long free-text criteria</li><li>Payer: sponsors and CROs, who lose money per day of delay</li></ul>
-<div class="src">Enrollment: PMC7673977 (JMIR meta-analysis, 2020) and 2020 Onsite https://www.2020onsite.com/eyes-on-research/3-common-barriers-to-patient-recruitment-in-clinical-trials (vendor, secondary). Delay cost: PubMed 38773058 (2024) and Tufts CSDD white paper, Aug 2024, https://csdd.tufts.edu. Market: Exactitude $5.8B (2024) https://exactitudeconsultancy.com/id/reports/73139/clinical-trial-patient-recruitment-services-market · SkyQuest $5.8B https://www.skyquestt.com/report/clinical-trial-patient-recruitment-services-market · Dataintelo $1.45B https://dataintelo.com/report/clinical-trial-patient-recruitment-services-market. Analyst reports, low rigor; all accessed 2026-12-02.</div>
-</section>
-
-<!-- 3 PRODUCT -->
-<section class="slide" data-n="Criterion: Product and user value (25%). The highest weighted criterion. Say what the coordinator gets: a ranked shortlist with reasons, so she checks minutes instead of hours. Fill in the real time saved only if measured.">
-<div class="kick"><span class="crit">Criterion · Product and user value · 25%</span></div>
-<h2>Patient summary in, a reasoned shortlist out</h2>
-<div class="row">
-<div class="card col"><h3>For the coordinator</h3><ul><li>Paste a patient summary</li><li>Get matching ClinicalTrials.gov trials</li><li>Each criterion marked met / violated / unclear, with reasoning</li><li>Exclusion red flags up front</li><li>Free for the hospital</li></ul></div>
-<div class="card col"><h3>Value</h3>
-<div class="todo">[TODO: measured value, e.g. seconds per patient-trial check vs manual; only if measured. Else drop.]</div>
-<div class="todo" style="margin-top:20px">[TODO: one quote from a real coordinator / site conversation, or remove]</div></div>
-</div>
-<div class="src">Decision support for a human coordinator. Not a diagnosis, not a treatment recommendation.</div>
-</section>
-
-<!-- 4 DEMO -->
-<section class="slide" data-n="Criterion: Demo clarity (10%). Switch to https://matchlab-app.pages.dev, paste the synthetic patient, show matches, open one trial, point at met / violated / unclear and a red flag. Backup: screenshots here.">
-<div class="kick"><span class="crit">Criterion · Demo clarity · 10%</span></div>
-<h2>Live demo: one patient, three clicks</h2>
-<div class="row">
-<div class="card col"><h3>1 Paste</h3><div class="todo">[TODO: screenshot 1 - synthetic patient summary entered]</div></div>
-<div class="card col"><h3>2 Match</h3><div class="todo">[TODO: screenshot 2 - ranked trial list]</div></div>
-<div class="card col"><h3>3 Check</h3><div class="todo">[TODO: screenshot 3 - criterion view with unclear + follow-up question]</div></div>
-</div>
-<p style="margin-top:20px"><span class="pill">Live</span> https://matchlab-app.pages.dev</p>
-<div class="src">All demo data is synthetic.</div>
-</section>
-
-<!-- 5 TECH -->
-<section class="slide" data-n="Criterion: Technical execution and Token Factory use (20%). Cheap fast model screens, stronger open model checks criteria on the shortlist. Both open weights on Nebius Token Factory. No closed model in the product path; Claude is only an eval baseline. No training today.">
-<div class="kick"><span class="crit">Criterion · Technical execution and Token Factory use · 20%</span></div>
-<h2>Nemotron runs the agent, on Token Factory</h2>
-<div class="flow">
-<div class="node"><b>Patient note</b><small>PII scrubbed</small></div><div class="arr">→</div>
-<div class="node"><b>Retrieve</b>Qwen/Qwen3-Embedding-8B<br><small>ranks cached ClinicalTrials.gov trials</small></div><div class="arr">→</div>
-<div class="node"><b>Pre-filter</b>nvidia/Nemotron-3_5-Lightning<br><small>drops clear non-matches</small></div><div class="arr">→</div>
-<div class="node"><b>Check + plan</b>nvidia/nemotron-3-super-120b-a12b<br><small>met / violated / unclear + quoted evidence + follow-up question</small></div><div class="arr">→</div>
-<div class="node"><b>Nurse</b><small>decides</small></div>
-</div>
-<p><span class="pill">Nebius Token Factory</span> 3 roles, all open weights. gpt-oss-120b and Claude: comparison only.</p>
-<div class="todo" style="margin-top:26px">[TODO: confirm from code: N trials retrieved -> M pre-filtered -> K checked; json_schema outputs, temperature 0, retries, fallback, cache; screenshot of /models architecture diagram]</div>
-<div class="src">Models page: https://matchlab-app.pages.dev/models</div>
-</section>
-
-<!-- 6 ADVANTAGE -->
-<section class="slide" data-n="Criterion: Measurable model advantage (20%). Read the table from /eval. Be honest about where we lose. TrialGPT is published context only (different setup), not the headline comparison. Then the line: calibrated on TREC 2021, tested on 2022 in N minutes, no training.">
-<div class="kick"><span class="crit">Criterion · Measurable model advantage · 20%</span></div>
-<h2 style="margin-bottom:14px;font-size:54px">Nemotron cascade vs baselines on TREC CT 2022</h2>
-<table style="font-size:21px">
-<tr><th>Config</th><th>Accuracy</th><th>Macro-F1</th><th>Cost / patient</th><th>Latency p50 / p95</th><th>95% CI</th></tr>
-<tr><td>No model (retrieval only)</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td></tr>
-<tr><td>Nemotron Lightning alone</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td></tr>
-<tr><td>Nemotron Super alone</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td></tr>
-<tr class="us"><td>Nemotron cascade (MatchLab)</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td></tr>
-<tr><td>gpt-oss-120b (open, comparison)</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td></tr>
-<tr><td>Claude (closed, comparison)</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td></tr>
-<tr><td>Qwen3-8B tuned T1 (TREC 2021) - pending</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td></tr>
-<tr><td>Qwen3-8B tuned T2 (SIGIR 2016) - pending</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td></tr>
-<tr><td>Qwen3-8B tuned T3 (distilled) - pending</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td><td class="t">[TODO]</td></tr>
-</table>
-<div class="todo" style="margin-top:14px;font-size:22px">[TODO: "Calibrated on TREC 2021, tested on 2022 in N minutes, no training." Tuned rows only if numbers exist (offline eval = roadmap evidence). Metric definitions, n = 300, run date. Control: open weights vs closed API.]</div>
-<div class="src">Eval: TREC Clinical Trials 2022, 300 balanced patient-trial pairs. Table: https://matchlab-app.pages.dev/eval (URL: [TODO: verify matchlab-app.pages.dev is live]) · Context only, different setup, not our run: TrialGPT (Jin et al., Nat. Commun. 2024) reports NDCG@10 0.7275 and criterion accuracy 0.873.</div>
-</section>
-
-<!-- 7 YC RFS -->
-<section class="slide" data-n="Why open models. Three YC Winter 2027 requests describe our setup. Hospitals cannot send patient data to an AI API. Honest note: public Token Factory endpoints have no contractual EU region; production would use Nebius EU dedicated endpoints plus zero data retention. Nebius does not train on customer data.">
-<div class="kick">Why open models · EU</div>
-<h2>YC asks for exactly this</h2>
-<div class="row">
-<div class="col">
-<blockquote>"...they can't send it to an AI API."<span>Brad Flora, "AI for the Air-Gapped Economy" (names hospitals)</span></blockquote>
-<blockquote>"...improve them on their own data, run them where they choose..."<span>Jon Xu, "Own Your Intelligence" (regulated industries)</span></blockquote>
-<blockquote>"...matching or beating general-purpose models at orders of magnitude less inference compute"<span>Diana Hu, "Vertical Foundation Models"</span></blockquote>
-</div>
-<div class="card col"><h3>MatchLab position</h3><ul><li>European, GDPR / EHDS-minded variant</li><li>Open Nemotron on EU infrastructure or on-prem</li><li>Today: public Token Factory, no contractual EU region</li><li>Production: Nebius EU dedicated endpoint + zero data retention</li><li>Nebius does not train on customer data</li></ul></div>
-</div>
-<div class="src">Source: Y Combinator Requests for Startups, Winter 2027, https://www.ycombinator.com/rfs (accessed 2026-12-02; quotes verbatim excerpts). Nebius data handling: [TODO: link to Nebius doc].</div>
-</section>
-
-<!-- 8 BUSINESS -->
-<section class="slide" data-n="Company potential, part two: who pays. The hospital uses it free (OASYS lesson: hospitals have little budget). Sponsors and CROs pay per qualified referral. Market proof from funded competitors.">
-<div class="kick">Company potential · business model</div>
-<h2>Free for hospitals. Sponsors pay per qualified referral</h2>
-<div class="row">
-<div class="card col"><h3>Model</h3><ul><li>Hospital site: free</li><li>Sponsor / CRO: per qualified referral</li></ul>
-<div class="todo" style="margin-top:20px">[TODO: price per qualified referral, definition of "qualified", one-line sizing: sites x referrals x price]</div></div>
-<div class="card col"><h3>Market proof</h3><ul><li>Deep 6 AI: ~$78M raised, acquired by Tempus (2025)</li><li>Triomics: $15M, on-prem LLM in US cancer centers</li><li>Phases (YC), Inato, Trially</li><li>myTomorrows, OASYS NOW (NL), Monsana (BE)</li></ul></div>
-</div>
-<div class="src">Sources: [TODO: one dated link per funding / acquisition claim; verify before presenting].</div>
-</section>
-
-<!-- 9 COMPETITION -->
-<section class="slide" data-n="Competition. Closest is Triomics (on-prem LLM, US). Our wedge: Europe, open models, per-referral pricing, zero hospital cost. Drop any cell we cannot source.">
-<div class="kick">Competition</div>
-<h2>Closest competitor: Triomics. Our wedge: Europe</h2>
-<table>
-<tr><th>Player</th><th>Region</th><th>Models</th><th>Who pays</th></tr>
-<tr><td>Triomics</td><td>US cancer centers</td><td>own on-prem LLM</td><td class="t">[TODO]</td></tr>
-<tr><td>Deep 6 AI (Tempus)</td><td>US</td><td class="t">[TODO]</td><td class="t">[TODO]</td></tr>
-<tr><td>myTomorrows / OASYS NOW / Monsana</td><td>EU</td><td class="t">[TODO]</td><td class="t">[TODO]</td></tr>
-<tr class="us"><td>MatchLab</td><td>EU-first</td><td>open weights, EU or on-prem</td><td>sponsor per referral</td></tr>
-</table>
-<div class="todo" style="margin-top:26px">[TODO: verify each cell from public sources; drop unknown cells]</div>
-<div class="src">Sources: [TODO: company sites / press, dated]</div>
-</section>
-
-<!-- 10 RESPONSIBLE -->
-<section class="slide" data-n="Criterion: Responsible design (5%). Short but present. Confirm each item is really implemented before saying it.">
-<div class="kick"><span class="crit">Criterion · Responsible design · 5%</span></div>
-<h2>Decision support, built to be safe by default</h2>
-<div class="row">
-<div class="card col"><ul><li>PII scrubber runs before every model call</li><li>Decision support only: the coordinator decides</li><li>"Unclear" instead of guessing</li><li>Nothing stored</li><li>Zero data retention</li></ul></div>
-<div class="card col"><h3>Honest limits</h3><ul><li>Synthetic patients only in the demo</li><li>No medical efficacy claims</li><li>Public endpoint: no contractual EU region today</li></ul>
-<div class="todo" style="margin-top:20px">[TODO: confirm in code: PII scrubber (what it removes), nothing stored (no DB / logs), zero retention setting on Token Factory; add failure modes seen in eval]</div></div>
-</div>
-</section>
-
-<!-- 11 ROADMAP -->
-<section class="slide" data-n="Roadmap. Nemotron powers the agent and is not fine-tuned (not in the LoRA list). T1-T3 train Qwen3-8B as a specialisation experiment. Plans, not results.">
-<div class="kick">Roadmap</div>
-<h2>From calibrated to specialised, from public to on-prem</h2>
-<div class="flow">
-<div class="node"><b>Today</b><small>cascade, calibrated on TREC 2021, tested on 2022, no training</small></div><div class="arr">→</div>
-<div class="node"><b>Next</b><small>training leaderboard on /eval: T1, T2, T3 vs untrained base, Nemotron Super, Claude (accuracy, cost, latency)</small></div><div class="arr">→</div>
-<div class="node"><b>Production</b><small>Nebius EU dedicated endpoint, zero data retention</small></div><div class="arr">→</div>
-<div class="node"><b>On-prem</b><small>open weights inside the hospital</small></div>
-</div>
-<div class="card" style="margin-top:20px;padding:20px 30px"><p style="font-size:26px">Same base, same test set (TREC CT 2022, never trained on). <b>T1</b> TREC CT 2021 labels (teammate A) · <b>T2</b> SIGIR 2016 cohort (teammate B) · <b>T3</b> reasoning distilled from a large model on TREC 2021 (engine). Base: Qwen/Qwen3-8B (Nemotron is not in Token Factory's LoRA list). Nemotron powers the agent; training is the specialisation experiment: a small open model on our own data.</p></div>
-<div class="todo" style="margin-top:14px;font-size:24px">[TODO: leaderboard numbers or "pending"; serving an adapter needs a Nebius dedicated endpoint, else offline numbers = roadmap evidence. Pilot with one trial site - only list if a real conversation exists]</div>
-<div class="src">Nemotron was not fine-tuned. T1-T3 train Qwen3-8B; serving an adapter needs a dedicated endpoint, so numbers shown are offline eval.</div>
-</section>
-
-<!-- 12 CLOSE -->
-<section class="slide" data-n="Close (last 15 s). Repeat the number, the URL, the ask.">
-<div class="kick">MatchLab</div>
-<h1>The right trial for the right patient, on open models.</h1>
-<p style="margin-top:50px"><span class="pill">Try it</span> https://matchlab-app.pages.dev</p>
-<p class="sub" style="margin-top:20px">Eval: /eval · Models: /models</p>
-<div class="todo" style="margin-top:50px">[TODO: the ask (intro to a trial site / CRO); final name; QR code; contact]</div>
-<div class="src">Team: Batu, Youssef, Ansor Juraev. Each owns one big task and one training run. Accel AI Innovate Berlin, health track.</div>
-</section>
-
-</div>
-<div id="hud"></div><div id="notes"></div>
-<script>
-const S=[...document.querySelectorAll('.slide')],st=document.getElementById('stage'),nt=document.getElementById('notes'),hud=document.getElementById('hud');
-let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
-function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(-50%,-50%) scale(${s})`}
-function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k==i));nt.textContent=S[i].dataset.n||'';hud.textContent=(i+1)+' / '+S.length;history.replaceState(null,'','#'+(i+1))}
-addEventListener('resize',fit);
-addEventListener('keydown',e=>{
- if(['ArrowRight','PageDown',' ','Enter'].includes(e.key))show(i+1);
- else if(['ArrowLeft','PageUp','Backspace'].includes(e.key))show(i-1);
- else if(e.key=='Home')show(0);else if(e.key=='End')show(S.length-1);
- else if(e.key=='n'||e.key=='N')nt.style.display=nt.style.display=='block'?'none':'block';
- else if(e.key=='f'||e.key=='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
-});
-addEventListener('click',e=>show(e.clientX>innerWidth/3?i+1:i-1));
-fit();show(i);
-</script></body></html>
+<div id="notes" role="note"></div>
+<div id="help">← → or click: slides · N: speaker notes · F: fullscreen · Home / End</div>
+<script src="deck.js"></script>
+</body>
+</html>
