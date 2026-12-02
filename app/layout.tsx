@@ -8,6 +8,7 @@ import { mono, sans, serif } from "@/app/fonts";
 import Nav from "@/app/components/Nav";
 import AppChrome from "@/app/components/AppChrome";
 import DemoSafe from "@/app/components/DemoSafe";
+import { GITHUB_URL, GitHubIcon } from "@/app/components/GitHubLink";
 
 export const metadata: Metadata = { title: `${APP_NAME} - ${TAGLINE}`, description: TAGLINE };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", interactiveWidget: "resizes-content" };
@@ -51,6 +52,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   NVIDIA Nemotron
                 </span>
               </div>
+              <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" title="MatchLab on GitHub" aria-label="Code on GitHub" className={`${PILL} press shrink-0 inline-flex items-center gap-2 px-3 py-2 text-[0.85rem] font-medium text-muted hover:text-ink`}>
+                <GitHubIcon />
+                <span className="hidden sm:inline">Code</span>
+              </a>
             </div>
           </div>
         </header>
