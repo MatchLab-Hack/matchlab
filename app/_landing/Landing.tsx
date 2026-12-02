@@ -7,6 +7,7 @@ import { mono, sans, serif } from "@/app/fonts";
 import { fmtScore, shortName, usd, type ConfigStat, type LandingStats } from "./format";
 import HeroBackdrop from "@/app/components/hero-stage/HeroBackdrop";
 import { HERO_VIDEO, HeroVideo } from "./HeroVideo";
+import TrySample from "./TrySample";
 import { HeroFloat, HeroStage, Mark, StepCriteria, StepEvidence, StepIntake, StepRetrieval } from "./visuals";
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
@@ -278,6 +279,8 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
           </div>
         </section>
 
+        <TrySample />
+
         <section id="how" className="ml-section" data-theme-section="dark">
           <div className="ml-container">
             <h2 className="ml-h2 ml-how-title" data-reveal>MatchLab pre-screens patients against trial criteria, so study nurses can spend their time with patients.</h2>
@@ -364,7 +367,12 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
           <div className="ml-foot-col"><h4>Team</h4><ul><li><span>Team MatchLab</span></li><li><span>Accel AI Innovate</span></li><li><span>Berlin, Dec 2026</span></li></ul></div>
           <div className="ml-foot-col">
             <div className="ml-foot-status"><span><span className="ml-dot-live" />Demo patients only</span><span>Built in Berlin</span></div>
-            <p className="ml-foot-legal" style={{ marginTop: 40 }}>Clinical trial matching on open models. Decision support only. The physician decides. Not medical advice. No database: demo patients are synthetic or public TREC cases.</p>
+            <a className="ml-foot-qr" href="https://matchlab-app.pages.dev/agent">
+              {/* eslint-disable-next-line @next/next/no-img-element -- static SVG, generated locally (qrcode 1.5.4) */}
+              <img src="/qr-agent.svg" width={88} height={88} alt="QR code: matchlab-app.pages.dev/agent" />
+              <span><b>Try it yourself</b>Scan to open the agent on your phone</span>
+            </a>
+            <p className="ml-foot-legal" style={{ marginTop: 24 }}>Clinical trial matching on open models. Decision support only. The physician decides. Not medical advice. No database: demo patients are synthetic or public TREC cases.</p>
             <span className="ml-foot-mark"><Mark size={96} dotted /></span>
           </div>
         </div>
