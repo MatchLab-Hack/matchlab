@@ -157,3 +157,12 @@ Same data, base `Qwen/Qwen3-32B`, LoRA r16, context 16384. Control: plain Qwen3-
 (`ftjob-a076e73ce2f8427286deb108e53b361d`) logged `Training started` at the step where both Nemotron jobs failed.
 Raw records: `docs/evidence/train_job_nemotron_failed_1.json`, `..._2.json` (job requests),
 watcher logs `data/logs/watch_wave1*.log`. **Decision (Ansor, 13:20): stop all Nemotron-32B attempts; all-in on plain Qwen3-32B.**
+
+## 6. Three routes in parallel for wave 1, first finished wins (13:40-13:45)
+- **Token Factory 16K** (`ftjob-a076e73c...`): `Training started` at 13:15, then 0 trained steps for 25+ minutes. No restart
+  control in the console; the API cancel returned 200 but the job kept `running` (the known cancel issue).
+- **Token Factory 8K** (`ftjob-8dab200b...`), same uploaded files: measured fact, the longest example is ~4,400 tokens
+  (0 of 4,538 wave 2 rows over 7K), so 8K loses no data. That 16K caused the stall is a hypothesis, not proven: the 8K job
+  also sat at 0 steps at first.
+- **Modal** (`scripts/modal_train.py`, 4x H200): the route we control, identical files and hyperparameters, loss on the
+  answer only, prompt built with the same chat template the server uses with thinking off. ~4 s per step, 157 steps.

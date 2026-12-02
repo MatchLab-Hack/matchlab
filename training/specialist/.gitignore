@@ -19,3 +19,4 @@ data/sft
 data/checkpoints
 data/trials_extra.jsonl
 data/serve_secrets.env
+data/sft_wave1/
