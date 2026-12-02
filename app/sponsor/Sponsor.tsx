@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { MatchResponse } from "@/app/components/types";
 import { Card, ModelBadge, Spinner, StatusChip, StatusIcon, VerdictPill, usd } from "@/app/components/ui";
 import { rankPatients, reduceResult, trialIndex, type Pair, type Snapshot, type TrialSummary } from "./lib";
@@ -32,6 +32,7 @@ export default function Sponsor({ snapshot, catalog, initialTrial }: { snapshot:
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [showNR, setShowNR] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  useEffect(() => () => abort.current?.abort(), []);
 
   const index = useMemo(() => trialIndex(snap.pairs), [snap.pairs]);
   const current = selected || index[0]?.nctId || "";
@@ -60,6 +61,7 @@ export default function Sponsor({ snapshot, catalog, initialTrial }: { snapshot:
     const ctrl = new AbortController();
     abort.current = ctrl;
     const t0 = Date.now();
+    setSelected(current); // keep the trial in view while the live list refills
     setLive({ running: true, done: 0, total: 0, failed: 0, wallMs: 0 });
     const tick = setInterval(() => setLive((l) => l && { ...l, wallMs: Date.now() - t0 }), 200);
     try {
@@ -77,6 +79,7 @@ export default function Sponsor({ snapshot, catalog, initialTrial }: { snapshot:
           try {
             const res = await fetch("/api/match", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ patientId: p.id }), signal: ctrl.signal });
             const d = (await res.json()) as MatchResponse;
+            if (ctrl.signal.aborted) return;
             if (res.ok && !d.error) {
               const red = reduceResult(p.id, p.text, d);
               setSnap((s) => ({ ...s, models: [...new Set([...s.models, ...d.models])], patients: [...s.patients, red.patient], pairs: [...s.pairs, ...red.pairs] }));
