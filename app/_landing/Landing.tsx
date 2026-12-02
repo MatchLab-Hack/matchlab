@@ -8,7 +8,9 @@ import { fmtScore, shortName, usd, type ConfigStat, type LandingStats } from "./
 import { HeroFloat, HeroStage, Mark, StepCriteria, StepEvidence, StepIntake, StepRetrieval } from "./visuals";
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
-const DEMO = "/screen";
+// The agent is the app: every "Try MatchLab" goes there. The classic screen stays at /screen.
+const DEMO = "/agent";
+const CTA = "Try MatchLab";
 
 function Arrow() {
   return <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 10h12M11 5l5 5-5 5" /></svg>;
@@ -206,7 +208,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
             <span className="ml-nav-sep ml-nav-hide" />
             <Link className="ml-nav-link" href="/eval">Eval</Link>
             <Link className="ml-nav-link ml-nav-hide" href="/partners">How it&apos;s built</Link>
-            <Link className="ml-btn ml-nav-cta" href={DEMO}>Try the demo</Link>
+            <Link className="ml-btn ml-nav-cta" href={DEMO}>{CTA}</Link>
           </nav>
         </div>
       </header>
@@ -219,7 +221,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
             <p className="ml-lead ml-intro" style={v({ "--intro-delay": "0.55s" })}>
               MatchLab reads a patient&apos;s letter or summary, checks every inclusion and exclusion criterion, quotes the evidence and asks what is missing. On open NVIDIA Nemotron models, in seconds.
             </p>
-            <Link className="ml-btn ml-intro" href={DEMO} style={v({ "--intro-delay": "0.8s" })}>Try the demo</Link>
+            <Link className="ml-btn ml-intro" href={DEMO} style={v({ "--intro-delay": "0.8s" })}>{CTA}</Link>
           </div>
           <div className="ml-wide">
             <div className="ml-stage-wrap" style={{ maxWidth: 1312, marginInline: "auto" }}>
@@ -286,7 +288,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
               ))}
             </div>
             <div style={{ display: "flex", justifyContent: "center", marginTop: 96 }} data-reveal>
-              <Link className="ml-btn" href={DEMO}>Try the demo</Link>
+              <Link className="ml-btn" href={DEMO}>{CTA}</Link>
             </div>
           </div>
         </section>
@@ -335,7 +337,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
             <h2 className="ml-h2" data-reveal>Put MatchLab to work on your next trial.</h2>
             <p className="ml-lead" data-reveal style={v({ "--d": "80ms" })}>Upload a doctor&apos;s letter or paste a summary and get ranked trials, criterion-level evidence and the questions to ask, in seconds. Or screen all 50 demo patients at once.</p>
             <div className="ml-cta-actions" data-reveal style={v({ "--d": "160ms" })}>
-              <Link className="ml-btn" href={DEMO}>Try the demo</Link>
+              <Link className="ml-btn" href={DEMO}>{CTA}</Link>
               <Link className="ml-btn ml-btn-ghost" href="/batch">Screen all 50 patients</Link>
             </div>
           </div>
@@ -344,7 +346,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
 
       <footer className="ml-footer" data-theme-section="dark">
         <div className="ml-foot-grid">
-          <div className="ml-foot-col"><h4>Product</h4><ul><li><Link href={DEMO}>Screen</Link></li><li><Link href="/batch">Batch</Link></li><li><Link href="/eval">Eval</Link></li><li><Link href="/models">Models</Link></li></ul></div>
+          <div className="ml-foot-col"><h4>Product</h4><ul><li><Link href={DEMO}>{CTA}</Link></li><li><Link href="/screen">Screen</Link></li><li><Link href="/batch">Batch</Link></li><li><Link href="/eval">Eval</Link></li><li><Link href="/partners">How it&apos;s built</Link></li></ul></div>
           <div className="ml-foot-col"><h4>Built with</h4><ul><li><span>NVIDIA Nemotron</span></li><li><span>Nebius Token Factory</span></li><li><span>ClinicalTrials.gov</span></li><li><span>TREC CT 2022</span></li><li><Link href="/partners">How MatchLab is built</Link></li></ul></div>
           <div className="ml-foot-col"><h4>Team</h4><ul><li><span>Team MatchLab</span></li><li><span>Accel AI Innovate</span></li><li><span>Berlin, Dec 2026</span></li></ul></div>
           <div className="ml-foot-col">
