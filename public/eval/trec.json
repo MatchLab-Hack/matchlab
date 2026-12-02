@@ -553,10 +553,163 @@
     },
     {
       "id": "claude",
-      "label": "Closed model (Claude / GPT)",
-      "kind": "skipped",
-      "models": [],
-      "note": "Skipped: no working API key (Anthropic key invalid, OpenAI key expired)."
+      "label": "Claude Opus 5.5 alone (closed comparison, criteria prompt)",
+      "kind": "closed-model",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "note": "Closed model, disclosed. One call, criteria-first prompt (training/archive/common), zero-shot; eval/baselines.py, see eval/BASELINES.md. Temperature omitted: the API rejects it.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.7566666666666667,
+          "lo": 0.7,
+          "hi": 0.81
+        },
+        "macroF1": {
+          "value": 0.7542002536381006,
+          "lo": 0.6959286487684054,
+          "hi": 0.8097774370517397
+        },
+        "eligiblePrecision": 0.7812,
+        "eligibleRecall": 0.75,
+        "eligibleF1": 0.7653,
+        "costPerPairUsd": 0.0313653,
+        "costPerPatientUsd": 0.1881918,
+        "latencyP50Ms": 8756.5,
+        "latencyP95Ms": 19397.2,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
+      "id": "zs-claude-sonnet-5-5",
+      "label": "Claude Sonnet 5.5 alone (closed comparison, criteria prompt)",
+      "kind": "closed-model",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "note": "Closed model, disclosed. One call, criteria-first prompt (training/archive/common), zero-shot; eval/baselines.py, see eval/BASELINES.md. Temperature omitted: the API rejects it.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.7066666666666667,
+          "lo": 0.65,
+          "hi": 0.7633333333333333
+        },
+        "macroF1": {
+          "value": 0.7102633257341368,
+          "lo": 0.6524400313561537,
+          "hi": 0.7667182738746998
+        },
+        "eligiblePrecision": 0.7717,
+        "eligibleRecall": 0.71,
+        "eligibleF1": 0.7396,
+        "costPerPairUsd": 0.012380200000000001,
+        "costPerPatientUsd": 0.0742812,
+        "latencyP50Ms": 4739.2,
+        "latencyP95Ms": 10831.2,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
+      "id": "zs-gpt-6.2-sol",
+      "label": "GPT-6.2 Sol alone (closed comparison, criteria prompt)",
+      "kind": "closed-model",
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "note": "Closed model, disclosed. One call, criteria-first prompt (training/archive/common), zero-shot; eval/baselines.py, see eval/BASELINES.md. Temperature omitted: the API rejects it.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.71,
+          "lo": 0.6466666666666666,
+          "hi": 0.7633333333333333
+        },
+        "macroF1": {
+          "value": 0.7031902409875977,
+          "lo": 0.6391893712776565,
+          "hi": 0.7580526903940284
+        },
+        "eligiblePrecision": 0.7653,
+        "eligibleRecall": 0.75,
+        "eligibleF1": 0.7576,
+        "costPerPairUsd": 0.013816499999999999,
+        "costPerPatientUsd": 0.082899,
+        "latencyP50Ms": 16033.7,
+        "latencyP95Ms": 43108.4,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
+      "id": "zs-gpt-6.2-sol-healthcare",
+      "label": "GPT-6.2 Sol Healthcare alone (closed comparison, criteria prompt)",
+      "kind": "closed-model",
+      "models": [
+        "gpt-6.2-sol-healthcare"
+      ],
+      "note": "Closed model, disclosed. One call, criteria-first prompt (training/archive/common), zero-shot; eval/baselines.py, see eval/BASELINES.md. Temperature omitted: the API rejects it.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.6966666666666667,
+          "lo": 0.6366666666666667,
+          "hi": 0.75
+        },
+        "macroF1": {
+          "value": 0.6888622023979719,
+          "lo": 0.630498130712685,
+          "hi": 0.743501860086058
+        },
+        "eligiblePrecision": 0.7327,
+        "eligibleRecall": 0.74,
+        "eligibleF1": 0.7363,
+        "costPerPairUsd": 0.0138229,
+        "costPerPatientUsd": 0.0829374,
+        "latencyP50Ms": 16210.0,
+        "latencyP95Ms": 43954.2,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
+      "id": "zs-nemotron-super-vl",
+      "label": "Nemotron 3.5 Super VL alone (criteria prompt, zero-shot)",
+      "kind": "open-model",
+      "models": [
+        "nvidia/Nemotron-3.5-Super-VL"
+      ],
+      "note": "One call, criteria-first prompt (training/archive/common), zero-shot; eval/baselines.py, see eval/BASELINES.md.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.6866666666666666,
+          "lo": 0.6233333333333333,
+          "hi": 0.7433333333333333
+        },
+        "macroF1": {
+          "value": 0.7049983187990803,
+          "lo": 0.6439745570915464,
+          "hi": 0.7587340024175663
+        },
+        "eligiblePrecision": 0.7526,
+        "eligibleRecall": 0.73,
+        "eligibleF1": 0.7411,
+        "costPerPairUsd": 0.0068389,
+        "costPerPatientUsd": 0.041033400000000005,
+        "latencyP50Ms": 34955.0,
+        "latencyP95Ms": 81366.5,
+        "errors": 16,
+        "stub": false
+      }
     },
     {
       "id": "trialgpt",

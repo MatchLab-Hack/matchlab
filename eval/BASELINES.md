@@ -18,13 +18,16 @@ What a trained model has to beat. Every model below gets the **same prompt and t
 
 ## Results
 
-Run 2026-12-02, 300 pairs per model, 0 API errors in the final rows. Sorted by macro-F1. Token Factory models plus two closed frontier models
-(`claude-opus-5-5`, `gpt-5.5`, comparison only). Nemotron 3.5 Super VL (the hero model) runs on text input here.
+Run 2026-12-02, 300 pairs per model, 0 API errors in the final rows. Sorted by macro-F1. Token Factory models plus closed frontier models
+(Claude Opus 5.5, Claude Sonnet 5.5, GPT-6.2 Sol, GPT-6.2 Sol Healthcare, GPT-5.5; comparison only). Nemotron 3.5 Super VL (the hero model) runs on text input here.
 
 | Model | Acc % (95% CI) | Macro-F1 % (95% CI) | Eligible P / R | Excluded P / R | Not-rel. P / R | Invalid % | p50 / p95 latency (s) | $ / 1,000 pairs |
 |---|---|---|---|---|---|---|---|---|
 | `claude-opus-5-5` | 75.7 (70.0-81.0) | 75.4 (69.6-81.0) | 78.1 / 75.0 | 72.2 / 65.0 | 76.3 / 87.0 | 0.0 | 8.8 / 19.4 | 31.365 |
+| `claude-sonnet-5-5` | 70.7 (65.0-76.3) | 71.0 (65.2-76.7) | 77.2 / 71.0 | 58.5 / 76.0 | 83.3 / 65.0 | 0.0 | 4.7 / 10.8 | 12.380 |
 | `nvidia/Nemotron-3.5-Super-VL` | 68.7 (62.3-74.3) | 70.5 (64.4-75.9) | 75.3 / 73.0 | 66.3 / 61.0 | 75.8 / 72.0 | 5.3 | 35.0 / 81.4 | 6.839 |
+| `gpt-6.2-sol` | 71.0 (64.7-76.3) | 70.3 (63.9-75.8) | 76.5 / 75.0 | 69.3 / 52.0 | 67.7 / 86.0 | 0.0 | 16.0 / 43.1 | 13.816 |
+| `gpt-6.2-sol-healthcare` | 69.7 (63.7-75.0) | 68.9 (63.0-74.4) | 73.3 / 74.0 | 67.6 / 50.0 | 68.0 / 85.0 | 0.0 | 16.2 / 44.0 | 13.823 |
 | `nvidia/Nemotron-3-Ultra-550b-a55b` | 67.7 (61.3-73.0) | 67.6 (61.3-73.0) | 77.3 / 68.0 | 60.5 / 52.0 | 67.5 / 83.0 | 1.0 | 7.6 / 20.2 | 11.616 |
 | `nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B` | 67.7 (61.7-73.3) | 67.4 (61.1-73.0) | 77.3 / 58.0 | 58.8 / 60.0 | 69.7 / 85.0 | 0.3 | 25.0 / 67.1 | 1.142 |
 | `Qwen/Qwen3.8-27B` | 67.3 (61.0-72.7) | 67.2 (60.5-72.9) | 80.2 / 69.0 | 67.1 / 47.0 | 62.3 / 86.0 | 2.0 | 11.7 / 25.2 | 20.555 |
@@ -39,18 +42,24 @@ Per-class columns are precision / recall in %. Invalid = API errors + unparseabl
 **Takeaways**
 
 - **Best open model: Nemotron 3.5 Super VL, 68.7% accuracy / 70.5% macro-F1**, at $6.84 per 1,000 pairs. It is the only open model
-  above 70% macro-F1, but the slowest after Lightning (p50 35 s, 16 of 300 answers hit the 16k-token cap).
-- **Best frontier model: Claude Opus 5.5, 75.7% / 75.4%**, at $31.37 per 1,000 pairs (4.6x Super VL).
-- **Super VL vs Claude Opus 5.5:** their 95% CIs overlap (accuracy 62.3-74.3 vs 70.0-81.0), so by the overlap rule they are **tied**.
-  A paired test on the same 300 pairs is more sensitive. It finds Claude ahead by **+7.0 accuracy points (95% CI +2.3 to +11.7)** and
-  **+4.9 macro-F1 (+0.4 to +9.7)**: a real but small lead. Honest framing: Super VL is within about 5 macro-F1 points of Claude Opus 5.5
-  at about a fifth of the cost, with open weights served from Token Factory.
-- **Super VL vs GPT-5.5:** tied. GPT-5.5 scores 67.7% / 66.8%; paired difference vs Super VL is -1.0 accuracy (95% CI -6.0 to +4.0) and
-  -3.6 macro-F1 (-8.6 to +1.4). GPT-5.5 costs $49.55 per 1,000 pairs (7.2x Super VL).
+  at or above 70% macro-F1, but slow (p50 35 s) and 16 of 300 answers hit the 16k-token cap (counted as wrong).
+- **Super VL is tied with every closed model except Claude Opus 5.5** (paired bootstrap on the same 300 pairs, Super VL as reference):
+
+  | Closed model | Acc / F1 | Acc diff vs Super VL (95% CI) | Macro-F1 diff (95% CI) | Verdict | Cost vs Super VL |
+  |---|---|---|---|---|---|
+  | Claude Opus 5.5 | 75.7 / 75.4 | +7.0 (+2.3 to +11.7) | +4.9 (+0.4 to +9.7) | Claude ahead | 4.6x |
+  | Claude Sonnet 5.5 | 70.7 / 71.0 | +2.0 (-3.0 to +7.3) | +0.5 (-4.3 to +5.5) | tied | 1.8x |
+  | GPT-6.2 Sol | 71.0 / 70.3 | +2.3 (-2.3 to +7.3) | -0.2 (-4.9 to +4.5) | tied | 2.0x |
+  | GPT-6.2 Sol Healthcare | 69.7 / 68.9 | +1.0 (-3.0 to +5.3) | -1.6 (-5.9 to +2.6) | tied | 2.0x |
+  | GPT-5.5 | 67.7 / 66.8 | -1.0 (-6.0 to +4.0) | -3.6 (-8.6 to +1.4) | tied | 7.2x |
+
+  The unpaired 95% CIs of Super VL and Claude Opus 5.5 overlap too (accuracy 62.3-74.3 vs 70.0-81.0), but the paired test on the
+  same pairs is the more sensitive one and shows Claude's lead is real (about 5-7 points). The healthcare GPT-6.2 configuration does not
+  beat the general one on this task.
 - The other Nemotrons (Ultra, Nano, Super) and Qwen3.8 sit within 1.3 points of each other at 66-68% (CIs about ±6 points): tied.
   Nemotron 3 Nano matches Ultra at 1/10 of the price.
 - Same-family reference for the `gpt-oss-20b` LoRA runs: gpt-oss-120b zero-shot, 59.3% / 57.1%.
-- Paired differences: patient-cluster bootstrap of (model A - model B) on the same pairs, 2000 resamples, seed 20221202.
+- Paired differences: patient-cluster bootstrap of (model - Super VL) on the same 300 pairs, 2000 resamples, seed 20221202.
 
 **Prompt matters: same models on `/eval` (direct-label prompt, `eval/trec/run.ts`, run 10:31 on main)**
 
@@ -82,21 +91,32 @@ sit on the same scale but are not same-prompt comparisons with this table.
 4. The base `gpt-oss-20b` (the fine-tune base) is **not served** on Token Factory (`client.models.list()` on 2026-12-02: 25 models,
    no 20b), so there is no zero-shot base row. gpt-oss-120b is the closest same-family reference.
 5. Regions (catalogue): Lightning, Nano and gpt-oss-120b are served from eu-north1; Super, Ultra and Qwen3.8-27B only from us-central1.
-6. Cost of this whole run: about $39 (all ten rows plus small pilots): $12.5 Token Factory baselines, $2 Super VL, $9.4 Claude Opus 5.5, $14.9 GPT-5.5.
-7. Frontier request settings. Both APIs rejected `temperature`: Claude Opus 5.5 returns "`temperature` is deprecated for this model", and
-   GPT-5.5 rejects it too. The runner therefore omits `temperature` for these two (recorded as `provider_adaptations` in their JSON); every
-   other model runs at temperature 0. GPT-5.5 also needs `max_completion_tokens` (16000) in place of `max_tokens`. Endpoints: Anthropic's
-   OpenAI-compatible `https://api.anthropic.com/v1/` and OpenAI `https://api.openai.com/v1` (Chat Completions), both with default
-   reasoning settings. Same prompt and parser as every other row.
-8. Frontier prices (USD per 1M tokens, list price, standard tier): Claude Opus 5.5 $4 input / $20 output (Anthropic pricing,
-   https://platform.claude.com/docs/en/about-claude/pricing); GPT-5.5 $5 input / $30 output (https://developers.openai.com/api/docs/models/gpt-5.5
-   and https://openai.com/index/introducing-gpt-5-5/). Cost = API usage tokens x these prices, no caching or batch discount.
+6. Cost of this whole run: about $51 (all rows plus small pilots): $12.5 Token Factory baselines, $2 Super VL, $9.4 Claude Opus 5.5,
+   $3.7 Claude Sonnet 5.5, $4.1 each GPT-6.2 Sol and Sol Healthcare, $14.9 GPT-5.5.
+7. Frontier request settings. Every closed API rejected `temperature` (Claude Opus 5.5: "`temperature` is deprecated for this model";
+   Claude Sonnet 5.5, GPT-6.2 Sol, GPT-6.2 Sol Healthcare and GPT-5.5 likewise), so the runner omits it for those rows (recorded as
+   `provider_adaptations` in their JSON); every Token Factory model runs at temperature 0. The GPT models need `max_completion_tokens`
+   (16000) in place of `max_tokens`. Endpoints: Anthropic's OpenAI-compatible `https://api.anthropic.com/v1/` and OpenAI
+   `https://api.openai.com/v1` (Chat Completions), default reasoning settings, same prompt and parser as every other row.
+8. Frontier list prices (USD per 1M tokens, standard tier, short context, no caching or batch discount): Claude Opus 5.5 $4 / $20 and
+   Claude Sonnet 5.5 $2 / $10 (Anthropic pricing, https://platform.claude.com/docs/en/about-claude/pricing); GPT-6.2 Sol $2 / $10 and
+   GPT-6.2 Sol Healthcare $2 / $10 (https://developers.openai.com/api/docs/pricing, flagship and healthcare configuration tables);
+   GPT-5.5 $5 / $30 (https://developers.openai.com/api/docs/models/gpt-5.5). Cost = API usage tokens x these prices.
+9. App rows: `--report` fills the skipped `claude` row of `public/eval/trec.json` with Claude Opus 5.5 and adds Super VL, Claude Sonnet 5.5,
+   GPT-6.2 Sol and GPT-6.2 Sol Healthcare (`zs-*` ids) before `trialgpt`; every other row stays as it is. Their labels say "criteria
+   prompt", because the other `/eval` rows use `run.ts`'s direct-label prompt. `eval/trec/run.ts` rewrites that file when it runs, so
+   re-run `python eval/baselines.py --report` afterwards (or add the loader line below for `eval/external/`).
 
 ## Frontier rows (comparison only)
 
 ```sh
-python eval/baselines.py --model claude-opus-5-5 --price 4,20 --workers 16 --max-tokens 16000   # ANTHROPIC_API_KEY in ../.env
-python eval/baselines.py --model gpt-5.5 --price 5,30 --workers 12 --max-tokens 16000           # OPENAI_API_KEY in ../.env
+python eval/baselines.py --model nvidia/Nemotron-3.5-Super-VL --workers 48 --max-tokens 16000     # open reference (hero model)
+python eval/baselines.py --model claude-opus-5-5 --price 4,20 --workers 16 --max-tokens 16000     # ANTHROPIC_API_KEY in ../.env
+python eval/baselines.py --model claude-sonnet-5-5 --price 2,10 --workers 16 --max-tokens 16000
+python eval/baselines.py --model gpt-6.2-sol --price 2,10 --workers 12 --max-tokens 16000          # OPENAI_API_KEY in ../.env
+python eval/baselines.py --model gpt-6.2-sol-healthcare --price 2,10 --workers 12 --max-tokens 16000
+python eval/baselines.py --model gpt-5.5 --price 5,30 --workers 12 --max-tokens 16000
+python eval/baselines.py --report
 ```
 
 Model ids starting `claude-` go to Anthropic's OpenAI-compatible endpoint, ids starting `gpt-` to OpenAI; everything else to Token Factory.
