@@ -1,0 +1,277 @@
+{
+  "base-k0-v1": {
+    "config": {
+      "prompt": "base",
+      "k": 0,
+      "votes": 1
+    },
+    "n": 150,
+    "accuracy": 0.58,
+    "macroF1": 0.5656113256113255,
+    "recall": [
+      0.72,
+      0.72,
+      0.3
+    ],
+    "costPerPatientUsd": 0.00135056,
+    "latencyP50Ms": 4471,
+    "latencyP95Ms": 13355,
+    "errors": 0
+  },
+  "defs-k0-v1": {
+    "config": {
+      "prompt": "defs",
+      "k": 0,
+      "votes": 1
+    },
+    "n": 150,
+    "accuracy": 0.6266666666666667,
+    "macroF1": 0.6195104154490809,
+    "recall": [
+      0.68,
+      0.8,
+      0.4
+    ],
+    "costPerPatientUsd": 0.0015198200000000003,
+    "latencyP50Ms": 7030,
+    "latencyP95Ms": 13484,
+    "errors": 0
+  },
+  "trec-k0-v1": {
+    "config": {
+      "prompt": "trec",
+      "k": 0,
+      "votes": 1
+    },
+    "n": 150,
+    "accuracy": 0.58,
+    "macroF1": 0.5602782268357015,
+    "recall": [
+      0.76,
+      0.68,
+      0.3
+    ],
+    "costPerPatientUsd": 0.00144851,
+    "latencyP50Ms": 6531,
+    "latencyP95Ms": 16370,
+    "errors": 0
+  },
+  "excl-k6-v1": {
+    "config": {
+      "prompt": "excl",
+      "k": 6,
+      "votes": 1
+    },
+    "n": 150,
+    "accuracy": 0.62,
+    "macroF1": 0.613386406081986,
+    "recall": [
+      0.72,
+      0.74,
+      0.4
+    ],
+    "costPerPatientUsd": 0.004262049999999997,
+    "latencyP50Ms": 8999,
+    "latencyP95Ms": 22604,
+    "errors": 0
+  },
+  "defs-k6-v1": {
+    "config": {
+      "prompt": "defs",
+      "k": 6,
+      "votes": 1
+    },
+    "n": 150,
+    "accuracy": 0.6466666666666666,
+    "macroF1": 0.6445988262602375,
+    "recall": [
+      0.68,
+      0.76,
+      0.5
+    ],
+    "costPerPatientUsd": 0.004379290000000003,
+    "latencyP50Ms": 9051,
+    "latencyP95Ms": 23445,
+    "errors": 0
+  },
+  "base-k6-v1": {
+    "config": {
+      "prompt": "base",
+      "k": 6,
+      "votes": 1
+    },
+    "n": 150,
+    "accuracy": 0.6266666666666667,
+    "macroF1": 0.6215118877992903,
+    "recall": [
+      0.7,
+      0.76,
+      0.42
+    ],
+    "costPerPatientUsd": 0.004212070000000001,
+    "latencyP50Ms": 7629,
+    "latencyP95Ms": 32105,
+    "errors": 0
+  },
+  "trec-k6-v1": {
+    "config": {
+      "prompt": "trec",
+      "k": 6,
+      "votes": 1
+    },
+    "n": 150,
+    "accuracy": 0.6,
+    "macroF1": 0.5883964239468827,
+    "recall": [
+      0.76,
+      0.66,
+      0.38
+    ],
+    "costPerPatientUsd": 0.004303840000000001,
+    "latencyP50Ms": 10322,
+    "latencyP95Ms": 22585,
+    "errors": 0
+  },
+  "defs-k12-v1": {
+    "config": {
+      "prompt": "defs",
+      "k": 12,
+      "votes": 1
+    },
+    "n": 150,
+    "accuracy": 0.6333333333333333,
+    "macroF1": 0.6290561290561291,
+    "recall": [
+      0.7,
+      0.74,
+      0.46
+    ],
+    "costPerPatientUsd": 0.007068780000000001,
+    "latencyP50Ms": 11213,
+    "latencyP95Ms": 32305,
+    "errors": 0
+  },
+  "base-k6-v3": {
+    "config": {
+      "prompt": "base",
+      "k": 6,
+      "votes": 3
+    },
+    "n": 150,
+    "accuracy": 0.6333333333333333,
+    "macroF1": 0.6285592313813936,
+    "recall": [
+      0.74,
+      0.74,
+      0.42
+    ],
+    "costPerPatientUsd": 0.012634199999999993,
+    "latencyP50Ms": 10890,
+    "latencyP95Ms": 32389,
+    "errors": 0
+  },
+  "trec-k6-v3": {
+    "config": {
+      "prompt": "trec",
+      "k": 6,
+      "votes": 3
+    },
+    "n": 150,
+    "accuracy": 0.5933333333333334,
+    "macroF1": 0.570995312337483,
+    "recall": [
+      0.8,
+      0.68,
+      0.3
+    ],
+    "costPerPatientUsd": 0.012906270000000003,
+    "latencyP50Ms": 10852,
+    "latencyP95Ms": 25489,
+    "errors": 0
+  },
+  "defs-k6-v3": {
+    "config": {
+      "prompt": "defs",
+      "k": 6,
+      "votes": 3
+    },
+    "n": 150,
+    "accuracy": 0.6066666666666667,
+    "macroF1": 0.5993704412458053,
+    "recall": [
+      0.7,
+      0.72,
+      0.4
+    ],
+    "costPerPatientUsd": 0.01313295,
+    "latencyP50Ms": 11219,
+    "latencyP95Ms": 32444,
+    "errors": 0
+  },
+  "_meta": {
+    "split": "TREC CT 2021 calibration (data/calib_*.jsonl)",
+    "pairs": 150,
+    "patients": 30,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "thinking": false,
+    "fewShotPool": "eval/supervl/pool.json (2021, calibration patients removed), BM25, balanced per label",
+    "updatedAt": "2026-12-02T12:13:06.535Z"
+  },
+  "defs-k3-v1": {
+    "config": {
+      "prompt": "defs",
+      "k": 3,
+      "votes": 1
+    },
+    "n": 150,
+    "accuracy": 0.6266666666666667,
+    "macroF1": 0.6221608874506942,
+    "recall": [
+      0.68,
+      0.78,
+      0.42
+    ],
+    "costPerPatientUsd": 0.002982789999999998,
+    "latencyP50Ms": 4794,
+    "latencyP95Ms": 7918,
+    "errors": 0
+  },
+  "defs2-k6-v1": {
+    "config": {
+      "prompt": "defs2",
+      "k": 6,
+      "votes": 1
+    },
+    "n": 150,
+    "accuracy": 0.6466666666666666,
+    "macroF1": 0.6434984520123839,
+    "recall": [
+      0.68,
+      0.78,
+      0.48
+    ],
+    "costPerPatientUsd": 0.004523289999999998,
+    "latencyP50Ms": 5312,
+    "latencyP95Ms": 8460,
+    "errors": 0
+  },
+  "defs2-k0-v1": {
+    "config": {
+      "prompt": "defs2",
+      "k": 0,
+      "votes": 1
+    },
+    "n": 150,
+    "accuracy": 0.6066666666666667,
+    "macroF1": 0.5986965192104023,
+    "recall": [
+      0.66,
+      0.78,
+      0.38
+    ],
+    "costPerPatientUsd": 0.0016566899999999995,
+    "latencyP50Ms": 4939,
+    "latencyP95Ms": 9159,
+    "errors": 0
+  }
+}

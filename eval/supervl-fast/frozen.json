@@ -1,0 +1,34 @@
+{
+  "status": "frozen",
+  "frozenAt": "2026-12-02T12:13:12.664Z",
+  "selected": "defs-k6-v1",
+  "selectionRule": "best macro-F1 among the 14 configs in dev2021.json (TREC CT 2021 calibration, 150 pairs, 30 patients); TREC 2022 never used to choose anything",
+  "model": "nvidia/Nemotron-3.5-Super-VL",
+  "thinking": false,
+  "temperature": 0,
+  "config": {
+    "prompt": "defs",
+    "k": 6,
+    "votes": 1
+  },
+  "system": "You are a clinical trial recruiter screening ONE patient for ONE trial, judged like TREC Clinical Trials experts. Decide in this order:\n1. \"not_relevant\": the patient does not have the condition the trial studies, or is outside its population (a different disease or problem, a healthy-volunteer trial, the other sex, child vs adult), or the link is only loose. A coordinator would not refer this patient at all.\n2. \"excluded\": the patient DOES have the trial's condition (a coordinator would look at them), but the note states or clearly implies something that fails an inclusion criterion (age, sex, stage, severity, required history or treatment) or matches an exclusion criterion. Check the exclusion criteria one by one before deciding.\n3. \"eligible\": relevant, and nothing in the note fails an inclusion criterion or matches an exclusion criterion. A patient note is a short summary, not a full chart: do not exclude for facts the note never mentions.\nUse only the patient note. Reply ONLY with JSON: {\"label\":\"not_relevant\"|\"excluded\"|\"eligible\",\"reason\":\"<one short sentence>\"}.",
+  "dev2021": {
+    "config": {
+      "prompt": "defs",
+      "k": 6,
+      "votes": 1
+    },
+    "n": 150,
+    "accuracy": 0.6466666666666666,
+    "macroF1": 0.6445988262602375,
+    "recall": [
+      0.68,
+      0.76,
+      0.5
+    ],
+    "costPerPatientUsd": 0.004379290000000003,
+    "latencyP50Ms": 9051,
+    "latencyP95Ms": 23445,
+    "errors": 0
+  }
+}
