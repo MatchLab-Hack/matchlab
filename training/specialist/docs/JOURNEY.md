@@ -208,3 +208,25 @@ label accuracy is >= 65%. Dev label accuracy with our student prompt: DeepSeek s
 Nemotron Ultra (thinking off) 70.7%, Qwen3-30B 64.6% (out), Nemotron Super 120B 60.4% (out: our prompt's criterion ids
 break its format, 10% valid), Nemotron Nano 44.5% (out, same reason). DeepSeek thinking on and the blind teacher prompt
 are judged by the same rule once their dev runs finish. GPT-6.2 Sol is closed and stays out of the open vote.
+
+## Wave 1 vs wave 2 (PROVE IT), scored side by side on one server, identical settings (14:23-14:46)
+Both adapters served at once (`scripts/score_ab.sh`), exact student prompt, thinking off, label-token logprobs on.
+
+| | Wave 1 (2,504 rows) | Wave 2 (4,538 rows, excluded-weighted + 538 edits) |
+|---|---|---|
+| matchlab300 label accuracy (95% CI, by patient) | 65.0% (60.0-70.0) | 65.3% (60.0-70.7) |
+| matchlab300 macro-F1 | 0.632 | 0.649 |
+| matchlab300 excluded cases right | 36/100 | **46/100** |
+| matchlab300 dangerous errors (excluded called eligible) | 40/100 | **33/100** |
+| matchlab300 valid answers | 96.7% | 97.7% |
+| matchlab300 accuracy on the 90 / 80 / 70% most confident | 70 / 71 / 73% | 68 / 70 / 72% |
+| dev label accuracy (95% CI) | 70.7% (64.2-77.1) | 70.7% (65.9-75.3) |
+| dev macro-F1 | 0.701 | 0.711 |
+| dev dangerous errors | 21/54 | 19/54 |
+| training validation loss (same 153 rows) | 0.232 | 0.217 |
+
+Plainly: **wave 2 did not raise accuracy** (the difference is inside the noise on both sets). It did what it was built
+for, more excluded cases right and fewer dangerous errors, so wave 2 is the one we ship. The first wave 1 scoring
+(66.0%) and this rerun (65.0%) differ by sampling at temperature 0.3, which shows the size of run-to-run noise.
+Both adapters still trail the untrained base on dangerous errors (16/100): training taught the format and recall
+of eligible patients, and the safety weight in the combined vote is what brings dangerous errors back down.
