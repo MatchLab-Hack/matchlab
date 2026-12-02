@@ -7,9 +7,10 @@ import { useEffect, useRef, useState } from "react";
  * Until then the landing keeps the static mock (HeroStage).
  */
 // 25 s silent loop of the live /agent flow, 1600x900 (from fm/hh-video). Set to null to fall back to the static mock.
-export const HERO_VIDEO: { mp4: string; webm: string; poster: string; aspect: string } | null = { mp4: "/landing/demo-loop.mp4", webm: "/landing/demo-loop.webm", poster: "/landing/poster.jpg", aspect: "16 / 9" };
+// `still`: show only this current screenshot of production /agent (no video, no filter) until the loop is re-recorded.
+export const HERO_VIDEO: { mp4: string; webm: string; poster: string; aspect: string; still?: string } | null = { mp4: "/landing/demo-loop.mp4", webm: "/landing/demo-loop.webm", poster: "/landing/poster.jpg", aspect: "16 / 9", still: "/landing/agent-still.jpg" };
 
-export function HeroVideo({ mp4, webm, poster, aspect }: { mp4: string; webm: string; poster: string; aspect: string }) {
+export function HeroVideo({ mp4, webm, poster, aspect, still: stillImage }: { mp4: string; webm: string; poster: string; aspect: string; still?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   // Reduced motion: poster only, no video element at all.
   const [still, setStill] = useState(false);
@@ -31,6 +32,14 @@ export function HeroVideo({ mp4, webm, poster, aspect }: { mp4: string; webm: st
     io.observe(el);
     return () => io.disconnect();
   }, [still]);
+  if (stillImage) {
+    return (
+      <div className="ml-ui" style={{ borderRadius: 12, overflow: "hidden", aspectRatio: aspect, background: "#f5f6f1" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- static screenshot */}
+        <img src={stillImage} alt="MatchLab agent with a screening result: ranked trials with verdicts, specialist agents and the live trace" width={1600} height={900} fetchPriority="high" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+      </div>
+    );
+  }
   // The recorded loop predates the white bots and still shows NVIDIA-green orbs: render it monochrome
   // (pearl white / graphite) until it is re-recorded.
   return (
