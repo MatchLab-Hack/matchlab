@@ -1,0 +1,12 @@
+  46/164 |     8s | $0.019 | api calls 46 | disk-cache hits 0 | prompt-cache 0% | out tok/call 227
+  90/164 |    13s | $0.045 | api calls 90 | disk-cache hits 0 | prompt-cache 0% | out tok/call 305
+  93/164 |    14s | $0.048 | api calls 93 | disk-cache hits 0 | prompt-cache 0% | out tok/call 313
+  108/164 |    16s | $0.054 | api calls 108 | disk-cache hits 0 | prompt-cache 0% | out tok/call 300
+  135/164 |    19s | $0.073 | api calls 135 | disk-cache hits 0 | prompt-cache 0% | out tok/call 322
+  156/164 |    22s | $0.087 | api calls 156 | disk-cache hits 0 | prompt-cache 0% | out tok/call 332
+  164/164 |    25s | $0.094 | api calls 164 | disk-cache hits 0 | prompt-cache 0% | out tok/call 346
+
+DONE vl_plain/dev: 164 pairs | valid 72.6% | label = physicians 53.7%
+invalid reasons: {'criteria_ids_mismatch': 30, 'label_inconsistent': 15}
+agreement by gold label: {'eligible': '30/54', 'excluded': '26/54', 'not_relevant': '32/56'}
+cost: $0.094 | api calls 164 | disk-cache hits 0 | prompt-cache 0% | out tok/call 346 | wall 25s | saved data/runs/vl_plain_dev.jsonl

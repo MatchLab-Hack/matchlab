@@ -1,0 +1,14 @@
+--only-misses: 4 pairs already matched, 9 left
+  1/9 |     5s | $0.004 | api calls 1 | disk-cache hits 0 | prompt-cache 100% | out tok/call 276
+  2/9 |     6s | $0.013 | api calls 2 | disk-cache hits 0 | prompt-cache 53% | out tok/call 318
+  3/9 |     9s | $0.020 | api calls 3 | disk-cache hits 0 | prompt-cache 71% | out tok/call 363
+  5/9 |    11s | $0.039 | api calls 5 | disk-cache hits 0 | prompt-cache 64% | out tok/call 428
+  6/9 |    13s | $0.046 | api calls 6 | disk-cache hits 0 | prompt-cache 71% | out tok/call 425
+  7/9 |    16s | $0.052 | api calls 7 | disk-cache hits 0 | prompt-cache 63% | out tok/call 399
+  8/9 |    28s | $0.073 | api calls 8 | disk-cache hits 0 | prompt-cache 71% | out tok/call 520
+  9/9 |    29s | $0.092 | api calls 9 | disk-cache hits 0 | prompt-cache 76% | out tok/call 593
+
+DONE pilot_gpt62solhealthcare/train: 9 pairs | valid 100.0% | label = physicians 22.2%
+invalid reasons: {}
+agreement by gold label: {'excluded': '2/9'}
+cost: $0.092 | api calls 9 | disk-cache hits 0 | prompt-cache 76% | out tok/call 593 | wall 29s | saved data/runs/pilot_gpt62solhealthcare_train.jsonl

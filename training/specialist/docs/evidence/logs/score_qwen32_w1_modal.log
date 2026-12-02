@@ -1,0 +1,111 @@
+13:52:35 scoring /adapters/modal-wave1 as qwen32_w1_modal
+App is already stopped. (Stopped at 2026-12-02 13:30:42+01:00 by 'thewingthewong').
+✓ Initialized. View run at 
+https://modal.com/apps/thewingthewong/main/ap-yfHZJUzYXmKfVvKdO5mSzF
+✓ Created objects.
+├── ✓ Uploaded 
+│   /Users/ansorjonjuraev/matchlab-training/training/specialist/serve/modal_app.
+│   py
+├── ✓ Created Server Specialist
+│   └── https://thewingthewong--trialmatch-specialist-specialist-dev.us-east.mod
+│       al.direct (unauthenticated)
+└── ✓ Created Function fetch_weights.
+serving.json -> {"base_model": "Qwen/Qwen3-32B", "revision": "9216db5781bf21249d130ec9da846c4624c16137", "lora_name": "trialmatch", "adapter_path": "/adapters/modal-wave1", "job_id": "qwen32_w1_modal", "trained_on": "Qwen/Qwen3-32B"}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/thewingthewong/main/ap-yfHZJUzYXmKfVvKdO5mSzF
+✓ Created objects.
+├── ✓ Uploaded 
+│   /Users/ansorjonjuraev/matchlab-training/training/specialist/serve/modal_app.
+│   py
+├── ✓ Created Server Specialist
+│   └── https://thewingthewong--trialmatch-specialist-specialist.us-east.modal.d
+│       irect (unauthenticated)
+└── ✓ Created Function fetch_weights.
+✓ App deployed in 2.385s! 🎉
+
+View Deployment: 
+https://modal.com/apps/thewingthewong/main/deployed/trialmatch-specialist
+13:56:19 server ready
+served models: ['base', 'trialmatch']
+  12/300 |    50s | $0.013 | api calls 12 | disk-cache hits 0 | prompt-cache 0% | out tok/call 146
+  18/300 |    83s | $0.025 | api calls 18 | disk-cache hits 0 | prompt-cache 0% | out tok/call 213
+  44/164 |    85s | $0.052 | api calls 44 | disk-cache hits 0 | prompt-cache 0% | out tok/call 182
+  19/300 |    85s | $0.027 | api calls 19 | disk-cache hits 0 | prompt-cache 0% | out tok/call 225
+  25/300 |   102s | $0.033 | api calls 25 | disk-cache hits 0 | prompt-cache 0% | out tok/call 204
+  74/164 |   151s | $0.108 | api calls 74 | disk-cache hits 0 | prompt-cache 0% | out tok/call 239
+  86/164 |   169s | $0.127 | api calls 86 | disk-cache hits 0 | prompt-cache 0% | out tok/call 241
+  44/300 |   171s | $0.059 | api calls 44 | disk-cache hits 0 | prompt-cache 0% | out tok/call 212
+  45/300 |   172s | $0.061 | api calls 45 | disk-cache hits 0 | prompt-cache 0% | out tok/call 218
+  46/300 |   176s | $0.064 | api calls 46 | disk-cache hits 0 | prompt-cache 0% | out tok/call 227
+  49/300 |   200s | $0.071 | api calls 49 | disk-cache hits 0 | prompt-cache 0% | out tok/call 241
+  109/164 |   229s | $0.168 | api calls 109 | disk-cache hits 0 | prompt-cache 0% | out tok/call 252
+  64/300 |   230s | $0.088 | api calls 64 | disk-cache hits 0 | prompt-cache 0% | out tok/call 224
+  70/300 |   263s | $0.095 | api calls 70 | disk-cache hits 0 | prompt-cache 0% | out tok/call 220
+  73/300 |   287s | $0.105 | api calls 73 | disk-cache hits 0 | prompt-cache 0% | out tok/call 236
+  137/164 |   288s | $0.230 | api calls 137 | disk-cache hits 0 | prompt-cache 0% | out tok/call 274
+  75/300 |   310s | $0.109 | api calls 75 | disk-cache hits 0 | prompt-cache 0% | out tok/call 241
+  147/164 |   320s | $0.248 | api calls 147 | disk-cache hits 0 | prompt-cache 0% | out tok/call 275
+  86/300 |   346s | $0.127 | api calls 86 | disk-cache hits 0 | prompt-cache 0% | out tok/call 244
+  90/300 |   369s | $0.134 | api calls 90 | disk-cache hits 0 | prompt-cache 0% | out tok/call 249
+  98/300 |   392s | $0.148 | api calls 98 | disk-cache hits 0 | prompt-cache 0% | out tok/call 252
+  164/164 |   393s | $0.288 | api calls 164 | disk-cache hits 0 | prompt-cache 0% | out tok/call 293
+
+DONE qwen32_w1_modal/dev: 164 pairs | valid 96.3% | label = physicians 67.1%
+invalid reasons: {'label_inconsistent': 6}
+agreement by gold label: {'eligible': '39/54', 'excluded': '25/54', 'not_relevant': '46/56'}
+cost: $0.288 | api calls 164 | disk-cache hits 0 | prompt-cache 0% | out tok/call 293 | wall 393s | saved data/runs/qwen32_w1_modal_dev.jsonl
+  105/300 |   405s | $0.157 | api calls 105 | disk-cache hits 0 | prompt-cache 0% | out tok/call 248
+  107/300 |   410s | $0.163 | api calls 107 | disk-cache hits 0 | prompt-cache 0% | out tok/call 253
+  113/300 |   422s | $0.170 | api calls 113 | disk-cache hits 0 | prompt-cache 0% | out tok/call 250
+  119/300 |   434s | $0.177 | api calls 119 | disk-cache hits 0 | prompt-cache 0% | out tok/call 246
+  120/300 |   434s | $0.179 | api calls 120 | disk-cache hits 0 | prompt-cache 0% | out tok/call 246
+  140/300 |   505s | $0.209 | api calls 140 | disk-cache hits 0 | prompt-cache 0% | out tok/call 247
+  144/300 |   526s | $0.219 | api calls 144 | disk-cache hits 0 | prompt-cache 0% | out tok/call 252
+  147/300 |   541s | $0.225 | api calls 147 | disk-cache hits 0 | prompt-cache 0% | out tok/call 255
+  153/300 |   563s | $0.236 | api calls 153 | disk-cache hits 0 | prompt-cache 0% | out tok/call 258
+  156/300 |   582s | $0.241 | api calls 156 | disk-cache hits 0 | prompt-cache 0% | out tok/call 259
+  166/300 |   615s | $0.259 | api calls 166 | disk-cache hits 0 | prompt-cache 0% | out tok/call 262
+  169/300 |   619s | $0.264 | api calls 169 | disk-cache hits 0 | prompt-cache 0% | out tok/call 263
+  178/300 |   655s | $0.277 | api calls 178 | disk-cache hits 0 | prompt-cache 0% | out tok/call 261
+  179/300 |   664s | $0.280 | api calls 179 | disk-cache hits 0 | prompt-cache 0% | out tok/call 263
+  180/300 |   671s | $0.283 | api calls 180 | disk-cache hits 0 | prompt-cache 0% | out tok/call 264
+  195/300 |   738s | $0.308 | api calls 195 | disk-cache hits 0 | prompt-cache 0% | out tok/call 266
+  200/300 |   749s | $0.317 | api calls 200 | disk-cache hits 0 | prompt-cache 0% | out tok/call 268
+  208/300 |   803s | $0.327 | api calls 208 | disk-cache hits 0 | prompt-cache 0% | out tok/call 264
+  209/300 |   807s | $0.332 | api calls 209 | disk-cache hits 0 | prompt-cache 0% | out tok/call 269
+  210/300 |   814s | $0.336 | api calls 210 | disk-cache hits 0 | prompt-cache 0% | out tok/call 271
+  221/300 |   861s | $0.353 | api calls 221 | disk-cache hits 0 | prompt-cache 0% | out tok/call 270
+  230/300 |   892s | $0.372 | api calls 230 | disk-cache hits 0 | prompt-cache 0% | out tok/call 273
+  235/300 |   908s | $0.381 | api calls 235 | disk-cache hits 0 | prompt-cache 0% | out tok/call 275
+  236/300 |   910s | $0.385 | api calls 236 | disk-cache hits 0 | prompt-cache 0% | out tok/call 277
+  255/300 |   970s | $0.415 | api calls 255 | disk-cache hits 0 | prompt-cache 0% | out tok/call 275
+  256/300 |   972s | $0.418 | api calls 256 | disk-cache hits 0 | prompt-cache 0% | out tok/call 276
+  258/300 |   986s | $0.421 | api calls 258 | disk-cache hits 0 | prompt-cache 0% | out tok/call 276
+  259/300 |   992s | $0.425 | api calls 259 | disk-cache hits 0 | prompt-cache 0% | out tok/call 278
+  268/300 |  1015s | $0.436 | api calls 268 | disk-cache hits 0 | prompt-cache 0% | out tok/call 275
+  276/300 |  1052s | $0.450 | api calls 276 | disk-cache hits 0 | prompt-cache 0% | out tok/call 276
+  284/300 |  1077s | $0.466 | api calls 284 | disk-cache hits 0 | prompt-cache 0% | out tok/call 278
+  289/300 |  1091s | $0.476 | api calls 289 | disk-cache hits 0 | prompt-cache 0% | out tok/call 279
+  295/300 |  1120s | $0.485 | api calls 295 | disk-cache hits 0 | prompt-cache 0% | out tok/call 279
+  298/300 |  1126s | $0.493 | api calls 298 | disk-cache hits 0 | prompt-cache 0% | out tok/call 281
+  300/300 |  1161s | $0.499 | api calls 300 | disk-cache hits 0 | prompt-cache 0% | out tok/call 283
+
+DONE qwen32_w1_modal/matchlab300: 300 pairs | valid 96.0% | label = physicians 64.3%
+invalid reasons: {'label_inconsistent': 12}
+agreement by gold label: {'eligible': '78/100', 'not_relevant': '80/100', 'excluded': '35/100'}
+cost: $0.499 | api calls 300 | disk-cache hits 0 | prompt-cache 0% | out tok/call 283 | wall 1161s | saved data/runs/qwen32_w1_modal_matchlab300.jsonl
+14:15:42 app stopped
+
+HEADLINE - matchlab300: shared 300-pair TREC 2022 set, 50 unseen patients (comparable to /eval)
+run                               n    acc      95% CI     F1  NDCG10 strict  valid       X->E   acc@90/80/70% cov  lat s   $/pair $/patient
+qwen32_w1_modal_matchlab300     300  66.0%   61.0-70.7  0.641   0.919  64.3%  96.0%  39% 39/100                 n/a   30.6        -         -
+  acc = label agrees with the physicians (rows without a label count as wrong); 95% CI = bootstrap over patients; strict = valid JSON and right; X->E = physicians 'excluded', model 'eligible' (share, count)
+
+Second table - test: 450-pair TREC 2022 set, 15 unseen patients
+  (no run files for this set given)
+
+Other - dev
+run                               n    acc      95% CI     F1  NDCG10 strict  valid       X->E   acc@90/80/70% cov  lat s   $/pair $/patient
+qwen32_w1_modal_dev             164  70.1%   64.6-76.2  0.694   0.847  67.1%  96.3%  37% 20/54                 n/a   32.1        -         -
+  acc = label agrees with the physicians (rows without a label count as wrong); 95% CI = bootstrap over patients; strict = valid JSON and right; X->E = physicians 'excluded', model 'eligible' (share, count)

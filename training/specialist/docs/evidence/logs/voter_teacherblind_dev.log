@@ -1,0 +1,12 @@
+  92/164 |     0s | $0.000 | api calls 0 | disk-cache hits 92 | prompt-cache 0% | out tok/call 0
+  92/164 |     0s | $0.000 | api calls 0 | disk-cache hits 92 | prompt-cache 0% | out tok/call 0
+  92/164 |     0s | $0.000 | api calls 0 | disk-cache hits 92 | prompt-cache 0% | out tok/call 0
+  92/164 |     0s | $0.000 | api calls 0 | disk-cache hits 92 | prompt-cache 0% | out tok/call 0
+  164/164 |     0s | $0.000 | api calls 0 | disk-cache hits 164 | prompt-cache 0% | out tok/call 0
+  164/164 |     0s | $0.000 | api calls 0 | disk-cache hits 164 | prompt-cache 0% | out tok/call 0
+  164/164 |     0s | $0.000 | api calls 0 | disk-cache hits 164 | prompt-cache 0% | out tok/call 0
+
+DONE teacherblind/dev: 164 pairs | valid 83.5% | label = physicians 59.8%
+invalid reasons: {'label_inconsistent': 1, 'unparseable': 26}
+agreement by gold label: {'eligible': '32/54', 'excluded': '25/54', 'not_relevant': '41/56'}
+cost: $0.000 | api calls 0 | disk-cache hits 164 | prompt-cache 0% | out tok/call 0 | wall 0s | saved data/runs/teacherblind_dev.jsonl

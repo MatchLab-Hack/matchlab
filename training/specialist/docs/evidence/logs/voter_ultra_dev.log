@@ -1,0 +1,12 @@
+  33/164 |    14s | $0.039 | api calls 33 | disk-cache hits 0 | prompt-cache 0% | out tok/call 167
+  74/164 |    20s | $0.100 | api calls 74 | disk-cache hits 0 | prompt-cache 0% | out tok/call 217
+  99/164 |    32s | $0.157 | api calls 99 | disk-cache hits 0 | prompt-cache 0% | out tok/call 271
+  102/164 |    33s | $0.164 | api calls 102 | disk-cache hits 0 | prompt-cache 0% | out tok/call 279
+  139/164 |    39s | $0.250 | api calls 139 | disk-cache hits 0 | prompt-cache 0% | out tok/call 320
+  140/164 |    40s | $0.257 | api calls 140 | disk-cache hits 0 | prompt-cache 0% | out tok/call 328
+  164/164 |    61s | $0.309 | api calls 164 | disk-cache hits 0 | prompt-cache 0% | out tok/call 339
+
+DONE ultra/dev: 164 pairs | valid 72.0% | label = physicians 50.6%
+invalid reasons: {'criteria_ids_mismatch': 41, 'label_inconsistent': 5}
+agreement by gold label: {'eligible': '33/54', 'not_relevant': '19/56', 'excluded': '31/54'}
+cost: $0.309 | api calls 164 | disk-cache hits 0 | prompt-cache 0% | out tok/call 339 | wall 61s | saved data/runs/ultra_dev.jsonl
