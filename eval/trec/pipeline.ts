@@ -7,6 +7,7 @@ import {
   SCREEN_MODEL, SCREEN_SYSTEM, screenSchema, stubCriteria, stubScreen, tokens, trialToPrompt, selectExamples, formatExamples, fewShotPool, type Example, type Trial,
 } from "./deps";
 import type { Label } from "./metrics";
+import { addSpend, closedCall, isClosed } from "./closed";
 
 export const sha = (...parts: unknown[]) => createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 24);
 
@@ -58,9 +59,25 @@ export async function shotsStage(patient: string, t: Trial, k = 3): Promise<Stag
 }
 const exampleById = (ids: string[]) => { const m = new Map(fewShotPool().map((e) => [e.id, e])); return ids.map((i) => m.get(i)).filter((e): e is Example => !!e); };
 
-export async function directStage(model: string, patient: string, t: Trial, shotIds: string[] = []): Promise<Stage<Label>> {
+export async function directStage(model: string, patient: string, t: Trial, shotIds: string[] = [], think = true): Promise<Stage<Label>> {
   const user = `${FS_HEAD(exampleById(shotIds))}PATIENT:\n${patient}\n\nTRIAL:\n${trialToPrompt(t, 5000)}`;
-  const r = await chatJSON([{ role: "system", content: DIRECT_SYSTEM }, { role: "user", content: user }], directSchema, { model, temperature: 0, maxTokens: 10000, timeoutMs: 180_000, noCache: true, stubJson: () => stubDirect(model, patient, t) });
+  if (isClosed(model)) {
+    let total = { inputTokens: 0, outputTokens: 0, latencyMs: 0 };
+    let lastErr = "";
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const c = await closedCall(model, DIRECT_SYSTEM, attempt ? `${user}\n\nYour previous reply was not valid JSON (${lastErr}). Reply with only the JSON object.` : user);
+      total = { inputTokens: total.inputTokens + c.inputTokens, outputTokens: total.outputTokens + c.outputTokens, latencyMs: total.latencyMs + c.latencyMs };
+      const cost = costUsd(getModel(model), total);
+      addSpend(model, costUsd(getModel(model), c));
+      try {
+        const t = c.text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+        const parsed = directSchema.parse(JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)));
+        return { out: LABEL_OF[parsed.label], costUsd: cost, latencyMs: total.latencyMs, inputTokens: total.inputTokens, outputTokens: total.outputTokens, stub: false };
+      } catch (e) { lastErr = e instanceof Error ? e.message.slice(0, 120) : String(e); }
+    }
+    throw new Error(`closed model gave invalid JSON twice: ${lastErr}`);
+  }
+  const r = await chatJSON([{ role: "system", content: DIRECT_SYSTEM }, { role: "user", content: user }], directSchema, { model, temperature: 0, maxTokens: think ? 10000 : 1500, timeoutMs: 180_000, ...(think ? {} : { thinking: false }), noCache: true, stubJson: () => stubDirect(model, patient, t) });
   return { out: LABEL_OF[r.output.label], costUsd: r.costUsd, latencyMs: r.latencyMs, inputTokens: r.usage.inputTokens, outputTokens: r.usage.outputTokens, stub: r.stub };
 }
 
@@ -87,7 +104,7 @@ export async function screenStage(patient: string, t: Trial, model = SCREEN_MODE
   return { out: r.output.verdict, costUsd: r.costUsd, latencyMs: r.latencyMs, inputTokens: r.usage.inputTokens, outputTokens: r.usage.outputTokens, stub: r.stub };
 }
 
-export async function criteriaStage(patient: string, t: Trial, model: string, variant: Variant, shotIds: string[] = []): Promise<Stage<CritOut[]>> {
+export async function criteriaStage(patient: string, t: Trial, model: string, variant: Variant, shotIds: string[] = [], think = true): Promise<Stage<CritOut[]>> {
   const items = parseCriteria(t.eligibilityCriteria).slice(0, MAX_CRITERIA);
   const list = items.map((c, i) => `${i}. [${c.type}] ${c.text.slice(0, 400)}`).join("\n");
   const user = `${FS_HEAD(exampleById(shotIds))}PATIENT:\n${patient}\n\nTRIAL ${t.nctId}: ${t.title}\nCRITERIA:\n${list}`;
@@ -96,7 +113,7 @@ export async function criteriaStage(patient: string, t: Trial, model: string, va
     if (variant === "absence") s.criteria = s.criteria.map((c, i) => (items[i].type === "exclusion" && c.status === "unknown" ? { ...c, status: "met" } : c));
     return s;
   };
-  const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM + VARIANT_SUFFIX[variant] }, { role: "user", content: user }], criteriaSchema, { model, temperature: 0, maxTokens: 16000, timeoutMs: 240_000, noCache: true, stubJson });
+  const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM + VARIANT_SUFFIX[variant] }, { role: "user", content: user }], criteriaSchema, { model, temperature: 0, maxTokens: think ? 16000 : 6000, timeoutMs: 240_000, ...(think ? {} : { thinking: false }), noCache: true, stubJson });
   const byId = new Map(r.output.criteria.map((c) => [c.id, c.status]));
   const out = items.map((c, i) => ({ type: c.type, status: (byId.get(i) ?? "unknown") as CritStatus }));
   return { out, costUsd: r.costUsd, latencyMs: r.latencyMs, inputTokens: r.usage.inputTokens, outputTokens: r.usage.outputTokens, stub: r.stub };
@@ -132,11 +149,11 @@ export const makeCtx = (cache: Cache): Ctx => ({ cache, stubKey: (m) => (isStubM
 export const stages = (ctx: Ctx, split: string, patientId: string, patient: string, t: Trial) => {
   const k = (stage: string, model: string, extra = "") => `${split}|${stage}|${model}|${extra}|${patientId}|${t.nctId}|${ctx.stubKey(model)}|${sha(stage === "direct" ? sha1(DIRECT_SYSTEM) : stage === "screen" ? sha1(SCREEN_SYSTEM) : stage === "criteria" ? sha1(CRITERIA_SYSTEM + VARIANT_SUFFIX[extra.split("+")[0] as Variant]) : "x")}`;
   return {
-    direct: (model: string, shots: string[] = []) => ctx.cache.get(k("direct", model, shots.length ? "fs" : ""), () => directStage(model, patient, t, shots)),
+    direct: (model: string, shots: string[] = [], think = true) => ctx.cache.get(k("direct", model, (shots.length ? "fs" : "") + (think ? "" : "nt")), () => directStage(model, patient, t, shots, think)),
     embed: () => ctx.cache.get(k("embed", EMBED_MODEL), () => embedStage(patient, t)),
     shots: () => ctx.cache.get(k("shots", EMBED_MODEL), () => shotsStage(patient, t)),
     screen: (model: string, think = true) => ctx.cache.get(k("screen", model, think ? "think" : "nothink"), () => screenStage(patient, t, model, think)),
-    criteria: (model: string, v: Variant, shots: string[] = []) => ctx.cache.get(k("criteria", model, v + (shots.length ? "+fs" : "")), () => criteriaStage(patient, t, model, v, shots)),
+    criteria: (model: string, v: Variant, shots: string[] = [], think = true) => ctx.cache.get(k("criteria", model, v + (shots.length ? "+fs" : "") + (think ? "" : "+nt")), () => criteriaStage(patient, t, model, v, shots, think)),
   };
 };
 const sha1 = (s: string) => createHash("sha1").update(s).digest("hex").slice(0, 10);
