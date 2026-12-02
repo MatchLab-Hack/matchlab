@@ -5,6 +5,8 @@
  * Right: the agent's live view (orb trace, steps, evidence).
  * The conversation lives only in this tab: it is sent with every turn and never stored on the server.
  */
+import { AgentCarousel, PipelineSteps } from "@/app/components/agent-panel/AgentPanel";
+import PatientMorph from "@/app/components/agent-panel/PatientMorph";
 import "./agent-chat.css";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -590,25 +592,18 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               <div className="mt-[16px] flex flex-col gap-[14px]">
                 <figure>
                   <div className="overflow-hidden rounded-[18px] bg-[#1a1614] p-[8px] shadow-[0_8px_24px_rgb(0_0_0/0.18)]">
+                    {(trace.length === 0 && !busy && !screening) || reading ? <AgentCarousel agents={AGENTS} selected={agent} reading={!!reading} /> : (<>
                     <OrbTrace trials={liveTrials} trace={trace} focus={focus} thinking={busy || screening} level={level} />
                     <div className="flex justify-center gap-[6px] pb-[4px] pt-[2px]">
                       {AGENTS.map((a) => <span key={a.id} className="h-[6px] w-[14px] rounded-full" style={{ background: a.tint, opacity: agent === a.id ? 1 : 0.45 }} />)}
                     </div>
+                    </>)}
                   </div>
                   <figcaption className="mt-[8px] text-center text-[13.5px] text-[var(--ac-sub)]">MatchLab&rsquo;s live trace</figcaption>
                 </figure>
+                {!screening && <PatientMorph result={session?.result} />}
                 <PanelSection title="Steps">
-                  {trace.filter((s) => s.status !== "running").length === 0 ? <p className="text-[14px] text-[var(--ac-faint)]">Steps appear here while the agents work.</p> : (
-                    <ul className="flex flex-col gap-[8px]">
-                      {trace.filter((s) => s.status !== "running").slice(-7).map((s, i) => (
-                        <li key={i} className="flex items-start gap-[10px] text-[14px] leading-snug">
-                          <span className="mt-[5px] h-[8px] w-[8px] shrink-0 rounded-full" style={{ background: s.status === "error" ? ORB.excluded : s.agent === "specialist" ? (s.step.endsWith("triage") ? ORB.triage : ORB.judge) : ORB.orchestrator }} />
-                          <span className="min-w-0 flex-1 text-[var(--ac-ink)]">{s.summary}</span>
-                          {s.costUsd > 0 && <span className="tnum shrink-0 text-[12.5px] text-[var(--ac-faint)]">{fmtUsd(s.costUsd)}</span>}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <PipelineSteps trace={trace} working={busy || screening} selected={agent} />
                 </PanelSection>
                 {evidence.length > 0 && (
                   <PanelSection title="Evidence from the note">
