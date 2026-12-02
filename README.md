@@ -22,6 +22,7 @@ MatchLab reads a patient letter, finds the matching trials and checks every crit
   <a href="#how-it-works">How it works</a> ·
   <a href="#why-nemotron-35-super-vl">Nemotron</a> ·
   <a href="#results">Results</a> ·
+  <a href="#business">Business</a> ·
   <a href="#partners">Partners</a> ·
   <a href="#try-it">Try it</a> ·
   <a href="#training">Training</a> ·
@@ -73,6 +74,13 @@ TREC Clinical Trials 2022, 300 balanced patient-trial pairs from 50 patients, ma
 | No model (BM25 keyword match) | 0.403 | $0 |
 
 On par with Claude Opus 5.5 at about 1/30 of the cost, and significantly better than GPT-6.2 Sol. 0.729 is the demo configuration, not calibration-selected. The best open system (0.748 macro-F1, 75.0% accuracy) adds a Qwen3-8B LoRA, fine-tuned on Modal on Nemotron-written TREC 2021 rationales, as a fourth voter; its voting rule was frozen on TREC 2021 before the single 2022 run, and the gap to Opus is inside the confidence interval. Every configuration we tried is on [/eval](https://matchlab-app.pages.dev/eval) and described in [`eval/README.md`](eval/README.md).
+
+## Business
+
+- **Who pays:** the trial sponsor or CRO, **$40 per qualified referral**; screening is free for the hospital site.
+- **Why they pay:** poor recruitment is the most common reason randomised trials stop early (37% of discontinued trials, [Speich et al., PLOS Medicine 2022](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1003980)); sponsors pay a median $409 per recruited patient today ([Speich et al., 2018](https://edoc.unibas.ch/74331)). At about 3 referrals per enrolment, MatchLab costs a sponsor about $120 per enrolled patient.
+- **Margin:** about $0.10 of model cost per qualified referral with the live agent, about 99.8% gross margin on inference.
+- Sources, assumptions and plans: [market](pitch/market.md), [pricing](pitch/pricing.md), [competitors](pitch/competitors.md), [go-to-market](pitch/go-to-market.md), [regulation (EU AI Act, MDR, GDPR)](pitch/regulation.md).
 
 ## Partners
 
