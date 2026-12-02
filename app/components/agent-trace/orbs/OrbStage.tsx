@@ -9,8 +9,7 @@ import { isIrrelevant, specialistName, type TraceModel, type TraceStep, type Tri
 import styles from "./orbs.module.css";
 import { AgentBot } from "../../agent-bot/AgentBot";
 import { useBots } from "../../agent-bot/flag";
-import type { BotAccessory } from "../../agent-bot/BotSvg";
-import { accessoriesFor, BOT_FAMILIES, specialistFamily, type BotFamilyId, type BotState, type BotTone } from "../../agent-bot/tokens";
+import { accessoriesFor, type BotAccessory, BOT_FAMILIES, specialistFamily, type BotFamilyId, type BotState, type BotTone } from "../../agent-bot/tokens";
 import { ORB_COLORS, ORB_HIGHLIGHT, ORB_LABELS, ORB_SIZES, ORB_TIMINGS, orbShadow, toneFor, type OrbTone } from "./tokens";
 
 const ROW_H = 40;

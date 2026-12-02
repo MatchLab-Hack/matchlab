@@ -46,6 +46,8 @@ export type ComposerApi = {
   notify: (text: string | null) => void;
   /** While the agent works: the current Nemotron reasoning step (voice overlay), else null. */
   activity: string | null;
+  /** Adds a spoken turn (voice transcript) to the chat history as a normal message. */
+  addTranscript: (t: { role: "user" | "assistant"; text: string }) => void;
 };
 
 type Choice = { title: string; options: { label: string; value: string | null; hint?: string }[] };
@@ -112,7 +114,7 @@ function introMessages(s: Session): Msg[] {
   ];
 }
 
-export default function AgentChat({ composerAccessory }: { composerAccessory?: (api: ComposerApi) => ReactNode }) {
+export default function AgentChat({ composerAccessory, composerBar }: { composerAccessory?: (api: ComposerApi) => ReactNode; composerBar?: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [patients, setPatients] = useState<{ id: string; text: string }[]>([]);
@@ -415,6 +417,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
     session: session ? { note: session.note, result: session.result } : null,
     screen: (i) => (i.patientId ? runScreening({ patientId: i.patientId }, `Patient ${i.patientId}`, patients.find((p) => String(p.id) === i.patientId)?.text ?? `Patient ${i.patientId}`) : runScreening({ text: i.text }, "Spoken patient", i.text ?? "")),
     notify: setVoiceNote,
+    addTranscript: (t) => { const text = t.text.trim(); if (text) setMsgs((m) => [...m, { id: ++idRef.current, role: t.role, text }]); },
     activity: busy || screening ? ([...rawSteps].reverse().find((s) => s.status === "running")?.summary ?? (screening ? "Screening the open trials" : "Nemotron is reasoning")) : null,
   };
 
@@ -506,7 +509,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
             <div className="flex flex-col items-stretch gap-[8px]">
               {msgs.length === 0 && (
                 <div className="mx-auto flex max-w-[520px] flex-col items-center pt-[12vh] text-center">
-                  <Orb tint={ORB.orchestrator} size={56} />
+                  <Orb tint={ORB.orchestrator} family="nemotron" size={56} />
                   <p className="ac-serif mt-[14px] text-[26px] text-[var(--ac-ink)]">Talk to MatchLab</p>
                   <p className="mt-[6px] text-[15px] leading-[1.5] text-[var(--ac-sub)]">Describe a patient, ask anything, or press + to attach a doctor&rsquo;s letter. Every answer comes live from NVIDIA Nemotron on Nebius Token Factory.</p>
                 </div>
@@ -578,6 +581,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               <button type="button" onClick={() => setVoiceNote(null)} className="text-[var(--ac-faint)] hover:text-[var(--ac-ink)]" aria-label="Dismiss"><Icon d={I.close} size={13} /></button>
             </p>
           )}
+          {composerBar}
           <div className="ac-composer flex h-[54px] items-center gap-[10px] pl-[9px] pr-[8px]">
             <button type="button" className="inline-flex h-[44px] w-[44px] shrink-0 md:h-[36px] md:w-[36px] items-center justify-center rounded-full bg-[var(--ac-bubble)] text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)]" title="Attach a photo or PDF" aria-label="Attach a photo or PDF" disabled={screening || !!reading} onClick={() => fileRef.current?.click()}><Icon d={I.plus} size={18} /></button>
             <input ref={fileRef} id="ac-document" name="document" type="file" accept={ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) { setAgent("orchestrator"); void readDocument(f, true); } }} />
@@ -586,7 +590,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={screening || !!reading}
-              placeholder={session ? (focusTrial && agent === "orchestrator" ? `Message MatchLab about ${focusTrial.nctId}` : `Message ${active.name}`) : screening ? "Screening the trials..." : "Describe a patient to screen, or press + to attach a document"}
+              placeholder={screening ? "Screening the trials..." : agent === "orchestrator" ? (session ? "Message MatchLab" : "Message MatchLab - describe a patient, or press + for a document") : `Message ${active.name}`}
               className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--ac-ink)] placeholder:text-[var(--ac-faint)]"
               id="ac-message"
               name="message"
@@ -598,7 +602,9 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               <button type="submit" disabled={busy || screening} title={session ? "Send" : "Screen this patient"} className="ac-in inline-flex h-[44px] w-[44px] shrink-0 md:h-[38px] md:w-[38px] items-center justify-center rounded-full bg-[var(--ac-blue)] text-white transition-[background-color,opacity,transform] duration-150 hover:bg-[var(--ac-blue-strong)] active:scale-95 disabled:opacity-45" aria-label="Send">
                 <Icon d={I.send} size={19} stroke={2.1} />
               </button>
-            ) : composerAccessory ? composerAccessory(api) : null}
+            ) : null}
+            {/* While the inline voice bar is up, the accessory stays mounted (it owns the voice session) but hidden: the bar's End button replaces it. */}
+            {composerAccessory && (composerBar ? <span className="hidden">{composerAccessory(api)}</span> : !input.trim() ? composerAccessory(api) : null)}
           </div>
         </form>
       </section>
@@ -607,8 +613,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
       {panel && (
         <aside className={`${sheet ? "fixed inset-x-0 bottom-0 z-50 flex h-[82dvh] rounded-t-[22px] pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_40px_rgb(0_0_0/0.25)]" : "hidden"} min-h-0 flex-col border-l border-[var(--ac-line)] bg-[var(--ac-mid)] min-[1100px]:static min-[1100px]:z-auto min-[1100px]:flex min-[1100px]:h-auto min-[1100px]:rounded-none min-[1100px]:p-0 min-[1100px]:shadow-none`} aria-label="Live panel">
           <div className="flex items-center justify-end gap-[10px] px-[16px] pt-[16px]">
-            <Link href="/screen" className="mr-auto rounded-full px-[6px] text-[13.5px] font-medium text-[var(--ac-sub)] underline-offset-4 hover:text-[var(--ac-ink)] hover:underline" title="The same screening as a form, without the chat">Classic view</Link>
-            <Link href="/models" className="ac-btn-round" title="How the models work" aria-label="How the models work"><Icon d="M12 8h.01M11 12h1v5h1M12 21a9 9 0 100-18 9 9 0 000 18z" /></Link>
+            <Link href="/how-it-works" className="ac-btn-round" title="How it works" aria-label="How it works"><Icon d="M12 8h.01M11 12h1v5h1M12 21a9 9 0 100-18 9 9 0 000 18z" /></Link>
             <button type="button" onClick={() => { if (sheet) setSheet(false); else setPanel(false); }} className="ac-btn-round" title="Hide panel" aria-label="Hide panel"><Icon d={I.close} /></button>
           </div>
           <div className="ac-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-[18px] pb-[18px]">

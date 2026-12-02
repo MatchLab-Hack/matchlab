@@ -34,7 +34,7 @@ export function ReasoningBlock({ steps, running, elapsedMs }: { steps: AgentStep
   return (
     <div className="ac-in w-full max-w-[680px]">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex items-center gap-[10px] rounded-full py-[4px] pl-[2px] pr-[10px] text-left text-[15px] text-[var(--ac-sub)] transition-colors duration-150 hover:text-[var(--ac-ink)]">
-        <Orb tint={ORB.orchestrator} size={22} thinking={running} />
+        <Orb tint={ORB.orchestrator} family="nemotron" size={22} thinking={running} />
         {running ? (
           <span className="tnum">Thinking · {(elapsedMs / 1000).toFixed(1)} s</span>
         ) : (

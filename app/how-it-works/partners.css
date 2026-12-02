@@ -1,4 +1,4 @@
-/* /partners: "How MatchLab is built". Landing language: serif display, mono kickers, hairlines, one-colour logos. */
+/* /how-it-works: "How MatchLab is built". Landing language: serif display, mono kickers, hairlines, one-colour logos. */
 .pb h1 { font-size: clamp(34px, 27px + 1.86vw, 54px); line-height: 1.08; margin: 14px 0 18px; }
 .pb-kicker { font-family: var(--ml-font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ml-ink-muted); }
 .pb-lead { max-width: 640px; font-size: 18px; line-height: 1.6; color: var(--ml-ink-muted); }
