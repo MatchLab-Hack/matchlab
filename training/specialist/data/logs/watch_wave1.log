@@ -1,0 +1,12 @@
+13:05:22 ftjob-aba1ed18381a49c897a38f0f061b475f running | trained_tokens 0 | loss - | err -
+   event [info] Job is submitted
+13:06:23 ftjob-aba1ed18381a49c897a38f0f061b475f running | trained_tokens 0 | loss - | err -
+   event [info] Dataset 'validation' processed successfully
+13:07:24 ftjob-aba1ed18381a49c897a38f0f061b475f running | trained_tokens 0 | loss - | err -
+   event [info] Dataset 'training' processed successfully
+13:08:25 ftjob-aba1ed18381a49c897a38f0f061b475f running | trained_tokens 0 | loss - | err -
+13:09:26 ftjob-aba1ed18381a49c897a38f0f061b475f running | trained_tokens 0 | loss - | err -
+13:10:27 ftjob-aba1ed18381a49c897a38f0f061b475f running | trained_tokens 0 | loss - | err -
+13:11:28 ftjob-aba1ed18381a49c897a38f0f061b475f failed | trained_tokens 0 | loss - | err {'code': '500', 'message': 'Internal error', 'param': None}
+TERMINAL failed model: None
+EXIT 2

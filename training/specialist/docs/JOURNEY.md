@@ -146,3 +146,14 @@ with 0 trained tokens, at the point where the plain Qwen3-32B job logs `Training
 three attempts on two accounts, so we stopped retrying: `from_checkpoint` with this repo does not train on Token Factory today.
 The specialist is a LoRA on plain Qwen3-32B (the same architecture NVIDIA post-trained); the Nemotron in the system is Super VL,
 the orchestrator. The failed jobs consumed no training tokens.
+
+### Evidence: the two failed Nemotron-32B jobs (Token Factory, 2026-12-02)
+| Job id | from_checkpoint | Events | Final status |
+|---|---|---|---|
+| `ftjob-aba1ed18381a49c897a38f0f061b475f` | `{"type": "hf", "repo": "nvidia/Qwen3-Nemotron-32B-RLBFF"}` (no revision) | submitted 13:05, validation processed, training processed | failed 13:11, `{"code": "500", "message": "Internal error"}`, trained_tokens 0 |
+| `ftjob-ac78eba40f0846c39b8de0f8c7003d0c` | same, `revision: 9e794640bdb13ee1424f418b317fd10ac93683e4` | submitted 13:12, validation processed, training processed | failed 13:17, `{"code": "500", "message": "Internal error"}`, trained_tokens 0 |
+
+Same data, base `Qwen/Qwen3-32B`, LoRA r16, context 16384. Control: plain Qwen3-32B on the identical files
+(`ftjob-a076e73ce2f8427286deb108e53b361d`) logged `Training started` at the step where both Nemotron jobs failed.
+Raw records: `docs/evidence/train_job_nemotron_failed_1.json`, `..._2.json` (job requests),
+watcher logs `data/logs/watch_wave1*.log`. **Decision (Ansor, 13:20): stop all Nemotron-32B attempts; all-in on plain Qwen3-32B.**
