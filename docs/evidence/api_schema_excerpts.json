@@ -1,0 +1,81 @@
+{
+ "fetched": "2026-12-02",
+ "source": "https://api.tokenfactory.nebius.com/openapi.json",
+ "FineTuningRequest.from_checkpoint": {
+  "anyOf": [
+   {
+    "$ref": "#/components/schemas/HFCheckpointParametersRequest-Input"
+   },
+   {
+    "$ref": "#/components/schemas/FTCheckpointParameters"
+   },
+   {
+    "type": "null"
+   }
+  ],
+  "title": "From Checkpoint",
+  "description": "Checkpoint to continue training from"
+ },
+ "HFCheckpointParametersRequest": {
+  "properties": {
+   "type": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "string",
+      "const": "hf"
+     }
+    ],
+    "title": "Type",
+    "default": "hf"
+   },
+   "repo": {
+    "type": "string",
+    "title": "Repo"
+   },
+   "revision": {
+    "anyOf": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "title": "Revision"
+   },
+   "token": {
+    "anyOf": [
+     {
+      "type": "string",
+      "format": "password",
+      "writeOnly": true
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "title": "Token"
+   }
+  },
+  "type": "object",
+  "required": [
+   "repo"
+  ],
+  "title": "HFCheckpointParametersRequest"
+ },
+ "DedicatedEndpointCreateRequest.custom_weights_id": {
+  "anyOf": [
+   {
+    "type": "string",
+    "minLength": 1
+   },
+   {
+    "type": "null"
+   }
+  ],
+  "title": "Custom Weights Id"
+ }
+}
