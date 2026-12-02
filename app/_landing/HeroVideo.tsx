@@ -6,9 +6,8 @@ import { useEffect, useRef, useState } from "react";
  * Switch it on by filling HERO_VIDEO once the files exist in public/landing/ (fm/hh-video delivers them).
  * Until then the landing keeps the static mock (HeroStage).
  */
-export const HERO_VIDEO: { mp4: string; webm: string; poster: string; aspect: string } | null = null;
-// When the files land, set:
-// export const HERO_VIDEO = { mp4: "/landing/demo-loop.mp4", webm: "/landing/demo-loop.webm", poster: "/landing/poster.jpg", aspect: "16 / 9" };
+// 25 s silent loop of the live /agent flow, 1600x900 (from fm/hh-video). Set to null to fall back to the static mock.
+export const HERO_VIDEO: { mp4: string; webm: string; poster: string; aspect: string } | null = { mp4: "/landing/demo-loop.mp4", webm: "/landing/demo-loop.webm", poster: "/landing/poster.jpg", aspect: "16 / 9" };
 
 export function HeroVideo({ mp4, webm, poster, aspect }: { mp4: string; webm: string; poster: string; aspect: string }) {
   const ref = useRef<HTMLVideoElement>(null);
