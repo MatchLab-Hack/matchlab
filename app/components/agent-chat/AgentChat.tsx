@@ -464,7 +464,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               if (m.role === "user") return (
                 <li key={m.id} className={`flex flex-col gap-[14px] ${gap}`}>
                   <div className="ac-in flex justify-end">
-                    <p className={`ac-user max-w-[min(680px,75%)] whitespace-pre-wrap px-[16px] py-[9px] text-[16px] leading-[1.5] ${m.intro ? "line-clamp-5" : ""}`} title={m.intro ? m.text : undefined}>{m.text}</p>
+                    <p className="ac-user max-w-[min(680px,75%)] whitespace-pre-wrap px-[16px] py-[9px] text-[16px] leading-[1.5]" title={m.intro ? m.text : undefined}><span className={m.intro ? "line-clamp-5" : ""}>{m.text}</span></p>
                   </div>
                   {m.intro && i === 0 && (screening || rawSteps.length > 0) && <ReasoningBlock steps={rawSteps} running={screening} elapsedMs={screenMs} />}
                 </li>
