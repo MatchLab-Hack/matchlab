@@ -165,7 +165,8 @@ export async function runSpecialist(kind: SpecialistKind, patient: string, t: Tr
     try {
       return await callLive(kind, patient, t);
     } catch (e) {
-      liveError = e instanceof Error ? e.message : String(e);
+      // Never let an endpoint URL (it contains an account name) reach responses, traces or logs.
+      liveError = (e instanceof Error ? e.message : String(e)).replace(/https?:\/\/\S+/gi, "[endpoint]").replace(/[\w.-]+\.modal\.run/gi, "[endpoint]");
     }
   }
   try {
