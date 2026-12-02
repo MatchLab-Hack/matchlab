@@ -10,7 +10,7 @@ Put your own Nebius key in `.env.local` (`NEBIUS_API_KEY=...`), never commit it.
 
 **Update 12:40:** the NVIDIA side challenge judges the best usage of **Nemotron 3.5 Super VL**, and Nemotron itself cannot be fine-tuned on Token Factory yet.
 New architecture (see `VISION.md`): Nemotron 3.5 Super VL is the **orchestrator agent**; it sends one fine-tuned **specialist subagent** (Qwen3-8B, trained by the crew) per trial in parallel, shown as **orbs** in a three-pane **agent chat**.
-The crew trains the one specialist; do not start your own training runs (T1-T5, LoRA jobs, data plans stay in `MatchLab-Hack/nemotron-training` for the roadmap).
+The crew trains specialist A (Qwen3-8B); Ansor's agent trains specialist B (Qwen3-32B); the better one on the shared test set goes into the product. No other training runs.
 
 ## Youssef - Clinic view (product, 25% of the score)
 
@@ -70,6 +70,7 @@ Tasks:
 4. pitch/quotes.md: a template with 3+ slots (quote, name, role, OK to name yes/no); Ansor fills it with real people at the event - never invent quotes.
 5. pitch/judge-questions.md: the 15 hardest questions judges will ask (accuracy, liability, regulation such as EU AI Act and MDR, data privacy, why open models, business model, competition) with a sourced 2-sentence answer each.
 6. pitch/pricing.md: a simple unit-economics table (price per qualified referral, our model cost per patient from /eval, gross margin) with sources.
+7. Training subagent (in MatchLab-Hack/nemotron-training, Ansor's own Nebius key and credits): train specialist B, Qwen3-32B LoRA on Token Factory, on the same physician-labelled TREC CT 2021 pairs the crew uses for specialist A (Qwen3-8B); label-only target, 1 epoch, never any TREC CT 2022 data. Post the cost estimate to Ansor before starting; budget max 40 USD; job started by 13:00, otherwise skip it. When it finishes, download the weights and hand the path and the job id to the crew (message in the PR); the crew serves it on Modal and scores it on the shared 300-pair test set. The better specialist (F1, then cost) becomes the subagent in the product.
 English only, short and concrete, no marketing filler.
 Work on branch ansor/business-proof, open a PR to main, never force-push, never merge yourself, never commit keys.
 Done by 14:00. If blocked for more than 15 minutes, stop and tell Ansor.
