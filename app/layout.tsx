@@ -6,6 +6,7 @@ import { isStubMode } from "@/engine/llm";
 import { APP_NAME, DISCLAIMER, TAGLINE } from "@/app/brand";
 import Nav from "@/app/components/Nav";
 import AppChrome from "@/app/components/AppChrome";
+import DemoSafe from "@/app/components/DemoSafe";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {DISCLAIMER} Running on Nebius Token Factory, zero data retention.
         </footer>
         }>{children}</AppChrome>
+        <DemoSafe />
       </body>
     </html>
   );

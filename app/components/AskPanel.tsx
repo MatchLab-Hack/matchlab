@@ -2,13 +2,12 @@
 import { useRef, useState } from "react";
 import type { MatchTrial } from "./types";
 import { shortAnswer } from "./answer";
+import { SUGGEST } from "./demo";
 import { Spinner, modelShort, usd } from "./ui";
 
 type Citation = { criterion: number; text: string; evidence: string };
 type AskResponse = { answer: string; citations: Citation[]; grounded: boolean; costUsd: number; latencyMs: number; model: string; stub: boolean; steps: number; error?: string };
 type Exchange = { id: number; question: string; state: "loading" | "done" | "error"; res?: AskResponse; error?: string };
-
-const SUGGEST = ["Why could this patient be excluded?", "What is missing to qualify?", "Which criteria are already met?"];
 
 function AskIcon({ size = 20 }: { size?: number }) {
   return (
@@ -63,7 +62,7 @@ function Answer({ x, onCite, onRetry }: { x: Exchange; onCite: (ev: string | nul
                     <span className="tnum mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft text-[0.75rem] font-semibold text-accent-strong">{i + 1}</span>
                     <span className="min-w-0">
                       <span className="line-clamp-1 text-[0.85rem] text-muted">Criterion: {c.text}</span>
-                      <span className="mt-0.5 block text-ink">&ldquo;{c.evidence}&rdquo;</span>
+                      {c.evidence?.trim() ? <span className="mt-0.5 block text-ink">&ldquo;{c.evidence.trim()}&rdquo;</span> : <span className="mt-0.5 block text-[0.85rem] text-muted">No quoted sentence: not stated in the note.</span>}
                     </span>
                   </button>
                 </li>
@@ -72,7 +71,7 @@ function Answer({ x, onCite, onRetry }: { x: Exchange; onCite: (ev: string | nul
           )}
           <p className="tnum flex flex-wrap items-center gap-x-2 text-[0.8rem] text-muted">
             {r.grounded ? (
-              <span className="inline-flex items-center gap-1.5 font-medium text-met"><span className="h-1.5 w-1.5 rounded-full bg-met" />Grounded in {r.citations.length} quoted sentence{r.citations.length === 1 ? "" : "s"}</span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-met"><span className="h-1.5 w-1.5 rounded-full bg-met" />{(() => { const n = r.citations.filter((c) => c.evidence?.trim()).length; return n > 0 ? `Grounded in ${n} quoted sentence${n === 1 ? "" : "s"}` : `Grounded in ${r.citations.length} criteri${r.citations.length === 1 ? "on" : "a"}`; })()}</span>
             ) : (
               <span className="font-medium">No grounded answer, so nothing is guessed</span>
             )}
