@@ -166,3 +166,25 @@ watcher logs `data/logs/watch_wave1*.log`. **Decision (Ansor, 13:20): stop all N
   also sat at 0 steps at first.
 - **Modal** (`scripts/modal_train.py`, 4x H200): the route we control, identical files and hyperparameters, loss on the
   answer only, prompt built with the same chat template the server uses with thinking off. ~4 s per step, 157 steps.
+
+## Why the models were trained on Modal, not Token Factory
+Token Factory was our first choice and the plan of record. It is the sponsor platform, it offered training, the Nemotron
+`from_checkpoint` route and serving in one place, and we built the whole pipeline for it (`train_nemotron.py`,
+`watch_job.py`, `cancel_job.py`, the dedicated-endpoint dry run). We moved only because no Token Factory job trained a
+single token today:
+
+| Job | What | What happened |
+|---|---|---|
+| `ftjob-aba1ed18381a49c897a38f0f061b475f` | Nemotron-32B via from_checkpoint, wave 1 | failed at load, `500 Internal error`, 0 tokens |
+| `ftjob-ac78eba40f0846c39b8de0f8c7003d0c` | same, revision pinned | failed at load, `500 Internal error`, 0 tokens |
+| `ftjob-a076e73ce2f8427286deb108e53b361d` | plain Qwen3-32B, wave 1, 16K | `Training started` 13:15, then 0 trained steps for 40+ minutes |
+| `ftjob-8dab200b47c3464a88e4b32d0b644fc7` | plain Qwen3-32B, wave 1, 8K | `Training started` 13:44, 0 steps since |
+| `ftjob-3d1802f72fbb4da99a43aeaecb189423` | plain Qwen3-32B, wave 2, 16K | `Training started` 13:43, 0 steps since |
+
+The console has no restart control, and API cancels returned 200 without stopping anything. Modal trained the identical
+files with identical hyperparameters (LoRA r16/a32, lr 1e-4, 1 epoch, effective batch 16) in 8.7 minutes on 4x H200:
+wave 1 train loss 0.280, validation loss 0.232.
+
+Outcome: `a076e73c` and `3d1802f7` were stopped from the console (~13:50 and ~13:56) at $0, since they never trained a
+step. `8dab200b` stays as the Token Factory cross-check. Everything else still ran on Token Factory: the data, the
+DeepSeek V4.1 Flash teacher (about 13,000 calls), the hinted retries, the one-fact edits and every baseline.
