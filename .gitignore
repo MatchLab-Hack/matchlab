@@ -1,0 +1,10 @@
+.env
+.env.*
+.venv/
+data/raw/
+data/cache/
+data/runs/
+data/sft/
+__pycache__/
+*.pyc
+.DS_Store
