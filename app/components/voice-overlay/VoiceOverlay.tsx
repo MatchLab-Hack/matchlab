@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { attachAudioSource, createOrb, createOrbTheme, type OrbController } from "orbloom";
+import { attachAudioSource, createOrb, type OrbController } from "orbloom";
+import { ORB_THEME as THEME } from "./theme";
 import "orbloom/styles.css";
 
 export type VoiceMode = "listening" | "thinking" | "speaking" | "idle";
@@ -25,12 +26,7 @@ const LABEL: Record<VoiceMode, string> = {
   speaking: "Speaking",
 };
 
-/** orbloom (MIT, Ricky Bharti) spiral orb in MatchLab / NVIDIA green. */
-const THEME = createOrbTheme({
-  preset: "spiral-cyan-02",
-  id: "matchlab-green",
-  colors: { base: "#0C2410", accents: ["#76B900", "#A3D65C", "#E8F8D0"] },
-});
+
 
 /** Analyser on a stream (80 Hz high-pass, as orbloom's own mic path), driving a calibrated 0..1 level. */
 function streamLevel(ac: AudioContext, stream: MediaStream, set: (l: number) => void) {
@@ -60,6 +56,19 @@ export default function VoiceOverlay(p: VoiceOverlayProps) {
   const live = useRef(p);
   live.current = p;
   const [reduced, setReduced] = useState(false);
+  // Mounted while open plus a 260 ms fade-out; `shown` drives the opacity transition both ways.
+  const [present, setPresent] = useState(p.open);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (p.open) {
+      setPresent(true);
+      const r = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+      return () => cancelAnimationFrame(r);
+    }
+    setShown(false);
+    const t = setTimeout(() => setPresent(false), 260);
+    return () => clearTimeout(t);
+  }, [p.open]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -72,12 +81,12 @@ export default function VoiceOverlay(p: VoiceOverlayProps) {
   // One AudioContext per open overlay; calibrated levels follow the streams.
   const [ac, setAc] = useState<AudioContext | null>(null);
   useEffect(() => {
-    if (!p.open) return;
+    if (!present) return;
     const c = new AudioContext();
     void c.resume().catch(() => {});
     setAc(c);
     return () => { setAc(null); void c.close().catch(() => {}); };
-  }, [p.open]);
+  }, [present]);
   useEffect(() => {
     if (!ac || !p.mic) return;
     return streamLevel(ac, p.mic, (l) => { levels.current.mic = l; });
@@ -89,7 +98,7 @@ export default function VoiceOverlay(p: VoiceOverlayProps) {
 
   // The orb, plus one frame loop that feeds it the level of whoever is talking.
   useEffect(() => {
-    if (!p.open) return;
+    if (!present) return;
     if (!reduced && canvas.current) {
       try {
         orb.current = createOrb(canvas.current, { theme: THEME, quality: "high", state: "idle", reducedMotion: "user" });
@@ -107,10 +116,10 @@ export default function VoiceOverlay(p: VoiceOverlayProps) {
     };
     raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); orb.current?.destroy(); orb.current = null; };
-  }, [p.open, reduced]);
+  }, [present, reduced]);
 
   const mode = p.connecting ? "idle" : p.mode;
-  useEffect(() => { orb.current?.setState(mode); }, [mode, p.open, reduced]);
+  useEffect(() => { orb.current?.setState(mode); }, [mode, present, reduced]);
 
   useEffect(() => {
     if (!p.open) return;
@@ -119,7 +128,7 @@ export default function VoiceOverlay(p: VoiceOverlayProps) {
     return () => window.removeEventListener("keydown", k);
   }, [p.open]);
 
-  if (!p.open) return null;
+  if (!present) return null;
   const lines = p.transcript.slice(-2);
 
   return (
@@ -127,7 +136,8 @@ export default function VoiceOverlay(p: VoiceOverlayProps) {
       role="dialog"
       aria-label="Voice mode"
       data-voice-mode={mode}
-      className="voice-overlay pointer-events-none fixed inset-0 z-[60] flex flex-col items-center justify-center"
+      className="voice-overlay pointer-events-none fixed inset-0 z-[60] flex flex-col items-center justify-center transition-opacity duration-[260ms] ease-out"
+      style={{ opacity: shown ? 1 : 0 }}
     >
       <div aria-hidden className="voice-overlay-dim absolute inset-0" />
       <div className="voice-overlay-body relative flex w-full max-w-[680px] flex-col items-center px-6">
@@ -152,9 +162,10 @@ export default function VoiceOverlay(p: VoiceOverlayProps) {
         <p className="h-[18px] max-w-[520px] truncate text-center text-[12px] text-[#a3d65c]/90">
           {mode === "thinking" ? (p.step || "Reasoning with NVIDIA Nemotron") : ""}
         </p>
-        <div className="mt-3 min-h-[44px] max-w-[560px] text-center text-[14px] leading-snug" aria-live="polite">
+        <div className="mt-3 flex min-h-[64px] w-full max-w-[560px] flex-col gap-[10px] text-center text-[14px] leading-snug" aria-live="polite">
           {lines.map((l, i) => (
-            <p key={`${i}-${l.text.slice(0, 12)}`} className={l.role === "user" ? "text-white/55" : "text-white/90"}>
+            <p key={`${i}-${l.text.slice(0, 12)}`} className={`line-clamp-2 ${l.role === "user" ? "text-white/55" : "text-white/90"}`}>
+              <span className="mr-[6px] text-[11px] font-medium uppercase tracking-[0.14em] text-white/35">{l.role === "user" ? "You" : "MatchLab"}</span>
               {l.text}
             </p>
           ))}
@@ -166,13 +177,13 @@ export default function VoiceOverlay(p: VoiceOverlayProps) {
         >
           End voice
         </button>
-        <p className="mt-3 text-[11px] text-white/40">Voice by OpenAI Realtime - reasoning by NVIDIA Nemotron. You can keep typing.</p>
+        <p className="mt-4 text-center text-[11.5px] text-white/45">Voice by OpenAI Realtime - reasoning and decisions by NVIDIA Nemotron. Use synthetic patients only.</p>
       </div>
       <style>{`
-        .voice-overlay-dim{background:radial-gradient(ellipse at 50% 45%,rgb(10 10 10/.94) 0%,rgb(10 10 10/.88) 70%);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);mask-image:linear-gradient(to bottom,#000 70%,transparent 92%);-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent 92%);animation:voice-in .32s cubic-bezier(.2,.8,.2,1)}
-        .voice-overlay-body{animation:voice-in .4s cubic-bezier(.2,.8,.2,1)}
+        .voice-overlay-dim{background:radial-gradient(ellipse at 50% 42%,rgb(12 12 12/.95) 0%,rgb(8 8 8/.985) 75%);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+        .voice-overlay-body{animation:voice-in .3s cubic-bezier(.2,.8,.2,1)}
         @keyframes voice-in{from{opacity:0}to{opacity:1}}
-        @media (prefers-reduced-motion:reduce){.voice-overlay-dim,.voice-overlay-body{animation:none}}
+        @media (prefers-reduced-motion:reduce){.voice-overlay-body{animation:none}.voice-overlay{transition:none!important}}
       `}</style>
     </div>
   );

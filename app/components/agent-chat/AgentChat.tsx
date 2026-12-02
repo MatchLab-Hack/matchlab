@@ -13,7 +13,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { MatchResult, MatchTrial } from "@/engine";
 import type { AgentReply, Card, TraceStep } from "@/engine/agent-chat";
 import { Orb } from "./Orb";
-import { OrbTrace } from "./OrbTrace";
 import { ChoiceCard, CriteriaCard, FollowupsCard, RecheckCard, SpecialistCard, TrialsCard, VerdictDot, WhatIfCard } from "./Cards";
 import { AGENTS, DEMO_PATIENTS, ORB, STORAGE_KEY, VERDICT_LABEL, type AgentId } from "./tokens";
 import { decodeSession, encodeSession, type AgentSession } from "./open";
@@ -592,12 +591,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               <div className="mt-[16px] flex flex-col gap-[14px]">
                 <figure>
                   <div className="overflow-hidden rounded-[18px] bg-[#1a1614] p-[8px] shadow-[0_8px_24px_rgb(0_0_0/0.18)]">
-                    {(trace.length === 0 && !busy && !screening) || reading ? <AgentCarousel agents={AGENTS} selected={agent} reading={!!reading} /> : (<>
-                    <OrbTrace trials={liveTrials} trace={trace} focus={focus} thinking={busy || screening} level={level} />
-                    <div className="flex justify-center gap-[6px] pb-[4px] pt-[2px]">
-                      {AGENTS.map((a) => <span key={a.id} className="h-[6px] w-[14px] rounded-full" style={{ background: a.tint, opacity: agent === a.id ? 1 : 0.45 }} />)}
-                    </div>
-                    </>)}
+                    <AgentCarousel agents={AGENTS} selected={agent} reading={!!reading} working={busy || screening} level={level} />
                   </div>
                   <figcaption className="mt-[8px] text-center text-[13.5px] text-[var(--ac-sub)]">MatchLab&rsquo;s live trace</figcaption>
                 </figure>
