@@ -22,6 +22,9 @@ import { ACCEPT, prepareDocument } from "@/app/components/docImage";
 
 import { DEMO_PATIENT_IDS, demoOrder } from "@/app/components/demo";
 
+/** Fictional example letters, first one listed in public/demo-docs/index.json wins (the clinic letter for patient 12 once it lands there). */
+const EXAMPLE_LETTERS = ["/demo-docs/clinic-letter-patient12.png", "/demo-docs/doctor-letter.png"];
+
 const demoLabel = (id: string) => DEMO_PATIENTS.find((x) => x.id === String(id))?.label ?? `Patient ${id}`;
 
 export type Session = AgentSession;
@@ -214,21 +217,40 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   }
 
   /** Photo or PDF: Nemotron 3.5 Super VL reads it into an English summary the nurse can check before screening. */
-  async function readDocument(file: File) {
+  /** Super VL reads the page into a summary; uploads stop there for the nurse to check, the example letter screens right away. */
+  async function readDocument(file: File, autoScreen = false) {
     setErr(null); setReading(file.name); setReadNote(null);
     const t0 = performance.now();
+    let summary = "";
     try {
       const doc = await prepareDocument(file, file.name);
       const r = await fetch("/api/document", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ image: doc.dataUrl, filename: doc.name }) });
       const d = (await r.json().catch(() => ({}))) as { summary?: string; error?: string; model?: string };
       if (!r.ok || d.error || typeof d.summary !== "string" || !d.summary.trim()) throw new Error(d.error ?? `Reading failed (${r.status})`);
-      setDraft(d.summary.trim());
+      summary = d.summary.trim();
+      setDraft(summary);
       setDocSource(file.name);
-      setReadNote(`Read by Nemotron 3.5 Super VL in ${((performance.now() - t0) / 1000).toFixed(1)} s. Check the summary, then screen.`);
-      requestAnimationFrame(() => draftRef.current?.focus());
+      setReadNote(`Read by Nemotron 3.5 Super VL in ${((performance.now() - t0) / 1000).toFixed(1)} s.${autoScreen ? "" : " Check the summary, then screen."}`);
+      if (!autoScreen) requestAnimationFrame(() => draftRef.current?.focus());
     } catch (e) {
       setErr(`Could not read ${file.name}: ${e instanceof Error ? e.message : String(e)}`);
     } finally { setReading(null); }
+    if (autoScreen && summary) runScreening({ text: summary }, `From ${file.name}`, summary);
+  }
+
+  /** "Try: Doctor's letter": a fictional clinic letter (synthetic, no real patient) read by Super VL, then screened. */
+  async function tryExampleLetter() {
+    // Only letters listed in public/demo-docs/index.json: probing a missing file would log a 404 in the console.
+    const listed = await fetch("/demo-docs/index.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null) as { docs?: { file: string }[] } | null;
+    const files = new Set((listed?.docs ?? []).map((d) => d.file));
+    for (const url of EXAMPLE_LETTERS.filter((u) => files.has(u))) {
+      const r = await fetch(url, { cache: "no-store" }).catch(() => null);
+      if (!r?.ok || !(r.headers.get("content-type") ?? "").startsWith("image/")) continue;
+      const blob = await r.blob();
+      await readDocument(new File([blob], url.split("/").pop() ?? "letter.png", { type: blob.type }), true);
+      return;
+    }
+    setErr("The example letter is not available right now. Upload a document or type a summary instead.");
   }
 
   function screenDraft() {
@@ -442,6 +464,11 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
                   <button type="button" onClick={() => fileRef.current?.click()} disabled={!!reading} className="inline-flex h-[38px] items-center gap-2 rounded-full bg-[#fafbf7] px-[14px] text-[15px] font-medium text-[var(--ac-ink)] shadow-[0_0_0_1px_var(--ac-line)] transition-colors duration-150 hover:bg-[var(--ac-active)] disabled:opacity-60">
                     {reading ? <><span className="pulse-dot h-[8px] w-[8px] rounded-full" style={{ background: ORB.orchestrator }} />Reading {reading}...</> : "Upload photo or PDF"}
                   </button>
+                  {!reading && (
+                    <button type="button" onClick={tryExampleLetter} title="A fictional clinic letter: Nemotron 3.5 Super VL reads it, then MatchLab screens the patient" className="inline-flex h-[38px] items-center rounded-full px-[10px] text-[15px] font-medium text-[var(--ac-blue)] transition-colors duration-150 hover:bg-[var(--ac-active)]">
+                      Try: Doctor&rsquo;s letter
+                    </button>
+                  )}
                   <span className="text-[13px] text-[var(--ac-faint)]">{reading ? "Nemotron 3.5 Super VL reads the page" : "Cmd/Ctrl + Enter to screen"}</span>
                 </div>
                 <p className="pt-[8px] text-[13px] text-[var(--ac-faint)]">Upload synthetic or de-identified documents only. Personal data is removed from patient text before every model call.</p>
