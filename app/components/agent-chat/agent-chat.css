@@ -1,4 +1,6 @@
-/* Agent chat: three panes, light and calm. Measurements in px for a 1920x1080 projector. */
+/* Agent chat: three panes, light and calm. Measurements in px for a 1920x1080 projector.
+   In the components layer so Tailwind utilities (hidden, md:hidden, ...) still win. */
+@layer components {
 .ac-root { --ac-left: #f4f6f5; --ac-mid: #fbfbfb; --ac-line: #eceeee; --ac-bubble: #edeeee; --ac-active: #e4e6e9; --ac-ink: #1d1f22; --ac-sub: #6b6f76; --ac-faint: #9a9ea4; --ac-blue: #3972d1; --ac-blue-strong: #2f63bd; }
 .ac-root { color: var(--ac-ink); font-feature-settings: "cv11", "ss03"; }
 
@@ -46,4 +48,5 @@
   .ac-fly, .ac-orb { transition: opacity 150ms ease; }
   .ac-in { animation: fade-in 150ms ease both; }
   .ac-btn-round:active { transform: none; }
+}
 }

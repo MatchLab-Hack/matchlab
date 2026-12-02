@@ -297,6 +297,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
             <span className="text-[16px] font-medium text-[var(--ac-ink)]">{active.name}</span>
           </div>
         </div>
+        <Link href="/" className="ac-btn-round absolute left-[12px] top-[17px] z-20 md:hidden" title="Back to the result page" aria-label="Back to the result page"><Icon d={I.back} /></Link>
         {!panel && (
           <button type="button" onClick={() => setPanel(true)} className="ac-btn-round absolute right-[16px] top-[17px] z-10 hidden xl:inline-flex" title="Show the live panel" aria-label="Show the live panel"><Icon d={I.panel} /></button>
         )}
