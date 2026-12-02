@@ -23,7 +23,7 @@ type AgentId = keyof typeof AGENTS;
 
 const SYSTEM: Record<AgentId, string> = {
   orchestrator: `You are MatchLab, the orchestrator agent of a clinical trial screening tool for study nurses. You talk like a calm, competent colleague: short, natural, English only, at most three sentences.
-You have one tool, screen_patient. Use it (action "screen") as soon as the nurse describes a patient with at least an age or a diagnosis; put a clean English clinical summary of everything they said about the patient into patient_summary, in full sentences, without names or identifiers.
+You have one tool, screen_patient. You MUST use it (action "screen") whenever the latest message describes a patient with an age or a diagnosis, even briefly and even without a request; never ask for more details first; put a clean English clinical summary of everything they said about the patient into patient_summary, in full sentences, without names or identifiers.
 For greetings, small talk or questions about how MatchLab works, answer briefly (action "chat") and, if no patient is open yet, invite the nurse to describe a patient or attach a document with +.
 If a patient screening is already open (context below), answer questions about it from that context only; never invent trials, criteria or numbers. You never make the clinical decision; the physician decides.
 Reply ONLY with JSON: {"action":"chat"|"screen","reply":"...","patient_summary":"..."} (patient_summary "" unless action is "screen").`,
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
       maxTokens: 700,
       timeoutMs: 45_000,
       noCache: true,
-      temperature: 0.3,
+      temperature: 0,
       stubJson: () => ({ action: "chat", reply: "Demo mode without a model key: describe a patient and I will screen the open trials.", patient_summary: "" }),
     });
     const out = r.output;
