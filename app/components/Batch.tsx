@@ -119,7 +119,7 @@ export default function Batch() {
                 return (
                   <tr key={r.id} className="border-b border-line align-top last:border-0 hover:bg-accent-soft/40">
                     <td className="px-6 py-3.5 align-middle">
-                      <Link href={`/?patient=${r.id}`} className="text-[1.1rem] font-bold text-accent hover:underline">#{r.id}</Link>
+                      <Link href={`/screen?patient=${r.id}`} className="text-[1.1rem] font-bold text-accent hover:underline">#{r.id}</Link>
                     </td>
                     <td className="px-3 py-3.5">
                       <p className="line-clamp-1 text-muted">{r.snippet}</p>

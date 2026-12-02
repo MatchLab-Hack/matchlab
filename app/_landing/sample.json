@@ -1,0 +1,150 @@
+{
+ "_source": "Real output of POST /api/match on matchlab-app.pages.dev for TREC CT 2022 demo patient 12, captured 2026-12-02. Not real patient data.",
+ "patientId": "12",
+ "note": "A 47-year-old man comes to the office for routine checkup. He is complaining of chronic cough and occasional but progressive dyspnea. Other medical conditions include hypertension and osteoarthritis. The patient smokes a pack of cigarettes daily and does not use alcohol or illicit drugs. He used to be a construction worker. On examination, there are decreased breath sounds and percussive dullness at the base of both lungs. Chest CT scan reveals a mild bilateral pleural effusion and diffuse thickening of the pleura. The patient's documents show chronic exposure to asbestosis. The specimen of the lungs reveled pulmonary fibrosis that is most predominant in the lower lobes, characterized by the presence of asbestos bodies (golden-brown beaded rods with translucent centers).",
+ "costUsd": 0.00450315,
+ "latencyMs": 14823,
+ "models": [
+  "Qwen/Qwen3-Embedding-8B",
+  "nvidia/Nemotron-3_5-Lightning",
+  "nvidia/nemotron-3-super-120b-a12b"
+ ],
+ "trials": [
+  {
+   "nctId": "NCT00258570",
+   "title": "Genetic Polymorphisms in Idiopathic Pulmonary Fibrosis (IPF)",
+   "score": 0.8320000000000001,
+   "verdict": "eligible",
+   "criteria": [
+    {
+     "text": "18 years of age or older",
+     "kind": "inclusion",
+     "status": "met",
+     "evidence": "A 47-year-old man",
+     "reason": "Patient is 47 years old, satisfying the age >=18 inclusion criterion."
+    },
+    {
+     "text": "Diagnosis of pulmonary fibrosis confirmed by physical examination, pulmonary function testing, chest X-ray, and computed tomography (CT) scans.",
+     "kind": "inclusion",
+     "status": "unclear",
+     "question": "Has the patient undergone pulmonary function testing and a chest X-ray to confirm pulmonary fibrosis?",
+     "reason": "The text does not confirm that pulmonary fibrosis was diagnosed via pulmonary function testing and chest X-ray as required."
+    },
+    {
+     "text": "Adult patients who are seeking treatment at the Dorothy P. and Richard P. Simmons Center for Interstitial Lung Disease.",
+     "kind": "inclusion",
+     "status": "unclear",
+     "question": "Is the patient seeking treatment at the Dorothy P. and Richard P. Simmons Center for Interstitial Lung Disease?",
+     "reason": "No information indicates the patient is seeking treatment at the Dorothy P. and Richard P. Simmons Center for Interstitial Lung Disease."
+    },
+    {
+     "text": "Under 18 years of age",
+     "kind": "exclusion",
+     "status": "met",
+     "evidence": "A 47-year-old man",
+     "reason": "Patient is over 18 years old, so the exclusion criterion for under 18 does not apply."
+    },
+    {
+     "text": "Non-fibrotic ILD",
+     "kind": "exclusion",
+     "status": "met",
+     "evidence": "The specimen of the lungs reveled pulmonary fibrosis that is most predominant in the lower lobes, characterized by the presence of asbestos bodies",
+     "reason": "Patient has fibrotic interstitial lung disease, not non-fibrotic ILD, so the exclusion criterion does not apply."
+    }
+   ]
+  },
+  {
+   "nctId": "NCT03828903",
+   "title": "Role of Cryobiopsy in Diagnosis of Pleural Effusion",
+   "score": 0.075,
+   "verdict": "not_relevant",
+   "criteria": [
+    {
+     "text": "Unilateral moderate or massive exudative pleural effusion patients.",
+     "kind": "inclusion",
+     "status": "violated",
+     "evidence": "Chest CT scan reveals a mild bilateral pleural effusion and diffuse thickening of the pleura.",
+     "reason": "The patient has bilateral mild pleural effusion, not unilateral moderate or massive exudative effusion."
+    },
+    {
+     "text": "Undiagnosed pleural effusion after simple pleural fluid aspiration, cytology or blind (closed) pleural biopsy using Abram's needle.",
+     "kind": "inclusion",
+     "status": "unclear",
+     "question": "Has the patient undergone pleural fluid aspiration, cytology, or blind pleural biopsy using Abram\\'s needle?",
+     "reason": "The text does not mention whether pleural fluid aspiration, cytology, or blind pleural biopsy was performed or its result."
+    },
+    {
+     "text": "Age>18 years old",
+     "kind": "inclusion",
+     "status": "met",
+     "evidence": "A 47-year-old man comes to the office for routine checkup.",
+     "reason": "Age >18 satisfied."
+    },
+    {
+     "text": "Transudative pleural effusion.",
+     "kind": "exclusion",
+     "status": "unclear",
+     "question": "Is the pleural effusion transudative or exudative (based on Light\\'s criteria or fluid analysis)?",
+     "reason": "The text does not specify whether the pleural effusion is transudative or exudative."
+    },
+    {
+     "text": "Exudative pleural effusion less than one third of hemithorax.",
+     "kind": "exclusion",
+     "status": "unclear",
+     "question": "Is the pleural effusion exudative and what proportion of the hemithorax does it occupy?",
+     "reason": "The text does not provide information on whether the effusion is exudative nor its size relative to hemithorax."
+    },
+    {
+     "text": "Presence of hemorrhagic diathesis (prothrombin concentration <50% and platelet count <80,000/mm 3).",
+     "kind": "exclusion",
+     "status": "unclear",
+     "question": "What are the patient\\'s prothrombin concentration and platelet count?",
+     "reason": "The text does not mention prothrombin concentration or platelet count."
+    },
+    {
+     "text": "Poor performance state (ECOG performance status >4) as recommended in BTS (British thoracic society) guidelines 2010.",
+     "kind": "exclusion",
+     "status": "unclear",
+     "question": "What is the patient\\'s ECOG performance status?",
+     "reason": "The text does not provide ECOG performance status."
+    },
+    {
+     "text": "Sever uncontrollable cough, hypercapnia and sever respiratory distress.",
+     "kind": "exclusion",
+     "status": "met",
+     "evidence": "He is complaining of chronic cough and occasional but progressive dyspnea.",
+     "reason": "The patient has chronic cough and occasional progressive dyspnea, not severe uncontrollable cough, hypercapnia, or severe respiratory distress."
+    },
+    {
+     "text": "Fibrothorax, excessive pleural adhesion. -",
+     "kind": "exclusion",
+     "status": "unclear",
+     "evidence": "Chest CT scan reveals a mild bilateral pleural effusion and diffuse thickening of the pleura.",
+     "question": "Does the patient have fibrothorax or excessive pleural adhesion?",
+     "reason": "The text mentions diffuse pleural thickening but does not explicitly state fibrothorax or excessive pleural adhesion."
+    }
+   ]
+  },
+  {
+   "nctId": "NCT00435708",
+   "title": "Effect of Increased Fruit and Vegetable Intake on Chronic Obstructive Pulmonary Disease (COPD)",
+   "score": 0,
+   "verdict": "not_relevant",
+   "criteria": []
+  },
+  {
+   "nctId": "NCT00461162",
+   "title": "Dyspnea Self-Management: Internet or Face-to-Face",
+   "score": 0,
+   "verdict": "not_relevant",
+   "criteria": []
+  },
+  {
+   "nctId": "NCT01141946",
+   "title": "Pleural Ultrasonography in Lung Cancer",
+   "score": 0,
+   "verdict": "not_relevant",
+   "criteria": []
+  }
+ ]
+}
