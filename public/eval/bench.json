@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T12:07:45.300Z",
+ "generatedAt": "2026-12-02T12:08:44.735Z",
  "dataset": {
   "name": "TREC Clinical Trials 2022 (test)",
   "pairs": 300,
@@ -6890,7 +6890,8 @@
     "triage-8b-base (untuned)"
    ],
    "calibration": [
-    "v2 chosen over v1 on held-out TREC 2021 (by the specialist lane)"
+    "v2 .704",
+    "v1 .599 (held-out TREC 2021, measured by the specialist lane)"
    ],
    "used": "triage-8b-v2",
    "how": "Selected on 2021, not on the test set. v1 (.588) stays listed as superseded."
@@ -7080,7 +7081,7 @@
     "usd": 0.5245
    }
   ],
-  "updatedAt": "2026-12-02T12:07:36.831Z",
+  "updatedAt": "2026-12-02T12:08:41.971Z",
   "totalUsd": 26.9099
  }
 }
