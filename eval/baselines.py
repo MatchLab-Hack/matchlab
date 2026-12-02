@@ -2,7 +2,7 @@
 """Zero-shot baselines on the TREC CT 2022 test set (300 pairs), same prompt and scoring as training/archive/common/eval_adapter.py.
 
   python eval/baselines.py --model nvidia/Nemotron-3_5-Lightning          # one model -> eval/baselines/<slug>.json
-  python eval/baselines.py --report                                         # BASELINES.md table, eval/external/zs-*, public/eval/trec.json rows
+  python eval/baselines.py --report                                         # BASELINES.md table + eval/external/zs-*.jsonl
 
 Prompt = matchlab_common.SYSTEM_PROMPT + user_prompt (identical to the fine-tune runs), parse = eval_adapter.verdict_of,
 temperature 0, max_tokens 6000 (eval_adapter default). Adds what eval_adapter lacks: retry/backoff, latency, per-class
@@ -237,48 +237,11 @@ def write_external(s):
     json.dump(meta, open(os.path.join(EXT, f"{rid}.meta.json"), "w", encoding="utf-8"), indent=1)
 
 
-# Rows for the app leaderboard (public/eval/trec.json), as the team plan asks: fill the skipped "claude" row, add the missing ones.
-APP_ROWS = {
-    "claude-opus-5-5": ("claude", "Claude Opus 5.5 alone (closed comparison, criteria prompt)"),
-    "claude-sonnet-5-5": ("zs-claude-sonnet-5-5", "Claude Sonnet 5.5 alone (closed comparison, criteria prompt)"),
-    "gpt-6.2-sol": ("zs-gpt-6.2-sol", "GPT-6.2 Sol alone (closed comparison, criteria prompt)"),
-    "gpt-6.2-sol-healthcare": ("zs-gpt-6.2-sol-healthcare", "GPT-6.2 Sol Healthcare alone (closed comparison, criteria prompt)"),
-    "nvidia/Nemotron-3.5-Super-VL": ("zs-nemotron-super-vl", "Nemotron 3.5 Super VL alone (criteria prompt, zero-shot)"),
-}
-
-
-def app_config(s, rid, label):
-    """eval/trec/run.ts ConfigReport + Summary shape (cost per patient = 6 pairs per patient, as run.ts)."""
-    per_pair = (s["usd_per_1000_pairs"] or 0) / 1000
-    closed = "/" not in s["model"]
-    return {"id": rid, "label": label, "kind": "closed-model" if closed else "open-model", "models": [s["model"]],
-            "note": ("Closed model, disclosed. " if closed else "") + "One call, criteria-first prompt (training/archive/common), zero-shot; "
-                    "eval/baselines.py, see eval/BASELINES.md." + (" Temperature omitted: the API rejects it." if s["settings"].get("temperature") is None else ""),
-            "summary": {"n": s["n"], "patients": 50, "accuracy": s["ci95"]["accuracy"], "macroF1": s["ci95"]["macro_f1"],
-                        "eligiblePrecision": s["per_class"]["eligible"]["precision"], "eligibleRecall": s["per_class"]["eligible"]["recall"],
-                        "eligibleF1": s["per_class"]["eligible"]["f1"], "costPerPairUsd": per_pair, "costPerPatientUsd": per_pair * s["n"] / 50,
-                        "latencyP50Ms": s["latency_ms"]["p50"] or 0, "latencyP95Ms": s["latency_ms"]["p95"] or 0,
-                        "errors": s["invalid"]["api_errors"] + s["invalid"]["unparseable"], "stub": False}}
-
-
-def write_app(res):
-    """Fill/insert APP_ROWS into public/eval/trec.json; every other row stays as it is. eval/trec/run.ts regenerates this file."""
-    app = os.path.join(ROOT, "public", "eval", "trec.json")
-    r = json.load(open(app, encoding="utf-8"))
-    by_model = {s["model"]: s for s in res}
-    rows = {rid: app_config(by_model[m], rid, label) for m, (rid, label) in APP_ROWS.items() if m in by_model}
-    cfgs = [rows.pop(c["id"]) if c["id"] in rows else c for c in r["configs"] if not (c["id"].startswith("zs-") and c["id"] not in rows)]
-    i = next((k for k, c in enumerate(cfgs) if c["id"] == "trialgpt"), len(cfgs))
-    r["configs"] = cfgs[:i] + list(rows.values()) + cfgs[i:]
-    json.dump(r, open(app, "w", encoding="utf-8"), indent=2)
-
-
 def report():
     res = [json.load(open(os.path.join(OUT, f), encoding="utf-8")) for f in sorted(os.listdir(OUT)) if f.endswith(".json")]
     res.sort(key=lambda s: -s["macro_f1"])
     for s_ in res:
         write_external(s_)
-    write_app(res)
     f = lambda x: f"{x * 100:.1f}"  # noqa: E731
     lines = ["| Model | Acc % (95% CI) | Macro-F1 % (95% CI) | Eligible P / R | Excluded P / R | Not-rel. P / R | Invalid % | p50 / p95 latency (s) | $ / 1,000 pairs |",
              "|---|---|---|---|---|---|---|---|---|"]

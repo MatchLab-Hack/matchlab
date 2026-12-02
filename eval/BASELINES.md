@@ -61,19 +61,24 @@ Per-class columns are precision / recall in %. Invalid = API errors + unparseabl
 - Same-family reference for the `gpt-oss-20b` LoRA runs: gpt-oss-120b zero-shot, 59.3% / 57.1%.
 - Paired differences: patient-cluster bootstrap of (model - Super VL) on the same 300 pairs, 2000 resamples, seed 20221202.
 
-**Prompt matters: same models on `/eval` (direct-label prompt, `eval/trec/run.ts`, run 10:31 on main)**
+**Prompt matters: same models on `/eval` (direct-label prompt, `eval/trec/run.ts`, main at 12:12 CET)**
 
-| Model | Criteria prompt (this file) Acc / F1 | Direct-label prompt (`/eval`) Acc / F1 |
+| Model | Criteria prompt (this file) Acc / F1 | `/eval` direct-label prompt Acc / F1 (row id) |
 |---|---|---|
+| Claude Opus 5.5 | 75.7 / 75.4 | 72.7 / 72.5 (`claude-opus`) |
+| Claude Sonnet 5.5 | 70.7 / 71.0 | 71.3 / 70.7 (`claude`) |
+| GPT-6.2 Sol | 71.0 / 70.3 | 63.7 / 62.0 (`gpt-sol`) |
+| GPT-6.2 Sol Healthcare | 69.7 / 68.9 | 64.7 / 62.5 (`gpt-sol-healthcare`) |
+| Nemotron 3.5 Super VL | 68.7 / 70.5 | 70.3 / 70.3 (`super-vl`) |
 | Nemotron 3 Ultra | 67.7 / 67.6 | 64.7 / 63.4 (`teacher-ultra`) |
-| Nemotron 3 Super | 66.7 / 66.4 | 63.0 / 62.1 (`nemotron-super`) |
+| Nemotron 3 Super | 66.7 / 66.4 | 63.0 / 62.1 (`nemotron-super`); thinking off: **74.0 / 73.5** (`super-nothink`) |
 | Nemotron 3.5 Lightning | 60.7 / 64.7 | 63.3 / 62.3 (`nemotron-lightning`) |
 | gpt-oss-120b | 59.3 / 57.1 | 62.7 / 61.5 (`gpt-oss-120b`) |
 
-Asking for a criterion-by-criterion check before the verdict lifts the large Nemotrons by about 3-4 points of accuracy zero-shot, and
-hurts gpt-oss-120b by about 3. Differences are within the CIs per model, but consistent for both Nemotron 3 models.
-The training track in `MatchLab-Hack/nemotron-training` uses its own prompt (`trialmatch/core.py`) on the same 300 pairs, so its numbers
-sit on the same scale but are not same-prompt comparisons with this table.
+The two prompts agree on Super VL and Claude Sonnet (within 2 points). The criteria-first prompt helps the GPT-6.2 models (+7 points)
+and Claude Opus and Ultra (+3), and hurts gpt-oss-120b (-3). The strongest open result on either prompt is `/eval`'s
+`super-nothink` row (Super 120B, direct label, thinking off). This file is a second-prompt cross-check, not a replacement for `/eval`.
+The training track in `MatchLab-Hack/nemotron-training` uses a third prompt (`trialmatch/core.py`) on the same 300 pairs.
 
 **Notes**
 
@@ -102,10 +107,9 @@ sit on the same scale but are not same-prompt comparisons with this table.
    Claude Sonnet 5.5 $2 / $10 (Anthropic pricing, https://platform.claude.com/docs/en/about-claude/pricing); GPT-6.2 Sol $2 / $10 and
    GPT-6.2 Sol Healthcare $2 / $10 (https://developers.openai.com/api/docs/pricing, flagship and healthcare configuration tables);
    GPT-5.5 $5 / $30 (https://developers.openai.com/api/docs/models/gpt-5.5). Cost = API usage tokens x these prices.
-9. App rows: `--report` fills the skipped `claude` row of `public/eval/trec.json` with Claude Opus 5.5 and adds Super VL, Claude Sonnet 5.5,
-   GPT-6.2 Sol and GPT-6.2 Sol Healthcare (`zs-*` ids) before `trialgpt`; every other row stays as it is. Their labels say "criteria
-   prompt", because the other `/eval` rows use `run.ts`'s direct-label prompt. `eval/trec/run.ts` rewrites that file when it runs, so
-   re-run `python eval/baselines.py --report` afterwards (or add the loader line below for `eval/external/`).
+9. App rows: `/eval` (`public/eval/trec.json`) already has Super VL, Claude Opus / Sonnet 5.5 and GPT-6.2 Sol / Sol Healthcare from
+   `eval/trec/run.ts` (direct-label prompt), so this file adds no rows there. The criteria-prompt results are in `eval/external/zs-*`
+   (external-results format) if the eval owner wants them on the page as well; the loader line is below.
 
 ## Frontier rows (comparison only)
 

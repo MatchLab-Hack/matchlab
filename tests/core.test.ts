@@ -142,3 +142,24 @@ describe("ask citation guard", () => {
     expect(b.grounded).toBe(false);
   });
 });
+
+describe("pii dates of birth", () => {
+  it("scrubs dotted, slashed and ISO dates of birth whole", () => {
+    for (const t of ["DOB: 01.01.1957", "Born on 01.01.1957.", "Date of birth: 1957-01-01", "dob 01/01/1957"]) {
+      const r = scrubPII(`Patient ${t} presents with cough.`).text;
+      expect(r).not.toMatch(/1957|\.01\./);
+    }
+  });
+});
+
+import { conflict } from "@/engine";
+describe("hybrid conflict rule", () => {
+  const c = (s: string[]) => s.map((status) => ({ status }));
+  it("flags eligible verdict with a red flag, and not-eligible verdict with all criteria met", () => {
+    expect(conflict(2, { criteria: c(["met", "violated"]), redFlags: [1] })).toBe(true);
+    expect(conflict(2, { criteria: c(["met", "unclear"]), redFlags: [] })).toBe(false);
+    expect(conflict(0, { criteria: c(["met", "met"]), redFlags: [] })).toBe(true);
+    expect(conflict(1, { criteria: c(["met", "unclear"]), redFlags: [] })).toBe(false);
+    expect(conflict(0, { criteria: [], redFlags: [] })).toBe(false);
+  });
+});
