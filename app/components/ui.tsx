@@ -45,7 +45,8 @@ export function modelShort(id: string): { name: string; role: string } {
   const s = id.toLowerCase();
   if (s.includes("qwen") && s.includes("embed")) return { name: "Qwen3-Embedding-8B", role: "Retrieval" };
   if (s.includes("lightning")) return { name: "Nemotron Lightning", role: "Pre-filter" };
-  if (s.includes("super")) return { name: "Nemotron Super 120B", role: "Criterion check" };
+  if (s.includes("super-vl")) return { name: "Nemotron 3.5 Super VL", role: "Core reasoning" };
+  if (s.includes("super")) return { name: "Nemotron Super 120B", role: "Fallback" };
   if (s.includes("nemotron")) return { name: "Nemotron " + id.split("/").pop(), role: "Fallback" };
   if (s.includes("gpt-oss")) return { name: "gpt-oss-120b", role: "Fallback" };
   return { name: id.split("/").pop() ?? id, role: "" };

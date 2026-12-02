@@ -163,7 +163,7 @@ export default function EvalPage() {
             Calibrated on {cal.split} ({cal.calibPairs} pairs, {cal.calibPatients} patients) in <b className="text-ink">{cal.wallClockMinutes} minutes</b>{cal.stub && " (stub mode, not a real timing)"}, then tested on {cal.testedOn}. No weights changed: only the embedding gate, pre-filter, criterion prompt and decision thresholds were searched ({cal.searchSpace}).
           </p>
           <p className="mt-3 leading-relaxed text-body">
-            Macro-F1 on 2021 went from {cal.cascade.defaultMacroF1.toFixed(3)} to {cal.cascade.macroF1.toFixed(3)}. On unseen 2022: {by("cascade-default") && <>{pct(by("cascade-default").accuracy.value)} accuracy before, </>}{casc && <>{pct(casc.accuracy.value)} after.</>}
+            Macro-F1 on 2021 went from {cal.cascade.defaultMacroF1.toFixed(3)} to {cal.cascade.macroF1.toFixed(3)}. On unseen 2022: {by("cascade-default") && <>{pct(by("cascade-default").accuracy.value)} accuracy before, </>}{by("cascade") && <>{pct(by("cascade").accuracy.value)} after.</>}
           </p>
           <p className="mt-3 break-all text-[0.95rem] text-muted">Frozen settings: <code>{JSON.stringify(cal.cascade.params)}</code></p>
         </Card>

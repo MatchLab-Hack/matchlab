@@ -139,7 +139,7 @@ const norm = (x: string) => x.toLowerCase().replace(/\s+/g, " ").trim();
 export async function voteOnce(patient: string, t: Trial, cfg: VoteCfg, shots: Shot[], seed: number): Promise<Vote> {
   const temperature = cfg.votes > 1 ? cfg.temperature : 0;
   const msgs = buildMessages(cfg.prompt, patient, t, shots);
-  const base = { model: cfg.model, temperature, seed, maxTokens: 16000, timeoutMs: 180_000, noCache: cfg.votes > 1, thinking: cfg.thinking, fallback: cfg.fallback };
+  const base = { model: cfg.model, temperature, seed, maxTokens: 16000, timeoutMs: 180_000, thinking: cfg.thinking, fallback: cfg.fallback }; // cache key includes the seed, so repeated requests reuse votes
   if (cfg.prompt === "direct") {
     const r = await chatJSON(msgs, directSchema, { ...base, stubJson: () => ({ label: "excluded", reason: "stub" }) });
     const label = (["not_relevant", "excluded", "eligible"] as const).indexOf(r.output.label) as Label;

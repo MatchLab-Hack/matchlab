@@ -215,13 +215,7 @@ async function test() {
   const out = { generatedAt: new Date().toISOString(), testedOnce: "TREC CT 2022, 300 balanced pairs (data/test/trec2022_300.jsonl)", wallClockSeconds: Math.round((performance.now() - t0) / 1000), frozenConfig: frozen, rows, samples: { "supervl-pipeline": pipe, "supervl-zero-shot": zs } };
   fs.mkdirSync(path.join(ROOT, "public/eval"), { recursive: true });
   fs.writeFileSync(path.join(ROOT, "public/eval/supervl.json"), JSON.stringify(out, null, 2));
-  // Upsert the two rows into the /eval report.
-  const trecFile = path.join(ROOT, "public/eval/trec.json");
-  if (fs.existsSync(trecFile)) {
-    const rep = JSON.parse(fs.readFileSync(trecFile, "utf8"));
-    rep.configs = [...rows.map(({ id, label, kind, models, note, summary, extra }) => ({ id, label, kind, models, note, summary, extra })), ...rep.configs.filter((c: { id: string }) => !rows.some((r) => r.id === c.id))];
-    fs.writeFileSync(trecFile, JSON.stringify(rep, null, 2));
-  }
+  // /eval merges these rows over public/eval/trec.json at build time (scripts/bundle-data.mjs), so that file is left alone.
 }
 
 const phase = a.phase ?? "dev";

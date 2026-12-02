@@ -1,0 +1,7164 @@
+{
+  "generatedAt": "2026-12-02T11:25:48.264Z",
+  "testedOnce": "TREC CT 2022, 300 balanced pairs (data/test/trec2022_300.jsonl)",
+  "wallClockSeconds": 902,
+  "frozenConfig": {
+    "status": "frozen",
+    "frozenAt": "2026-12-02T11:09:57.383Z",
+    "selectedOn": {
+      "split": "TREC CT 2021 calibration (data/calib_*.jsonl)",
+      "pairs": 150,
+      "patients": 30,
+      "fewShotPool": "data/supervl_pool.json (2021, calibration patients removed)",
+      "updatedAt": "2026-12-02T11:09:48.653Z",
+      "cacheHits": 1500,
+      "cacheMisses": 0
+    },
+    "selected": "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes5-minViol1",
+    "selectionRule": "best macro-F1 among all configs tried on the 2021 calibration split (150 pairs, 30 patients); per-class bias kept only if it raised 2021 macro-F1 under 2-fold patient CV (it did not: 0.700 raw vs 0.680 CV), so bias = 0; TREC 2022 never used to choose anything",
+    "config": {
+      "model": "nvidia/Nemotron-3.5-Super-VL",
+      "members": [
+        {
+          "prompt": "direct",
+          "fewShotK": 6,
+          "thinking": true,
+          "votes": 5,
+          "weight": 1
+        },
+        {
+          "prompt": "decomp",
+          "fewShotK": 6,
+          "thinking": false,
+          "votes": 5,
+          "weight": 1
+        }
+      ],
+      "temperature": 0.7,
+      "bias": [
+        0,
+        0,
+        0
+      ],
+      "minViolated": 1
+    },
+    "dev2021": {
+      "selected": {
+        "n": 150,
+        "accuracy": 0.7,
+        "macroF1": 0.69998199819982,
+        "recall": {
+          "not_relevant": 0.72,
+          "excluded": 0.64,
+          "eligible": 0.74
+        },
+        "costPerPairUsd": 0.017135645999999994,
+        "costPer1000PatientsUsd": 85.67822999999999,
+        "latencyP50Ms": 8483,
+        "errors": 0,
+        "fallbacks": 0,
+        "outputTokensPerVote": 973.7173333333334
+      },
+      "all": {
+        "direct-k0-think-T0-votes1-minViol1": {
+          "accuracy": 0.6733333333333333,
+          "macroF1": 0.6710977006677283
+        },
+        "direct-k0-nothink-T0-votes1-minViol1": {
+          "accuracy": 0.5933333333333334,
+          "macroF1": 0.5787707157812556
+        },
+        "decomp-k0-nothink-T0-votes1-minViol1": {
+          "accuracy": 0.6133333333333333,
+          "macroF1": 0.6015471273408468
+        },
+        "decomp-k0-nothink-T0-votes1-minViol2": {
+          "accuracy": 0.5866666666666667,
+          "macroF1": 0.5310157431196539
+        },
+        "decomp-k3-nothink-T0-votes1-minViol1": {
+          "accuracy": 0.6466666666666666,
+          "macroF1": 0.6397675566032565
+        },
+        "decomp-k3-nothink-T0-votes1-minViol2": {
+          "accuracy": 0.5666666666666667,
+          "macroF1": 0.5150768634639603
+        },
+        "decomp-k6-nothink-T0-votes1-minViol1": {
+          "accuracy": 0.66,
+          "macroF1": 0.6532615878410271
+        },
+        "decomp-k6-nothink-T0-votes1-minViol2": {
+          "accuracy": 0.6066666666666667,
+          "macroF1": 0.5659270661535641
+        },
+        "direct-k6-think-T0-votes1-minViol1": {
+          "accuracy": 0.6866666666666666,
+          "macroF1": 0.6881212463109933
+        },
+        "decomp-k6-think-T0-votes1-minViol1": {
+          "accuracy": 0.6666666666666666,
+          "macroF1": 0.6634800384800386
+        },
+        "decomp-k6-think-T0-votes1-minViol2": {
+          "accuracy": 0.6333333333333333,
+          "macroF1": 0.6018404332806878
+        },
+        "direct-k6-think-w1-T0.7-votes1-minViol1": {
+          "accuracy": 0.6466666666666666,
+          "macroF1": 0.647597772067929,
+          "withBias": {
+            "accuracy": 0.6466666666666666,
+            "macroF1": 0.647597772067929
+          },
+          "biasCV2fold": {
+            "accuracy": 0.6466666666666666,
+            "macroF1": 0.647597772067929
+          }
+        },
+        "direct-k6-think-w1-T0.7-votes3-minViol1": {
+          "accuracy": 0.6466666666666666,
+          "macroF1": 0.6481512035051055,
+          "withBias": {
+            "accuracy": 0.66,
+            "macroF1": 0.6620336592246704
+          },
+          "biasCV2fold": {
+            "accuracy": 0.6533333333333333,
+            "macroF1": 0.6554266626176738
+          }
+        },
+        "direct-k6-think-w1-T0.7-votes5-minViol1": {
+          "accuracy": 0.6533333333333333,
+          "macroF1": 0.6551354250469293,
+          "withBias": {
+            "accuracy": 0.6733333333333333,
+            "macroF1": 0.674949494949495
+          },
+          "biasCV2fold": {
+            "accuracy": 0.6666666666666666,
+            "macroF1": 0.6688506688506687
+          }
+        },
+        "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes1-minViol1": {
+          "accuracy": 0.6733333333333333,
+          "macroF1": 0.6731536745644179,
+          "withBias": {
+            "accuracy": 0.6733333333333333,
+            "macroF1": 0.6731536745644179
+          },
+          "biasCV2fold": {
+            "accuracy": 0.6733333333333333,
+            "macroF1": 0.6731536745644179
+          }
+        },
+        "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes1-minViol2": {
+          "accuracy": 0.5866666666666667,
+          "macroF1": 0.5729646858324253,
+          "withBias": {
+            "accuracy": 0.64,
+            "macroF1": 0.6406513294549736
+          },
+          "biasCV2fold": {
+            "accuracy": 0.64,
+            "macroF1": 0.6406513294549736
+          }
+        },
+        "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes3-minViol1": {
+          "accuracy": 0.68,
+          "macroF1": 0.6791952757481733,
+          "withBias": {
+            "accuracy": 0.6866666666666666,
+            "macroF1": 0.6857892966140389
+          },
+          "biasCV2fold": {
+            "accuracy": 0.68,
+            "macroF1": 0.6791952757481733
+          }
+        },
+        "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes3-minViol2": {
+          "accuracy": 0.6133333333333333,
+          "macroF1": 0.6035123614663256,
+          "withBias": {
+            "accuracy": 0.6533333333333333,
+            "macroF1": 0.6555695910245439
+          },
+          "biasCV2fold": {
+            "accuracy": 0.6466666666666666,
+            "macroF1": 0.6490468595731752
+          }
+        },
+        "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes5-minViol1": {
+          "accuracy": 0.7,
+          "macroF1": 0.69998199819982,
+          "withBias": {
+            "accuracy": 0.7,
+            "macroF1": 0.7001369633628007
+          },
+          "biasCV2fold": {
+            "accuracy": 0.68,
+            "macroF1": 0.6795779577957797
+          }
+        },
+        "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes5-minViol2": {
+          "accuracy": 0.6333333333333333,
+          "macroF1": 0.6255660048763496,
+          "withBias": {
+            "accuracy": 0.6733333333333333,
+            "macroF1": 0.6766514581780069
+          },
+          "biasCV2fold": {
+            "accuracy": 0.66,
+            "macroF1": 0.6626984126984126
+          }
+        },
+        "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes1-minViol1": {
+          "accuracy": 0.6466666666666666,
+          "macroF1": 0.647597772067929,
+          "withBias": {
+            "accuracy": 0.6733333333333333,
+            "macroF1": 0.6731536745644179
+          },
+          "biasCV2fold": {
+            "accuracy": 0.64,
+            "macroF1": 0.6413334594960605
+          }
+        },
+        "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes1-minViol2": {
+          "accuracy": 0.6466666666666666,
+          "macroF1": 0.647597772067929,
+          "withBias": {
+            "accuracy": 0.6466666666666666,
+            "macroF1": 0.6478058221748233
+          },
+          "biasCV2fold": {
+            "accuracy": 0.6466666666666666,
+            "macroF1": 0.647597772067929
+          }
+        },
+        "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes3-minViol1": {
+          "accuracy": 0.6533333333333333,
+          "macroF1": 0.6545021645021644,
+          "withBias": {
+            "accuracy": 0.6866666666666666,
+            "macroF1": 0.6857892966140389
+          },
+          "biasCV2fold": {
+            "accuracy": 0.64,
+            "macroF1": 0.6404776204948553
+          }
+        },
+        "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes3-minViol2": {
+          "accuracy": 0.6533333333333333,
+          "macroF1": 0.6545021645021644,
+          "withBias": {
+            "accuracy": 0.6666666666666666,
+            "macroF1": 0.6686160991193733
+          },
+          "biasCV2fold": {
+            "accuracy": 0.6533333333333333,
+            "macroF1": 0.6554372554372554
+          }
+        },
+        "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes5-minViol1": {
+          "accuracy": 0.6666666666666666,
+          "macroF1": 0.6688506688506687,
+          "withBias": {
+            "accuracy": 0.6933333333333334,
+            "macroF1": 0.691293529845936
+          },
+          "biasCV2fold": {
+            "accuracy": 0.6466666666666666,
+            "macroF1": 0.6475482499706281
+          }
+        },
+        "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes5-minViol2": {
+          "accuracy": 0.6666666666666666,
+          "macroF1": 0.6688506688506687,
+          "withBias": {
+            "accuracy": 0.6733333333333333,
+            "macroF1": 0.6755910755910756
+          },
+          "biasCV2fold": {
+            "accuracy": 0.6533333333333333,
+            "macroF1": 0.6555646390327107
+          }
+        },
+        "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes1-minViol1": {
+          "accuracy": 0.6266666666666667,
+          "macroF1": 0.618436465495289,
+          "withBias": {
+            "accuracy": 0.66,
+            "macroF1": 0.6605718731764249
+          },
+          "biasCV2fold": {
+            "accuracy": 0.66,
+            "macroF1": 0.6605718731764249
+          }
+        },
+        "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes1-minViol2": {
+          "accuracy": 0.5466666666666666,
+          "macroF1": 0.5064957879187127,
+          "withBias": {
+            "accuracy": 0.6333333333333333,
+            "macroF1": 0.6333980875243684
+          },
+          "biasCV2fold": {
+            "accuracy": 0.6333333333333333,
+            "macroF1": 0.6325634527315199
+          }
+        },
+        "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes3-minViol1": {
+          "accuracy": 0.64,
+          "macroF1": 0.6344079070525382,
+          "withBias": {
+            "accuracy": 0.6733333333333333,
+            "macroF1": 0.6739284601595393
+          },
+          "biasCV2fold": {
+            "accuracy": 0.6333333333333333,
+            "macroF1": 0.6322763871293132
+          }
+        },
+        "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes3-minViol2": {
+          "accuracy": 0.5733333333333334,
+          "macroF1": 0.5423785616047839,
+          "withBias": {
+            "accuracy": 0.6466666666666666,
+            "macroF1": 0.6498837358180413
+          },
+          "biasCV2fold": {
+            "accuracy": 0.64,
+            "macroF1": 0.6432331559465583
+          }
+        },
+        "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes5-minViol1": {
+          "accuracy": 0.6533333333333333,
+          "macroF1": 0.6471249094634582,
+          "withBias": {
+            "accuracy": 0.6866666666666666,
+            "macroF1": 0.6886979634621143
+          },
+          "biasCV2fold": {
+            "accuracy": 0.6533333333333333,
+            "macroF1": 0.6514564209457383
+          }
+        },
+        "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes5-minViol2": {
+          "accuracy": 0.5933333333333334,
+          "macroF1": 0.5636908064126089,
+          "withBias": {
+            "accuracy": 0.6666666666666666,
+            "macroF1": 0.6699561403508771
+          },
+          "biasCV2fold": {
+            "accuracy": 0.6466666666666666,
+            "macroF1": 0.6493472715382828
+          }
+        },
+        "decomp-k6-nothink-w1-T0.7-votes1-minViol1": {
+          "accuracy": 0.6266666666666667,
+          "macroF1": 0.618436465495289,
+          "withBias": {
+            "accuracy": 0.6266666666666667,
+            "macroF1": 0.618436465495289
+          },
+          "biasCV2fold": {
+            "accuracy": 0.6266666666666667,
+            "macroF1": 0.618436465495289
+          }
+        },
+        "decomp-k6-nothink-w1-T0.7-votes1-minViol2": {
+          "accuracy": 0.5466666666666666,
+          "macroF1": 0.5064957879187127,
+          "withBias": {
+            "accuracy": 0.5466666666666666,
+            "macroF1": 0.5064957879187127
+          },
+          "biasCV2fold": {
+            "accuracy": 0.5466666666666666,
+            "macroF1": 0.5064957879187127
+          }
+        },
+        "decomp-k6-nothink-w1-T0.7-votes3-minViol1": {
+          "accuracy": 0.64,
+          "macroF1": 0.6344079070525382,
+          "withBias": {
+            "accuracy": 0.6466666666666666,
+            "macroF1": 0.646984126984127
+          },
+          "biasCV2fold": {
+            "accuracy": 0.62,
+            "macroF1": 0.6170922454477833
+          }
+        },
+        "decomp-k6-nothink-w1-T0.7-votes3-minViol2": {
+          "accuracy": 0.5733333333333334,
+          "macroF1": 0.5324806147070537,
+          "withBias": {
+            "accuracy": 0.5733333333333334,
+            "macroF1": 0.5605326876513317
+          },
+          "biasCV2fold": {
+            "accuracy": 0.5333333333333333,
+            "macroF1": 0.4947210698670248
+          }
+        },
+        "decomp-k6-nothink-w1-T0.7-votes5-minViol1": {
+          "accuracy": 0.6533333333333333,
+          "macroF1": 0.6470532384680961,
+          "withBias": {
+            "accuracy": 0.6533333333333333,
+            "macroF1": 0.652712726004614
+          },
+          "biasCV2fold": {
+            "accuracy": 0.64,
+            "macroF1": 0.635959595959596
+          }
+        },
+        "decomp-k6-nothink-w1-T0.7-votes5-minViol2": {
+          "accuracy": 0.5933333333333334,
+          "macroF1": 0.5538337198678756,
+          "withBias": {
+            "accuracy": 0.5866666666666667,
+            "macroF1": 0.5689920862164957
+          },
+          "biasCV2fold": {
+            "accuracy": 0.5666666666666667,
+            "macroF1": 0.5308424908424908
+          }
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "supervl-pipeline",
+      "label": "Super VL pipeline (optimised on 2021, frozen)",
+      "kind": "open-model",
+      "models": [
+        "nvidia/Nemotron-3.5-Super-VL"
+      ],
+      "note": "Nemotron 3.5 Super VL only. Votes: 5 x direct label with reasoning, 6 retrieved TREC 2021 examples, weight 1 + 5 x criterion decomposition (verbatim evidence, deterministic verdict), 6 retrieved TREC 2021 examples, weight 1; T=0.7; per-class bias [0,0,0] fitted on the balanced 2021 split. Config frozen 2026-12-02T11:09:57.383Z before this run.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.7333333333333333,
+          "lo": 0.6733333333333333,
+          "hi": 0.7833333333333333
+        },
+        "macroF1": {
+          "value": 0.7306997320809354,
+          "lo": 0.6710975379462917,
+          "hi": 0.781749538303294
+        },
+        "eligiblePrecision": 0.7572815533980582,
+        "eligibleRecall": 0.78,
+        "eligibleF1": 0.768472906403941,
+        "costPerPairUsd": 0.018074487999999993,
+        "costPerPatientUsd": 0.10844692799999996,
+        "latencyP50Ms": 9129,
+        "latencyP95Ms": 36799,
+        "errors": 0,
+        "stub": false
+      },
+      "extra": {
+        "recall": {
+          "not_relevant": 0.83,
+          "excluded": 0.59,
+          "eligible": 0.78
+        },
+        "costPer1000PatientsUsd": 108.44692799999996,
+        "config": {
+          "model": "nvidia/Nemotron-3.5-Super-VL",
+          "members": [
+            {
+              "prompt": "direct",
+              "fewShotK": 6,
+              "thinking": true,
+              "votes": 5,
+              "weight": 1
+            },
+            {
+              "prompt": "decomp",
+              "fewShotK": 6,
+              "thinking": false,
+              "votes": 5,
+              "weight": 1
+            }
+          ],
+          "temperature": 0.7,
+          "bias": [
+            0,
+            0,
+            0
+          ],
+          "minViolated": 1
+        },
+        "dev2021": {
+          "n": 150,
+          "accuracy": 0.7,
+          "macroF1": 0.69998199819982,
+          "recall": {
+            "not_relevant": 0.72,
+            "excluded": 0.64,
+            "eligible": 0.74
+          },
+          "costPerPairUsd": 0.017135645999999994,
+          "costPer1000PatientsUsd": 85.67822999999999,
+          "latencyP50Ms": 8483,
+          "errors": 0,
+          "fallbacks": 0,
+          "outputTokensPerVote": 973.7173333333334
+        }
+      }
+    },
+    {
+      "id": "supervl-zero-shot",
+      "label": "Nemotron 3.5 Super VL alone (zero-shot)",
+      "kind": "open-model",
+      "models": [
+        "nvidia/Nemotron-3.5-Super-VL"
+      ],
+      "note": "One call, direct 3-class label, same prompt as the other single-model rows.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.7066666666666667,
+          "lo": 0.65,
+          "hi": 0.7566666666666667
+        },
+        "macroF1": {
+          "value": 0.7057911536707705,
+          "lo": 0.6488013935826831,
+          "hi": 0.7556110716973454
+        },
+        "eligiblePrecision": 0.8428571428571429,
+        "eligibleRecall": 0.59,
+        "eligibleF1": 0.6941176470588235,
+        "costPerPairUsd": 0.001423536000000001,
+        "costPerPatientUsd": 0.008541216000000006,
+        "latencyP50Ms": 3887,
+        "latencyP95Ms": 15518,
+        "errors": 0,
+        "stub": false
+      },
+      "extra": {
+        "recall": {
+          "not_relevant": 0.84,
+          "excluded": 0.69,
+          "eligible": 0.59
+        },
+        "costPer1000PatientsUsd": 8.541216000000006
+      }
+    }
+  ],
+  "samples": {
+    "supervl-pipeline": [
+      {
+        "patientId": "1",
+        "nctId": "NCT00702650",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 20989,
+        "costUsd": 0.023516999999999996,
+        "inputTokens": 30090,
+        "outputTokens": 16100,
+        "stub": false
+      },
+      {
+        "patientId": "1",
+        "nctId": "NCT01133548",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 5280,
+        "costUsd": 0.010499399999999999,
+        "inputTokens": 21600,
+        "outputTokens": 4466,
+        "stub": false
+      },
+      {
+        "patientId": "1",
+        "nctId": "NCT02728440",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 5739,
+        "costUsd": 0.011055,
+        "inputTokens": 22135,
+        "outputTokens": 4905,
+        "stub": false
+      },
+      {
+        "patientId": "1",
+        "nctId": "NCT01252745",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 4453,
+        "costUsd": 0.0116358,
+        "inputTokens": 23630,
+        "outputTokens": 5052,
+        "stub": false
+      },
+      {
+        "patientId": "1",
+        "nctId": "NCT03842215",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 4085,
+        "costUsd": 0.0099591,
+        "inputTokens": 22880,
+        "outputTokens": 3439,
+        "stub": false
+      },
+      {
+        "patientId": "1",
+        "nctId": "NCT02462226",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2530,
+        "costUsd": 0.0103599,
+        "inputTokens": 25590,
+        "outputTokens": 2981,
+        "stub": false
+      },
+      {
+        "patientId": "2",
+        "nctId": "NCT01261026",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 6260,
+        "costUsd": 0.012986099999999999,
+        "inputTokens": 23760,
+        "outputTokens": 6509,
+        "stub": false
+      },
+      {
+        "patientId": "2",
+        "nctId": "NCT02577536",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 29346,
+        "costUsd": 0.025011000000000002,
+        "inputTokens": 22500,
+        "outputTokens": 20290,
+        "stub": false
+      },
+      {
+        "patientId": "2",
+        "nctId": "NCT01535053",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 18992,
+        "costUsd": 0.029823600000000002,
+        "inputTokens": 34315,
+        "outputTokens": 21699,
+        "stub": false
+      },
+      {
+        "patientId": "2",
+        "nctId": "NCT04676776",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 6666,
+        "costUsd": 0.014266200000000003,
+        "inputTokens": 25240,
+        "outputTokens": 7438,
+        "stub": false
+      },
+      {
+        "patientId": "2",
+        "nctId": "NCT00004805",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3461,
+        "costUsd": 0.010163400000000001,
+        "inputTokens": 24395,
+        "outputTokens": 3161,
+        "stub": false
+      },
+      {
+        "patientId": "2",
+        "nctId": "NCT03749109",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 8664,
+        "costUsd": 0.014563500000000002,
+        "inputTokens": 27800,
+        "outputTokens": 6915,
+        "stub": false
+      },
+      {
+        "patientId": "3",
+        "nctId": "NCT01541813",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 3511,
+        "costUsd": 0.0098796,
+        "inputTokens": 23140,
+        "outputTokens": 3264,
+        "stub": false
+      },
+      {
+        "patientId": "3",
+        "nctId": "NCT00007150",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 3997,
+        "costUsd": 0.0112407,
+        "inputTokens": 24140,
+        "outputTokens": 4443,
+        "stub": false
+      },
+      {
+        "patientId": "3",
+        "nctId": "NCT01925703",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 17895,
+        "costUsd": 0.019145699999999998,
+        "inputTokens": 27240,
+        "outputTokens": 12193,
+        "stub": false
+      },
+      {
+        "patientId": "3",
+        "nctId": "NCT00224081",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 3452,
+        "costUsd": 0.0093837,
+        "inputTokens": 20995,
+        "outputTokens": 3428,
+        "stub": false
+      },
+      {
+        "patientId": "3",
+        "nctId": "NCT03038633",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 6581,
+        "costUsd": 0.0154362,
+        "inputTokens": 27910,
+        "outputTokens": 7848,
+        "stub": false
+      },
+      {
+        "patientId": "3",
+        "nctId": "NCT04542187",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3670,
+        "costUsd": 0.010360500000000002,
+        "inputTokens": 23255,
+        "outputTokens": 3760,
+        "stub": false
+      },
+      {
+        "patientId": "4",
+        "nctId": "NCT02753634",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 7175,
+        "costUsd": 0.012798,
+        "inputTokens": 24000,
+        "outputTokens": 6220,
+        "stub": false
+      },
+      {
+        "patientId": "4",
+        "nctId": "NCT00773682",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 4800,
+        "costUsd": 0.011202,
+        "inputTokens": 23255,
+        "outputTokens": 4695,
+        "stub": false
+      },
+      {
+        "patientId": "4",
+        "nctId": "NCT00000599",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 11958,
+        "costUsd": 0.012199799999999998,
+        "inputTokens": 21895,
+        "outputTokens": 6257,
+        "stub": false
+      },
+      {
+        "patientId": "4",
+        "nctId": "NCT02011464",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 21742,
+        "costUsd": 0.0261057,
+        "inputTokens": 23710,
+        "outputTokens": 21103,
+        "stub": false
+      },
+      {
+        "patientId": "4",
+        "nctId": "NCT01731262",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 11200,
+        "costUsd": 0.0129834,
+        "inputTokens": 22830,
+        "outputTokens": 6816,
+        "stub": false
+      },
+      {
+        "patientId": "4",
+        "nctId": "NCT04653714",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 7839,
+        "costUsd": 0.0136671,
+        "inputTokens": 24725,
+        "outputTokens": 6944,
+        "stub": false
+      },
+      {
+        "patientId": "5",
+        "nctId": "NCT03877614",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 14228,
+        "costUsd": 0.0179337,
+        "inputTokens": 23620,
+        "outputTokens": 12053,
+        "stub": false
+      },
+      {
+        "patientId": "5",
+        "nctId": "NCT01671371",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 4038,
+        "costUsd": 0.0101295,
+        "inputTokens": 22290,
+        "outputTokens": 3825,
+        "stub": false
+      },
+      {
+        "patientId": "5",
+        "nctId": "NCT03874624",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 32957,
+        "costUsd": 0.0278295,
+        "inputTokens": 24740,
+        "outputTokens": 22675,
+        "stub": false
+      },
+      {
+        "patientId": "5",
+        "nctId": "NCT00203593",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 6810,
+        "costUsd": 0.011510699999999999,
+        "inputTokens": 22355,
+        "outputTokens": 5338,
+        "stub": false
+      },
+      {
+        "patientId": "5",
+        "nctId": "NCT01367782",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 4157,
+        "costUsd": 0.011672700000000001,
+        "inputTokens": 27815,
+        "outputTokens": 3698,
+        "stub": false
+      },
+      {
+        "patientId": "5",
+        "nctId": "NCT02632253",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 7958,
+        "costUsd": 0.015144299999999998,
+        "inputTokens": 25740,
+        "outputTokens": 8247,
+        "stub": false
+      },
+      {
+        "patientId": "6",
+        "nctId": "NCT01141946",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 22460,
+        "costUsd": 0.0248106,
+        "inputTokens": 26410,
+        "outputTokens": 18764,
+        "stub": false
+      },
+      {
+        "patientId": "6",
+        "nctId": "NCT02436850",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 39722,
+        "costUsd": 0.026847600000000003,
+        "inputTokens": 28355,
+        "outputTokens": 20379,
+        "stub": false
+      },
+      {
+        "patientId": "6",
+        "nctId": "NCT03828903",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 19366,
+        "costUsd": 0.019402199999999994,
+        "inputTokens": 26850,
+        "outputTokens": 12608,
+        "stub": false
+      },
+      {
+        "patientId": "6",
+        "nctId": "NCT03881046",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 11035,
+        "costUsd": 0.0149325,
+        "inputTokens": 22415,
+        "outputTokens": 9120,
+        "stub": false
+      },
+      {
+        "patientId": "6",
+        "nctId": "NCT02782013",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 9481,
+        "costUsd": 0.017404800000000005,
+        "inputTokens": 29495,
+        "outputTokens": 9507,
+        "stub": false
+      },
+      {
+        "patientId": "6",
+        "nctId": "NCT04532970",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 25232,
+        "costUsd": 0.022181399999999997,
+        "inputTokens": 28200,
+        "outputTokens": 15246,
+        "stub": false
+      },
+      {
+        "patientId": "7",
+        "nctId": "NCT04638153",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 8525,
+        "costUsd": 0.0198411,
+        "inputTokens": 33605,
+        "outputTokens": 10844,
+        "stub": false
+      },
+      {
+        "patientId": "7",
+        "nctId": "NCT01603095",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 12039,
+        "costUsd": 0.018245099999999997,
+        "inputTokens": 29155,
+        "outputTokens": 10554,
+        "stub": false
+      },
+      {
+        "patientId": "7",
+        "nctId": "NCT02837367",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 36882,
+        "costUsd": 0.024995700000000003,
+        "inputTokens": 26610,
+        "outputTokens": 18903,
+        "stub": false
+      },
+      {
+        "patientId": "7",
+        "nctId": "NCT00452725",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 2013,
+        "costUsd": 0.009499500000000001,
+        "inputTokens": 24945,
+        "outputTokens": 2240,
+        "stub": false
+      },
+      {
+        "patientId": "7",
+        "nctId": "NCT00002342",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2860,
+        "costUsd": 0.011651400000000001,
+        "inputTokens": 26910,
+        "outputTokens": 3976,
+        "stub": false
+      },
+      {
+        "patientId": "7",
+        "nctId": "NCT03317366",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 13895,
+        "costUsd": 0.015047400000000002,
+        "inputTokens": 25210,
+        "outputTokens": 8316,
+        "stub": false
+      },
+      {
+        "patientId": "8",
+        "nctId": "NCT01927809",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 11583,
+        "costUsd": 0.0147006,
+        "inputTokens": 21735,
+        "outputTokens": 9089,
+        "stub": false
+      },
+      {
+        "patientId": "8",
+        "nctId": "NCT04622410",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 5840,
+        "costUsd": 0.0102579,
+        "inputTokens": 21755,
+        "outputTokens": 4146,
+        "stub": false
+      },
+      {
+        "patientId": "8",
+        "nctId": "NCT03660176",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 13399,
+        "costUsd": 0.022476599999999996,
+        "inputTokens": 28770,
+        "outputTokens": 15384,
+        "stub": false
+      },
+      {
+        "patientId": "8",
+        "nctId": "NCT02361749",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 5332,
+        "costUsd": 0.011814299999999998,
+        "inputTokens": 23145,
+        "outputTokens": 5412,
+        "stub": false
+      },
+      {
+        "patientId": "8",
+        "nctId": "NCT04119635",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3718,
+        "costUsd": 0.0095838,
+        "inputTokens": 23750,
+        "outputTokens": 2732,
+        "stub": false
+      },
+      {
+        "patientId": "8",
+        "nctId": "NCT00127257",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 8666,
+        "costUsd": 0.0124014,
+        "inputTokens": 22165,
+        "outputTokens": 6391,
+        "stub": false
+      },
+      {
+        "patientId": "9",
+        "nctId": "NCT04480216",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 6513,
+        "costUsd": 0.013958400000000001,
+        "inputTokens": 27040,
+        "outputTokens": 6496,
+        "stub": false
+      },
+      {
+        "patientId": "9",
+        "nctId": "NCT00377208",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 22118,
+        "costUsd": 0.0226248,
+        "inputTokens": 24995,
+        "outputTokens": 16807,
+        "stub": false
+      },
+      {
+        "patientId": "9",
+        "nctId": "NCT00486941",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 5186,
+        "costUsd": 0.0109815,
+        "inputTokens": 21425,
+        "outputTokens": 5060,
+        "stub": false
+      },
+      {
+        "patientId": "9",
+        "nctId": "NCT04296409",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3329,
+        "costUsd": 0.0097122,
+        "inputTokens": 23620,
+        "outputTokens": 2918,
+        "stub": false
+      },
+      {
+        "patientId": "9",
+        "nctId": "NCT02674412",
+        "label": 0,
+        "pred": 2,
+        "latencyMs": 51567,
+        "costUsd": 0.029464800000000003,
+        "inputTokens": 23840,
+        "outputTokens": 24792,
+        "stub": false
+      },
+      {
+        "patientId": "9",
+        "nctId": "NCT02497443",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3889,
+        "costUsd": 0.01068,
+        "inputTokens": 26990,
+        "outputTokens": 2870,
+        "stub": false
+      },
+      {
+        "patientId": "10",
+        "nctId": "NCT04265339",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 53030,
+        "costUsd": 0.029367,
+        "inputTokens": 27915,
+        "outputTokens": 23325,
+        "stub": false
+      },
+      {
+        "patientId": "10",
+        "nctId": "NCT03831971",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 34603,
+        "costUsd": 0.0333453,
+        "inputTokens": 36475,
+        "outputTokens": 24892,
+        "stub": false
+      },
+      {
+        "patientId": "10",
+        "nctId": "NCT04306666",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 18226,
+        "costUsd": 0.015489600000000001,
+        "inputTokens": 25280,
+        "outputTokens": 8784,
+        "stub": false
+      },
+      {
+        "patientId": "10",
+        "nctId": "NCT03291015",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 41626,
+        "costUsd": 0.022542000000000003,
+        "inputTokens": 26060,
+        "outputTokens": 16360,
+        "stub": false
+      },
+      {
+        "patientId": "10",
+        "nctId": "NCT03251560",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3876,
+        "costUsd": 0.0127044,
+        "inputTokens": 26730,
+        "outputTokens": 5206,
+        "stub": false
+      },
+      {
+        "patientId": "10",
+        "nctId": "NCT03857672",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 5169,
+        "costUsd": 0.012377999999999998,
+        "inputTokens": 29320,
+        "outputTokens": 3980,
+        "stub": false
+      },
+      {
+        "patientId": "11",
+        "nctId": "NCT03631615",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 44791,
+        "costUsd": 0.037003799999999996,
+        "inputTokens": 34165,
+        "outputTokens": 29727,
+        "stub": false
+      },
+      {
+        "patientId": "11",
+        "nctId": "NCT01492296",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 11370,
+        "costUsd": 0.011799,
+        "inputTokens": 20175,
+        "outputTokens": 6385,
+        "stub": false
+      },
+      {
+        "patientId": "11",
+        "nctId": "NCT03722472",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 4742,
+        "costUsd": 0.015269699999999999,
+        "inputTokens": 34885,
+        "outputTokens": 5338,
+        "stub": false
+      },
+      {
+        "patientId": "11",
+        "nctId": "NCT03366012",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 23633,
+        "costUsd": 0.023358600000000004,
+        "inputTokens": 24810,
+        "outputTokens": 17684,
+        "stub": false
+      },
+      {
+        "patientId": "11",
+        "nctId": "NCT01780870",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 16112,
+        "costUsd": 0.018339299999999996,
+        "inputTokens": 27315,
+        "outputTokens": 11272,
+        "stub": false
+      },
+      {
+        "patientId": "11",
+        "nctId": "NCT00800579",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 19696,
+        "costUsd": 0.022286699999999996,
+        "inputTokens": 34290,
+        "outputTokens": 13333,
+        "stub": false
+      },
+      {
+        "patientId": "12",
+        "nctId": "NCT01150591",
+        "label": 2,
+        "pred": 0,
+        "latencyMs": 18158,
+        "costUsd": 0.0182973,
+        "inputTokens": 24355,
+        "outputTokens": 12212,
+        "stub": false
+      },
+      {
+        "patientId": "12",
+        "nctId": "NCT03208933",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 10679,
+        "costUsd": 0.019098599999999997,
+        "inputTokens": 31325,
+        "outputTokens": 10779,
+        "stub": false
+      },
+      {
+        "patientId": "12",
+        "nctId": "NCT01501578",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3018,
+        "costUsd": 0.0101385,
+        "inputTokens": 23385,
+        "outputTokens": 3470,
+        "stub": false
+      },
+      {
+        "patientId": "12",
+        "nctId": "NCT00258570",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 16143,
+        "costUsd": 0.021231300000000005,
+        "inputTokens": 22585,
+        "outputTokens": 16062,
+        "stub": false
+      },
+      {
+        "patientId": "12",
+        "nctId": "NCT02985528",
+        "label": 0,
+        "pred": 2,
+        "latencyMs": 14049,
+        "costUsd": 0.020231400000000004,
+        "inputTokens": 23380,
+        "outputTokens": 14686,
+        "stub": false
+      },
+      {
+        "patientId": "12",
+        "nctId": "NCT01261546",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 5505,
+        "costUsd": 0.012154800000000002,
+        "inputTokens": 25150,
+        "outputTokens": 5122,
+        "stub": false
+      },
+      {
+        "patientId": "13",
+        "nctId": "NCT00178516",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 23414,
+        "costUsd": 0.021410400000000007,
+        "inputTokens": 23980,
+        "outputTokens": 15796,
+        "stub": false
+      },
+      {
+        "patientId": "13",
+        "nctId": "NCT01916356",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 17642,
+        "costUsd": 0.0236799,
+        "inputTokens": 23550,
+        "outputTokens": 18461,
+        "stub": false
+      },
+      {
+        "patientId": "13",
+        "nctId": "NCT00341120",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3552,
+        "costUsd": 0.010582499999999998,
+        "inputTokens": 26095,
+        "outputTokens": 3060,
+        "stub": false
+      },
+      {
+        "patientId": "13",
+        "nctId": "NCT04704141",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 4579,
+        "costUsd": 0.012196199999999999,
+        "inputTokens": 25645,
+        "outputTokens": 5003,
+        "stub": false
+      },
+      {
+        "patientId": "13",
+        "nctId": "NCT02821650",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2625,
+        "costUsd": 0.0101268,
+        "inputTokens": 23805,
+        "outputTokens": 3317,
+        "stub": false
+      },
+      {
+        "patientId": "13",
+        "nctId": "NCT03750370",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 9672,
+        "costUsd": 0.0158085,
+        "inputTokens": 22200,
+        "outputTokens": 10165,
+        "stub": false
+      },
+      {
+        "patientId": "14",
+        "nctId": "NCT04804111",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 5241,
+        "costUsd": 0.018657300000000005,
+        "inputTokens": 39025,
+        "outputTokens": 7722,
+        "stub": false
+      },
+      {
+        "patientId": "14",
+        "nctId": "NCT00663169",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 11217,
+        "costUsd": 0.018913799999999998,
+        "inputTokens": 26575,
+        "outputTokens": 12157,
+        "stub": false
+      },
+      {
+        "patientId": "14",
+        "nctId": "NCT04513366",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 15774,
+        "costUsd": 0.0284448,
+        "inputTokens": 38005,
+        "outputTokens": 18937,
+        "stub": false
+      },
+      {
+        "patientId": "14",
+        "nctId": "NCT00958438",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 4234,
+        "costUsd": 0.013874399999999997,
+        "inputTokens": 25770,
+        "outputTokens": 6826,
+        "stub": false
+      },
+      {
+        "patientId": "14",
+        "nctId": "NCT03439449",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1693,
+        "costUsd": 0.0093627,
+        "inputTokens": 23820,
+        "outputTokens": 2463,
+        "stub": false
+      },
+      {
+        "patientId": "14",
+        "nctId": "NCT03211897",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2103,
+        "costUsd": 0.010446299999999999,
+        "inputTokens": 26430,
+        "outputTokens": 2797,
+        "stub": false
+      },
+      {
+        "patientId": "15",
+        "nctId": "NCT03354039",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 17697,
+        "costUsd": 0.0284553,
+        "inputTokens": 28710,
+        "outputTokens": 22047,
+        "stub": false
+      },
+      {
+        "patientId": "15",
+        "nctId": "NCT02354352",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 11610,
+        "costUsd": 0.018442799999999995,
+        "inputTokens": 22680,
+        "outputTokens": 12932,
+        "stub": false
+      },
+      {
+        "patientId": "15",
+        "nctId": "NCT00308113",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2840,
+        "costUsd": 0.0115446,
+        "inputTokens": 24700,
+        "outputTokens": 4594,
+        "stub": false
+      },
+      {
+        "patientId": "15",
+        "nctId": "NCT03648827",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 5373,
+        "costUsd": 0.0125331,
+        "inputTokens": 25940,
+        "outputTokens": 5279,
+        "stub": false
+      },
+      {
+        "patientId": "15",
+        "nctId": "NCT04596527",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 4033,
+        "costUsd": 0.011595000000000001,
+        "inputTokens": 24985,
+        "outputTokens": 4555,
+        "stub": false
+      },
+      {
+        "patientId": "15",
+        "nctId": "NCT01878175",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2551,
+        "costUsd": 0.009676800000000001,
+        "inputTokens": 22155,
+        "outputTokens": 3367,
+        "stub": false
+      },
+      {
+        "patientId": "16",
+        "nctId": "NCT03926832",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 4309,
+        "costUsd": 0.0115761,
+        "inputTokens": 24910,
+        "outputTokens": 4559,
+        "stub": false
+      },
+      {
+        "patientId": "16",
+        "nctId": "NCT03145922",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 5742,
+        "costUsd": 0.0138858,
+        "inputTokens": 25310,
+        "outputTokens": 6992,
+        "stub": false
+      },
+      {
+        "patientId": "16",
+        "nctId": "NCT02472808",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 7767,
+        "costUsd": 0.015549899999999998,
+        "inputTokens": 24710,
+        "outputTokens": 9041,
+        "stub": false
+      },
+      {
+        "patientId": "16",
+        "nctId": "NCT00872612",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 5783,
+        "costUsd": 0.0132447,
+        "inputTokens": 24190,
+        "outputTokens": 6653,
+        "stub": false
+      },
+      {
+        "patientId": "16",
+        "nctId": "NCT04490967",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 4156,
+        "costUsd": 0.0112413,
+        "inputTokens": 24760,
+        "outputTokens": 4237,
+        "stub": false
+      },
+      {
+        "patientId": "16",
+        "nctId": "NCT00495846",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 4067,
+        "costUsd": 0.0118773,
+        "inputTokens": 27705,
+        "outputTokens": 3962,
+        "stub": false
+      },
+      {
+        "patientId": "17",
+        "nctId": "NCT01462526",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 44491,
+        "costUsd": 0.0310665,
+        "inputTokens": 24490,
+        "outputTokens": 26355,
+        "stub": false
+      },
+      {
+        "patientId": "17",
+        "nctId": "NCT01712243",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 19194,
+        "costUsd": 0.024054,
+        "inputTokens": 23975,
+        "outputTokens": 18735,
+        "stub": false
+      },
+      {
+        "patientId": "17",
+        "nctId": "NCT02609204",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 18725,
+        "costUsd": 0.0247155,
+        "inputTokens": 26570,
+        "outputTokens": 18605,
+        "stub": false
+      },
+      {
+        "patientId": "17",
+        "nctId": "NCT03759483",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 21920,
+        "costUsd": 0.0240093,
+        "inputTokens": 23820,
+        "outputTokens": 18737,
+        "stub": false
+      },
+      {
+        "patientId": "17",
+        "nctId": "NCT03989622",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 23222,
+        "costUsd": 0.0205119,
+        "inputTokens": 22995,
+        "outputTokens": 15126,
+        "stub": false
+      },
+      {
+        "patientId": "17",
+        "nctId": "NCT01372332",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 11142,
+        "costUsd": 0.0161466,
+        "inputTokens": 27740,
+        "outputTokens": 8694,
+        "stub": false
+      },
+      {
+        "patientId": "18",
+        "nctId": "NCT03843437",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 24073,
+        "costUsd": 0.0206844,
+        "inputTokens": 23030,
+        "outputTokens": 15306,
+        "stub": false
+      },
+      {
+        "patientId": "18",
+        "nctId": "NCT04706559",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 3192,
+        "costUsd": 0.010427400000000002,
+        "inputTokens": 21555,
+        "outputTokens": 4401,
+        "stub": false
+      },
+      {
+        "patientId": "18",
+        "nctId": "NCT03676933",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 4865,
+        "costUsd": 0.013584599999999999,
+        "inputTokens": 29640,
+        "outputTokens": 5214,
+        "stub": false
+      },
+      {
+        "patientId": "18",
+        "nctId": "NCT02126176",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2382,
+        "costUsd": 0.0083502,
+        "inputTokens": 19395,
+        "outputTokens": 2813,
+        "stub": false
+      },
+      {
+        "patientId": "18",
+        "nctId": "NCT04765644",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 25519,
+        "costUsd": 0.021308100000000003,
+        "inputTokens": 23660,
+        "outputTokens": 15789,
+        "stub": false
+      },
+      {
+        "patientId": "18",
+        "nctId": "NCT03544671",
+        "label": 0,
+        "pred": 2,
+        "latencyMs": 38242,
+        "costUsd": 0.024692400000000003,
+        "inputTokens": 23595,
+        "outputTokens": 19571,
+        "stub": false
+      },
+      {
+        "patientId": "19",
+        "nctId": "NCT01556958",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 12697,
+        "costUsd": 0.018537900000000003,
+        "inputTokens": 23540,
+        "outputTokens": 12751,
+        "stub": false
+      },
+      {
+        "patientId": "19",
+        "nctId": "NCT00494624",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 15810,
+        "costUsd": 0.024117299999999994,
+        "inputTokens": 23700,
+        "outputTokens": 18897,
+        "stub": false
+      },
+      {
+        "patientId": "19",
+        "nctId": "NCT04208360",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 9832,
+        "costUsd": 0.016246200000000002,
+        "inputTokens": 23920,
+        "outputTokens": 10078,
+        "stub": false
+      },
+      {
+        "patientId": "19",
+        "nctId": "NCT04584034",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 5401,
+        "costUsd": 0.013614000000000003,
+        "inputTokens": 25205,
+        "outputTokens": 6725,
+        "stub": false
+      },
+      {
+        "patientId": "19",
+        "nctId": "NCT00630591",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 4669,
+        "costUsd": 0.012079200000000002,
+        "inputTokens": 27055,
+        "outputTokens": 4403,
+        "stub": false
+      },
+      {
+        "patientId": "19",
+        "nctId": "NCT02221908",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 2692,
+        "costUsd": 0.0094755,
+        "inputTokens": 22045,
+        "outputTokens": 3180,
+        "stub": false
+      },
+      {
+        "patientId": "20",
+        "nctId": "NCT03842852",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 21772,
+        "costUsd": 0.0213525,
+        "inputTokens": 21720,
+        "outputTokens": 16485,
+        "stub": false
+      },
+      {
+        "patientId": "20",
+        "nctId": "NCT01660048",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 4178,
+        "costUsd": 0.011066700000000002,
+        "inputTokens": 26005,
+        "outputTokens": 3628,
+        "stub": false
+      },
+      {
+        "patientId": "20",
+        "nctId": "NCT00934388",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 4094,
+        "costUsd": 0.012333899999999998,
+        "inputTokens": 26680,
+        "outputTokens": 4811,
+        "stub": false
+      },
+      {
+        "patientId": "20",
+        "nctId": "NCT03133780",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 10589,
+        "costUsd": 0.0161226,
+        "inputTokens": 21615,
+        "outputTokens": 10709,
+        "stub": false
+      },
+      {
+        "patientId": "20",
+        "nctId": "NCT00330876",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 5288,
+        "costUsd": 0.011871,
+        "inputTokens": 22275,
+        "outputTokens": 5765,
+        "stub": false
+      },
+      {
+        "patientId": "20",
+        "nctId": "NCT01157832",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 6219,
+        "costUsd": 0.013225200000000003,
+        "inputTokens": 23600,
+        "outputTokens": 6828,
+        "stub": false
+      },
+      {
+        "patientId": "21",
+        "nctId": "NCT03204500",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 19857,
+        "costUsd": 0.03773700000000001,
+        "inputTokens": 56760,
+        "outputTokens": 23010,
+        "stub": false
+      },
+      {
+        "patientId": "21",
+        "nctId": "NCT03326622",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 15431,
+        "costUsd": 0.0324429,
+        "inputTokens": 54200,
+        "outputTokens": 17981,
+        "stub": false
+      },
+      {
+        "patientId": "21",
+        "nctId": "NCT03474263",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 18871,
+        "costUsd": 0.038983500000000004,
+        "inputTokens": 61980,
+        "outputTokens": 22655,
+        "stub": false
+      },
+      {
+        "patientId": "21",
+        "nctId": "NCT01285583",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 3109,
+        "costUsd": 0.020380799999999998,
+        "inputTokens": 56335,
+        "outputTokens": 3867,
+        "stub": false
+      },
+      {
+        "patientId": "21",
+        "nctId": "NCT04631224",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2376,
+        "costUsd": 0.018534,
+        "inputTokens": 53860,
+        "outputTokens": 2640,
+        "stub": false
+      },
+      {
+        "patientId": "21",
+        "nctId": "NCT04835649",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2922,
+        "costUsd": 0.0189561,
+        "inputTokens": 55210,
+        "outputTokens": 2659,
+        "stub": false
+      },
+      {
+        "patientId": "22",
+        "nctId": "NCT01908400",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 9129,
+        "costUsd": 0.025119600000000002,
+        "inputTokens": 59015,
+        "outputTokens": 8239,
+        "stub": false
+      },
+      {
+        "patientId": "22",
+        "nctId": "NCT01894958",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 33024,
+        "costUsd": 0.041254500000000006,
+        "inputTokens": 65770,
+        "outputTokens": 23915,
+        "stub": false
+      },
+      {
+        "patientId": "22",
+        "nctId": "NCT00491478",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 6092,
+        "costUsd": 0.024173099999999996,
+        "inputTokens": 60000,
+        "outputTokens": 6859,
+        "stub": false
+      },
+      {
+        "patientId": "22",
+        "nctId": "NCT02136849",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 10413,
+        "costUsd": 0.026503500000000003,
+        "inputTokens": 60070,
+        "outputTokens": 9425,
+        "stub": false
+      },
+      {
+        "patientId": "22",
+        "nctId": "NCT01719107",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 7217,
+        "costUsd": 0.0165951,
+        "inputTokens": 30270,
+        "outputTokens": 8349,
+        "stub": false
+      },
+      {
+        "patientId": "22",
+        "nctId": "NCT00500747",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 26159,
+        "costUsd": 0.046902,
+        "inputTokens": 65530,
+        "outputTokens": 30270,
+        "stub": false
+      },
+      {
+        "patientId": "23",
+        "nctId": "NCT03841318",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 7886,
+        "costUsd": 0.012469500000000001,
+        "inputTokens": 22170,
+        "outputTokens": 6465,
+        "stub": false
+      },
+      {
+        "patientId": "23",
+        "nctId": "NCT00599716",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 26254,
+        "costUsd": 0.028113300000000004,
+        "inputTokens": 27345,
+        "outputTokens": 22122,
+        "stub": false
+      },
+      {
+        "patientId": "23",
+        "nctId": "NCT02005874",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3807,
+        "costUsd": 0.014088,
+        "inputTokens": 28945,
+        "outputTokens": 6005,
+        "stub": false
+      },
+      {
+        "patientId": "23",
+        "nctId": "NCT02683382",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 18635,
+        "costUsd": 0.0206589,
+        "inputTokens": 22480,
+        "outputTokens": 15461,
+        "stub": false
+      },
+      {
+        "patientId": "23",
+        "nctId": "NCT00225797",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 14843,
+        "costUsd": 0.020931299999999996,
+        "inputTokens": 28575,
+        "outputTokens": 13732,
+        "stub": false
+      },
+      {
+        "patientId": "23",
+        "nctId": "NCT03290027",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3489,
+        "costUsd": 0.012276599999999999,
+        "inputTokens": 29315,
+        "outputTokens": 3869,
+        "stub": false
+      },
+      {
+        "patientId": "24",
+        "nctId": "NCT03542539",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 19461,
+        "costUsd": 0.017717999999999998,
+        "inputTokens": 22520,
+        "outputTokens": 12180,
+        "stub": false
+      },
+      {
+        "patientId": "24",
+        "nctId": "NCT01176435",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2735,
+        "costUsd": 0.010713599999999998,
+        "inputTokens": 23010,
+        "outputTokens": 4234,
+        "stub": false
+      },
+      {
+        "patientId": "24",
+        "nctId": "NCT04281732",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2393,
+        "costUsd": 0.0097692,
+        "inputTokens": 23075,
+        "outputTokens": 3163,
+        "stub": false
+      },
+      {
+        "patientId": "24",
+        "nctId": "NCT03949101",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 9832,
+        "costUsd": 0.016017,
+        "inputTokens": 21710,
+        "outputTokens": 10560,
+        "stub": false
+      },
+      {
+        "patientId": "24",
+        "nctId": "NCT01448161",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 5375,
+        "costUsd": 0.0147888,
+        "inputTokens": 24675,
+        "outputTokens": 8207,
+        "stub": false
+      },
+      {
+        "patientId": "24",
+        "nctId": "NCT00514982",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 24028,
+        "costUsd": 0.024390600000000002,
+        "inputTokens": 30605,
+        "outputTokens": 16899,
+        "stub": false
+      },
+      {
+        "patientId": "25",
+        "nctId": "NCT02282540",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 24730,
+        "costUsd": 0.022805700000000005,
+        "inputTokens": 24875,
+        "outputTokens": 17048,
+        "stub": false
+      },
+      {
+        "patientId": "25",
+        "nctId": "NCT04635228",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 4489,
+        "costUsd": 0.0103359,
+        "inputTokens": 23080,
+        "outputTokens": 3791,
+        "stub": false
+      },
+      {
+        "patientId": "25",
+        "nctId": "NCT01115985",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 16104,
+        "costUsd": 0.020674199999999997,
+        "inputTokens": 28240,
+        "outputTokens": 13558,
+        "stub": false
+      },
+      {
+        "patientId": "25",
+        "nctId": "NCT02307916",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 5556,
+        "costUsd": 0.0147672,
+        "inputTokens": 29190,
+        "outputTokens": 6678,
+        "stub": false
+      },
+      {
+        "patientId": "25",
+        "nctId": "NCT00916305",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 18954,
+        "costUsd": 0.023311200000000004,
+        "inputTokens": 25495,
+        "outputTokens": 17403,
+        "stub": false
+      },
+      {
+        "patientId": "25",
+        "nctId": "NCT00003906",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 17591,
+        "costUsd": 0.022191000000000002,
+        "inputTokens": 29555,
+        "outputTokens": 14805,
+        "stub": false
+      },
+      {
+        "patientId": "26",
+        "nctId": "NCT03399383",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 4541,
+        "costUsd": 0.009961500000000002,
+        "inputTokens": 21715,
+        "outputTokens": 3830,
+        "stub": false
+      },
+      {
+        "patientId": "26",
+        "nctId": "NCT03474237",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 35744,
+        "costUsd": 0.041543699999999996,
+        "inputTokens": 27170,
+        "outputTokens": 37103,
+        "stub": false
+      },
+      {
+        "patientId": "26",
+        "nctId": "NCT04374721",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 8299,
+        "costUsd": 0.0190104,
+        "inputTokens": 27890,
+        "outputTokens": 11826,
+        "stub": false
+      },
+      {
+        "patientId": "26",
+        "nctId": "NCT02282150",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 9172,
+        "costUsd": 0.014299200000000001,
+        "inputTokens": 26235,
+        "outputTokens": 7143,
+        "stub": false
+      },
+      {
+        "patientId": "26",
+        "nctId": "NCT03936699",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 16971,
+        "costUsd": 0.0250374,
+        "inputTokens": 30895,
+        "outputTokens": 17521,
+        "stub": false
+      },
+      {
+        "patientId": "26",
+        "nctId": "NCT04482738",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 14705,
+        "costUsd": 0.0192639,
+        "inputTokens": 25105,
+        "outputTokens": 13036,
+        "stub": false
+      },
+      {
+        "patientId": "27",
+        "nctId": "NCT02414789",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 9776,
+        "costUsd": 0.0136686,
+        "inputTokens": 23140,
+        "outputTokens": 7474,
+        "stub": false
+      },
+      {
+        "patientId": "27",
+        "nctId": "NCT03963635",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 4141,
+        "costUsd": 0.015164100000000002,
+        "inputTokens": 27360,
+        "outputTokens": 7729,
+        "stub": false
+      },
+      {
+        "patientId": "27",
+        "nctId": "NCT00132327",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 8435,
+        "costUsd": 0.014522400000000001,
+        "inputTokens": 24525,
+        "outputTokens": 7961,
+        "stub": false
+      },
+      {
+        "patientId": "27",
+        "nctId": "NCT03455036",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 30597,
+        "costUsd": 0.0219282,
+        "inputTokens": 23660,
+        "outputTokens": 16478,
+        "stub": false
+      },
+      {
+        "patientId": "27",
+        "nctId": "NCT04070001",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3949,
+        "costUsd": 0.0114948,
+        "inputTokens": 23760,
+        "outputTokens": 4852,
+        "stub": false
+      },
+      {
+        "patientId": "27",
+        "nctId": "NCT02821988",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3420,
+        "costUsd": 0.0101088,
+        "inputTokens": 24735,
+        "outputTokens": 2987,
+        "stub": false
+      },
+      {
+        "patientId": "28",
+        "nctId": "NCT01695902",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 36749,
+        "costUsd": 0.03212460000000001,
+        "inputTokens": 29010,
+        "outputTokens": 26024,
+        "stub": false
+      },
+      {
+        "patientId": "28",
+        "nctId": "NCT02363179",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 15973,
+        "costUsd": 0.0229416,
+        "inputTokens": 24905,
+        "outputTokens": 17189,
+        "stub": false
+      },
+      {
+        "patientId": "28",
+        "nctId": "NCT04036656",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 18761,
+        "costUsd": 0.0262935,
+        "inputTokens": 34230,
+        "outputTokens": 17805,
+        "stub": false
+      },
+      {
+        "patientId": "28",
+        "nctId": "NCT04749914",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 14655,
+        "costUsd": 0.019508700000000004,
+        "inputTokens": 28510,
+        "outputTokens": 12173,
+        "stub": false
+      },
+      {
+        "patientId": "28",
+        "nctId": "NCT02488889",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 11843,
+        "costUsd": 0.018495300000000003,
+        "inputTokens": 27805,
+        "outputTokens": 11282,
+        "stub": false
+      },
+      {
+        "patientId": "28",
+        "nctId": "NCT01346475",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2674,
+        "costUsd": 0.012416099999999998,
+        "inputTokens": 29930,
+        "outputTokens": 3819,
+        "stub": false
+      },
+      {
+        "patientId": "29",
+        "nctId": "NCT01785368",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 11627,
+        "costUsd": 0.013760999999999997,
+        "inputTokens": 22560,
+        "outputTokens": 7770,
+        "stub": false
+      },
+      {
+        "patientId": "29",
+        "nctId": "NCT03762174",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 36768,
+        "costUsd": 0.028065599999999996,
+        "inputTokens": 22845,
+        "outputTokens": 23569,
+        "stub": false
+      },
+      {
+        "patientId": "29",
+        "nctId": "NCT01067014",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 7332,
+        "costUsd": 0.016550099999999998,
+        "inputTokens": 26895,
+        "outputTokens": 9424,
+        "stub": false
+      },
+      {
+        "patientId": "29",
+        "nctId": "NCT03527966",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 4588,
+        "costUsd": 0.013125300000000003,
+        "inputTokens": 26405,
+        "outputTokens": 5782,
+        "stub": false
+      },
+      {
+        "patientId": "29",
+        "nctId": "NCT00354575",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 10474,
+        "costUsd": 0.0177486,
+        "inputTokens": 25925,
+        "outputTokens": 11079,
+        "stub": false
+      },
+      {
+        "patientId": "29",
+        "nctId": "NCT04760366",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 7191,
+        "costUsd": 0.0140682,
+        "inputTokens": 25465,
+        "outputTokens": 7143,
+        "stub": false
+      },
+      {
+        "patientId": "30",
+        "nctId": "NCT01645176",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 24200,
+        "costUsd": 0.03314520000000001,
+        "inputTokens": 27825,
+        "outputTokens": 27553,
+        "stub": false
+      },
+      {
+        "patientId": "30",
+        "nctId": "NCT00418782",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 15342,
+        "costUsd": 0.017387700000000002,
+        "inputTokens": 20840,
+        "outputTokens": 12373,
+        "stub": false
+      },
+      {
+        "patientId": "30",
+        "nctId": "NCT00244153",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 18369,
+        "costUsd": 0.028468800000000002,
+        "inputTokens": 22290,
+        "outputTokens": 24202,
+        "stub": false
+      },
+      {
+        "patientId": "30",
+        "nctId": "NCT02299713",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2934,
+        "costUsd": 0.0108609,
+        "inputTokens": 22970,
+        "outputTokens": 4411,
+        "stub": false
+      },
+      {
+        "patientId": "30",
+        "nctId": "NCT01555216",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2856,
+        "costUsd": 0.0104457,
+        "inputTokens": 23080,
+        "outputTokens": 3913,
+        "stub": false
+      },
+      {
+        "patientId": "30",
+        "nctId": "NCT01989533",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 36799,
+        "costUsd": 0.03162960000000001,
+        "inputTokens": 33810,
+        "outputTokens": 23874,
+        "stub": false
+      },
+      {
+        "patientId": "31",
+        "nctId": "NCT01394614",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 27699,
+        "costUsd": 0.026069099999999998,
+        "inputTokens": 24320,
+        "outputTokens": 20859,
+        "stub": false
+      },
+      {
+        "patientId": "31",
+        "nctId": "NCT00049803",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 14273,
+        "costUsd": 0.026052600000000002,
+        "inputTokens": 34660,
+        "outputTokens": 17394,
+        "stub": false
+      },
+      {
+        "patientId": "31",
+        "nctId": "NCT02412527",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 18552,
+        "costUsd": 0.019594800000000002,
+        "inputTokens": 23745,
+        "outputTokens": 13857,
+        "stub": false
+      },
+      {
+        "patientId": "31",
+        "nctId": "NCT03141086",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 8338,
+        "costUsd": 0.016971899999999998,
+        "inputTokens": 30665,
+        "outputTokens": 8636,
+        "stub": false
+      },
+      {
+        "patientId": "31",
+        "nctId": "NCT03545529",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 19826,
+        "costUsd": 0.022910999999999997,
+        "inputTokens": 27830,
+        "outputTokens": 16180,
+        "stub": false
+      },
+      {
+        "patientId": "31",
+        "nctId": "NCT04584138",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2335,
+        "costUsd": 0.009990899999999999,
+        "inputTokens": 24735,
+        "outputTokens": 2856,
+        "stub": false
+      },
+      {
+        "patientId": "32",
+        "nctId": "NCT03181932",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 24630,
+        "costUsd": 0.0316476,
+        "inputTokens": 35955,
+        "outputTokens": 23179,
+        "stub": false
+      },
+      {
+        "patientId": "32",
+        "nctId": "NCT04178954",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2807,
+        "costUsd": 0.010659900000000002,
+        "inputTokens": 25315,
+        "outputTokens": 3406,
+        "stub": false
+      },
+      {
+        "patientId": "32",
+        "nctId": "NCT00461162",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 22233,
+        "costUsd": 0.0256923,
+        "inputTokens": 29385,
+        "outputTokens": 18752,
+        "stub": false
+      },
+      {
+        "patientId": "32",
+        "nctId": "NCT02647281",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 14430,
+        "costUsd": 0.0259317,
+        "inputTokens": 37995,
+        "outputTokens": 16148,
+        "stub": false
+      },
+      {
+        "patientId": "32",
+        "nctId": "NCT00001342",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2247,
+        "costUsd": 0.009721800000000003,
+        "inputTokens": 25500,
+        "outputTokens": 2302,
+        "stub": false
+      },
+      {
+        "patientId": "32",
+        "nctId": "NCT01719445",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3869,
+        "costUsd": 0.0115188,
+        "inputTokens": 26780,
+        "outputTokens": 3872,
+        "stub": false
+      },
+      {
+        "patientId": "33",
+        "nctId": "NCT03230396",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 59148,
+        "costUsd": 0.028584899999999996,
+        "inputTokens": 23115,
+        "outputTokens": 24056,
+        "stub": false
+      },
+      {
+        "patientId": "33",
+        "nctId": "NCT00270686",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2618,
+        "costUsd": 0.0104946,
+        "inputTokens": 25595,
+        "outputTokens": 3129,
+        "stub": false
+      },
+      {
+        "patientId": "33",
+        "nctId": "NCT01080469",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 19262,
+        "costUsd": 0.025867499999999998,
+        "inputTokens": 31835,
+        "outputTokens": 18130,
+        "stub": false
+      },
+      {
+        "patientId": "33",
+        "nctId": "NCT02172105",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 68901,
+        "costUsd": 0.051710099999999995,
+        "inputTokens": 31415,
+        "outputTokens": 46984,
+        "stub": false
+      },
+      {
+        "patientId": "33",
+        "nctId": "NCT00371124",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 5687,
+        "costUsd": 0.0152589,
+        "inputTokens": 29335,
+        "outputTokens": 7176,
+        "stub": false
+      },
+      {
+        "patientId": "33",
+        "nctId": "NCT02642991",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 9791,
+        "costUsd": 0.016846200000000002,
+        "inputTokens": 26535,
+        "outputTokens": 9873,
+        "stub": false
+      },
+      {
+        "patientId": "34",
+        "nctId": "NCT00110318",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 4055,
+        "costUsd": 0.0116889,
+        "inputTokens": 26495,
+        "outputTokens": 4156,
+        "stub": false
+      },
+      {
+        "patientId": "34",
+        "nctId": "NCT01659112",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 2757,
+        "costUsd": 0.010675500000000001,
+        "inputTokens": 24275,
+        "outputTokens": 3770,
+        "stub": false
+      },
+      {
+        "patientId": "34",
+        "nctId": "NCT03834077",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3068,
+        "costUsd": 0.010907099999999998,
+        "inputTokens": 24510,
+        "outputTokens": 3949,
+        "stub": false
+      },
+      {
+        "patientId": "34",
+        "nctId": "NCT04454047",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 13151,
+        "costUsd": 0.016279799999999997,
+        "inputTokens": 24140,
+        "outputTokens": 10042,
+        "stub": false
+      },
+      {
+        "patientId": "34",
+        "nctId": "NCT03015415",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 11304,
+        "costUsd": 0.0181917,
+        "inputTokens": 26115,
+        "outputTokens": 11508,
+        "stub": false
+      },
+      {
+        "patientId": "34",
+        "nctId": "NCT00673595",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 5961,
+        "costUsd": 0.0135903,
+        "inputTokens": 26710,
+        "outputTokens": 6197,
+        "stub": false
+      },
+      {
+        "patientId": "35",
+        "nctId": "NCT01924091",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 26754,
+        "costUsd": 0.030500700000000006,
+        "inputTokens": 28355,
+        "outputTokens": 24438,
+        "stub": false
+      },
+      {
+        "patientId": "35",
+        "nctId": "NCT02700360",
+        "label": 2,
+        "pred": 0,
+        "latencyMs": 6504,
+        "costUsd": 0.0172575,
+        "inputTokens": 29610,
+        "outputTokens": 9305,
+        "stub": false
+      },
+      {
+        "patientId": "35",
+        "nctId": "NCT02215395",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 16084,
+        "costUsd": 0.024634499999999997,
+        "inputTokens": 32090,
+        "outputTokens": 16675,
+        "stub": false
+      },
+      {
+        "patientId": "35",
+        "nctId": "NCT04157309",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 6919,
+        "costUsd": 0.0166269,
+        "inputTokens": 27985,
+        "outputTokens": 9146,
+        "stub": false
+      },
+      {
+        "patientId": "35",
+        "nctId": "NCT00283166",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 4633,
+        "costUsd": 0.009983100000000002,
+        "inputTokens": 20740,
+        "outputTokens": 4179,
+        "stub": false
+      },
+      {
+        "patientId": "35",
+        "nctId": "NCT02341365",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 25324,
+        "costUsd": 0.021960300000000002,
+        "inputTokens": 22075,
+        "outputTokens": 17042,
+        "stub": false
+      },
+      {
+        "patientId": "36",
+        "nctId": "NCT02004535",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 23272,
+        "costUsd": 0.027387300000000003,
+        "inputTokens": 27295,
+        "outputTokens": 21332,
+        "stub": false
+      },
+      {
+        "patientId": "36",
+        "nctId": "NCT01809496",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 3661,
+        "costUsd": 0.0110757,
+        "inputTokens": 24535,
+        "outputTokens": 4128,
+        "stub": false
+      },
+      {
+        "patientId": "36",
+        "nctId": "NCT03884140",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 1703,
+        "costUsd": 0.008236499999999999,
+        "inputTokens": 21650,
+        "outputTokens": 1935,
+        "stub": false
+      },
+      {
+        "patientId": "36",
+        "nctId": "NCT04479761",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 11504,
+        "costUsd": 0.018658499999999998,
+        "inputTokens": 29165,
+        "outputTokens": 11010,
+        "stub": false
+      },
+      {
+        "patientId": "36",
+        "nctId": "NCT01162057",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 10990,
+        "costUsd": 0.013224900000000001,
+        "inputTokens": 23230,
+        "outputTokens": 6951,
+        "stub": false
+      },
+      {
+        "patientId": "36",
+        "nctId": "NCT03674086",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 6952,
+        "costUsd": 0.014282699999999999,
+        "inputTokens": 25835,
+        "outputTokens": 7258,
+        "stub": false
+      },
+      {
+        "patientId": "37",
+        "nctId": "NCT00361777",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 15995,
+        "costUsd": 0.019266,
+        "inputTokens": 25280,
+        "outputTokens": 12980,
+        "stub": false
+      },
+      {
+        "patientId": "37",
+        "nctId": "NCT03211624",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 12768,
+        "costUsd": 0.017112,
+        "inputTokens": 26350,
+        "outputTokens": 10230,
+        "stub": false
+      },
+      {
+        "patientId": "37",
+        "nctId": "NCT04201444",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 14381,
+        "costUsd": 0.0199143,
+        "inputTokens": 26280,
+        "outputTokens": 13367,
+        "stub": false
+      },
+      {
+        "patientId": "37",
+        "nctId": "NCT02180217",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 26600,
+        "costUsd": 0.0354372,
+        "inputTokens": 30575,
+        "outputTokens": 29183,
+        "stub": false
+      },
+      {
+        "patientId": "37",
+        "nctId": "NCT01388192",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 31300,
+        "costUsd": 0.025371900000000003,
+        "inputTokens": 24555,
+        "outputTokens": 20006,
+        "stub": false
+      },
+      {
+        "patientId": "37",
+        "nctId": "NCT00742976",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 21410,
+        "costUsd": 0.024715199999999996,
+        "inputTokens": 26905,
+        "outputTokens": 18493,
+        "stub": false
+      },
+      {
+        "patientId": "38",
+        "nctId": "NCT03101241",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 13282,
+        "costUsd": 0.0236883,
+        "inputTokens": 33010,
+        "outputTokens": 15317,
+        "stub": false
+      },
+      {
+        "patientId": "38",
+        "nctId": "NCT00848172",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 7426,
+        "costUsd": 0.0171807,
+        "inputTokens": 29765,
+        "outputTokens": 9168,
+        "stub": false
+      },
+      {
+        "patientId": "38",
+        "nctId": "NCT02555982",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 28988,
+        "costUsd": 0.0265494,
+        "inputTokens": 25465,
+        "outputTokens": 21011,
+        "stub": false
+      },
+      {
+        "patientId": "38",
+        "nctId": "NCT02711995",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 39037,
+        "costUsd": 0.030251999999999998,
+        "inputTokens": 23485,
+        "outputTokens": 25785,
+        "stub": false
+      },
+      {
+        "patientId": "38",
+        "nctId": "NCT02614989",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3550,
+        "costUsd": 0.0121128,
+        "inputTokens": 26420,
+        "outputTokens": 4652,
+        "stub": false
+      },
+      {
+        "patientId": "38",
+        "nctId": "NCT00306033",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1803,
+        "costUsd": 0.0086502,
+        "inputTokens": 23770,
+        "outputTokens": 1688,
+        "stub": false
+      },
+      {
+        "patientId": "39",
+        "nctId": "NCT00465387",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 36727,
+        "costUsd": 0.027363,
+        "inputTokens": 23065,
+        "outputTokens": 22715,
+        "stub": false
+      },
+      {
+        "patientId": "39",
+        "nctId": "NCT00624481",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 51286,
+        "costUsd": 0.0322242,
+        "inputTokens": 25100,
+        "outputTokens": 27438,
+        "stub": false
+      },
+      {
+        "patientId": "39",
+        "nctId": "NCT02753283",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 9705,
+        "costUsd": 0.0150906,
+        "inputTokens": 27640,
+        "outputTokens": 7554,
+        "stub": false
+      },
+      {
+        "patientId": "39",
+        "nctId": "NCT01049191",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 11951,
+        "costUsd": 0.0172158,
+        "inputTokens": 23960,
+        "outputTokens": 11142,
+        "stub": false
+      },
+      {
+        "patientId": "39",
+        "nctId": "NCT02613676",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2503,
+        "costUsd": 0.0097887,
+        "inputTokens": 23935,
+        "outputTokens": 2898,
+        "stub": false
+      },
+      {
+        "patientId": "39",
+        "nctId": "NCT03741803",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3107,
+        "costUsd": 0.0099177,
+        "inputTokens": 23525,
+        "outputTokens": 3178,
+        "stub": false
+      },
+      {
+        "patientId": "40",
+        "nctId": "NCT02606045",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 20482,
+        "costUsd": 0.0260355,
+        "inputTokens": 27205,
+        "outputTokens": 19860,
+        "stub": false
+      },
+      {
+        "patientId": "40",
+        "nctId": "NCT04441281",
+        "label": 2,
+        "pred": 0,
+        "latencyMs": 8460,
+        "costUsd": 0.0143322,
+        "inputTokens": 28340,
+        "outputTokens": 6478,
+        "stub": false
+      },
+      {
+        "patientId": "40",
+        "nctId": "NCT01428713",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 8081,
+        "costUsd": 0.016002,
+        "inputTokens": 25950,
+        "outputTokens": 9130,
+        "stub": false
+      },
+      {
+        "patientId": "40",
+        "nctId": "NCT04267562",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 6144,
+        "costUsd": 0.0157977,
+        "inputTokens": 31635,
+        "outputTokens": 7008,
+        "stub": false
+      },
+      {
+        "patientId": "40",
+        "nctId": "NCT01530971",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 5790,
+        "costUsd": 0.012360900000000001,
+        "inputTokens": 23815,
+        "outputTokens": 5796,
+        "stub": false
+      },
+      {
+        "patientId": "40",
+        "nctId": "NCT03426982",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 14549,
+        "costUsd": 0.016377000000000003,
+        "inputTokens": 25415,
+        "outputTokens": 9725,
+        "stub": false
+      },
+      {
+        "patientId": "41",
+        "nctId": "NCT01588483",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 5773,
+        "costUsd": 0.013127399999999997,
+        "inputTokens": 24885,
+        "outputTokens": 6291,
+        "stub": false
+      },
+      {
+        "patientId": "41",
+        "nctId": "NCT04474847",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 6606,
+        "costUsd": 0.0167724,
+        "inputTokens": 33360,
+        "outputTokens": 7516,
+        "stub": false
+      },
+      {
+        "patientId": "41",
+        "nctId": "NCT01795456",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 20959,
+        "costUsd": 0.0196236,
+        "inputTokens": 26025,
+        "outputTokens": 13129,
+        "stub": false
+      },
+      {
+        "patientId": "41",
+        "nctId": "NCT00974883",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 14130,
+        "costUsd": 0.0219981,
+        "inputTokens": 27490,
+        "outputTokens": 15279,
+        "stub": false
+      },
+      {
+        "patientId": "41",
+        "nctId": "NCT03595189",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 5630,
+        "costUsd": 0.015953099999999998,
+        "inputTokens": 30380,
+        "outputTokens": 7599,
+        "stub": false
+      },
+      {
+        "patientId": "41",
+        "nctId": "NCT00006202",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 7135,
+        "costUsd": 0.010978800000000002,
+        "inputTokens": 19805,
+        "outputTokens": 5597,
+        "stub": false
+      },
+      {
+        "patientId": "42",
+        "nctId": "NCT00443144",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 17439,
+        "costUsd": 0.0206742,
+        "inputTokens": 20860,
+        "outputTokens": 16018,
+        "stub": false
+      },
+      {
+        "patientId": "42",
+        "nctId": "NCT02280772",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 40952,
+        "costUsd": 0.0337848,
+        "inputTokens": 27515,
+        "outputTokens": 28367,
+        "stub": false
+      },
+      {
+        "patientId": "42",
+        "nctId": "NCT03718728",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 9373,
+        "costUsd": 0.0139821,
+        "inputTokens": 26675,
+        "outputTokens": 6644,
+        "stub": false
+      },
+      {
+        "patientId": "42",
+        "nctId": "NCT02977403",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 5543,
+        "costUsd": 0.0148221,
+        "inputTokens": 30660,
+        "outputTokens": 6249,
+        "stub": false
+      },
+      {
+        "patientId": "42",
+        "nctId": "NCT02329054",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1604,
+        "costUsd": 0.009166200000000001,
+        "inputTokens": 24140,
+        "outputTokens": 2138,
+        "stub": false
+      },
+      {
+        "patientId": "42",
+        "nctId": "NCT01643005",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2804,
+        "costUsd": 0.0088713,
+        "inputTokens": 20880,
+        "outputTokens": 2897,
+        "stub": false
+      },
+      {
+        "patientId": "43",
+        "nctId": "NCT02142543",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 25886,
+        "costUsd": 0.0265587,
+        "inputTokens": 26435,
+        "outputTokens": 20698,
+        "stub": false
+      },
+      {
+        "patientId": "43",
+        "nctId": "NCT02122432",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 15421,
+        "costUsd": 0.021752699999999996,
+        "inputTokens": 23075,
+        "outputTokens": 16478,
+        "stub": false
+      },
+      {
+        "patientId": "43",
+        "nctId": "NCT03888846",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 19478,
+        "costUsd": 0.0241128,
+        "inputTokens": 30150,
+        "outputTokens": 16742,
+        "stub": false
+      },
+      {
+        "patientId": "43",
+        "nctId": "NCT03415165",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 28322,
+        "costUsd": 0.023586599999999996,
+        "inputTokens": 25180,
+        "outputTokens": 17814,
+        "stub": false
+      },
+      {
+        "patientId": "43",
+        "nctId": "NCT01503294",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3960,
+        "costUsd": 0.010620600000000001,
+        "inputTokens": 25430,
+        "outputTokens": 3324,
+        "stub": false
+      },
+      {
+        "patientId": "43",
+        "nctId": "NCT00832585",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 4363,
+        "costUsd": 0.0160314,
+        "inputTokens": 33245,
+        "outputTokens": 6731,
+        "stub": false
+      },
+      {
+        "patientId": "44",
+        "nctId": "NCT03867591",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 44190,
+        "costUsd": 0.0293874,
+        "inputTokens": 23210,
+        "outputTokens": 24916,
+        "stub": false
+      },
+      {
+        "patientId": "44",
+        "nctId": "NCT00141960",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 34421,
+        "costUsd": 0.024907799999999997,
+        "inputTokens": 22780,
+        "outputTokens": 20082,
+        "stub": false
+      },
+      {
+        "patientId": "44",
+        "nctId": "NCT00132496",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 8448,
+        "costUsd": 0.0168759,
+        "inputTokens": 30930,
+        "outputTokens": 8441,
+        "stub": false
+      },
+      {
+        "patientId": "44",
+        "nctId": "NCT00786084",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 3206,
+        "costUsd": 0.009112499999999999,
+        "inputTokens": 21750,
+        "outputTokens": 2875,
+        "stub": false
+      },
+      {
+        "patientId": "44",
+        "nctId": "NCT00525785",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3738,
+        "costUsd": 0.012239100000000001,
+        "inputTokens": 26145,
+        "outputTokens": 4884,
+        "stub": false
+      },
+      {
+        "patientId": "44",
+        "nctId": "NCT04590807",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3553,
+        "costUsd": 0.010147800000000002,
+        "inputTokens": 21985,
+        "outputTokens": 3947,
+        "stub": false
+      },
+      {
+        "patientId": "45",
+        "nctId": "NCT04754178",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2805,
+        "costUsd": 0.008980799999999999,
+        "inputTokens": 22610,
+        "outputTokens": 2442,
+        "stub": false
+      },
+      {
+        "patientId": "45",
+        "nctId": "NCT01959581",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2949,
+        "costUsd": 0.010553400000000001,
+        "inputTokens": 23610,
+        "outputTokens": 3856,
+        "stub": false
+      },
+      {
+        "patientId": "45",
+        "nctId": "NCT00864461",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3374,
+        "costUsd": 0.0099495,
+        "inputTokens": 22230,
+        "outputTokens": 3645,
+        "stub": false
+      },
+      {
+        "patientId": "45",
+        "nctId": "NCT03367793",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 5650,
+        "costUsd": 0.0109623,
+        "inputTokens": 23215,
+        "outputTokens": 4442,
+        "stub": false
+      },
+      {
+        "patientId": "45",
+        "nctId": "NCT04147117",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 5781,
+        "costUsd": 0.0124443,
+        "inputTokens": 25020,
+        "outputTokens": 5487,
+        "stub": false
+      },
+      {
+        "patientId": "45",
+        "nctId": "NCT01441141",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 9888,
+        "costUsd": 0.016386900000000003,
+        "inputTokens": 26015,
+        "outputTokens": 9536,
+        "stub": false
+      },
+      {
+        "patientId": "46",
+        "nctId": "NCT04861298",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 4915,
+        "costUsd": 0.013373699999999999,
+        "inputTokens": 23375,
+        "outputTokens": 7068,
+        "stub": false
+      },
+      {
+        "patientId": "46",
+        "nctId": "NCT04743349",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 16582,
+        "costUsd": 0.0195474,
+        "inputTokens": 23530,
+        "outputTokens": 13876,
+        "stub": false
+      },
+      {
+        "patientId": "46",
+        "nctId": "NCT04519125",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 12878,
+        "costUsd": 0.0198852,
+        "inputTokens": 26825,
+        "outputTokens": 13153,
+        "stub": false
+      },
+      {
+        "patientId": "46",
+        "nctId": "NCT04381988",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 16872,
+        "costUsd": 0.023382,
+        "inputTokens": 26745,
+        "outputTokens": 17065,
+        "stub": false
+      },
+      {
+        "patientId": "46",
+        "nctId": "NCT02217358",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 4314,
+        "costUsd": 0.010938600000000001,
+        "inputTokens": 23625,
+        "outputTokens": 4279,
+        "stub": false
+      },
+      {
+        "patientId": "46",
+        "nctId": "NCT03162731",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 7321,
+        "costUsd": 0.0162051,
+        "inputTokens": 32135,
+        "outputTokens": 7294,
+        "stub": false
+      },
+      {
+        "patientId": "47",
+        "nctId": "NCT02602470",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 35493,
+        "costUsd": 0.0245067,
+        "inputTokens": 26630,
+        "outputTokens": 18353,
+        "stub": false
+      },
+      {
+        "patientId": "47",
+        "nctId": "NCT02774590",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 15156,
+        "costUsd": 0.0213309,
+        "inputTokens": 31380,
+        "outputTokens": 13241,
+        "stub": false
+      },
+      {
+        "patientId": "47",
+        "nctId": "NCT01125930",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 12490,
+        "costUsd": 0.0192972,
+        "inputTokens": 30865,
+        "outputTokens": 11153,
+        "stub": false
+      },
+      {
+        "patientId": "47",
+        "nctId": "NCT02289352",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 7468,
+        "costUsd": 0.0195687,
+        "inputTokens": 36405,
+        "outputTokens": 9608,
+        "stub": false
+      },
+      {
+        "patientId": "47",
+        "nctId": "NCT04646356",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 8850,
+        "costUsd": 0.016250999999999998,
+        "inputTokens": 28040,
+        "outputTokens": 8710,
+        "stub": false
+      },
+      {
+        "patientId": "47",
+        "nctId": "NCT00006424",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 27296,
+        "costUsd": 0.019388400000000004,
+        "inputTokens": 26555,
+        "outputTokens": 12691,
+        "stub": false
+      },
+      {
+        "patientId": "48",
+        "nctId": "NCT01708564",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 10946,
+        "costUsd": 0.020130000000000002,
+        "inputTokens": 30875,
+        "outputTokens": 12075,
+        "stub": false
+      },
+      {
+        "patientId": "48",
+        "nctId": "NCT02776826",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 4913,
+        "costUsd": 0.009930299999999998,
+        "inputTokens": 22445,
+        "outputTokens": 3552,
+        "stub": false
+      },
+      {
+        "patientId": "48",
+        "nctId": "NCT00969319",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 19095,
+        "costUsd": 0.0217704,
+        "inputTokens": 23950,
+        "outputTokens": 16206,
+        "stub": false
+      },
+      {
+        "patientId": "48",
+        "nctId": "NCT04759131",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 4489,
+        "costUsd": 0.0125787,
+        "inputTokens": 26560,
+        "outputTokens": 5123,
+        "stub": false
+      },
+      {
+        "patientId": "48",
+        "nctId": "NCT03897257",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3622,
+        "costUsd": 0.0121398,
+        "inputTokens": 27890,
+        "outputTokens": 4192,
+        "stub": false
+      },
+      {
+        "patientId": "48",
+        "nctId": "NCT02335255",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3724,
+        "costUsd": 0.012494099999999998,
+        "inputTokens": 30115,
+        "outputTokens": 3844,
+        "stub": false
+      },
+      {
+        "patientId": "49",
+        "nctId": "NCT00001220",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 8136,
+        "costUsd": 0.013002300000000001,
+        "inputTokens": 23145,
+        "outputTokens": 6732,
+        "stub": false
+      },
+      {
+        "patientId": "49",
+        "nctId": "NCT01570023",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 44913,
+        "costUsd": 0.03925920000000001,
+        "inputTokens": 24010,
+        "outputTokens": 35618,
+        "stub": false
+      },
+      {
+        "patientId": "49",
+        "nctId": "NCT03981744",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 7298,
+        "costUsd": 0.017599800000000002,
+        "inputTokens": 32770,
+        "outputTokens": 8632,
+        "stub": false
+      },
+      {
+        "patientId": "49",
+        "nctId": "NCT00475943",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 5013,
+        "costUsd": 0.0116274,
+        "inputTokens": 22240,
+        "outputTokens": 5506,
+        "stub": false
+      },
+      {
+        "patientId": "49",
+        "nctId": "NCT04799223",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 8453,
+        "costUsd": 0.0139761,
+        "inputTokens": 21510,
+        "outputTokens": 8359,
+        "stub": false
+      },
+      {
+        "patientId": "49",
+        "nctId": "NCT02153840",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3809,
+        "costUsd": 0.0116838,
+        "inputTokens": 24435,
+        "outputTokens": 4837,
+        "stub": false
+      },
+      {
+        "patientId": "50",
+        "nctId": "NCT00478491",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 12828,
+        "costUsd": 0.017715899999999996,
+        "inputTokens": 25420,
+        "outputTokens": 11211,
+        "stub": false
+      },
+      {
+        "patientId": "50",
+        "nctId": "NCT03625622",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 18352,
+        "costUsd": 0.027098999999999998,
+        "inputTokens": 36945,
+        "outputTokens": 17795,
+        "stub": false
+      },
+      {
+        "patientId": "50",
+        "nctId": "NCT00597376",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 4057,
+        "costUsd": 0.0136566,
+        "inputTokens": 28575,
+        "outputTokens": 5649,
+        "stub": false
+      },
+      {
+        "patientId": "50",
+        "nctId": "NCT01595646",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 25479,
+        "costUsd": 0.029478300000000002,
+        "inputTokens": 27500,
+        "outputTokens": 23587,
+        "stub": false
+      },
+      {
+        "patientId": "50",
+        "nctId": "NCT01322165",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2861,
+        "costUsd": 0.0125892,
+        "inputTokens": 28740,
+        "outputTokens": 4408,
+        "stub": false
+      },
+      {
+        "patientId": "50",
+        "nctId": "NCT01504958",
+        "label": 0,
+        "pred": 2,
+        "latencyMs": 13550,
+        "costUsd": 0.0237597,
+        "inputTokens": 27620,
+        "outputTokens": 17193,
+        "stub": false
+      }
+    ],
+    "supervl-zero-shot": [
+      {
+        "patientId": "1",
+        "nctId": "NCT00702650",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 6811,
+        "costUsd": 0.001734,
+        "inputTokens": 1235,
+        "outputTokens": 1515,
+        "stub": false
+      },
+      {
+        "patientId": "1",
+        "nctId": "NCT01133548",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2892,
+        "costUsd": 0.0006888,
+        "inputTokens": 472,
+        "outputTokens": 608,
+        "stub": false
+      },
+      {
+        "patientId": "1",
+        "nctId": "NCT02728440",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3323,
+        "costUsd": 0.0007242,
+        "inputTokens": 434,
+        "outputTokens": 660,
+        "stub": false
+      },
+      {
+        "patientId": "1",
+        "nctId": "NCT01252745",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 4868,
+        "costUsd": 0.0010788000000000002,
+        "inputTokens": 560,
+        "outputTokens": 1012,
+        "stub": false
+      },
+      {
+        "patientId": "1",
+        "nctId": "NCT03842215",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2553,
+        "costUsd": 0.0005403000000000001,
+        "inputTokens": 508,
+        "outputTokens": 431,
+        "stub": false
+      },
+      {
+        "patientId": "1",
+        "nctId": "NCT02462226",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1957,
+        "costUsd": 0.0005565,
+        "inputTokens": 772,
+        "outputTokens": 361,
+        "stub": false
+      },
+      {
+        "patientId": "2",
+        "nctId": "NCT01261026",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 4517,
+        "costUsd": 0.0010332,
+        "inputTokens": 654,
+        "outputTokens": 930,
+        "stub": false
+      },
+      {
+        "patientId": "2",
+        "nctId": "NCT02577536",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 9617,
+        "costUsd": 0.0020742,
+        "inputTokens": 554,
+        "outputTokens": 2120,
+        "stub": false
+      },
+      {
+        "patientId": "2",
+        "nctId": "NCT01535053",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 10900,
+        "costUsd": 0.0024879,
+        "inputTokens": 1216,
+        "outputTokens": 2359,
+        "stub": false
+      },
+      {
+        "patientId": "2",
+        "nctId": "NCT04676776",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 4833,
+        "costUsd": 0.0011613,
+        "inputTokens": 565,
+        "outputTokens": 1102,
+        "stub": false
+      },
+      {
+        "patientId": "2",
+        "nctId": "NCT00004805",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2355,
+        "costUsd": 0.0006165,
+        "inputTokens": 639,
+        "outputTokens": 472,
+        "stub": false
+      },
+      {
+        "patientId": "2",
+        "nctId": "NCT03749109",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2927,
+        "costUsd": 0.0008949,
+        "inputTokens": 910,
+        "outputTokens": 691,
+        "stub": false
+      },
+      {
+        "patientId": "3",
+        "nctId": "NCT01541813",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 2228,
+        "costUsd": 0.0005949,
+        "inputTokens": 639,
+        "outputTokens": 448,
+        "stub": false
+      },
+      {
+        "patientId": "3",
+        "nctId": "NCT00007150",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 3083,
+        "costUsd": 0.0009092999999999999,
+        "inputTokens": 751,
+        "outputTokens": 760,
+        "stub": false
+      },
+      {
+        "patientId": "3",
+        "nctId": "NCT01925703",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 2368,
+        "costUsd": 0.0006657000000000001,
+        "inputTokens": 671,
+        "outputTokens": 516,
+        "stub": false
+      },
+      {
+        "patientId": "3",
+        "nctId": "NCT00224081",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 2712,
+        "costUsd": 0.0006171,
+        "inputTokens": 473,
+        "outputTokens": 528,
+        "stub": false
+      },
+      {
+        "patientId": "3",
+        "nctId": "NCT03038633",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 14158,
+        "costUsd": 0.0031194,
+        "inputTokens": 879,
+        "outputTokens": 3173,
+        "stub": false
+      },
+      {
+        "patientId": "3",
+        "nctId": "NCT04542187",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1974,
+        "costUsd": 0.0005442,
+        "inputTokens": 614,
+        "outputTokens": 400,
+        "stub": false
+      },
+      {
+        "patientId": "4",
+        "nctId": "NCT02753634",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2848,
+        "costUsd": 0.0006783,
+        "inputTokens": 533,
+        "outputTokens": 576,
+        "stub": false
+      },
+      {
+        "patientId": "4",
+        "nctId": "NCT00773682",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 3197,
+        "costUsd": 0.0008075999999999999,
+        "inputTokens": 469,
+        "outputTokens": 741,
+        "stub": false
+      },
+      {
+        "patientId": "4",
+        "nctId": "NCT00000599",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 2165,
+        "costUsd": 0.0005313000000000001,
+        "inputTokens": 538,
+        "outputTokens": 411,
+        "stub": false
+      },
+      {
+        "patientId": "4",
+        "nctId": "NCT02011464",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 9661,
+        "costUsd": 0.0022770000000000004,
+        "inputTokens": 741,
+        "outputTokens": 2283,
+        "stub": false
+      },
+      {
+        "patientId": "4",
+        "nctId": "NCT01731262",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3243,
+        "costUsd": 0.0008124,
+        "inputTokens": 503,
+        "outputTokens": 735,
+        "stub": false
+      },
+      {
+        "patientId": "4",
+        "nctId": "NCT04653714",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3136,
+        "costUsd": 0.0008979,
+        "inputTokens": 680,
+        "outputTokens": 771,
+        "stub": false
+      },
+      {
+        "patientId": "5",
+        "nctId": "NCT03877614",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 10026,
+        "costUsd": 0.0021906,
+        "inputTokens": 852,
+        "outputTokens": 2150,
+        "stub": false
+      },
+      {
+        "patientId": "5",
+        "nctId": "NCT01671371",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2058,
+        "costUsd": 0.0005781,
+        "inputTokens": 460,
+        "outputTokens": 489,
+        "stub": false
+      },
+      {
+        "patientId": "5",
+        "nctId": "NCT03874624",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 4974,
+        "costUsd": 0.0012111000000000001,
+        "inputTokens": 575,
+        "outputTokens": 1154,
+        "stub": false
+      },
+      {
+        "patientId": "5",
+        "nctId": "NCT00203593",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2245,
+        "costUsd": 0.0006486,
+        "inputTokens": 545,
+        "outputTokens": 539,
+        "stub": false
+      },
+      {
+        "patientId": "5",
+        "nctId": "NCT01367782",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1209,
+        "costUsd": 0.00043529999999999996,
+        "inputTokens": 686,
+        "outputTokens": 255,
+        "stub": false
+      },
+      {
+        "patientId": "5",
+        "nctId": "NCT02632253",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2563,
+        "costUsd": 0.0008202000000000001,
+        "inputTokens": 949,
+        "outputTokens": 595,
+        "stub": false
+      },
+      {
+        "patientId": "6",
+        "nctId": "NCT01141946",
+        "label": 2,
+        "pred": 0,
+        "latencyMs": 5047,
+        "costUsd": 0.0012678000000000001,
+        "inputTokens": 569,
+        "outputTokens": 1219,
+        "stub": false
+      },
+      {
+        "patientId": "6",
+        "nctId": "NCT02436850",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 8711,
+        "costUsd": 0.0018294000000000001,
+        "inputTokens": 803,
+        "outputTokens": 1765,
+        "stub": false
+      },
+      {
+        "patientId": "6",
+        "nctId": "NCT03828903",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 8135,
+        "costUsd": 0.001614,
+        "inputTokens": 574,
+        "outputTokens": 1602,
+        "stub": false
+      },
+      {
+        "patientId": "6",
+        "nctId": "NCT03881046",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 2858,
+        "costUsd": 0.000645,
+        "inputTokens": 452,
+        "outputTokens": 566,
+        "stub": false
+      },
+      {
+        "patientId": "6",
+        "nctId": "NCT02782013",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2201,
+        "costUsd": 0.0006324000000000001,
+        "inputTokens": 866,
+        "outputTokens": 414,
+        "stub": false
+      },
+      {
+        "patientId": "6",
+        "nctId": "NCT04532970",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 12502,
+        "costUsd": 0.0029352000000000002,
+        "inputTokens": 676,
+        "outputTokens": 3036,
+        "stub": false
+      },
+      {
+        "patientId": "7",
+        "nctId": "NCT04638153",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 5418,
+        "costUsd": 0.0014720999999999998,
+        "inputTokens": 1298,
+        "outputTokens": 1203,
+        "stub": false
+      },
+      {
+        "patientId": "7",
+        "nctId": "NCT01603095",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2635,
+        "costUsd": 0.0008673,
+        "inputTokens": 1016,
+        "outputTokens": 625,
+        "stub": false
+      },
+      {
+        "patientId": "7",
+        "nctId": "NCT02837367",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 16295,
+        "costUsd": 0.0035799,
+        "inputTokens": 695,
+        "outputTokens": 3746,
+        "stub": false
+      },
+      {
+        "patientId": "7",
+        "nctId": "NCT00452725",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 1537,
+        "costUsd": 0.00042420000000000007,
+        "inputTokens": 436,
+        "outputTokens": 326,
+        "stub": false
+      },
+      {
+        "patientId": "7",
+        "nctId": "NCT00002342",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1521,
+        "costUsd": 0.0005118,
+        "inputTokens": 632,
+        "outputTokens": 358,
+        "stub": false
+      },
+      {
+        "patientId": "7",
+        "nctId": "NCT03317366",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2440,
+        "costUsd": 0.0006267,
+        "inputTokens": 598,
+        "outputTokens": 497,
+        "stub": false
+      },
+      {
+        "patientId": "8",
+        "nctId": "NCT01927809",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2821,
+        "costUsd": 0.0006714,
+        "inputTokens": 480,
+        "outputTokens": 586,
+        "stub": false
+      },
+      {
+        "patientId": "8",
+        "nctId": "NCT04622410",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2436,
+        "costUsd": 0.0006255,
+        "inputTokens": 516,
+        "outputTokens": 523,
+        "stub": false
+      },
+      {
+        "patientId": "8",
+        "nctId": "NCT03660176",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 6529,
+        "costUsd": 0.0017337000000000001,
+        "inputTokens": 1249,
+        "outputTokens": 1510,
+        "stub": false
+      },
+      {
+        "patientId": "8",
+        "nctId": "NCT02361749",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3598,
+        "costUsd": 0.0008589000000000001,
+        "inputTokens": 454,
+        "outputTokens": 803,
+        "stub": false
+      },
+      {
+        "patientId": "8",
+        "nctId": "NCT04119635",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1920,
+        "costUsd": 0.0005304,
+        "inputTokens": 574,
+        "outputTokens": 398,
+        "stub": false
+      },
+      {
+        "patientId": "8",
+        "nctId": "NCT00127257",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 4164,
+        "costUsd": 0.0010617,
+        "inputTokens": 551,
+        "outputTokens": 996,
+        "stub": false
+      },
+      {
+        "patientId": "9",
+        "nctId": "NCT04480216",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 4860,
+        "costUsd": 0.0011553,
+        "inputTokens": 686,
+        "outputTokens": 1055,
+        "stub": false
+      },
+      {
+        "patientId": "9",
+        "nctId": "NCT00377208",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 9791,
+        "costUsd": 0.0021620999999999997,
+        "inputTokens": 604,
+        "outputTokens": 2201,
+        "stub": false
+      },
+      {
+        "patientId": "9",
+        "nctId": "NCT00486941",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2778,
+        "costUsd": 0.0006141,
+        "inputTokens": 472,
+        "outputTokens": 525,
+        "stub": false
+      },
+      {
+        "patientId": "9",
+        "nctId": "NCT04296409",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 1457,
+        "costUsd": 0.0003762,
+        "inputTokens": 423,
+        "outputTokens": 277,
+        "stub": false
+      },
+      {
+        "patientId": "9",
+        "nctId": "NCT02674412",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 20244,
+        "costUsd": 0.0048147,
+        "inputTokens": 1037,
+        "outputTokens": 5004,
+        "stub": false
+      },
+      {
+        "patientId": "9",
+        "nctId": "NCT02497443",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2851,
+        "costUsd": 0.0007998,
+        "inputTokens": 707,
+        "outputTokens": 653,
+        "stub": false
+      },
+      {
+        "patientId": "10",
+        "nctId": "NCT04265339",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 5934,
+        "costUsd": 0.0014238,
+        "inputTokens": 606,
+        "outputTokens": 1380,
+        "stub": false
+      },
+      {
+        "patientId": "10",
+        "nctId": "NCT03831971",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 25471,
+        "costUsd": 0.0063143999999999995,
+        "inputTokens": 3327,
+        "outputTokens": 5907,
+        "stub": false
+      },
+      {
+        "patientId": "10",
+        "nctId": "NCT04306666",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 5434,
+        "costUsd": 0.0011466,
+        "inputTokens": 474,
+        "outputTokens": 1116,
+        "stub": false
+      },
+      {
+        "patientId": "10",
+        "nctId": "NCT03291015",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 4385,
+        "costUsd": 0.0009639000000000001,
+        "inputTokens": 447,
+        "outputTokens": 922,
+        "stub": false
+      },
+      {
+        "patientId": "10",
+        "nctId": "NCT03251560",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1718,
+        "costUsd": 0.0004992000000000001,
+        "inputTokens": 683,
+        "outputTokens": 327,
+        "stub": false
+      },
+      {
+        "patientId": "10",
+        "nctId": "NCT03857672",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1968,
+        "costUsd": 0.0005526,
+        "inputTokens": 819,
+        "outputTokens": 341,
+        "stub": false
+      },
+      {
+        "patientId": "11",
+        "nctId": "NCT03631615",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 9561,
+        "costUsd": 0.0025848000000000004,
+        "inputTokens": 1746,
+        "outputTokens": 2290,
+        "stub": false
+      },
+      {
+        "patientId": "11",
+        "nctId": "NCT01492296",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 5617,
+        "costUsd": 0.0011655,
+        "inputTokens": 417,
+        "outputTokens": 1156,
+        "stub": false
+      },
+      {
+        "patientId": "11",
+        "nctId": "NCT03722472",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 2050,
+        "costUsd": 0.0008322000000000001,
+        "inputTokens": 1466,
+        "outputTokens": 436,
+        "stub": false
+      },
+      {
+        "patientId": "11",
+        "nctId": "NCT03366012",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 4626,
+        "costUsd": 0.001053,
+        "inputTokens": 678,
+        "outputTokens": 944,
+        "stub": false
+      },
+      {
+        "patientId": "11",
+        "nctId": "NCT01780870",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3034,
+        "costUsd": 0.0006849,
+        "inputTokens": 570,
+        "outputTokens": 571,
+        "stub": false
+      },
+      {
+        "patientId": "11",
+        "nctId": "NCT00800579",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2863,
+        "costUsd": 0.0008907,
+        "inputTokens": 1211,
+        "outputTokens": 586,
+        "stub": false
+      },
+      {
+        "patientId": "12",
+        "nctId": "NCT01150591",
+        "label": 2,
+        "pred": 0,
+        "latencyMs": 5645,
+        "costUsd": 0.0014475,
+        "inputTokens": 559,
+        "outputTokens": 1422,
+        "stub": false
+      },
+      {
+        "patientId": "12",
+        "nctId": "NCT03208933",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 7403,
+        "costUsd": 0.0018789000000000002,
+        "inputTokens": 1223,
+        "outputTokens": 1680,
+        "stub": false
+      },
+      {
+        "patientId": "12",
+        "nctId": "NCT01501578",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2163,
+        "costUsd": 0.000534,
+        "inputTokens": 466,
+        "outputTokens": 438,
+        "stub": false
+      },
+      {
+        "patientId": "12",
+        "nctId": "NCT00258570",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 14275,
+        "costUsd": 0.0030735,
+        "inputTokens": 498,
+        "outputTokens": 3249,
+        "stub": false
+      },
+      {
+        "patientId": "12",
+        "nctId": "NCT02985528",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 24316,
+        "costUsd": 0.0049398,
+        "inputTokens": 1313,
+        "outputTokens": 5051,
+        "stub": false
+      },
+      {
+        "patientId": "12",
+        "nctId": "NCT01261546",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2319,
+        "costUsd": 0.0005967,
+        "inputTokens": 582,
+        "outputTokens": 469,
+        "stub": false
+      },
+      {
+        "patientId": "13",
+        "nctId": "NCT00178516",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 11309,
+        "costUsd": 0.002424,
+        "inputTokens": 505,
+        "outputTokens": 2525,
+        "stub": false
+      },
+      {
+        "patientId": "13",
+        "nctId": "NCT01916356",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 5876,
+        "costUsd": 0.0013971,
+        "inputTokens": 478,
+        "outputTokens": 1393,
+        "stub": false
+      },
+      {
+        "patientId": "13",
+        "nctId": "NCT00341120",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2249,
+        "costUsd": 0.0006834,
+        "inputTokens": 787,
+        "outputTokens": 497,
+        "stub": false
+      },
+      {
+        "patientId": "13",
+        "nctId": "NCT04704141",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 3442,
+        "costUsd": 0.0009264,
+        "inputTokens": 535,
+        "outputTokens": 851,
+        "stub": false
+      },
+      {
+        "patientId": "13",
+        "nctId": "NCT02821650",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2003,
+        "costUsd": 0.0005931,
+        "inputTokens": 663,
+        "outputTokens": 438,
+        "stub": false
+      },
+      {
+        "patientId": "13",
+        "nctId": "NCT03750370",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 22924,
+        "costUsd": 0.0050064,
+        "inputTokens": 989,
+        "outputTokens": 5233,
+        "stub": false
+      },
+      {
+        "patientId": "14",
+        "nctId": "NCT04804111",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 6122,
+        "costUsd": 0.0017835,
+        "inputTokens": 1592,
+        "outputTokens": 1451,
+        "stub": false
+      },
+      {
+        "patientId": "14",
+        "nctId": "NCT00663169",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 6452,
+        "costUsd": 0.0015411,
+        "inputTokens": 541,
+        "outputTokens": 1532,
+        "stub": false
+      },
+      {
+        "patientId": "14",
+        "nctId": "NCT04513366",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 15518,
+        "costUsd": 0.0036594,
+        "inputTokens": 1812,
+        "outputTokens": 3462,
+        "stub": false
+      },
+      {
+        "patientId": "14",
+        "nctId": "NCT00958438",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3407,
+        "costUsd": 0.0009879,
+        "inputTokens": 632,
+        "outputTokens": 887,
+        "stub": false
+      },
+      {
+        "patientId": "14",
+        "nctId": "NCT03439449",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1628,
+        "costUsd": 0.00040229999999999997,
+        "inputTokens": 456,
+        "outputTokens": 295,
+        "stub": false
+      },
+      {
+        "patientId": "14",
+        "nctId": "NCT03211897",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1195,
+        "costUsd": 0.0003714,
+        "inputTokens": 473,
+        "outputTokens": 255,
+        "stub": false
+      },
+      {
+        "patientId": "15",
+        "nctId": "NCT03354039",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 7075,
+        "costUsd": 0.0019728000000000002,
+        "inputTokens": 1338,
+        "outputTokens": 1746,
+        "stub": false
+      },
+      {
+        "patientId": "15",
+        "nctId": "NCT02354352",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 13279,
+        "costUsd": 0.0029562000000000004,
+        "inputTokens": 590,
+        "outputTokens": 3088,
+        "stub": false
+      },
+      {
+        "patientId": "15",
+        "nctId": "NCT00308113",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2523,
+        "costUsd": 0.0006638999999999999,
+        "inputTokens": 734,
+        "outputTokens": 493,
+        "stub": false
+      },
+      {
+        "patientId": "15",
+        "nctId": "NCT03648827",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2306,
+        "costUsd": 0.0007310999999999999,
+        "inputTokens": 838,
+        "outputTokens": 533,
+        "stub": false
+      },
+      {
+        "patientId": "15",
+        "nctId": "NCT04596527",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2340,
+        "costUsd": 0.0006444,
+        "inputTokens": 735,
+        "outputTokens": 471,
+        "stub": false
+      },
+      {
+        "patientId": "15",
+        "nctId": "NCT01878175",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1527,
+        "costUsd": 0.0005058,
+        "inputTokens": 609,
+        "outputTokens": 359,
+        "stub": false
+      },
+      {
+        "patientId": "16",
+        "nctId": "NCT03926832",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2458,
+        "costUsd": 0.0006935999999999999,
+        "inputTokens": 569,
+        "outputTokens": 581,
+        "stub": false
+      },
+      {
+        "patientId": "16",
+        "nctId": "NCT03145922",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 3254,
+        "costUsd": 0.0009117000000000001,
+        "inputTokens": 627,
+        "outputTokens": 804,
+        "stub": false
+      },
+      {
+        "patientId": "16",
+        "nctId": "NCT02472808",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 4270,
+        "costUsd": 0.0011577,
+        "inputTokens": 739,
+        "outputTokens": 1040,
+        "stub": false
+      },
+      {
+        "patientId": "16",
+        "nctId": "NCT00872612",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3319,
+        "costUsd": 0.0009204,
+        "inputTokens": 602,
+        "outputTokens": 822,
+        "stub": false
+      },
+      {
+        "patientId": "16",
+        "nctId": "NCT04490967",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2873,
+        "costUsd": 0.0008169,
+        "inputTokens": 611,
+        "outputTokens": 704,
+        "stub": false
+      },
+      {
+        "patientId": "16",
+        "nctId": "NCT00495846",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2112,
+        "costUsd": 0.0006624,
+        "inputTokens": 924,
+        "outputTokens": 428,
+        "stub": false
+      },
+      {
+        "patientId": "17",
+        "nctId": "NCT01462526",
+        "label": 2,
+        "pred": 0,
+        "latencyMs": 5646,
+        "costUsd": 0.0013257,
+        "inputTokens": 546,
+        "outputTokens": 1291,
+        "stub": false
+      },
+      {
+        "patientId": "17",
+        "nctId": "NCT01712243",
+        "label": 2,
+        "pred": 0,
+        "latencyMs": 7032,
+        "costUsd": 0.0017433,
+        "inputTokens": 501,
+        "outputTokens": 1770,
+        "stub": false
+      },
+      {
+        "patientId": "17",
+        "nctId": "NCT02609204",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 8024,
+        "costUsd": 0.001818,
+        "inputTokens": 711,
+        "outputTokens": 1783,
+        "stub": false
+      },
+      {
+        "patientId": "17",
+        "nctId": "NCT03759483",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 4433,
+        "costUsd": 0.001119,
+        "inputTokens": 457,
+        "outputTokens": 1091,
+        "stub": false
+      },
+      {
+        "patientId": "17",
+        "nctId": "NCT03989622",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 3057,
+        "costUsd": 0.000783,
+        "inputTokens": 675,
+        "outputTokens": 645,
+        "stub": false
+      },
+      {
+        "patientId": "17",
+        "nctId": "NCT01372332",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2902,
+        "costUsd": 0.001089,
+        "inputTokens": 1443,
+        "outputTokens": 729,
+        "stub": false
+      },
+      {
+        "patientId": "18",
+        "nctId": "NCT03843437",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 6662,
+        "costUsd": 0.0014634,
+        "inputTokens": 627,
+        "outputTokens": 1417,
+        "stub": false
+      },
+      {
+        "patientId": "18",
+        "nctId": "NCT04706559",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 2685,
+        "costUsd": 0.0007785,
+        "inputTokens": 618,
+        "outputTokens": 659,
+        "stub": false
+      },
+      {
+        "patientId": "18",
+        "nctId": "NCT03676933",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 1825,
+        "costUsd": 0.0006815999999999999,
+        "inputTokens": 988,
+        "outputTokens": 428,
+        "stub": false
+      },
+      {
+        "patientId": "18",
+        "nctId": "NCT02126176",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 1633,
+        "costUsd": 0.00044429999999999996,
+        "inputTokens": 437,
+        "outputTokens": 348,
+        "stub": false
+      },
+      {
+        "patientId": "18",
+        "nctId": "NCT04765644",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3115,
+        "costUsd": 0.0008433000000000001,
+        "inputTokens": 627,
+        "outputTokens": 728,
+        "stub": false
+      },
+      {
+        "patientId": "18",
+        "nctId": "NCT03544671",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 18922,
+        "costUsd": 0.0035706,
+        "inputTokens": 658,
+        "outputTokens": 3748,
+        "stub": false
+      },
+      {
+        "patientId": "19",
+        "nctId": "NCT01556958",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 10767,
+        "costUsd": 0.0024042000000000004,
+        "inputTokens": 460,
+        "outputTokens": 2518,
+        "stub": false
+      },
+      {
+        "patientId": "19",
+        "nctId": "NCT00494624",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 12796,
+        "costUsd": 0.0025329000000000003,
+        "inputTokens": 622,
+        "outputTokens": 2607,
+        "stub": false
+      },
+      {
+        "patientId": "19",
+        "nctId": "NCT04208360",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 7735,
+        "costUsd": 0.001695,
+        "inputTokens": 520,
+        "outputTokens": 1710,
+        "stub": false
+      },
+      {
+        "patientId": "19",
+        "nctId": "NCT04584034",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3887,
+        "costUsd": 0.0010935,
+        "inputTokens": 669,
+        "outputTokens": 992,
+        "stub": false
+      },
+      {
+        "patientId": "19",
+        "nctId": "NCT00630591",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1593,
+        "costUsd": 0.0006092999999999999,
+        "inputTokens": 936,
+        "outputTokens": 365,
+        "stub": false
+      },
+      {
+        "patientId": "19",
+        "nctId": "NCT02221908",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 1717,
+        "costUsd": 0.0004977,
+        "inputTokens": 516,
+        "outputTokens": 381,
+        "stub": false
+      },
+      {
+        "patientId": "20",
+        "nctId": "NCT03842852",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 5589,
+        "costUsd": 0.0012768,
+        "inputTokens": 557,
+        "outputTokens": 1233,
+        "stub": false
+      },
+      {
+        "patientId": "20",
+        "nctId": "NCT01660048",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2351,
+        "costUsd": 0.0006015,
+        "inputTokens": 556,
+        "outputTokens": 483,
+        "stub": false
+      },
+      {
+        "patientId": "20",
+        "nctId": "NCT00934388",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2683,
+        "costUsd": 0.0007563000000000001,
+        "inputTokens": 640,
+        "outputTokens": 627,
+        "stub": false
+      },
+      {
+        "patientId": "20",
+        "nctId": "NCT03133780",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 8536,
+        "costUsd": 0.0020028,
+        "inputTokens": 421,
+        "outputTokens": 2085,
+        "stub": false
+      },
+      {
+        "patientId": "20",
+        "nctId": "NCT00330876",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 2491,
+        "costUsd": 0.0006246,
+        "inputTokens": 450,
+        "outputTokens": 544,
+        "stub": false
+      },
+      {
+        "patientId": "20",
+        "nctId": "NCT01157832",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 4662,
+        "costUsd": 0.0010617,
+        "inputTokens": 599,
+        "outputTokens": 980,
+        "stub": false
+      },
+      {
+        "patientId": "21",
+        "nctId": "NCT03204500",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 7777,
+        "costUsd": 0.0018810000000000003,
+        "inputTokens": 753,
+        "outputTokens": 1839,
+        "stub": false
+      },
+      {
+        "patientId": "21",
+        "nctId": "NCT03326622",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 7838,
+        "costUsd": 0.0017592,
+        "inputTokens": 512,
+        "outputTokens": 1784,
+        "stub": false
+      },
+      {
+        "patientId": "21",
+        "nctId": "NCT03474263",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 14946,
+        "costUsd": 0.0037245,
+        "inputTokens": 1630,
+        "outputTokens": 3595,
+        "stub": false
+      },
+      {
+        "patientId": "21",
+        "nctId": "NCT01285583",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3359,
+        "costUsd": 0.0009849000000000001,
+        "inputTokens": 829,
+        "outputTokens": 818,
+        "stub": false
+      },
+      {
+        "patientId": "21",
+        "nctId": "NCT04631224",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1314,
+        "costUsd": 0.00043289999999999995,
+        "inputTokens": 612,
+        "outputTokens": 277,
+        "stub": false
+      },
+      {
+        "patientId": "21",
+        "nctId": "NCT04835649",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1346,
+        "costUsd": 0.0004638,
+        "inputTokens": 574,
+        "outputTokens": 324,
+        "stub": false
+      },
+      {
+        "patientId": "22",
+        "nctId": "NCT01908400",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 4788,
+        "costUsd": 0.001293,
+        "inputTokens": 830,
+        "outputTokens": 1160,
+        "stub": false
+      },
+      {
+        "patientId": "22",
+        "nctId": "NCT01894958",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 9615,
+        "costUsd": 0.0025278,
+        "inputTokens": 1631,
+        "outputTokens": 2265,
+        "stub": false
+      },
+      {
+        "patientId": "22",
+        "nctId": "NCT00491478",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3103,
+        "costUsd": 0.0008904,
+        "inputTokens": 838,
+        "outputTokens": 710,
+        "stub": false
+      },
+      {
+        "patientId": "22",
+        "nctId": "NCT02136849",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 4673,
+        "costUsd": 0.0013035,
+        "inputTokens": 1093,
+        "outputTokens": 1084,
+        "stub": false
+      },
+      {
+        "patientId": "22",
+        "nctId": "NCT01719107",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3940,
+        "costUsd": 0.0010791,
+        "inputTokens": 963,
+        "outputTokens": 878,
+        "stub": false
+      },
+      {
+        "patientId": "22",
+        "nctId": "NCT00500747",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 8135,
+        "costUsd": 0.0023658000000000004,
+        "inputTokens": 1853,
+        "outputTokens": 2011,
+        "stub": false
+      },
+      {
+        "patientId": "23",
+        "nctId": "NCT03841318",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 5017,
+        "costUsd": 0.0010623,
+        "inputTokens": 523,
+        "outputTokens": 1006,
+        "stub": false
+      },
+      {
+        "patientId": "23",
+        "nctId": "NCT00599716",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 13080,
+        "costUsd": 0.0030024,
+        "inputTokens": 816,
+        "outputTokens": 3064,
+        "stub": false
+      },
+      {
+        "patientId": "23",
+        "nctId": "NCT02005874",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3271,
+        "costUsd": 0.0009792,
+        "inputTokens": 1119,
+        "outputTokens": 715,
+        "stub": false
+      },
+      {
+        "patientId": "23",
+        "nctId": "NCT02683382",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 9907,
+        "costUsd": 0.0018732,
+        "inputTokens": 475,
+        "outputTokens": 1923,
+        "stub": false
+      },
+      {
+        "patientId": "23",
+        "nctId": "NCT00225797",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2852,
+        "costUsd": 0.0007413,
+        "inputTokens": 836,
+        "outputTokens": 545,
+        "stub": false
+      },
+      {
+        "patientId": "23",
+        "nctId": "NCT03290027",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1223,
+        "costUsd": 0.0005295,
+        "inputTokens": 1006,
+        "outputTokens": 253,
+        "stub": false
+      },
+      {
+        "patientId": "24",
+        "nctId": "NCT03542539",
+        "label": 2,
+        "pred": 0,
+        "latencyMs": 4249,
+        "costUsd": 0.0009975,
+        "inputTokens": 433,
+        "outputTokens": 964,
+        "stub": false
+      },
+      {
+        "patientId": "24",
+        "nctId": "NCT01176435",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 1756,
+        "costUsd": 0.0004992,
+        "inputTokens": 530,
+        "outputTokens": 378,
+        "stub": false
+      },
+      {
+        "patientId": "24",
+        "nctId": "NCT04281732",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 1821,
+        "costUsd": 0.0005214,
+        "inputTokens": 544,
+        "outputTokens": 398,
+        "stub": false
+      },
+      {
+        "patientId": "24",
+        "nctId": "NCT03949101",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 5123,
+        "costUsd": 0.001287,
+        "inputTokens": 540,
+        "outputTokens": 1250,
+        "stub": false
+      },
+      {
+        "patientId": "24",
+        "nctId": "NCT01448161",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 5215,
+        "costUsd": 0.0013533000000000002,
+        "inputTokens": 668,
+        "outputTokens": 1281,
+        "stub": false
+      },
+      {
+        "patientId": "24",
+        "nctId": "NCT00514982",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 10569,
+        "costUsd": 0.0028818,
+        "inputTokens": 1554,
+        "outputTokens": 2684,
+        "stub": false
+      },
+      {
+        "patientId": "25",
+        "nctId": "NCT02282540",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 6159,
+        "costUsd": 0.0015132000000000001,
+        "inputTokens": 499,
+        "outputTokens": 1515,
+        "stub": false
+      },
+      {
+        "patientId": "25",
+        "nctId": "NCT04635228",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2457,
+        "costUsd": 0.0006162,
+        "inputTokens": 404,
+        "outputTokens": 550,
+        "stub": false
+      },
+      {
+        "patientId": "25",
+        "nctId": "NCT01115985",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 6514,
+        "costUsd": 0.0012756000000000002,
+        "inputTokens": 544,
+        "outputTokens": 1236,
+        "stub": false
+      },
+      {
+        "patientId": "25",
+        "nctId": "NCT02307916",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3251,
+        "costUsd": 0.0009732,
+        "inputTokens": 748,
+        "outputTokens": 832,
+        "stub": false
+      },
+      {
+        "patientId": "25",
+        "nctId": "NCT00916305",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 22336,
+        "costUsd": 0.0048579,
+        "inputTokens": 1235,
+        "outputTokens": 4986,
+        "stub": false
+      },
+      {
+        "patientId": "25",
+        "nctId": "NCT00003906",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3426,
+        "costUsd": 0.0009087,
+        "inputTokens": 1097,
+        "outputTokens": 644,
+        "stub": false
+      },
+      {
+        "patientId": "26",
+        "nctId": "NCT03399383",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2700,
+        "costUsd": 0.0006147,
+        "inputTokens": 420,
+        "outputTokens": 543,
+        "stub": false
+      },
+      {
+        "patientId": "26",
+        "nctId": "NCT03474237",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 16188,
+        "costUsd": 0.0035139,
+        "inputTokens": 517,
+        "outputTokens": 3732,
+        "stub": false
+      },
+      {
+        "patientId": "26",
+        "nctId": "NCT04374721",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 8864,
+        "costUsd": 0.0022284,
+        "inputTokens": 783,
+        "outputTokens": 2215,
+        "stub": false
+      },
+      {
+        "patientId": "26",
+        "nctId": "NCT02282150",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3800,
+        "costUsd": 0.0008793,
+        "inputTokens": 663,
+        "outputTokens": 756,
+        "stub": false
+      },
+      {
+        "patientId": "26",
+        "nctId": "NCT03936699",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 22029,
+        "costUsd": 0.0055359,
+        "inputTokens": 2577,
+        "outputTokens": 5292,
+        "stub": false
+      },
+      {
+        "patientId": "26",
+        "nctId": "NCT04482738",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 4729,
+        "costUsd": 0.0011780999999999999,
+        "inputTokens": 630,
+        "outputTokens": 1099,
+        "stub": false
+      },
+      {
+        "patientId": "27",
+        "nctId": "NCT02414789",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 3390,
+        "costUsd": 0.0008415,
+        "inputTokens": 501,
+        "outputTokens": 768,
+        "stub": false
+      },
+      {
+        "patientId": "27",
+        "nctId": "NCT03963635",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 3372,
+        "costUsd": 0.0010404000000000001,
+        "inputTokens": 939,
+        "outputTokens": 843,
+        "stub": false
+      },
+      {
+        "patientId": "27",
+        "nctId": "NCT00132327",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 3469,
+        "costUsd": 0.0010479,
+        "inputTokens": 892,
+        "outputTokens": 867,
+        "stub": false
+      },
+      {
+        "patientId": "27",
+        "nctId": "NCT03455036",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 7510,
+        "costUsd": 0.0016686,
+        "inputTokens": 546,
+        "outputTokens": 1672,
+        "stub": false
+      },
+      {
+        "patientId": "27",
+        "nctId": "NCT04070001",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3059,
+        "costUsd": 0.0008619000000000001,
+        "inputTokens": 647,
+        "outputTokens": 742,
+        "stub": false
+      },
+      {
+        "patientId": "27",
+        "nctId": "NCT02821988",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1493,
+        "costUsd": 0.00041610000000000003,
+        "inputTokens": 502,
+        "outputTokens": 295,
+        "stub": false
+      },
+      {
+        "patientId": "28",
+        "nctId": "NCT01695902",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 6902,
+        "costUsd": 0.001782,
+        "inputTokens": 849,
+        "outputTokens": 1697,
+        "stub": false
+      },
+      {
+        "patientId": "28",
+        "nctId": "NCT02363179",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 25412,
+        "costUsd": 0.0054243,
+        "inputTokens": 1017,
+        "outputTokens": 5688,
+        "stub": false
+      },
+      {
+        "patientId": "28",
+        "nctId": "NCT04036656",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 4774,
+        "costUsd": 0.0013622999999999999,
+        "inputTokens": 1442,
+        "outputTokens": 1033,
+        "stub": false
+      },
+      {
+        "patientId": "28",
+        "nctId": "NCT04749914",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 10741,
+        "costUsd": 0.0025164000000000002,
+        "inputTokens": 867,
+        "outputTokens": 2507,
+        "stub": false
+      },
+      {
+        "patientId": "28",
+        "nctId": "NCT02488889",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 7150,
+        "costUsd": 0.0018066000000000002,
+        "inputTokens": 790,
+        "outputTokens": 1744,
+        "stub": false
+      },
+      {
+        "patientId": "28",
+        "nctId": "NCT01346475",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2381,
+        "costUsd": 0.0007668,
+        "inputTokens": 831,
+        "outputTokens": 575,
+        "stub": false
+      },
+      {
+        "patientId": "29",
+        "nctId": "NCT01785368",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 7087,
+        "costUsd": 0.0016568999999999998,
+        "inputTokens": 507,
+        "outputTokens": 1672,
+        "stub": false
+      },
+      {
+        "patientId": "29",
+        "nctId": "NCT03762174",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 8255,
+        "costUsd": 0.0018054000000000002,
+        "inputTokens": 573,
+        "outputTokens": 1815,
+        "stub": false
+      },
+      {
+        "patientId": "29",
+        "nctId": "NCT01067014",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3086,
+        "costUsd": 0.000888,
+        "inputTokens": 1004,
+        "outputTokens": 652,
+        "stub": false
+      },
+      {
+        "patientId": "29",
+        "nctId": "NCT03527966",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2954,
+        "costUsd": 0.0008526,
+        "inputTokens": 625,
+        "outputTokens": 739,
+        "stub": false
+      },
+      {
+        "patientId": "29",
+        "nctId": "NCT00354575",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 5005,
+        "costUsd": 0.0013077,
+        "inputTokens": 630,
+        "outputTokens": 1243,
+        "stub": false
+      },
+      {
+        "patientId": "29",
+        "nctId": "NCT04760366",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 2591,
+        "costUsd": 0.0006777,
+        "inputTokens": 537,
+        "outputTokens": 574,
+        "stub": false
+      },
+      {
+        "patientId": "30",
+        "nctId": "NCT01645176",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 12639,
+        "costUsd": 0.0030138,
+        "inputTokens": 1391,
+        "outputTokens": 2885,
+        "stub": false
+      },
+      {
+        "patientId": "30",
+        "nctId": "NCT00418782",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 6713,
+        "costUsd": 0.0016128000000000002,
+        "inputTokens": 624,
+        "outputTokens": 1584,
+        "stub": false
+      },
+      {
+        "patientId": "30",
+        "nctId": "NCT00244153",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 27555,
+        "costUsd": 0.0064239,
+        "inputTokens": 1505,
+        "outputTokens": 6636,
+        "stub": false
+      },
+      {
+        "patientId": "30",
+        "nctId": "NCT02299713",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2073,
+        "costUsd": 0.0006437999999999999,
+        "inputTokens": 574,
+        "outputTokens": 524,
+        "stub": false
+      },
+      {
+        "patientId": "30",
+        "nctId": "NCT01555216",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1930,
+        "costUsd": 0.0005862,
+        "inputTokens": 622,
+        "outputTokens": 444,
+        "stub": false
+      },
+      {
+        "patientId": "30",
+        "nctId": "NCT01989533",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 6782,
+        "costUsd": 0.0019263,
+        "inputTokens": 1561,
+        "outputTokens": 1620,
+        "stub": false
+      },
+      {
+        "patientId": "31",
+        "nctId": "NCT01394614",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 14984,
+        "costUsd": 0.003441,
+        "inputTokens": 508,
+        "outputTokens": 3654,
+        "stub": false
+      },
+      {
+        "patientId": "31",
+        "nctId": "NCT00049803",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 8138,
+        "costUsd": 0.0020406,
+        "inputTokens": 1285,
+        "outputTokens": 1839,
+        "stub": false
+      },
+      {
+        "patientId": "31",
+        "nctId": "NCT02412527",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 6383,
+        "costUsd": 0.0015153,
+        "inputTokens": 521,
+        "outputTokens": 1510,
+        "stub": false
+      },
+      {
+        "patientId": "31",
+        "nctId": "NCT03141086",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 2827,
+        "costUsd": 0.0008717999999999999,
+        "inputTokens": 1079,
+        "outputTokens": 609,
+        "stub": false
+      },
+      {
+        "patientId": "31",
+        "nctId": "NCT03545529",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 6146,
+        "costUsd": 0.0015294,
+        "inputTokens": 655,
+        "outputTokens": 1481,
+        "stub": false
+      },
+      {
+        "patientId": "31",
+        "nctId": "NCT04584138",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2027,
+        "costUsd": 0.0005766,
+        "inputTokens": 392,
+        "outputTokens": 510,
+        "stub": false
+      },
+      {
+        "patientId": "32",
+        "nctId": "NCT03181932",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 10711,
+        "costUsd": 0.0026634000000000002,
+        "inputTokens": 1498,
+        "outputTokens": 2460,
+        "stub": false
+      },
+      {
+        "patientId": "32",
+        "nctId": "NCT04178954",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 1747,
+        "costUsd": 0.0004692,
+        "inputTokens": 451,
+        "outputTokens": 371,
+        "stub": false
+      },
+      {
+        "patientId": "32",
+        "nctId": "NCT00461162",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 6660,
+        "costUsd": 0.001695,
+        "inputTokens": 826,
+        "outputTokens": 1608,
+        "stub": false
+      },
+      {
+        "patientId": "32",
+        "nctId": "NCT02647281",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 7575,
+        "costUsd": 0.002097,
+        "inputTokens": 1569,
+        "outputTokens": 1807,
+        "stub": false
+      },
+      {
+        "patientId": "32",
+        "nctId": "NCT00001342",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1734,
+        "costUsd": 0.0004932000000000001,
+        "inputTokens": 522,
+        "outputTokens": 374,
+        "stub": false
+      },
+      {
+        "patientId": "32",
+        "nctId": "NCT01719445",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2570,
+        "costUsd": 0.00072,
+        "inputTokens": 522,
+        "outputTokens": 626,
+        "stub": false
+      },
+      {
+        "patientId": "33",
+        "nctId": "NCT03230396",
+        "label": 2,
+        "pred": 0,
+        "latencyMs": 25678,
+        "costUsd": 0.005619900000000001,
+        "inputTokens": 1381,
+        "outputTokens": 5784,
+        "stub": false
+      },
+      {
+        "patientId": "33",
+        "nctId": "NCT00270686",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2044,
+        "costUsd": 0.0007262999999999999,
+        "inputTokens": 852,
+        "outputTokens": 523,
+        "stub": false
+      },
+      {
+        "patientId": "33",
+        "nctId": "NCT01080469",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 15957,
+        "costUsd": 0.0038732999999999997,
+        "inputTokens": 1079,
+        "outputTokens": 3944,
+        "stub": false
+      },
+      {
+        "patientId": "33",
+        "nctId": "NCT02172105",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 9060,
+        "costUsd": 0.0021663000000000003,
+        "inputTokens": 1011,
+        "outputTokens": 2070,
+        "stub": false
+      },
+      {
+        "patientId": "33",
+        "nctId": "NCT00371124",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 2597,
+        "costUsd": 0.0008034,
+        "inputTokens": 815,
+        "outputTokens": 621,
+        "stub": false
+      },
+      {
+        "patientId": "33",
+        "nctId": "NCT02642991",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 5108,
+        "costUsd": 0.0013674000000000002,
+        "inputTokens": 814,
+        "outputTokens": 1248,
+        "stub": false
+      },
+      {
+        "patientId": "34",
+        "nctId": "NCT00110318",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 2872,
+        "costUsd": 0.0008124,
+        "inputTokens": 611,
+        "outputTokens": 699,
+        "stub": false
+      },
+      {
+        "patientId": "34",
+        "nctId": "NCT01659112",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 2545,
+        "costUsd": 0.0006489000000000001,
+        "inputTokens": 465,
+        "outputTokens": 566,
+        "stub": false
+      },
+      {
+        "patientId": "34",
+        "nctId": "NCT03834077",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2277,
+        "costUsd": 0.000618,
+        "inputTokens": 491,
+        "outputTokens": 523,
+        "stub": false
+      },
+      {
+        "patientId": "34",
+        "nctId": "NCT04454047",
+        "label": 1,
+        "pred": 2,
+        "latencyMs": 5595,
+        "costUsd": 0.0012972,
+        "inputTokens": 511,
+        "outputTokens": 1271,
+        "stub": false
+      },
+      {
+        "patientId": "34",
+        "nctId": "NCT03015415",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 4322,
+        "costUsd": 0.0012117,
+        "inputTokens": 694,
+        "outputTokens": 1115,
+        "stub": false
+      },
+      {
+        "patientId": "34",
+        "nctId": "NCT00673595",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2475,
+        "costUsd": 0.0007218,
+        "inputTokens": 666,
+        "outputTokens": 580,
+        "stub": false
+      },
+      {
+        "patientId": "35",
+        "nctId": "NCT01924091",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 10439,
+        "costUsd": 0.0027825,
+        "inputTokens": 1370,
+        "outputTokens": 2635,
+        "stub": false
+      },
+      {
+        "patientId": "35",
+        "nctId": "NCT02700360",
+        "label": 2,
+        "pred": 0,
+        "latencyMs": 3595,
+        "costUsd": 0.0010638,
+        "inputTokens": 1029,
+        "outputTokens": 839,
+        "stub": false
+      },
+      {
+        "patientId": "35",
+        "nctId": "NCT02215395",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 12086,
+        "costUsd": 0.0031434,
+        "inputTokens": 1418,
+        "outputTokens": 3020,
+        "stub": false
+      },
+      {
+        "patientId": "35",
+        "nctId": "NCT04157309",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 4312,
+        "costUsd": 0.0014558999999999998,
+        "inputTokens": 1127,
+        "outputTokens": 1242,
+        "stub": false
+      },
+      {
+        "patientId": "35",
+        "nctId": "NCT00283166",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1246,
+        "costUsd": 0.00040710000000000003,
+        "inputTokens": 604,
+        "outputTokens": 251,
+        "stub": false
+      },
+      {
+        "patientId": "35",
+        "nctId": "NCT02341365",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 6675,
+        "costUsd": 0.0016647,
+        "inputTokens": 530,
+        "outputTokens": 1673,
+        "stub": false
+      },
+      {
+        "patientId": "36",
+        "nctId": "NCT02004535",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 12904,
+        "costUsd": 0.0028647000000000004,
+        "inputTokens": 681,
+        "outputTokens": 2956,
+        "stub": false
+      },
+      {
+        "patientId": "36",
+        "nctId": "NCT01809496",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 3597,
+        "costUsd": 0.0009756,
+        "inputTokens": 666,
+        "outputTokens": 862,
+        "stub": false
+      },
+      {
+        "patientId": "36",
+        "nctId": "NCT03884140",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 2880,
+        "costUsd": 0.0006534,
+        "inputTokens": 414,
+        "outputTokens": 588,
+        "stub": false
+      },
+      {
+        "patientId": "36",
+        "nctId": "NCT04479761",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 7495,
+        "costUsd": 0.0019242,
+        "inputTokens": 1182,
+        "outputTokens": 1744,
+        "stub": false
+      },
+      {
+        "patientId": "36",
+        "nctId": "NCT01162057",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 3632,
+        "costUsd": 0.0009897,
+        "inputTokens": 425,
+        "outputTokens": 958,
+        "stub": false
+      },
+      {
+        "patientId": "36",
+        "nctId": "NCT03674086",
+        "label": 0,
+        "pred": 1,
+        "latencyMs": 3943,
+        "costUsd": 0.0011994,
+        "inputTokens": 758,
+        "outputTokens": 1080,
+        "stub": false
+      },
+      {
+        "patientId": "37",
+        "nctId": "NCT00361777",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 8330,
+        "costUsd": 0.002154,
+        "inputTokens": 811,
+        "outputTokens": 2123,
+        "stub": false
+      },
+      {
+        "patientId": "37",
+        "nctId": "NCT03211624",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2404,
+        "costUsd": 0.0007479000000000001,
+        "inputTokens": 672,
+        "outputTokens": 607,
+        "stub": false
+      },
+      {
+        "patientId": "37",
+        "nctId": "NCT04201444",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 9352,
+        "costUsd": 0.0021903,
+        "inputTokens": 926,
+        "outputTokens": 2125,
+        "stub": false
+      },
+      {
+        "patientId": "37",
+        "nctId": "NCT02180217",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 9260,
+        "costUsd": 0.0023064,
+        "inputTokens": 1244,
+        "outputTokens": 2148,
+        "stub": false
+      },
+      {
+        "patientId": "37",
+        "nctId": "NCT01388192",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3519,
+        "costUsd": 0.0009050999999999999,
+        "inputTokens": 584,
+        "outputTokens": 811,
+        "stub": false
+      },
+      {
+        "patientId": "37",
+        "nctId": "NCT00742976",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 4548,
+        "costUsd": 0.0011930999999999999,
+        "inputTokens": 665,
+        "outputTokens": 1104,
+        "stub": false
+      },
+      {
+        "patientId": "38",
+        "nctId": "NCT03101241",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 14854,
+        "costUsd": 0.003702,
+        "inputTokens": 1564,
+        "outputTokens": 3592,
+        "stub": false
+      },
+      {
+        "patientId": "38",
+        "nctId": "NCT00848172",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 5027,
+        "costUsd": 0.0013662000000000001,
+        "inputTokens": 1041,
+        "outputTokens": 1171,
+        "stub": false
+      },
+      {
+        "patientId": "38",
+        "nctId": "NCT02555982",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 5827,
+        "costUsd": 0.001296,
+        "inputTokens": 681,
+        "outputTokens": 1213,
+        "stub": false
+      },
+      {
+        "patientId": "38",
+        "nctId": "NCT02711995",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 2305,
+        "costUsd": 0.0006615,
+        "inputTokens": 567,
+        "outputTokens": 546,
+        "stub": false
+      },
+      {
+        "patientId": "38",
+        "nctId": "NCT02614989",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1286,
+        "costUsd": 0.000492,
+        "inputTokens": 827,
+        "outputTokens": 271,
+        "stub": false
+      },
+      {
+        "patientId": "38",
+        "nctId": "NCT00306033",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1373,
+        "costUsd": 0.00038310000000000004,
+        "inputTokens": 470,
+        "outputTokens": 269,
+        "stub": false
+      },
+      {
+        "patientId": "39",
+        "nctId": "NCT00465387",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 10191,
+        "costUsd": 0.0023283,
+        "inputTokens": 543,
+        "outputTokens": 2406,
+        "stub": false
+      },
+      {
+        "patientId": "39",
+        "nctId": "NCT00624481",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 23830,
+        "costUsd": 0.0054711,
+        "inputTokens": 1521,
+        "outputTokens": 5572,
+        "stub": false
+      },
+      {
+        "patientId": "39",
+        "nctId": "NCT02753283",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3559,
+        "costUsd": 0.0010176,
+        "inputTokens": 1004,
+        "outputTokens": 796,
+        "stub": false
+      },
+      {
+        "patientId": "39",
+        "nctId": "NCT01049191",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 6035,
+        "costUsd": 0.0014592000000000001,
+        "inputTokens": 679,
+        "outputTokens": 1395,
+        "stub": false
+      },
+      {
+        "patientId": "39",
+        "nctId": "NCT02613676",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2092,
+        "costUsd": 0.0005627999999999999,
+        "inputTokens": 601,
+        "outputTokens": 425,
+        "stub": false
+      },
+      {
+        "patientId": "39",
+        "nctId": "NCT03741803",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2073,
+        "costUsd": 0.0005952,
+        "inputTokens": 610,
+        "outputTokens": 458,
+        "stub": false
+      },
+      {
+        "patientId": "40",
+        "nctId": "NCT02606045",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 12387,
+        "costUsd": 0.0029766,
+        "inputTokens": 919,
+        "outputTokens": 3001,
+        "stub": false
+      },
+      {
+        "patientId": "40",
+        "nctId": "NCT04441281",
+        "label": 2,
+        "pred": 0,
+        "latencyMs": 6338,
+        "costUsd": 0.001635,
+        "inputTokens": 1010,
+        "outputTokens": 1480,
+        "stub": false
+      },
+      {
+        "patientId": "40",
+        "nctId": "NCT01428713",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 4544,
+        "costUsd": 0.0011544,
+        "inputTokens": 794,
+        "outputTokens": 1018,
+        "stub": false
+      },
+      {
+        "patientId": "40",
+        "nctId": "NCT04267562",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2780,
+        "costUsd": 0.000939,
+        "inputTokens": 1276,
+        "outputTokens": 618,
+        "stub": false
+      },
+      {
+        "patientId": "40",
+        "nctId": "NCT01530971",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1799,
+        "costUsd": 0.0004788000000000001,
+        "inputTokens": 528,
+        "outputTokens": 356,
+        "stub": false
+      },
+      {
+        "patientId": "40",
+        "nctId": "NCT03426982",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2079,
+        "costUsd": 0.0006132,
+        "inputTokens": 616,
+        "outputTokens": 476,
+        "stub": false
+      },
+      {
+        "patientId": "41",
+        "nctId": "NCT01588483",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 5011,
+        "costUsd": 0.0011673,
+        "inputTokens": 639,
+        "outputTokens": 1084,
+        "stub": false
+      },
+      {
+        "patientId": "41",
+        "nctId": "NCT04474847",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 4636,
+        "costUsd": 0.0014037000000000001,
+        "inputTokens": 1547,
+        "outputTokens": 1044,
+        "stub": false
+      },
+      {
+        "patientId": "41",
+        "nctId": "NCT01795456",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 5092,
+        "costUsd": 0.0013224,
+        "inputTokens": 634,
+        "outputTokens": 1258,
+        "stub": false
+      },
+      {
+        "patientId": "41",
+        "nctId": "NCT00974883",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 12481,
+        "costUsd": 0.0029265,
+        "inputTokens": 1070,
+        "outputTokens": 2895,
+        "stub": false
+      },
+      {
+        "patientId": "41",
+        "nctId": "NCT03595189",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 4318,
+        "costUsd": 0.0013347,
+        "inputTokens": 1305,
+        "outputTokens": 1048,
+        "stub": false
+      },
+      {
+        "patientId": "41",
+        "nctId": "NCT00006202",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3186,
+        "costUsd": 0.0009237000000000001,
+        "inputTokens": 787,
+        "outputTokens": 764,
+        "stub": false
+      },
+      {
+        "patientId": "42",
+        "nctId": "NCT00443144",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 4455,
+        "costUsd": 0.0011559,
+        "inputTokens": 499,
+        "outputTokens": 1118,
+        "stub": false
+      },
+      {
+        "patientId": "42",
+        "nctId": "NCT02280772",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 3339,
+        "costUsd": 0.0008732999999999999,
+        "inputTokens": 559,
+        "outputTokens": 784,
+        "stub": false
+      },
+      {
+        "patientId": "42",
+        "nctId": "NCT03718728",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2881,
+        "costUsd": 0.0008007,
+        "inputTokens": 623,
+        "outputTokens": 682,
+        "stub": false
+      },
+      {
+        "patientId": "42",
+        "nctId": "NCT02977403",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3418,
+        "costUsd": 0.0011457000000000001,
+        "inputTokens": 1278,
+        "outputTokens": 847,
+        "stub": false
+      },
+      {
+        "patientId": "42",
+        "nctId": "NCT02329054",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1268,
+        "costUsd": 0.00046379999999999994,
+        "inputTokens": 793,
+        "outputTokens": 251,
+        "stub": false
+      },
+      {
+        "patientId": "42",
+        "nctId": "NCT01643005",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1964,
+        "costUsd": 0.0004326,
+        "inputTokens": 461,
+        "outputTokens": 327,
+        "stub": false
+      },
+      {
+        "patientId": "43",
+        "nctId": "NCT02142543",
+        "label": 2,
+        "pred": 0,
+        "latencyMs": 8070,
+        "costUsd": 0.0019893000000000003,
+        "inputTokens": 934,
+        "outputTokens": 1899,
+        "stub": false
+      },
+      {
+        "patientId": "43",
+        "nctId": "NCT02122432",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 17287,
+        "costUsd": 0.0031464,
+        "inputTokens": 591,
+        "outputTokens": 3299,
+        "stub": false
+      },
+      {
+        "patientId": "43",
+        "nctId": "NCT03888846",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 9165,
+        "costUsd": 0.0023205,
+        "inputTokens": 1096,
+        "outputTokens": 2213,
+        "stub": false
+      },
+      {
+        "patientId": "43",
+        "nctId": "NCT03415165",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 8442,
+        "costUsd": 0.0018351,
+        "inputTokens": 570,
+        "outputTokens": 1849,
+        "stub": false
+      },
+      {
+        "patientId": "43",
+        "nctId": "NCT01503294",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1625,
+        "costUsd": 0.0004605,
+        "inputTokens": 575,
+        "outputTokens": 320,
+        "stub": false
+      },
+      {
+        "patientId": "43",
+        "nctId": "NCT00832585",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1600,
+        "costUsd": 0.0006066,
+        "inputTokens": 1035,
+        "outputTokens": 329,
+        "stub": false
+      },
+      {
+        "patientId": "44",
+        "nctId": "NCT03867591",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 11741,
+        "costUsd": 0.0026523000000000002,
+        "inputTokens": 705,
+        "outputTokens": 2712,
+        "stub": false
+      },
+      {
+        "patientId": "44",
+        "nctId": "NCT00141960",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 10431,
+        "costUsd": 0.0022371,
+        "inputTokens": 599,
+        "outputTokens": 2286,
+        "stub": false
+      },
+      {
+        "patientId": "44",
+        "nctId": "NCT00132496",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3605,
+        "costUsd": 0.0011214,
+        "inputTokens": 1137,
+        "outputTokens": 867,
+        "stub": false
+      },
+      {
+        "patientId": "44",
+        "nctId": "NCT00786084",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2971,
+        "costUsd": 0.0007070999999999999,
+        "inputTokens": 539,
+        "outputTokens": 606,
+        "stub": false
+      },
+      {
+        "patientId": "44",
+        "nctId": "NCT00525785",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2128,
+        "costUsd": 0.0007341,
+        "inputTokens": 875,
+        "outputTokens": 524,
+        "stub": false
+      },
+      {
+        "patientId": "44",
+        "nctId": "NCT04590807",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2487,
+        "costUsd": 0.0006219,
+        "inputTokens": 621,
+        "outputTokens": 484,
+        "stub": false
+      },
+      {
+        "patientId": "45",
+        "nctId": "NCT04754178",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 1639,
+        "costUsd": 0.00040919999999999997,
+        "inputTokens": 404,
+        "outputTokens": 320,
+        "stub": false
+      },
+      {
+        "patientId": "45",
+        "nctId": "NCT01959581",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 1619,
+        "costUsd": 0.0004305,
+        "inputTokens": 490,
+        "outputTokens": 315,
+        "stub": false
+      },
+      {
+        "patientId": "45",
+        "nctId": "NCT00864461",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 1927,
+        "costUsd": 0.0004443,
+        "inputTokens": 389,
+        "outputTokens": 364,
+        "stub": false
+      },
+      {
+        "patientId": "45",
+        "nctId": "NCT03367793",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 1765,
+        "costUsd": 0.0004947,
+        "inputTokens": 461,
+        "outputTokens": 396,
+        "stub": false
+      },
+      {
+        "patientId": "45",
+        "nctId": "NCT04147117",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1442,
+        "costUsd": 0.0005061,
+        "inputTokens": 703,
+        "outputTokens": 328,
+        "stub": false
+      },
+      {
+        "patientId": "45",
+        "nctId": "NCT01441141",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3633,
+        "costUsd": 0.0010113,
+        "inputTokens": 806,
+        "outputTokens": 855,
+        "stub": false
+      },
+      {
+        "patientId": "46",
+        "nctId": "NCT04861298",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 4320,
+        "costUsd": 0.0010332,
+        "inputTokens": 675,
+        "outputTokens": 923,
+        "stub": false
+      },
+      {
+        "patientId": "46",
+        "nctId": "NCT04743349",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 6199,
+        "costUsd": 0.0014436000000000002,
+        "inputTokens": 639,
+        "outputTokens": 1391,
+        "stub": false
+      },
+      {
+        "patientId": "46",
+        "nctId": "NCT04519125",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3151,
+        "costUsd": 0.0009294,
+        "inputTokens": 1157,
+        "outputTokens": 647,
+        "stub": false
+      },
+      {
+        "patientId": "46",
+        "nctId": "NCT04381988",
+        "label": 1,
+        "pred": 0,
+        "latencyMs": 8602,
+        "costUsd": 0.0022182,
+        "inputTokens": 1433,
+        "outputTokens": 1987,
+        "stub": false
+      },
+      {
+        "patientId": "46",
+        "nctId": "NCT02217358",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2546,
+        "costUsd": 0.0006147,
+        "inputTokens": 678,
+        "outputTokens": 457,
+        "stub": false
+      },
+      {
+        "patientId": "46",
+        "nctId": "NCT03162731",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1949,
+        "costUsd": 0.000774,
+        "inputTokens": 1557,
+        "outputTokens": 341,
+        "stub": false
+      },
+      {
+        "patientId": "47",
+        "nctId": "NCT02602470",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 5617,
+        "costUsd": 0.0013455,
+        "inputTokens": 516,
+        "outputTokens": 1323,
+        "stub": false
+      },
+      {
+        "patientId": "47",
+        "nctId": "NCT02774590",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 11145,
+        "costUsd": 0.0027684000000000003,
+        "inputTokens": 1089,
+        "outputTokens": 2713,
+        "stub": false
+      },
+      {
+        "patientId": "47",
+        "nctId": "NCT01125930",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 5472,
+        "costUsd": 0.001455,
+        "inputTokens": 1025,
+        "outputTokens": 1275,
+        "stub": false
+      },
+      {
+        "patientId": "47",
+        "nctId": "NCT02289352",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 5262,
+        "costUsd": 0.0016095,
+        "inputTokens": 1564,
+        "outputTokens": 1267,
+        "stub": false
+      },
+      {
+        "patientId": "47",
+        "nctId": "NCT04646356",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 3411,
+        "costUsd": 0.0009423,
+        "inputTokens": 753,
+        "outputTokens": 796,
+        "stub": false
+      },
+      {
+        "patientId": "47",
+        "nctId": "NCT00006424",
+        "label": 0,
+        "pred": 2,
+        "latencyMs": 9785,
+        "costUsd": 0.0022101,
+        "inputTokens": 869,
+        "outputTokens": 2166,
+        "stub": false
+      },
+      {
+        "patientId": "48",
+        "nctId": "NCT01708564",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 7846,
+        "costUsd": 0.0019599,
+        "inputTokens": 926,
+        "outputTokens": 1869,
+        "stub": false
+      },
+      {
+        "patientId": "48",
+        "nctId": "NCT02776826",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 2377,
+        "costUsd": 0.0006285,
+        "inputTokens": 415,
+        "outputTokens": 560,
+        "stub": false
+      },
+      {
+        "patientId": "48",
+        "nctId": "NCT00969319",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 10807,
+        "costUsd": 0.0025166999999999998,
+        "inputTokens": 487,
+        "outputTokens": 2634,
+        "stub": false
+      },
+      {
+        "patientId": "48",
+        "nctId": "NCT04759131",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 2905,
+        "costUsd": 0.0009002999999999999,
+        "inputTokens": 856,
+        "outputTokens": 715,
+        "stub": false
+      },
+      {
+        "patientId": "48",
+        "nctId": "NCT03897257",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1409,
+        "costUsd": 0.000417,
+        "inputTokens": 586,
+        "outputTokens": 268,
+        "stub": false
+      },
+      {
+        "patientId": "48",
+        "nctId": "NCT02335255",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 1547,
+        "costUsd": 0.0005553,
+        "inputTokens": 783,
+        "outputTokens": 356,
+        "stub": false
+      },
+      {
+        "patientId": "49",
+        "nctId": "NCT00001220",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 4789,
+        "costUsd": 0.0011892,
+        "inputTokens": 745,
+        "outputTokens": 1073,
+        "stub": false
+      },
+      {
+        "patientId": "49",
+        "nctId": "NCT01570023",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 8627,
+        "costUsd": 0.0020538,
+        "inputTokens": 612,
+        "outputTokens": 2078,
+        "stub": false
+      },
+      {
+        "patientId": "49",
+        "nctId": "NCT03981744",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 3327,
+        "costUsd": 0.0011127,
+        "inputTokens": 1291,
+        "outputTokens": 806,
+        "stub": false
+      },
+      {
+        "patientId": "49",
+        "nctId": "NCT00475943",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 5459,
+        "costUsd": 0.0014043000000000003,
+        "inputTokens": 739,
+        "outputTokens": 1314,
+        "stub": false
+      },
+      {
+        "patientId": "49",
+        "nctId": "NCT04799223",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2587,
+        "costUsd": 0.0007215,
+        "inputTokens": 695,
+        "outputTokens": 570,
+        "stub": false
+      },
+      {
+        "patientId": "49",
+        "nctId": "NCT02153840",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 4428,
+        "costUsd": 0.0006977999999999999,
+        "inputTokens": 715,
+        "outputTokens": 537,
+        "stub": false
+      },
+      {
+        "patientId": "50",
+        "nctId": "NCT00478491",
+        "label": 2,
+        "pred": 1,
+        "latencyMs": 2766,
+        "costUsd": 0.0006975,
+        "inputTokens": 549,
+        "outputTokens": 592,
+        "stub": false
+      },
+      {
+        "patientId": "50",
+        "nctId": "NCT03625622",
+        "label": 2,
+        "pred": 2,
+        "latencyMs": 9115,
+        "costUsd": 0.0023808,
+        "inputTokens": 1525,
+        "outputTokens": 2137,
+        "stub": false
+      },
+      {
+        "patientId": "50",
+        "nctId": "NCT00597376",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 1507,
+        "costUsd": 0.0005421,
+        "inputTokens": 769,
+        "outputTokens": 346,
+        "stub": false
+      },
+      {
+        "patientId": "50",
+        "nctId": "NCT01595646",
+        "label": 1,
+        "pred": 1,
+        "latencyMs": 10395,
+        "costUsd": 0.0027492000000000003,
+        "inputTokens": 638,
+        "outputTokens": 2842,
+        "stub": false
+      },
+      {
+        "patientId": "50",
+        "nctId": "NCT01322165",
+        "label": 0,
+        "pred": 0,
+        "latencyMs": 2597,
+        "costUsd": 0.0006155999999999999,
+        "inputTokens": 858,
+        "outputTokens": 398,
+        "stub": false
+      },
+      {
+        "patientId": "50",
+        "nctId": "NCT01504958",
+        "label": 0,
+        "pred": 2,
+        "latencyMs": 8340,
+        "costUsd": 0.0021546,
+        "inputTokens": 669,
+        "outputTokens": 2171,
+        "stub": false
+      }
+    ]
+  }
+}
