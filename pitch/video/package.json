@@ -1,0 +1,10 @@
+{
+  "name": "matchlab-demo-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.8.200 preview",
+    "check": "npx --yes hyperframes@0.8.200 check",
+    "render": "npx --yes hyperframes@0.8.200 render --quality high --fps 30 --output renders/matchlab-demo.mp4"
+  }
+}
