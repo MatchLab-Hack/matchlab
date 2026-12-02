@@ -21,7 +21,7 @@ import { ReasoningBlock } from "./ReasoningBlock";
 import { rankForDisplay, shownVerdict } from "./verdict";
 import type { Verdict } from "@/engine";
 import type { TraceStep as AgentStep } from "@/engine/orchestrator/types";
-import { ACCEPT, prepareDocument } from "@/app/components/docImage";
+import { ACCEPT, prepareDocumentPages } from "@/app/components/docImage";
 
 import { AGENT_LETTER, DEMO_PATIENT_IDS, demoOrder } from "@/app/components/demo";
 
@@ -243,8 +243,10 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
     const t0 = performance.now();
     let summary = "";
     try {
-      const doc = await prepareDocument(file, file.name);
-      const r = await fetch("/api/document", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ image: doc.dataUrl, filename: doc.name }) });
+      // Multi-page PDFs: every page (up to the reader's 4-page limit) goes to Super VL as its own image.
+      const doc = await prepareDocumentPages(file, file.name, 4);
+      const payload = doc.images.length === 1 ? { image: doc.images[0], filename: doc.name } : { images: doc.images, filename: doc.name };
+      const r = await fetch("/api/document", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
       const d = (await r.json().catch(() => ({}))) as { summary?: string; error?: string; model?: string };
       if (!r.ok || d.error || typeof d.summary !== "string" || !d.summary.trim()) throw new Error(d.error ?? `Reading failed (${r.status})`);
       summary = d.summary.trim();
