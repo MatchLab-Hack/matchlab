@@ -12,7 +12,7 @@ export default function Nav() {
       {ITEMS.map(([href, label]) => {
         const on = path.startsWith(href);
         return (
-          <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`press rounded-lg px-3.5 py-2 text-[0.85rem] font-medium ${on ? "bg-ink/[0.07] text-ink" : "text-muted hover:text-ink"}`}>
+          <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`press shrink-0 whitespace-nowrap rounded-lg px-2.5 py-2 text-[0.85rem] sm:px-3.5 font-medium ${on ? "bg-ink/[0.07] text-ink" : "text-muted hover:text-ink"}`}>
             {label}
           </Link>
         );

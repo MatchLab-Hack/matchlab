@@ -150,7 +150,33 @@ export function __resetVoiceState() {
 }
 export const ledger = () => ({ spentUsd: state.spentUsd, live: [...state.leases.values()].filter((l) => !l.ended).length });
 
-export type Deps = { env: Record<string, string | undefined>; fetch: typeof fetch; now: () => number; randomId: () => string };
+/** Durable store (Cloudflare KV). Optional: without it the in-memory ledger above is the only guard. */
+export type Kv = { get(key: string): Promise<string | null>; put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>; delete(key: string): Promise<void> };
+/** Durable caps that survive cold starts and apply across all Worker isolates. */
+export const GLOBAL_CAPS = { perHour: 20, perDay: 60 };
+
+const hourKey = (now: number) => `voice:hour:${Math.floor(now / 3_600_000)}`;
+const dayKey = (now: number) => `voice:day:${Math.floor(now / 86_400_000)}`;
+const ipKey = (ip: string, now: number) => `voice:ip:${ip}:${Math.floor(now / (RATE_LIMIT.windowSeconds * 1000))}`;
+const liveKey = (ip: string) => `voice:live:${ip}`;
+const num = async (kv: Kv, k: string) => Number((await kv.get(k)) ?? 0) || 0;
+
+/** Checks the durable caps; returns an error response or null. KV is eventually consistent, so this is a soft global cap. */
+async function kvCheck(kv: Kv, ip: string, now: number): Promise<Response | null> {
+  if ((await kv.get(liveKey(ip))) !== null) return json({ error: "A voice session is already running." }, 409);
+  if ((await num(kv, ipKey(ip, now))) >= RATE_LIMIT.sessions) return json({ error: "Too many voice sessions, try again in a few minutes." }, 429);
+  if ((await num(kv, hourKey(now))) >= GLOBAL_CAPS.perHour) return json({ error: "The voice demo is busy, try again in a few minutes." }, 429);
+  if ((await num(kv, dayKey(now))) >= GLOBAL_CAPS.perDay) return json({ error: "The voice demo budget is used up." }, 429);
+  return null;
+}
+async function kvCount(kv: Kv, ip: string, now: number) {
+  await kv.put(hourKey(now), String((await num(kv, hourKey(now))) + 1), { expirationTtl: 7200 });
+  await kv.put(dayKey(now), String((await num(kv, dayKey(now))) + 1), { expirationTtl: 90_000 });
+  await kv.put(ipKey(ip, now), String((await num(kv, ipKey(ip, now))) + 1), { expirationTtl: RATE_LIMIT.windowSeconds * 2 });
+  await kv.put(liveKey(ip), "1", { expirationTtl: MAX_SESSION_SECONDS + 10 }); // KV minimum TTL is 60 s
+}
+
+export type Deps = { kv?: Kv; env: Record<string, string | undefined>; fetch: typeof fetch; now: () => number; randomId: () => string };
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
@@ -172,6 +198,7 @@ function hangup(l: Lease, deps: Deps) {
 function finish(l: Lease, seconds: number, deps: Deps) {
   if (l.ended) return;
   l.ended = true;
+  if (deps.kv) deps.kv.delete(liveKey(l.ip)).catch(() => {});
   l.chargedUsd = Math.max(timeUsd(seconds), l.tokenUsd);
   state.spentUsd += l.chargedUsd;
   hangup(l, deps);
@@ -218,6 +245,14 @@ export async function handleCreate(req: Request, deps: Deps): Promise<Response> 
   if (hits.length >= RATE_LIMIT.sessions) return json({ error: "Too many voice sessions, try again in a few minutes." }, 429);
   if ([...state.leases.values()].some((l) => !l.ended && l.ip === ip)) return json({ error: "A voice session is already running." }, 409);
   if (state.spentUsd + reserved + MAX_SESSION_USD > BUDGET_USD) return json({ error: "The voice demo budget is used up." }, 429);
+  if (deps.kv) {
+    try {
+      const denied = await kvCheck(deps.kv, ip, now);
+      if (denied) return denied;
+    } catch {
+      /* KV unavailable: fall back to the in-memory guard */
+    }
+  }
 
   let res: Response;
   try {
@@ -235,6 +270,7 @@ export async function handleCreate(req: Request, deps: Deps): Promise<Response> 
 
   hits.push(now);
   state.hits.set(ip, hits);
+  if (deps.kv) await kvCount(deps.kv, ip, now).catch(() => {});
   const id = deps.randomId();
   state.leases.set(id, { id, ip, startedAt: now, lastSeen: now, tokenUsd: 0, ended: false, chargedUsd: 0 });
 

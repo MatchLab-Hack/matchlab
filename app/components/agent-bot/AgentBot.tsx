@@ -6,7 +6,7 @@
  */
 import type { CSSProperties } from "react";
 import "./agent-bot.css";
-import { BotBody, BotEyes, detailFor, hashSeed, isAsleep } from "./BotSvg";
+import { BotAccessories, BotBody, BotEyes, detailFor, hashSeed, isAsleep, type BotAccessory } from "./BotSvg";
 import { BOT_FAMILIES, botColor, botShades, type BotFamilyId, type BotState, type BotTone } from "./tokens";
 
 export interface AgentBotProps {
@@ -21,9 +21,11 @@ export interface AgentBotProps {
   /** Accessible label; without it the bot is decorative. */
   title?: string;
   className?: string;
+  /** Job accessories (never change the bot's colour): see accessoriesFor(). */
+  accessories?: BotAccessory[];
 }
 
-export function AgentBot({ family, size = 40, state = "idle", tone, seed, title, className = "" }: AgentBotProps) {
+export function AgentBot({ family, size = 40, state = "idle", tone, seed, title, className = "", accessories = [] }: AgentBotProps) {
   const color = botColor(family, state, tone);
   const h = hashSeed(seed ?? family);
   const asleep = isAsleep(state, tone);
@@ -53,6 +55,11 @@ export function AgentBot({ family, size = 40, state = "idle", tone, seed, title,
         <svg viewBox="0 0 100 100" className="ab-svg ab-face" aria-hidden>
           <BotEyes family={family} state={state} tone={tone} detail={detailFor(size)} />
         </svg>
+        {accessories.length > 0 && (
+          <svg viewBox="0 0 100 100" className="ab-svg ab-acc" aria-hidden>
+            <BotAccessories accessories={accessories} detail={detailFor(size)} />
+          </svg>
+        )}
       </span>
       {state === "disagree" && <span className="ab-badge" aria-hidden>?</span>}
     </span>

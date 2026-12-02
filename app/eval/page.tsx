@@ -95,7 +95,7 @@ function Confusion({ row }: { row: any }) {
   return (
     <div>
       <p className="mb-2 font-semibold text-ink">{row.label}</p>
-      <table className="tnum border-collapse text-[0.9rem]">
+      <div className="overflow-x-auto"><table className="tnum border-collapse text-[0.9rem]">
         <thead><tr className="text-muted"><th className="px-2 py-1 text-left font-medium">Gold \ Predicted</th>{[...CLASSES, "Invalid"].map((c) => <th key={c} className="px-2 py-1 font-medium">{c}</th>)}</tr></thead>
         <tbody>
           {m.map((rowv, i) => (
@@ -104,7 +104,7 @@ function Confusion({ row }: { row: any }) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }
@@ -147,25 +147,25 @@ export default function EvalPage() {
       </div>
 
       {ref?.metrics && (
-        <Card className="grid grid-cols-4 divide-x divide-line py-6">
-          <div className="px-8">
+        <Card className="grid grid-cols-1 divide-y divide-line py-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0 lg:py-6">
+          <div className="px-6 py-4 lg:px-8 lg:py-0">
             <p className="tnum text-[2.4rem] font-semibold leading-none tracking-[-0.02em] text-accent">{f3(ref.metrics.macroF1.value)}</p>
             <p className="mt-2.5 leading-snug text-body">macro-F1 of the configuration the demo runs, {ref.label.replace(/ \(demo verdict model\)/, "")} (95% CI {f3(ref.metrics.macroF1.lo)} to {f3(ref.metrics.macroF1.hi)}; selection disclosed below)</p>
           </div>
           {cOpus && !cOpus.pending && costRatio && (
-            <div className="px-8">
+            <div className="px-6 py-4 lg:px-8 lg:py-0">
               <p className="tnum text-[2.4rem] font-semibold leading-none tracking-[-0.02em] text-accent">{cOpus.significant ? (cOpus.deltaMacroF1.value > 0 ? "Better" : "Behind") : "On par"}</p>
               <p className="mt-2.5 leading-snug text-body">{cOpus.significant ? `than Claude Opus 5.5 (Δ ${cOpus.deltaMacroF1.value > 0 ? "+" : ""}${f3(cOpus.deltaMacroF1.value)} macro-F1, significant)` : `with Claude Opus 5.5 (Δ ${cOpus.deltaMacroF1.value > 0 ? "+" : ""}${f3(cOpus.deltaMacroF1.value)}, ${pv(cOpus.deltaMacroF1.p)}, not significant)`} at 1/{Math.round(costRatio)} of the cost</p>
             </div>
           )}
           {ref.metrics && (
-            <div className="px-8">
+            <div className="px-6 py-4 lg:px-8 lg:py-0">
               <p className="tnum text-[2.4rem] font-semibold leading-none tracking-[-0.02em] text-accent">${ref.metrics.costPerPatientUsd.toFixed(4)}</p>
               <p className="mt-2.5 leading-snug text-body">per patient for 6 trial checks, from real token usage; p50 {sec(ref.metrics.latencyP50Ms)} per check</p>
             </div>
           )}
           {bm?.metrics && (
-            <div className="px-8">
+            <div className="px-6 py-4 lg:px-8 lg:py-0">
               <p className="tnum text-[2.4rem] font-semibold leading-none tracking-[-0.02em] text-accent">+{pct(ref.metrics.macroF1.value - bm.metrics.macroF1.value, 0)} pts</p>
               <p className="mt-2.5 leading-snug text-body">macro-F1 over keyword search (BM25, {f3(bm.metrics.macroF1.value)}), the no-AI baseline</p>
             </div>
@@ -191,7 +191,7 @@ export default function EvalPage() {
               On TREC 2021 ({r.calibrationSelection.rows[0].n} pairs): {r.calibrationSelection.rows.map((x: any) => `${x.label.replace(/ \(demo verdict model\)/, "")} ${f3(x.macroF1.value)}`).join(", ")} macro-F1. The 2021 winner is {by(r.calibrationSelection.winner)?.short}; the demo runs Nemotron 3 Super 120B with thinking off (2021: {f3(r.calibrationSelection.rows.find((x: any) => x.id === "super-120b-nothink")?.macroF1.value ?? 0)}), and both are on par with Claude Opus 5.5 on the test set (see significance table).
             </p>
           )}
-          <table className="mt-4 w-full border-collapse text-left text-[0.95rem]">
+          <div className="overflow-x-auto"><table className="mt-4 w-full border-collapse text-left text-[0.95rem]">
             <thead><tr className="border-b border-line text-[0.85rem] text-muted [&>th]:py-2 [&>th]:pr-4 [&>th]:font-medium"><th>Model</th><th>Configurations run on the 2022 test set</th><th>Checked on 2021 (macro-F1)</th><th>Used in comparisons</th><th>How chosen</th></tr></thead>
             <tbody>
               {r.configsTried.map((c: any) => (
@@ -204,7 +204,7 @@ export default function EvalPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </Card>
       )}
 
@@ -214,7 +214,7 @@ export default function EvalPage() {
           <span className="text-[0.85rem] text-muted">whiskers: 95% CI · Δ = macro-F1 vs the demo model, paired bootstrap</span>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
+          <div className="overflow-x-auto"><table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-line text-[0.85rem] whitespace-nowrap text-muted [&>th]:font-medium">
                 <th className="py-3 pl-6 pr-2">Model or system</th>
@@ -258,7 +258,7 @@ export default function EvalPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
       </Card>
 
@@ -266,7 +266,7 @@ export default function EvalPage() {
       <Card className="p-7">
         <h2 className="text-[1.2rem] font-semibold">Significance of the main comparisons</h2>
         <p className="mt-2 max-w-[70rem] leading-relaxed text-body">{prot.significance}.</p>
-        <table className="mt-4 w-full border-collapse text-left">
+        <div className="overflow-x-auto"><table className="mt-4 w-full border-collapse text-left">
           <thead><tr className="border-b border-line text-[0.85rem] text-muted [&>th]:font-medium [&>th]:py-2"><th>Comparison</th><th>Δ macro-F1 (A - B) [95% CI]</th><th>Δ accuracy</th><th>McNemar (only A right / only B right)</th><th>Reading</th></tr></thead>
           <tbody>
             {r.comparisons.map((c: any) => (
@@ -283,10 +283,10 @@ export default function EvalPage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </Card>
 
-      <div className="grid grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="p-7">
           <h2 className="text-[1.2rem] font-semibold">Confusion matrices</h2>
           <p className="mt-2 leading-relaxed text-body">Rows are expert labels, columns the model&apos;s answer. Invalid = no parseable label (always counted wrong).</p>
@@ -297,7 +297,7 @@ export default function EvalPage() {
         <Card className="p-7">
           <h2 className="text-[1.2rem] font-semibold">Ablation: what each piece brings</h2>
           <p className="mt-2 leading-relaxed text-body">Each line changes exactly one thing. Δ = macro-F1 with minus without, paired bootstrap.</p>
-          <table className="mt-4 w-full border-collapse text-left">
+          <div className="overflow-x-auto"><table className="mt-4 w-full border-collapse text-left">
             <tbody>
               {r.ablation.map((a: any) => (
                 <tr key={a.piece} className="border-b border-line align-top last:border-0 [&>td]:py-2.5">
@@ -308,23 +308,23 @@ export default function EvalPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </Card>
       </div>
 
-      <div className="grid grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="p-7">
           <h2 className="text-[1.2rem] font-semibold">Evidence faithfulness</h2>
           <p className="mt-2 leading-relaxed text-body">When a model quotes the patient note as evidence for a criterion, is the quote really in the note? Checked automatically for every quote (case and whitespace normalised) under protocol B, which asks for verbatim evidence.</p>
           {faith.length ? (
-            <table className="mt-4 w-full border-collapse text-left">
+            <div className="overflow-x-auto"><table className="mt-4 w-full border-collapse text-left">
               <thead><tr className="border-b border-line text-[0.85rem] text-muted [&>th]:py-2 [&>th]:font-medium"><th>Row</th><th className="text-right">Quotes</th><th className="text-right">Verbatim</th><th className="text-right">Not in the note</th></tr></thead>
               <tbody>
                 {faith.map((f: any) => (
                   <tr key={f.row} className="border-b border-line last:border-0 [&>td]:py-2"><td className="text-ink">{by(f.row)?.label ?? f.row} <span className="text-muted">({by(f.row)?.group === "criteria-first" ? "protocol B" : "A"})</span></td><td className="tnum text-right">{f.quotes}</td><td className="tnum text-right font-semibold text-ink">{pct(f.verbatimRate)}%</td><td className="tnum text-right">{pct(f.notVerbatimRate)}%</td></tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           ) : <p className="mt-4 text-muted">Pending.</p>}
           {faith[0]?.sample && (
             <details className="mt-4">
@@ -340,7 +340,7 @@ export default function EvalPage() {
           {rob ? (
             <>
               <p className="mt-2 leading-relaxed text-body">{rob.description}</p>
-              <div className="mt-4 grid grid-cols-3 gap-4">
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div><p className="tnum text-[1.8rem] font-semibold text-accent">{pct(rob.verdictAgreement)}%</p><p className="text-[0.9rem] text-body">same verdict as from the typed text ({rob.pairs} pairs)</p></div>
                 <div><p className="tnum text-[1.8rem] font-semibold text-accent">{f3(rob.macroF1Image)}</p><p className="text-[0.9rem] text-body">macro-F1 from images vs {f3(rob.macroF1Text)} from text</p></div>
                 <div><p className="tnum text-[1.8rem] font-semibold text-accent">{usd(rob.readCostPerDocUsd)}</p><p className="text-[0.9rem] text-body">per document read, p50 {sec(rob.readLatencyP50Ms)}</p></div>
@@ -360,7 +360,7 @@ export default function EvalPage() {
         </Card>
       </div>
 
-      <div className="grid grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="p-7">
           <h2 className="text-[1.2rem] font-semibold">Adapts without training</h2>
           {cal ? (
@@ -385,19 +385,19 @@ export default function EvalPage() {
           </p>
           <h3 className="mt-5 font-semibold">Protocol B: the criteria-first prompt</h3>
           <p className="mt-1 text-[0.95rem] leading-relaxed text-body">Same models, the fine-tune prompt (every criterion with a verbatim quote, then the verdict). It explains the earlier Ultra gap (PR #3 67.6 vs 63.4): a different prompt, not noise.</p>
-          <table className="mt-3 w-full border-collapse text-left text-[0.92rem]">
+          <div className="overflow-x-auto"><table className="mt-3 w-full border-collapse text-left text-[0.92rem]">
             <tbody>
               {[...protoB, ...legacy].map((x) => (
                 <tr key={x.id} className="border-b border-line last:border-0 [&>td]:py-1.5"><td className="text-ink">{x.label} <Group g={x.group} /></td><td className="tnum text-right">{f3(x.metrics.macroF1.value)} <span className="text-muted">[{f3(x.metrics.macroF1.lo)}, {f3(x.metrics.macroF1.hi)}]</span></td><td className="tnum text-right text-muted">inv {pct(x.metrics.invalid.rate)}%</td><td className="tnum text-right">{usd(x.metrics.costPerPatientUsd)}</td></tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </Card>
       </div>
 
       <Card className="p-7">
         <h2 className="text-[1.2rem] font-semibold">Methodology</h2>
-        <dl className="mt-4 grid grid-cols-[13rem_1fr] gap-x-6 gap-y-3 leading-relaxed text-body">
+        <dl className="mt-4 grid grid-cols-1 gap-x-6 [overflow-wrap:anywhere] sm:grid-cols-[13rem_1fr] gap-y-3 leading-relaxed text-body">
           <dt className="font-medium text-ink">Dataset</dt><dd>{r.dataset.name}, {r.dataset.pairs} pairs, {r.dataset.patients} patients, {r.dataset.trials} trials; labels {r.dataset.labelCounts.join(" / ")} (not relevant / excluded / eligible). {r.dataset.source}. TREC 2021 is used only for calibration and few-shot examples.</dd>
           <dt className="font-medium text-ink">Protocol A (leaderboard)</dt><dd>The product&apos;s verdict prompt for every model, free-text answer, one parser: <code className="text-[0.85rem]">{prot.protocols[0].parser}</code>. {prot.invalidRule}. {prot.noRetryNoFallback}.</dd>
           <dt className="font-medium text-ink">Settings</dt><dd>Temperature: {prot.temperature} Output cap: {prot.maxTokens}. Reasoning: {prot.thinking}. Retries: {prot.retries}.</dd>
