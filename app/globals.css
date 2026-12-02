@@ -67,6 +67,12 @@ a { text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 /* Mount entrance: short, small travel, from an already-visible default */
 @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .fade-up { animation: fade-up 500ms var(--ml-ease-reveal) both; }
+/* Choreography: sibling entrances cascade in reading order (summary, note, then ranked trials), 60ms apart, capped. */
+.fade-up:nth-child(2) { animation-delay: 60ms; }
+.fade-up:nth-child(3) { animation-delay: 120ms; }
+.fade-up:nth-child(4) { animation-delay: 180ms; }
+.fade-up:nth-child(5) { animation-delay: 240ms; }
+.fade-up:nth-child(n + 6) { animation-delay: 300ms; }
 
 /* Collapsible: interruptible height via grid rows (CSS transition retargets mid-flight) */
 .reveal { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 260ms var(--ease-out), opacity 200ms ease; }
@@ -87,7 +93,7 @@ a { text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 @media (prefers-reduced-motion: reduce) {
   .fade-up, .spin, .shimmer, .pulse-dot, .scan { animation: none; }
   .scan { display: none; }
-  .fade-up { animation: fade-in 150ms ease both; }
+  .fade-up, .fade-up:nth-child(n) { animation: fade-in 150ms ease both; animation-delay: 0ms; }
   .reveal { transition: opacity 150ms ease; }
   .press:active:not(:disabled) { transform: none; }
 }
