@@ -1,16 +1,20 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { VERDICT_NAME, type MatchCriterion, type MatchResponse, type MatchTrial } from "./types";
+import AskPanel from "./AskPanel";
 import { Card, ModelBadge, Spinner, StatusChip, StatusIcon, VerdictPill, usd, type Status } from "./ui";
 
 type Patient = { id: string; text: string };
 
-const HL: Record<Status, string> = {
+type Mark = Status | "focus";
+const HL: Record<Mark, string> = {
+  focus: "bg-accent-soft decoration-accent/50",
   met: "bg-met-soft decoration-met/50",
   violated: "bg-viol-soft decoration-viol/50",
   unclear: "bg-unc-soft decoration-unc/50",
 };
-const HL_ON: Record<Status, string> = {
+const HL_ON: Record<Mark, string> = {
+  focus: "bg-[#d6e2fd] decoration-accent",
   met: "bg-[#c4ecd6] decoration-met",
   violated: "bg-[#f9cdca] decoration-viol",
   unclear: "bg-[#fbe2a6] decoration-unc",
@@ -27,7 +31,9 @@ function findSpan(note: string, ev: string): [number, number] | null {
 }
 
 function Highlighted({ note, spans, active }: { note: string; spans: { ev: string; status: Status }[]; active: string | null }) {
-  const found = spans
+  // A cited sentence that is not one of the criterion evidence spans still gets a (neutral) highlight while it is active.
+  const all: { ev: string; status: Mark }[] = active && !spans.some((x) => x.ev === active) ? [...spans, { ev: active, status: "focus" }] : spans;
+  const found = all
     .map((s) => ({ ...s, r: findSpan(note, s.ev) }))
     .filter((x): x is typeof x & { r: [number, number] } => !!x.r)
     .sort((a, b) => a.r[0] - b.r[0]);
@@ -101,7 +107,7 @@ function ScoreBar({ v }: { v: number }) {
   );
 }
 
-function TrialCard({ t, rank, open, onToggle, activeEv, onHover, onPin }: { t: MatchTrial; rank: number; open: boolean; onToggle: () => void; activeEv: string | null; onHover: (e: string | null) => void; onPin: (e: string) => void }) {
+function TrialCard({ t, rank, open, onToggle, activeEv, onHover, onPin, note }: { t: MatchTrial; rank: number; open: boolean; onToggle: () => void; activeEv: string | null; onHover: (e: string | null) => void; onPin: (e: string) => void; note: string }) {
   const counts: Record<Status, number> = { met: 0, violated: 0, unclear: 0 };
   t.criteria.forEach((c) => counts[c.status]++);
   const sorted = [...t.criteria].sort((a, b) => ORDER[a.status] - ORDER[b.status]);
@@ -129,7 +135,8 @@ function TrialCard({ t, rank, open, onToggle, activeEv, onHover, onPin }: { t: M
       {t.criteria.length > 0 && (
         <div className="reveal" data-open={open} inert={!open}>
           <div>
-            <ul className="mx-3 mb-3 flex flex-col border-t border-line pt-2">
+            <AskPanel t={t} note={note} onHover={onHover} onPin={onPin} />
+            <ul className="mx-3 mb-3 flex flex-col pt-1">
               {sorted.map((c, i) => <CriterionRow key={i} c={c} activeEv={activeEv} onHover={onHover} onPin={onPin} />)}
             </ul>
           </div>
@@ -397,7 +404,7 @@ export default function Screener() {
               </div>
               {ranked.length === 0 && <Card className="px-6 py-5 text-muted">No candidate passed screening. Try another patient or add more detail to the note.</Card>}
               {ranked.map((t, i) => (
-                <TrialCard key={t.nctId} t={t} rank={i + 1} open={openId === t.nctId} onToggle={() => { setOpenId(openId === t.nctId ? null : t.nctId); setPinned(null); setHover(null); }} activeEv={active} onHover={setHover} onPin={(e) => setPinned(pinned === e ? null : e)} />
+                <TrialCard key={t.nctId} t={t} rank={i + 1} open={openId === t.nctId} onToggle={() => { setOpenId(openId === t.nctId ? null : t.nctId); setPinned(null); setHover(null); }} activeEv={active} onHover={setHover} onPin={(e) => setPinned(pinned === e ? null : e)} note={note} />
               ))}
               {screenedOut.length > 0 && (
                 <details className="group rounded-2xl px-6 py-4 transition-colors duration-200 open:bg-surface open:shadow-card">
