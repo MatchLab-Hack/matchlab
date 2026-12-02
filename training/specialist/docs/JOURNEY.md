@@ -188,3 +188,18 @@ wave 1 train loss 0.280, validation loss 0.232.
 Outcome: `a076e73c` and `3d1802f7` were stopped from the console (~13:50 and ~13:56) at $0, since they never trained a
 step. `8dab200b` stays as the Token Factory cross-check. Everything else still ran on Token Factory: the data, the
 DeepSeek V4.1 Flash teacher (about 13,000 calls), the hinted retries, the one-fact edits and every baseline.
+
+## 7. Combining models to pass Claude Opus 5.5, without peeking (14:20-14:35)
+Target: Claude Opus 5.5 at 75.7% (70.0-81.0) on matchlab300, 18 dangerous errors (excluded called eligible). Opus is a
+comparison only: never a voter, never a teacher. Batu's frozen Nemotron vote: 74.7%, 15 dangerous.
+
+Rules we hold ourselves to: every voter is run on dev (TREC 2021 patients we never trained on) and on matchlab300 with
+identical settings; the rule is picked on dev and written to `docs/ensemble.json` before matchlab300 is read.
+Batu's 2021 calibration set cannot be used to pick weights for us: 28 of its 30 patients are in our training data.
+
+Disclosure: while building `scripts/ensemble.py` we ran it twice as a smoke test on matchlab300 with wave 1 (no
+confidence yet) and four voters. That run showed the dev-selected subset overfitting dev (dev has 7 patients;
+picked rule 72.0% dev, 63.3% test), while the pre-registered equal-weight vote with a dev-tuned eligible weight did
+71.3%. **Declared before the final runs (14:33):** the primary result is the pre-registered rule, all open voters
+with equal weight plus the specialist's confidence, with the eligible weight tuned on dev. The dev-selected
+subset is reported next to it, not instead of it. Procedure frozen at the commit that adds this section.

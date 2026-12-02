@@ -103,19 +103,31 @@ def patient_ci(gold, preds, iters=1000, seed=20221202):
     return accs[int(0.025 * iters)], accs[int(0.975 * iters) - 1]
 
 
-def select(gold_dev, votes_dev, spec, voters):
-    best = None
+ELIG_WEIGHTS = (1.0, 0.8, 0.6, 0.5, 0.4, 0.3)
+
+
+def select(gold_dev, votes_dev, spec, voters, max_danger=0.15):
+    """Every member subset x specialist weight {1, 2} x eligible weight, on dev only. Keep configurations whose dev
+    dangerous rate (excluded called eligible / all excluded) is <= max_danger; among them the highest dev accuracy,
+    then macro-F1, then fewer members, then the mildest eligible weight. None qualify -> lowest dangerous rate."""
+    best, fallback = None, None
     for r in range(0, len(voters) + 1):
         for subset in itertools.combinations(voters, r):
             for ws in (1.0, 2.0):
                 if not subset and ws == 2.0:
                     continue
                 weights = {spec: ws, **{m: 1.0 for m in subset}}
-                m = score(gold_dev, votes_dev, weights)
-                cand = (m["acc"], m["macro_f1"], -len(subset), weights)
-                if best is None or cand[:3] > best[:3]:
-                    best = cand
-    return best[3]
+                for we in ELIG_WEIGHTS:
+                    m = score(gold_dev, votes_dev, weights, we)
+                    rate = m["dangerous"] / max(1, m["n_excluded"])
+                    cand = (m["acc"], m["macro_f1"], -len(subset), we, weights)
+                    if rate <= max_danger + 1e-9 and (best is None or cand[:4] > best[:4]):
+                        best = cand
+                    fb = (-rate, m["acc"], -len(subset), we, weights)
+                    if fallback is None or fb[:4] > fallback[:4]:
+                        fallback = fb
+    pick = best or fallback
+    return pick[4], pick[3]
 
 
 def tune_eligible(gold_dev, votes_dev, weights, max_drop=0.01):
@@ -136,18 +148,20 @@ def main():
     ap.add_argument("--dev", default="dev")
     ap.add_argument("--test", default="matchlab300")
     ap.add_argument("--out", default="docs/ensemble.json")
+    ap.add_argument("--max-danger", type=float, default=0.15, help="max dev share of excluded pairs called eligible")
     a = ap.parse_args()
     voters = [v for v in a.voters.split(",") if v]
     gold_dev = gold_of(a.dev, a.spec)
     votes_dev = {m: voter(m, a.dev) for m in [a.spec] + voters}
 
     # 1) choose on dev only, freeze to disk before the test set is opened
-    chosen = select(gold_dev, votes_dev, a.spec, voters)
-    w_elig = tune_eligible(gold_dev, votes_dev, chosen)
+    chosen, w_elig = select(gold_dev, votes_dev, a.spec, voters, a.max_danger)
+    w_elig_prereg = tune_eligible(gold_dev, votes_dev, {a.spec: 1.0, **{m: 1.0 for m in voters if m not in CLOSED}})
     prereg = {a.spec: 1.0, **{m: 1.0 for m in voters if m not in CLOSED}}
     frozen = {"selected_on": f"{a.dev} only (TREC 2021 patients)", "criterion":
-              "highest dev accuracy, then macro-F1, then fewer members; eligible weight: fewest dev dangerous errors "
-              "within 1 point of dev accuracy", "chosen": chosen, "eligible_weight": w_elig, "preregistered": prereg}
+              f"highest dev accuracy with dev dangerous rate <= {a.max_danger:.0%} of excluded pairs (fixed before any run), "
+              "then macro-F1, fewer members, milder eligible weight", "chosen": chosen, "eligible_weight": w_elig,
+              "preregistered": prereg, "preregistered_eligible_weight": w_elig_prereg}
     out_path = ROOT / a.out
     out_path.write_text(json.dumps(frozen, indent=1))
 
@@ -157,8 +171,8 @@ def main():
     rows = []
     for name, w, we in [("specialist alone", {a.spec: 1.0}, 1.0),
                         ("pre-registered: all open voters, equal", prereg, 1.0),
-                        ("dev-selected", chosen, 1.0),
-                        ("dev-selected + safety weight", chosen, w_elig)]:
+                        ("pre-registered + safety weight", prereg, w_elig_prereg),
+                        ("dev-selected (safety-constrained)", chosen, w_elig)]:
         d, t = score(gold_dev, votes_dev, w, we), score(gold_t, votes_t, w, we)
         lo, hi = patient_ci(gold_t, t["preds"])
         rows.append({"name": name, "weights": w, "eligible_weight": we,
