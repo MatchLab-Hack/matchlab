@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MatchLab landing loop (live recording)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="cues.js"></script>
+    <style>
+      @font-face { font-family: "Inter"; src: url("fonts/Inter-var.woff2") format("woff2"); font-weight: 100 900; }
+      html, body { margin: 0; background: #f3f2ee; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #f3f2ee; font-family: "Inter", system-ui, sans-serif; }
+      #cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 960px 540px; will-change: transform; }
+      #rec { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      #first { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0; }
+      .chip { position: absolute; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 11px 24px 11px 11px; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgba(16, 24, 40, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.9); opacity: 0; }
+      #chip { left: 56px; top: 44px; }
+      #chip .n { position: relative; width: 38px; height: 38px; border-radius: 50%; background: #2257d6; color: #fff; font-weight: 650; font-size: 19px; }
+      #chip .n span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; }
+      #chip .t { position: relative; height: 30px; min-width: 330px; }
+      #chip .t span { position: absolute; left: 0; top: 0; font-size: 22px; line-height: 30px; font-weight: 600; color: #101828; white-space: nowrap; opacity: 0; }
+      #ff { right: 56px; bottom: 48px; padding: 11px 22px; font-size: 21px; font-weight: 600; color: #101828; }
+      #ff b { color: #2257d6; margin-right: 8px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="24.6" data-width="1920" data-height="1080">
+      <div id="cam">
+        <video id="rec" src="edited.mp4" muted playsinline data-start="0" data-duration="24.6" data-track-index="0"></video>
+        <img id="first" src="first.jpg" alt="" />
+      </div>
+      <div id="chip" class="chip"><div class="n"><span id="n1">1</span><span id="n2">2</span><span id="n3">3</span><span id="n4">4</span></div>
+        <div class="t"><span id="t1">Upload the doctor's letter</span><span id="t2">Agents screen every trial</span><span id="t3">Results with quoted evidence</span><span id="t4">Ask a follow-up</span></div></div>
+      <div id="ff" class="chip"><b>4×</b>sped up while the agents work</div>
+    </div>
+    <script>
+      const C = window.CUES, B = C.boxes || {};
+      const D = C.duration;
+      document.getElementById("root").dataset.duration = D;
+      document.getElementById("rec").dataset.duration = D;
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      const E = "sine.inOut";
+      const at = (k, fx, fy) => (B[k] ? [B[k].x, B[k].y] : [fx, fy]);
+      // gentle camera over the running recording: scale around a focus point
+      const cam = (t, s, p, d) => tl.to("#cam", { scale: s, transformOrigin: `${p[0]}px ${p[1]}px`, duration: d, ease: E }, t);
+      const chip = (i, t0, t1) => {
+        tl.fromTo(`#n${i}, #t${i}`, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, t0);
+        tl.to(`#n${i}, #t${i}`, { opacity: 0, y: -8, duration: 0.3, ease: "power2.in" }, t1);
+      };
+      gsap.set("#cam", { scale: 1, transformOrigin: "960px 540px" });
+      const pAttach = at("attach", 700, 900), pSum = at("summary", 800, 560), pThink = at("thinking", 600, 420);
+      const pWorked = at("worked", 670, 360), pTable = [pWorked[0] + 230, pWorked[1] + 130], pInput = at("input", 900, 1000), pAns = at("answerFoot", 700, 800);
+
+      tl.to("#chip", { opacity: 1, duration: 0.4 }, 0.2);
+      chip(1, 0.25, C.screen - 0.3);
+      cam(0.3, 1.12, pAttach, Math.max(0.8, C.attach - 0.3));
+      cam(C.attach + 0.1, 1.22, [pSum[0], pSum[1] - 120], Math.max(1.0, C.read - C.attach + 0.6));
+      chip(2, C.screen, C.result - 0.2);
+      cam(C.screen - 0.2, 1.18, pThink, 1.2);
+      if (C.rampStart != null) {
+        cam(C.rampStart, 1.0, [960, 540], 0.9);
+        tl.fromTo("#ff", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, C.rampStart);
+        tl.to("#ff", { opacity: 0, y: -8, duration: 0.3 }, C.rampEnd);
+      }
+      chip(3, C.result, C.typeStart - 0.3);
+      cam(C.result + 0.3, 1.2, pTable, 1.6);
+      chip(4, C.typeStart - 0.2, D - 1.6);
+      cam(C.typeStart - 0.9, 1.28, [pInput[0] - 200, pInput[1]], 1.0);
+      cam(C.ask + 0.2, 1.22, [pAns[0], pAns[1] - 220], 1.3);
+      // back out and blend into the first frame for a seamless loop
+      cam(D - 2.3, 1.0, [960, 540], 1.3);
+      tl.to("#chip", { opacity: 0, duration: 0.35 }, D - 1.5);
+      tl.to("#first", { opacity: 1, duration: 0.9, ease: "power1.inOut" }, D - 1.0);
+      tl.set({}, {}, D);
+    </script>
+  </body>
+</html>

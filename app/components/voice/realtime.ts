@@ -161,8 +161,11 @@ export async function startVoiceSession(o: VoiceSessionOptions): Promise<VoiceSe
 
     pc = new RTCPeerConnection();
     ac = new AudioContext();
+    // iOS Safari starts AudioContexts suspended; this runs inside the tap that opened voice mode.
+    void ac.resume().catch(() => {});
     audioEl = document.createElement("audio");
     audioEl.autoplay = true;
+    audioEl.setAttribute("playsinline", "");
     audioEl.style.display = "none";
     document.body.appendChild(audioEl);
     const meters: Array<() => number> = [meter(mic, "user")];

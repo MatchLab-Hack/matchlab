@@ -26,6 +26,15 @@ export default function AgentChatVoice() {
   const activity = useRef<string | null>(null);
   const [step, setStep] = useState<string | null>(null);
   const demo = useVoiceDemo(setMic, setRemote, setStatus, setLines, setStep, setSpeaking);
+  // Phones: the mic is a 44 px touch target like the composer's other buttons.
+  const [micSize, setMicSize] = useState(38);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setMicSize(mq.matches ? 44 : 38);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const open = status === "connecting" || status === "live" || !!demo;
   const thinking = !!tool || !!step;
@@ -42,17 +51,19 @@ export default function AgentChatVoice() {
           return (
             <VoiceButton
               chat={api}
-              size={38}
+              size={micSize}
               color={{ base: "#2257d6", strong: "#1a46b0" }}
               onStream={(s, who) => (who === "user" ? setMic(s) : setRemote(s))}
               onSession={(s) => { stop.current = s; }}
               onBusyTool={setTool}
+              hideLiveCard
               onTranscript={(t) => setLines((l) => [...l, t].slice(-6))}
               onAudioLevel={(level, who) => { if (who === "assistant") setSpeaking((was) => (was ? level > 0.03 : level > 0.08)); }}
               onStatus={(s, d) => {
                 setStatus(s);
                 if (s === "idle" || s === "error") { setMic(null); setRemote(null); setLines([]); setSpeaking(false); }
-                if (s === "live") api.notify("Listening. Voice by OpenAI Realtime - reasoning and decisions by NVIDIA Nemotron. Use synthetic patients only.");
+                // Live: the overlay carries the one provenance line, so no status line here.
+                if (s === "live") api.notify(null);
                 else if (s === "error") api.notify(d ? `Voice: ${d}` : "Voice could not start. You can keep typing.");
                 else if (s === "idle") api.notify(d && d !== "stopped" ? `Voice ended: ${d}.` : null);
               }}

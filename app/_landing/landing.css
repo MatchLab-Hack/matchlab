@@ -184,17 +184,17 @@
 .ml-ui-foot { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-top: 1px solid var(--ui-line); color: var(--ui-subtle); font-size: 11.5px; }
 .ml-chip { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap; background: rgb(250 251 247 / 0.06); color: var(--ui-muted); }
 .ml-chip i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.ml-chip[data-s="met"] { color: #a9c08a; background: rgb(127 149 100 / 0.16); }
+.ml-chip[data-s="met"] { color: #f4f5f8; background: rgb(250 251 247 / 0.14); }
 .ml-chip[data-s="violated"] { color: #e08b77; background: rgb(195 94 73 / 0.16); }
 .ml-chip[data-s="unclear"] { color: #e2b660; background: rgb(204 156 66 / 0.16); }
-.ml-chip[data-s="eligible"] { color: #a9c08a; background: rgb(127 149 100 / 0.16); }
+.ml-chip[data-s="eligible"] { color: #f4f5f8; background: rgb(250 251 247 / 0.14); }
 .ml-chip[data-s="excluded"] { color: #e08b77; background: rgb(195 94 73 / 0.16); }
 .ml-chip[data-s="not_relevant"] { color: var(--ui-subtle); }
-.ml-dot-live { position: relative; width: 7px; height: 7px; border-radius: 50%; background: #a9c08a; flex: none; }
+.ml-dot-live { position: relative; width: 7px; height: 7px; border-radius: 50%; background: #9db8f2; flex: none; }
 .ml-dot-live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: ml-pulse-ring 2.4s ease-out infinite; }
 @keyframes ml-pulse-ring { 0% { opacity: 0.4; transform: scale(1); } 35%, 100% { opacity: 0; transform: scale(3.4); } }
 .ml-bar { position: relative; height: 4px; border-radius: 2px; background: rgb(250 251 247 / 0.08); overflow: hidden; }
-.ml-bar > i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--w, 1)); background: var(--bar, #a9c08a); border-radius: inherit; }
+.ml-bar > i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--w, 1)); background: var(--bar, #f4f5f8); border-radius: inherit; }
 .ml-caret { display: inline-block; width: 1.5px; height: 1.1em; margin-left: 1px; vertical-align: -0.2em; background: currentColor; animation: ml-caret 1s steps(1) infinite; }
 @keyframes ml-caret { 50% { opacity: 0; } }
 .ml-mark { background: rgb(204 156 66 / 0.0); box-shadow: inset 0 -1.5px 0 rgb(169 192 138 / 0.9); color: var(--ui-ink); transition: background-color 0.6s var(--ease-reveal); }

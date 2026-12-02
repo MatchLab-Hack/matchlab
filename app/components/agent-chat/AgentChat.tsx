@@ -5,25 +5,28 @@
  * Right: the agent's live view (orb trace, steps, evidence).
  * The conversation lives only in this tab: it is sent with every turn and never stored on the server.
  */
+import { AgentCarousel, PipelineSteps } from "@/app/components/agent-panel/AgentPanel";
+import PatientMorph from "@/app/components/agent-panel/PatientMorph";
 import "./agent-chat.css";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { MatchResult, MatchTrial } from "@/engine";
 import type { AgentReply, Card, TraceStep } from "@/engine/agent-chat";
 import { Orb } from "./Orb";
-import { OrbTrace } from "./OrbTrace";
 import { ChoiceCard, CriteriaCard, FollowupsCard, RecheckCard, SpecialistCard, TrialsCard, VerdictDot, WhatIfCard } from "./Cards";
 import { AGENTS, DEMO_PATIENTS, ORB, STORAGE_KEY, VERDICT_LABEL, type AgentId } from "./tokens";
 import { decodeSession, encodeSession, type AgentSession } from "./open";
 import { agentStepToChat, screeningBody, screenWithAgent, screenWithPipeline } from "./screening";
 import { ReasoningBlock } from "./ReasoningBlock";
+import { rankForDisplay, shownVerdict } from "./verdict";
+import type { Verdict } from "@/engine";
 import type { TraceStep as AgentStep } from "@/engine/orchestrator/types";
-import { ACCEPT, prepareDocument } from "@/app/components/docImage";
+import { ACCEPT, prepareDocumentPages } from "@/app/components/docImage";
 
-import { DEMO_PATIENT_IDS, demoOrder } from "@/app/components/demo";
+import { AGENT_LETTER, DEMO_PATIENT_IDS, demoOrder } from "@/app/components/demo";
 
 /** Fictional example letters, first one listed in public/demo-docs/index.json wins (the clinic letter for patient 12 once it lands there). */
-const EXAMPLE_LETTERS = ["/demo-docs/clinic-letter-patient12.png", "/demo-docs/doctor-letter.png"];
+const EXAMPLE_LETTERS = [AGENT_LETTER.file, "/demo-docs/doctor-letter.png"];
 
 const demoLabel = (id: string) => DEMO_PATIENTS.find((x) => x.id === String(id))?.label ?? `Patient ${id}`;
 
@@ -57,7 +60,11 @@ type Msg = {
   meta?: { grounded: boolean; costUsd: number; latencyMs: number; model: string; stub: boolean };
   pending?: boolean;
   error?: string;
+  /** Text to send again from the error's Retry button. */
+  retry?: string;
   intro?: boolean;
+  /** Whose chat this message belongs to (orchestrator when unset). */
+  agent?: AgentId;
 };
 
 const fmtUsd = (x: number) => (x === 0 ? "$0" : x < 0.01 ? `$${x.toFixed(4)}` : `$${x.toFixed(3)}`);
@@ -81,11 +88,13 @@ const I = {
 };
 
 function introMessages(s: Session): Msg[] {
-  const trials = s.result.trials;
-  const elig = trials.filter((t) => t.verdict === "eligible");
+  // Display order and wording: an "eligible" verdict that violates a criterion reads "please check" (verdict.ts).
+  const trials = rankForDisplay(s.result.trials);
+  const elig = trials.filter((t) => shownVerdict(t) === "eligible");
+  const check = trials.filter((t) => shownVerdict(t) === "unclear");
   const excl = trials.filter((t) => t.verdict === "excluded");
-  const best = elig[0] ?? trials[0];
-  const rows = trials.map((t) => ({ nctId: t.nctId, title: t.title, verdict: t.verdict, score: t.score, met: t.criteria.filter((c) => c.status === "met").length, violated: t.criteria.filter((c) => c.status === "violated").length, unclear: t.criteria.filter((c) => c.status === "unclear").length }));
+  const best = elig[0] ?? check[0] ?? trials[0];
+  const rows = trials.map((t) => ({ nctId: t.nctId, title: t.title, verdict: shownVerdict(t) as Verdict, score: t.score, met: t.criteria.filter((c) => c.status === "met").length, violated: t.criteria.filter((c) => c.status === "violated").length, unclear: t.criteria.filter((c) => c.status === "unclear").length }));
   const unclear = best?.criteria.find((c) => c.status === "unclear" && c.question);
   const options: Choice["options"] = best
     ? [
@@ -97,9 +106,9 @@ function introMessages(s: Session): Msg[] {
         { label: "Something else...", value: null },
       ]
     : [{ label: "Something else...", value: null }];
+  void options; // no prepared questions in the chat: the nurse asks freely
   return [
-    { id: 1, role: "assistant", intro: true, text: `I screened ${trials.length} trials for this patient. ${elig.length} look likely eligible${excl.length ? `, ${excl.length} ${excl.length === 1 ? "is" : "are"} excluded` : ""}. Every verdict comes with the quoted evidence from the note.`, cards: [{ type: "trials", rows }] },
-    { id: 2, role: "assistant", intro: true, text: "", choice: { title: "What would you like to check?", options } },
+    { id: Date.now(), role: "assistant", intro: true, text: `I screened ${trials.length} trials for this patient. ${elig.length} look likely eligible${check.length ? `, ${check.length} need a check (a criterion conflicts)` : ""}${excl.length ? `, ${excl.length} ${excl.length === 1 ? "is" : "are"} excluded` : ""}. Every verdict comes with the quoted evidence from the note. Ask me anything about it.`, cards: [{ type: "trials", rows }] },
   ];
 }
 
@@ -116,6 +125,20 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   const [agent, setAgent] = useState<AgentId>("orchestrator");
   const [tab, setTab] = useState<"details" | "trace" | "advanced">("trace");
   const [panel, setPanel] = useState(true);
+  // Phones: the agent list is a drawer and the live panel a bottom sheet (both hidden by default).
+  const [drawer, setDrawer] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  // iOS Safari: the keyboard shrinks the visual viewport, not the layout viewport, so track it to keep the composer above the keyboard.
+  const [vvh, setVvh] = useState<number | null>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const sync = () => setVvh(vv.height < window.innerHeight - 1 ? Math.round(vv.height) : null);
+    sync();
+    vv.addEventListener("resize", sync);
+    vv.addEventListener("scroll", sync);
+    return () => { vv.removeEventListener("resize", sync); vv.removeEventListener("scroll", sync); };
+  }, []);
   const [level, setLevel] = useState(0);
   const [cost, setCost] = useState(0);
   // Client-only clock: rendering a time on the server mismatches the browser's (React hydration error #418).
@@ -127,6 +150,9 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   const [readNote, setReadNote] = useState<string | null>(null);
   const [screenLabel, setScreenLabel] = useState("");
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  const [reasonAnchor, setReasonAnchor] = useState<number | null>(null);
+  /** Last real model calls per agent chat (for the live panel). */
+  const [talkLog, setTalkLog] = useState<{ agent: AgentId; model?: string; label?: string; latencyMs?: number; costUsd?: number; at: number }[]>([]);
   const idRef = useRef(10);
   const scroller = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -143,10 +169,10 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
     return () => clearInterval(id);
   }, [screening, screenT0]);
 
-  const start = useCallback((s: Session, lead: Msg[] = [], keepTrace = false) => {
+  const start = useCallback((s: Session, lead: Msg[] = [], keepTrace = false, append = false) => {
     setSession(s);
-    setMsgs([...lead, ...introMessages(s)]);
-    const best = s.result.trials.find((t) => t.verdict === "eligible") ?? s.result.trials[0];
+    setMsgs((m) => (append ? [...m, ...introMessages(s)] : [...lead, ...introMessages(s)]));
+    const best = rankForDisplay(s.result.trials)[0];
     setFocus(best?.nctId);
     if (!keepTrace) setTrace([]);
     setCost(s.result.costUsd);
@@ -173,15 +199,21 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   }, [msgs]);
 
   /** Live screening: the orchestrator (specialists advise, Nemotron decides), plain pipeline as the fallback. */
-  async function runScreening(input: { patientId?: string; text?: string }, label: string, shown: string): Promise<{ note: string; result: MatchResult } | null> {
+  /**
+   * Live screening, appended to the conversation. `shown` adds a user bubble (chips, attachments); without it the
+   * reasoning block hangs under the last message (the orchestrator decided to screen what the nurse typed).
+   */
+  async function runScreening(input: { patientId?: string; text?: string }, label: string, shown?: string): Promise<{ note: string; result: MatchResult } | null> {
     if (screening) return null;
     const b = screeningBody(input);
-    if ("error" in b) { setErr(b.error); draftRef.current?.focus(); return null; }
-    setScreening(true); setErr(null); setScreenLabel(label);
+    if ("error" in b) { setErr(b.error); return null; }
+    setScreening(true); setErr(null); setScreenLabel(label); setAgent("orchestrator");
     stepsRef.current = new Map();
     setTrace([]);
-    const lead: Msg = { id: ++idRef.current, role: "user", text: shown, intro: true };
-    setMsgs([lead]);
+    const lead: Msg | null = shown ? { id: ++idRef.current, role: "user", text: shown, intro: true } : null;
+    const anchor = lead ? lead.id : ++idRef.current;
+    setMsgs((m) => [...m, lead ?? { id: anchor, role: "assistant", text: "", intro: true }]);
+    setReasonAnchor(anchor);
     const t0 = performance.now();
     setScreenT0(t0); setScreenMs(0); setRawSteps([]);
     try {
@@ -204,14 +236,14 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
       }
       setScreenMs(performance.now() - t0);
       if (!d.trials?.length) throw new Error("No open trials matched this patient. Add more detail (diagnosis, age, key findings) and try again.");
-      const s: Session = { note: d.meta?.note ?? b.body.text ?? shown, result: d, patientLabel: label };
+      const s: Session = { note: d.meta?.note ?? b.body.text ?? shown ?? "", result: d, patientLabel: label };
       try { sessionStorage.setItem(STORAGE_KEY, encodeSession(s)); } catch { /* quota */ }
-      start(s, [lead], true);
+      start(s, [], true, true);
       setDraft(""); setDocSource(null); setReadNote(null);
       return { note: s.note, result: s.result };
     } catch (e) {
-      setErr(e instanceof Error ? e.message : String(e));
-      setMsgs([]);
+      const msg = e instanceof Error ? e.message : String(e);
+      setMsgs((m) => [...m, { id: ++idRef.current, role: "assistant", text: "", error: `the screening did not finish (${msg})`, retry: input.text ?? undefined }]);
       setTrace([]);
       setRawSteps([]);
       return null;
@@ -225,8 +257,10 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
     const t0 = performance.now();
     let summary = "";
     try {
-      const doc = await prepareDocument(file, file.name);
-      const r = await fetch("/api/document", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ image: doc.dataUrl, filename: doc.name }) });
+      // Multi-page PDFs: every page (up to the reader's 4-page limit) goes to Super VL as its own image.
+      const doc = await prepareDocumentPages(file, file.name, 4);
+      const payload = doc.images.length === 1 ? { image: doc.images[0], filename: doc.name } : { images: doc.images, filename: doc.name };
+      const r = await fetch("/api/document", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
       const d = (await r.json().catch(() => ({}))) as { summary?: string; error?: string; model?: string };
       if (!r.ok || d.error || typeof d.summary !== "string" || !d.summary.trim()) throw new Error(d.error ?? `Reading failed (${r.status})`);
       summary = d.summary.trim();
@@ -268,13 +302,34 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
 
   const send = useCallback(async (raw: string): Promise<AgentReply | null> => {
     const text = raw.trim();
-    if (!text || busy) return null;
-    if (!session) { setInput(""); runScreening({ text }, "Typed patient", text); return null; }
-    const to = AGENTS.find((a) => a.id === agent)!;
-    const apiText = agent === "orchestrator" ? text : `Ask the ${to.name.toLowerCase()} (${agent}) specialist: ${text}`;
+    if (!text || busy || screening) return null;
+    // Free conversation with a real model on Token Factory: specialists always, the orchestrator until a patient is open.
+    if (agent !== "orchestrator" || !session) {
+      const who = agent;
+      const user: Msg = { id: ++idRef.current, role: "user", text, agent: who };
+      const pendingId = ++idRef.current;
+      const thread = [...msgs.filter((m) => (m.agent ?? "orchestrator") === who && !m.pending && !m.error && m.text && !(m.intro && m.role === "assistant" && !m.text)), user].map((m) => ({ role: m.role, content: m.text }));
+      setMsgs((m) => [...m, user, { id: pendingId, role: "assistant", text: "", pending: true, agent: who }]);
+      setInput(""); setBusy(true);
+      try {
+        const ft = focusTrial ?? session?.result.trials[0];
+        const trialCtx = ft ? `${ft.nctId}: ${ft.title}\nVerdict: ${ft.verdict}\n${ft.criteria.slice(0, 30).map((c) => `- [${c.kind}] ${c.text.slice(0, 220)} -> ${c.status}${c.evidence ? ` (evidence: "${c.evidence.slice(0, 160)}")` : ""}`).join("\n")}` : "";
+        const r = await fetch("/agent/talk", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ agent: who, messages: thread, context: session ? { note: session.note, trial: trialCtx } : undefined }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || typeof d.reply !== "string") throw new Error(d.error ?? `request failed (${r.status})`);
+        setMsgs((m) => m.map((x) => (x.id === pendingId ? { id: pendingId, role: "assistant", agent: who, text: d.reply, meta: { grounded: !!session, costUsd: d.costUsd ?? 0, latencyMs: d.latencyMs ?? 0, model: d.label ?? d.model, stub: !!d.stub } } : x)));
+        setCost((c) => c + (d.costUsd ?? 0));
+        setTalkLog((l) => [...l.slice(-19), { agent: who, model: d.model, label: d.label, latencyMs: d.latencyMs, costUsd: d.costUsd, at: Date.now() }]);
+        if (d.action === "screen" && d.patientSummary) void runScreening({ text: d.patientSummary }, "Described patient");
+      } catch (e) {
+        setMsgs((m) => m.map((x) => (x.id === pendingId ? { id: pendingId, role: "assistant", agent: who, text: "", error: e instanceof Error ? e.message : String(e), retry: text } : x)));
+      } finally { setBusy(false); }
+      return null;
+    }
+    const apiText = text;
     const user: Msg = { id: ++idRef.current, role: "user", text, apiText };
     const pendingId = ++idRef.current;
-    const history = [...msgs.filter((m) => !m.pending && !m.error && !m.intro && (m.text || m.apiText)), user].map((m) => ({ role: m.role, content: m.apiText ?? m.text }));
+    const history = [...msgs.filter((m) => (m.agent ?? "orchestrator") === "orchestrator" && !m.pending && !m.error && !m.intro && (m.text || m.apiText)), user].map((m) => ({ role: m.role, content: m.apiText ?? m.text }));
     setMsgs((m) => [...m, user, { id: pendingId, role: "assistant", text: "", pending: true }]);
     setInput("");
     setBusy(true);
@@ -316,7 +371,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
       }
       return rep;
     } catch (e) {
-      setMsgs((m) => m.map((x) => (x.id === pendingId ? { id: pendingId, role: "assistant", text: "", error: e instanceof Error ? e.message : String(e) } : x)));
+      setMsgs((m) => m.map((x) => (x.id === pendingId ? { id: pendingId, role: "assistant", text: "", error: e instanceof Error ? e.message : String(e), retry: text } : x)));
       return null;
     } finally {
       setBusy(false);
@@ -329,7 +384,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
     send(v);
   }
 
-  const trials = useMemo(() => session?.result.trials ?? [], [session]);
+  const trials = useMemo(() => rankForDisplay(session?.result.trials ?? []), [session]);
   // While the orchestrator works, the live orbs follow the trials its subagents are visiting.
   const liveTrials = useMemo<MatchTrial[]>(() => {
     if (session || !screening) return trials;
@@ -339,6 +394,8 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   }, [session, screening, trace, trials]);
   const focusTrial = trials.find((t) => t.nctId === focus);
   const lastReply = [...msgs].reverse().find((m) => m.role === "assistant" && !m.pending && !m.intro && m.text);
+  // Each agent in the left list is its own chat: show only the selected agent's thread.
+  const shownMsgs = msgs.filter((m) => (m.agent ?? "orchestrator") === agent);
   const waiting = [...msgs].reverse().find((m) => m.role === "assistant" && !m.pending)?.cards?.find((c) => c.type === "followups");
   const running = trace.filter((s) => s.status === "running" && !trace.some((d) => d.status !== "running" && d.step === s.step && d.startedMs === s.startedMs && d.trialId === s.trialId));
   const lastBy = (id: AgentId) => [...trace].reverse().find((s) => (id === "orchestrator" ? s.agent === "orchestrator" : s.step.endsWith(`:${id}`)) && s.status !== "running");
@@ -373,12 +430,14 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   }
 
   return (
-    <div className={`ac-root relative grid h-[calc(100dvh-8rem)] min-h-[600px] grid-cols-1 overflow-hidden rounded-2xl bg-[var(--ac-mid)] shadow-card min-[768px]:grid-cols-[260px_minmax(0,1fr)] ${panel ? "min-[1100px]:grid-cols-[250px_minmax(0,1fr)_320px] min-[1440px]:grid-cols-[300px_minmax(0,1fr)_360px]" : "min-[1100px]:grid-cols-[250px_minmax(0,1fr)] min-[1440px]:grid-cols-[300px_minmax(0,1fr)]"}`}>
+    <div style={vvh ? { height: `${Math.max(320, vvh - 72)}px` } : undefined} className={`ac-root relative grid h-[calc(100dvh-6.5rem)] min-h-[480px] grid-cols-1 md:h-[calc(100dvh-8rem)] md:min-h-[600px] overflow-hidden rounded-2xl bg-[var(--ac-mid)] shadow-card min-[768px]:grid-cols-[260px_minmax(0,1fr)] ${panel ? "min-[1100px]:grid-cols-[250px_minmax(0,1fr)_320px] min-[1440px]:grid-cols-[300px_minmax(0,1fr)_360px]" : "min-[1100px]:grid-cols-[250px_minmax(0,1fr)] min-[1440px]:grid-cols-[300px_minmax(0,1fr)]"}`}>
       {/* Left: agents */}
-      <aside className="hidden min-h-0 flex-col bg-[var(--ac-left)] md:flex" aria-label="Agents">
+      {(drawer || sheet) && <button type="button" aria-label="Close" onClick={() => { setDrawer(false); setSheet(false); }} className="fixed inset-0 z-40 bg-black/30 min-[1100px]:hidden" />}
+      <aside className={`${drawer ? "fixed inset-y-0 left-0 z-50 flex w-[min(320px,86vw)] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-[0_8px_40px_rgb(0_0_0/0.25)]" : "hidden"} min-h-0 flex-col bg-[var(--ac-left)] md:static md:z-auto md:flex md:w-auto md:p-0 md:shadow-none`} aria-label="Agents" onClick={(e) => { if (drawer && (e.target as HTMLElement).closest("button.ac-contact")) setDrawer(false); }}>
         <div className="flex items-center justify-between px-[16px] pb-[10px] pt-[16px]">
           <p className="px-1 text-[17px] font-medium tracking-[-0.01em] text-[var(--ac-ink)]">Agents</p>
           <div className="flex gap-[10px]">
+            {drawer && <button type="button" className="ac-btn-round md:hidden" title="Close agents" aria-label="Close agents" onClick={() => setDrawer(false)}><Icon d={I.close} /></button>}
             <button type="button" className="ac-btn-round" title="New screening" aria-label="New screening" disabled={screening} onClick={newScreening}><Icon d={I.plus} /></button>
           </div>
         </div>
@@ -409,10 +468,10 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               <p className="px-[12px] pb-[6px] pt-[14px] text-[13px] text-[var(--ac-faint)]">Trials in this screening</p>
               {trials.map((t) => (
                 <button key={t.nctId} type="button" onClick={() => setFocus(t.nctId)} aria-current={focus === t.nctId} className="ac-contact flex w-full items-center gap-[12px] rounded-[12px] px-[12px] py-[7px] text-left">
-                  <span className="flex w-[40px] shrink-0 justify-center"><VerdictDot v={t.verdict} size={10} /></span>
+                  <span className="flex w-[40px] shrink-0 justify-center"><VerdictDot v={shownVerdict(t)} size={10} /></span>
                   <span className="min-w-0">
                     <span className="block text-[14.5px] font-medium text-[var(--ac-ink)]">{t.nctId}</span>
-                    <span className="block truncate text-[13px] text-[var(--ac-sub)]" title={`${VERDICT_LABEL[t.verdict]} · ${t.title}`}>{VERDICT_LABEL[t.verdict]} · {t.title}</span>
+                    <span className="block truncate text-[13px] text-[var(--ac-sub)]" title={`${VERDICT_LABEL[shownVerdict(t)]} · ${t.title}`}>{VERDICT_LABEL[shownVerdict(t)]} · {t.title}</span>
                   </span>
                 </button>
               ))}
@@ -423,7 +482,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
           <span className="ac-btn-round shrink-0" aria-hidden title="Study nurse"><Icon d={I.user} /></span>
           <span className="ac-pill flex h-[40px] min-w-0 flex-1 items-center justify-center gap-2 px-4 text-[15px] font-medium text-[var(--ac-ink)]" title={session ? session.patientLabel : undefined}>
             <span className="truncate">{session ? session.patientLabel : screening ? screenLabel : "No patient yet"}</span>
-            <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#76b900]" />
+            <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#1d1f22]" />
           </span>
         </div>
       </aside>
@@ -436,69 +495,39 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
             <span className="text-[16px] font-medium text-[var(--ac-ink)]">{active.name}</span>
           </div>
         </div>
+        <button type="button" onClick={() => setDrawer(true)} className="ac-btn-round absolute left-[12px] top-[15px] z-10 !h-[44px] !w-[44px] md:hidden" title="Agents" aria-label="Show agents" aria-expanded={drawer}><Icon d="M4 7h16M4 12h16M4 17h16" /></button>
+        <button type="button" onClick={() => { setPanel(true); setSheet(true); }} className="ac-btn-round absolute right-[12px] top-[15px] z-10 !h-[44px] !w-[44px] min-[1100px]:hidden" title="Show the live panel" aria-label="Show the live panel" aria-expanded={sheet}><Icon d={I.panel} /></button>
         {!panel && (
           <button type="button" onClick={() => setPanel(true)} className="ac-btn-round absolute right-[16px] top-[17px] z-10 hidden min-[1100px]:inline-flex" title="Show the live panel" aria-label="Show the live panel"><Icon d={I.panel} /></button>
         )}
         <div ref={scroller} className="ac-scroll min-h-0 flex-1 overflow-y-auto px-[20px] pb-[24px] pt-[78px] lg:px-[24px]">
           <p className="min-h-[21px] pb-[18px] text-center text-[14px] text-[var(--ac-faint)]">{started ? `Today ${clock(started)}` : ""}</p>
-          {!session && !screening && loaded && (
-            <div className="flex flex-col items-start gap-[8px]">
-              <div className="ac-bubble ac-in max-w-[680px] px-[14px] py-[9px] text-[16px] leading-[1.5]">Hi, I&rsquo;m MatchLab. Tell me about a patient: type or paste a summary, or upload a doctor&rsquo;s letter or lab report. I screen the open trials live, then you can ask me anything about the result.</div>
-              <div className="ac-bubble ac-in w-full max-w-[680px] px-[14px] pb-[12px] pt-[12px]">
-                <label htmlFor="ac-patient" className="block pb-[8px] text-[15px] font-semibold text-[var(--ac-ink)]">Patient summary</label>
-                <textarea
-                  id="ac-patient"
-                  name="patient"
-                  ref={draftRef}
-                  value={draft}
-                  onChange={(e) => { setDraft(e.target.value); if (!e.target.value) { setDocSource(null); setReadNote(null); } }}
-                  onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); screenDraft(); } }}
-                  rows={5}
-                  disabled={!!reading}
-                  placeholder="e.g. 58-year-old woman with type 2 diabetes for 9 years, HbA1c 8.4% on metformin, BMI 33, no insulin, eGFR 72."
-                  className="block w-full resize-y rounded-[12px] bg-[#fafbf7] px-[12px] py-[10px] text-[15.5px] leading-[1.5] text-[var(--ac-ink)] shadow-[0_0_0_1px_var(--ac-line)] placeholder:text-[var(--ac-faint)] focus:shadow-[0_0_0_2px_var(--ac-blue)] focus:outline-none disabled:opacity-60"
-                />
-                {readNote && <p className="pt-[6px] text-[13.5px] text-[var(--ac-sub)]">{readNote}</p>}
-                <div className="flex flex-wrap items-center gap-[8px] pt-[10px]">
-                  <button type="button" onClick={screenDraft} disabled={!!reading || draft.trim().length < 20} className="inline-flex h-[38px] items-center gap-2 rounded-full bg-[var(--ac-blue)] px-[16px] text-[15px] font-semibold text-white transition-[background-color,opacity,transform] duration-150 hover:bg-[var(--ac-blue-strong)] active:scale-[0.97] disabled:opacity-45">
-                    Screen this patient
-                  </button>
-                  <input ref={fileRef} id="ac-document" name="document" type="file" accept={ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) readDocument(f); }} />
-                  <button type="button" onClick={() => fileRef.current?.click()} disabled={!!reading} className="inline-flex h-[38px] items-center gap-2 rounded-full bg-[#fafbf7] px-[14px] text-[15px] font-medium text-[var(--ac-ink)] shadow-[0_0_0_1px_var(--ac-line)] transition-colors duration-150 hover:bg-[var(--ac-active)] disabled:opacity-60">
-                    {reading ? <><span className="pulse-dot h-[8px] w-[8px] rounded-full" style={{ background: ORB.orchestrator }} />Reading {reading}...</> : "Upload photo or PDF"}
-                  </button>
-                  {!reading && (
-                    <button type="button" onClick={tryExampleLetter} title="A fictional clinic letter: Nemotron 3.5 Super VL reads it, then MatchLab screens the patient" className="inline-flex h-[38px] items-center rounded-full px-[10px] text-[15px] font-medium text-[var(--ac-blue)] transition-colors duration-150 hover:bg-[var(--ac-active)]">
-                      Try: Doctor&rsquo;s letter
-                    </button>
-                  )}
-                  <span className="text-[13px] text-[var(--ac-faint)]">{reading ? "Nemotron 3.5 Super VL reads the page" : "Cmd/Ctrl + Enter to screen"}</span>
+          {!session && !screening && loaded && agent === "orchestrator" && (
+            <div className="flex flex-col items-stretch gap-[8px]">
+              {msgs.length === 0 && (
+                <div className="mx-auto flex max-w-[520px] flex-col items-center pt-[12vh] text-center">
+                  <Orb tint={ORB.orchestrator} size={56} />
+                  <p className="ac-serif mt-[14px] text-[26px] text-[var(--ac-ink)]">Talk to MatchLab</p>
+                  <p className="mt-[6px] text-[15px] leading-[1.5] text-[var(--ac-sub)]">Describe a patient, ask anything, or press + to attach a doctor&rsquo;s letter. Every answer comes live from NVIDIA Nemotron on Nebius Token Factory.</p>
                 </div>
-                <p className="pt-[8px] text-[13px] text-[var(--ac-faint)]">Upload synthetic or de-identified documents only. Personal data is removed from patient text before every model call.</p>
-              </div>
-              {patients.length > 0 && (
-                <ChoiceCard
-                  title="Or pick an example patient"
-                  disabled={!!reading}
-                  options={patients.map((p) => ({ label: demoLabel(p.id), value: String(p.id), hint: p.text.length > 120 ? `${p.text.slice(0, 120).replace(/\s\S*$/, "")}...` : p.text }))}
-                  onPick={(v) => { const p = patients.find((x) => String(x.id) === v); if (p) runScreening({ patientId: p.id }, `Patient ${p.id}`, p.text); }}
-                />
               )}
               {err && <p role="alert" className="max-w-[680px] text-[15px] font-medium text-[var(--ac-viol)]">{err}</p>}
             </div>
           )}
           <ol className="flex flex-col gap-[8px]">
-            {msgs.map((m, i) => {
-              const prev = msgs[i - 1];
+            {shownMsgs.map((m, i) => {
+              const prev = shownMsgs[i - 1];
               const gap = prev && prev.role !== m.role ? "mt-[16px]" : "";
+              const reasoning = m.id === reasonAnchor && (screening || rawSteps.length > 0) ? <ReasoningBlock steps={rawSteps} running={screening} elapsedMs={screenMs} /> : null;
               if (m.role === "user") return (
                 <li key={m.id} className={`flex flex-col gap-[14px] ${gap}`}>
                   <div className="ac-in flex justify-end">
                     <p className="ac-user max-w-[min(680px,75%)] whitespace-pre-wrap px-[16px] py-[9px] text-[16px] leading-[1.5]" title={m.intro ? m.text : undefined}><span className={m.intro ? "line-clamp-5" : ""}>{m.text}</span></p>
                   </div>
-                  {m.intro && i === 0 && (screening || rawSteps.length > 0) && <ReasoningBlock steps={rawSteps} running={screening} elapsedMs={screenMs} />}
+                  {reasoning}
                 </li>
               );
+              if (m.intro && !m.text && !m.cards) return <li key={m.id} className="mt-[6px]">{reasoning}</li>;
               return (
                 <li key={m.id} className={`flex flex-col items-start gap-[8px] ${gap}`}>
                   {m.pending && (
@@ -508,8 +537,11 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
                     </div>
                   )}
                   {m.error && (
-                    <div className="ac-bubble flex items-center gap-3 px-[14px] py-[10px] text-[15px] text-[var(--ac-viol)]">
-                      Could not answer: {m.error}
+                    <div role="alert" className="ac-bubble flex items-center gap-3 px-[14px] py-[10px] text-[15px] text-[var(--ac-ink)]">
+                      <span>Sorry, that did not work: {m.error}</span>
+                      {m.retry && (
+                        <button type="button" disabled={busy || screening} onClick={() => { const t = m.retry!; setMsgs((all) => all.filter((x) => x.id !== m.id && !(x.role === "user" && x.text === t && all.indexOf(x) === all.findIndex((y) => y.id === m.id) - 1))); void send(t); }} className="shrink-0 rounded-full bg-[var(--ac-blue)] px-[12px] py-[4px] text-[14px] font-semibold text-white hover:bg-[var(--ac-blue-strong)] disabled:opacity-45">Retry</button>
+                      )}
                     </div>
                   )}
                   {m.text && <div className="ac-bubble ac-in max-w-[min(760px,80%)] whitespace-pre-wrap px-[14px] py-[9px] text-[16px] leading-[1.5]">{m.text}</div>}
@@ -517,15 +549,29 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
                   {m.choice && <ChoiceCard title={m.choice.title} options={m.choice.options} onPick={pick} disabled={busy} />}
                   {m.meta && (
                     <p className="tnum px-[4px] text-[12.5px] text-[var(--ac-faint)]">
-                      {m.meta.grounded ? "Grounded in the screening data" : "Not in the data"} · {(m.meta.latencyMs / 1000).toFixed(1)} s · {fmtUsd(m.meta.costUsd)}{m.meta.stub ? " · demo mode" : ""}
+                      {m.agent ? m.meta.model : m.meta.grounded ? "Grounded in the screening data" : "Not in the data"} · {(m.meta.latencyMs / 1000).toFixed(1)} s · {fmtUsd(m.meta.costUsd)}{m.meta.stub ? " · demo mode" : ""}
                     </p>
                   )}
+                  {reasoning}
                 </li>
               );
             })}
           </ol>
         </div>
-        <form className="px-[20px] pb-[16px] lg:px-[24px]" onSubmit={(e) => { e.preventDefault(); if (input.trim()) send(input); else inputRef.current?.focus(); }}>
+        <form className="px-[12px] pb-[max(12px,env(safe-area-inset-bottom))] sm:px-[20px] md:pb-[16px] lg:px-[24px]" onSubmit={(e) => { e.preventDefault(); if (input.trim()) send(input); else inputRef.current?.focus(); }}>
+          {agent === "orchestrator" && !screening && (
+            <div className="mb-[8px] flex flex-wrap items-center gap-[6px]">
+              {reading ? (
+                <span className="inline-flex items-center gap-2 px-[4px] text-[13.5px] text-[var(--ac-sub)]"><span className="pulse-dot h-[8px] w-[8px] rounded-full" style={{ background: ORB.orchestrator }} />Nemotron 3.5 Super VL is reading {reading}...</span>
+              ) : (
+                <>
+                  <button type="button" onClick={tryExampleLetter} disabled={busy} title="A fictional clinic letter: Nemotron 3.5 Super VL reads it, then MatchLab screens the patient" className="min-h-[44px] rounded-full bg-[var(--ac-bubble)] px-[11px] py-[4px] text-[13.5px] md:min-h-0 font-medium text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)] hover:text-[var(--ac-ink)] disabled:opacity-50">Try: doctor&rsquo;s letter</button>
+                  {patients[0] && <button type="button" disabled={busy} title={patients[0].text} onClick={() => runScreening({ patientId: patients[0].id }, `Patient ${patients[0].id}`, patients[0].text)} className="min-h-[44px] rounded-full bg-[var(--ac-bubble)] px-[11px] py-[4px] text-[13.5px] md:min-h-0 font-medium text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)] hover:text-[var(--ac-ink)] disabled:opacity-50">Try: example patient</button>}
+                  <span className="text-[12.5px] text-[var(--ac-faint)]">Synthetic or de-identified data only.</span>
+                </>
+              )}
+            </div>
+          )}
           {voiceNote && (
             <p role="status" className="ac-in mb-[8px] flex items-center justify-center gap-2 text-center text-[13.5px] text-[var(--ac-sub)]">
               {voiceNote}
@@ -533,7 +579,8 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
             </p>
           )}
           <div className="ac-composer flex h-[54px] items-center gap-[10px] pl-[9px] pr-[8px]">
-            <button type="button" className="inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[var(--ac-bubble)] text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)]" title={session ? "Ask a what-if" : "Attach a photo or PDF"} aria-label={session ? "Ask a what-if" : "Attach a photo or PDF"} disabled={screening || !!reading} onClick={() => { if (!session) { fileRef.current?.click(); return; } setInput((v) => v || "What if "); inputRef.current?.focus(); }}><Icon d={I.plus} size={18} /></button>
+            <button type="button" className="inline-flex h-[44px] w-[44px] shrink-0 md:h-[36px] md:w-[36px] items-center justify-center rounded-full bg-[var(--ac-bubble)] text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)]" title="Attach a photo or PDF" aria-label="Attach a photo or PDF" disabled={screening || !!reading} onClick={() => fileRef.current?.click()}><Icon d={I.plus} size={18} /></button>
+            <input ref={fileRef} id="ac-document" name="document" type="file" accept={ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) { setAgent("orchestrator"); void readDocument(f, true); } }} />
             <input
               ref={inputRef}
               value={input}
@@ -548,7 +595,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
             />
             {/* Right slot: the voice accessory (only mounted when voice is on) while empty, the send button once there is text. Never a dead control. */}
             {input.trim() ? (
-              <button type="submit" disabled={busy || screening} title={session ? "Send" : "Screen this patient"} className="ac-in inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-[var(--ac-blue)] text-white transition-[background-color,opacity,transform] duration-150 hover:bg-[var(--ac-blue-strong)] active:scale-95 disabled:opacity-45" aria-label="Send">
+              <button type="submit" disabled={busy || screening} title={session ? "Send" : "Screen this patient"} className="ac-in inline-flex h-[44px] w-[44px] shrink-0 md:h-[38px] md:w-[38px] items-center justify-center rounded-full bg-[var(--ac-blue)] text-white transition-[background-color,opacity,transform] duration-150 hover:bg-[var(--ac-blue-strong)] active:scale-95 disabled:opacity-45" aria-label="Send">
                 <Icon d={I.send} size={19} stroke={2.1} />
               </button>
             ) : composerAccessory ? composerAccessory(api) : null}
@@ -558,11 +605,11 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
 
       {/* Right: the agent's live view */}
       {panel && (
-        <aside className="hidden min-h-0 flex-col border-l border-[var(--ac-line)] bg-[var(--ac-mid)] min-[1100px]:flex" aria-label="Live panel">
+        <aside className={`${sheet ? "fixed inset-x-0 bottom-0 z-50 flex h-[82dvh] rounded-t-[22px] pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_40px_rgb(0_0_0/0.25)]" : "hidden"} min-h-0 flex-col border-l border-[var(--ac-line)] bg-[var(--ac-mid)] min-[1100px]:static min-[1100px]:z-auto min-[1100px]:flex min-[1100px]:h-auto min-[1100px]:rounded-none min-[1100px]:p-0 min-[1100px]:shadow-none`} aria-label="Live panel">
           <div className="flex items-center justify-end gap-[10px] px-[16px] pt-[16px]">
             <Link href="/screen" className="mr-auto rounded-full px-[6px] text-[13.5px] font-medium text-[var(--ac-sub)] underline-offset-4 hover:text-[var(--ac-ink)] hover:underline" title="The same screening as a form, without the chat">Classic view</Link>
             <Link href="/models" className="ac-btn-round" title="How the models work" aria-label="How the models work"><Icon d="M12 8h.01M11 12h1v5h1M12 21a9 9 0 100-18 9 9 0 000 18z" /></Link>
-            <button type="button" onClick={() => setPanel(false)} className="ac-btn-round" title="Hide panel" aria-label="Hide panel"><Icon d={I.close} /></button>
+            <button type="button" onClick={() => { if (sheet) setSheet(false); else setPanel(false); }} className="ac-btn-round" title="Hide panel" aria-label="Hide panel"><Icon d={I.close} /></button>
           </div>
           <div className="ac-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-[18px] pb-[18px]">
             <div className="flex flex-col items-center pt-[6px]">
@@ -579,25 +626,13 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               <div className="mt-[16px] flex flex-col gap-[14px]">
                 <figure>
                   <div className="overflow-hidden rounded-[18px] bg-[#1a1614] p-[8px] shadow-[0_8px_24px_rgb(0_0_0/0.18)]">
-                    <OrbTrace trials={liveTrials} trace={trace} focus={focus} thinking={busy || screening} level={level} />
-                    <div className="flex justify-center gap-[6px] pb-[4px] pt-[2px]">
-                      {AGENTS.map((a) => <span key={a.id} className="h-[6px] w-[14px] rounded-full" style={{ background: a.tint, opacity: agent === a.id ? 1 : 0.45 }} />)}
-                    </div>
+                    <AgentCarousel agents={AGENTS} selected={agent} reading={!!reading} working={busy || screening} level={level} />
                   </div>
                   <figcaption className="mt-[8px] text-center text-[13.5px] text-[var(--ac-sub)]">MatchLab&rsquo;s live trace</figcaption>
                 </figure>
+                {!screening && <PatientMorph result={session?.result} />}
                 <PanelSection title="Steps">
-                  {trace.filter((s) => s.status !== "running").length === 0 ? <p className="text-[14px] text-[var(--ac-faint)]">Steps appear here while the agents work.</p> : (
-                    <ul className="flex flex-col gap-[8px]">
-                      {trace.filter((s) => s.status !== "running").slice(-7).map((s, i) => (
-                        <li key={i} className="flex items-start gap-[10px] text-[14px] leading-snug">
-                          <span className="mt-[5px] h-[8px] w-[8px] shrink-0 rounded-full" style={{ background: s.status === "error" ? ORB.excluded : s.agent === "specialist" ? (s.step.endsWith("triage") ? ORB.triage : ORB.judge) : ORB.orchestrator }} />
-                          <span className="min-w-0 flex-1 text-[var(--ac-ink)]">{s.summary}</span>
-                          {s.costUsd > 0 && <span className="tnum shrink-0 text-[12.5px] text-[var(--ac-faint)]">{fmtUsd(s.costUsd)}</span>}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <PipelineSteps trace={trace} working={busy || screening} selected={agent} />
                 </PanelSection>
                 {evidence.length > 0 && (
                   <PanelSection title="Evidence from the note">

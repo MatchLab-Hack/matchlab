@@ -150,3 +150,17 @@ describe("voice session route", () => {
     expect(JSON.stringify(r.body)).not.toContain(FAKE_KEY);
   });
 });
+
+import { GLOBAL_CAPS, handleCreate as hc, __resetVoiceState as reset2 } from "./lib";
+describe("durable caps (KV)", () => {
+  it("refuses once the global hourly cap is reached, even with a fresh in-memory state", async () => {
+    reset2();
+    const store = new Map<string, string>();
+    const kv = { get: async (k: string) => store.get(k) ?? null, put: async (k: string, v: string) => void store.set(k, v), delete: async (k: string) => void store.delete(k) };
+    const now = 1_800_000_000_000;
+    store.set(`voice:hour:${Math.floor(now / 3_600_000)}`, String(GLOBAL_CAPS.perHour));
+    const deps = { kv, env: { MATCHLAB_VOICE: "on", OPENAI_API_KEY: "k" }, fetch: (async () => new Response("{}")) as typeof fetch, now: () => now, randomId: () => "id" };
+    const res = await hc(new Request("http://x", { method: "POST", headers: { "x-real-ip": "9.9.9.9" } }), deps);
+    expect(res.status).toBe(429);
+  });
+});

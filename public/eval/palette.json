@@ -1,33 +1,33 @@
 {
   "families": {
-    "nemotron": "#76B900",
+    "nemotron": "#2A2D33",
     "claude": "#A9482A",
     "gpt": "#1F2328",
     "deepseek": "#2F62C8",
     "gpt-oss": "#5E9C8A",
     "qwen": "#9A6BD0",
-    "specialist": "#2E8B57",
-    "system": "#4C8C00",
+    "specialist": "#6B7079",
+    "system": "#454950",
     "none": "#B8BEC8"
   },
   "nemotronShades": {
-    "super-120b": "#76B900",
-    "super-vl": "#4F8F1A",
-    "ultra": "#2F5E0F",
-    "nano": "#8FC43A",
-    "lightning": "#A9D46A"
+    "super-120b": "#2A2D33",
+    "super-vl": "#1D1F22",
+    "ultra": "#0B0C0E",
+    "nano": "#5B6068",
+    "lightning": "#8A8F98"
   },
   "encoding": {
     "open": "filled dot",
     "closed": "hollow ring (2px stroke), comparison only"
   },
   "highlight": {
-    "live": "MatchLab live model: brand green #76B900, larger dot with a 2px ink ring; other rows at 55% opacity until hovered"
+    "live": "MatchLab live model: graphite #2A2D33, larger dot with a 2px ink ring; other rows at 55% opacity until hovered"
   },
   "text": {
     "ink": "#101828",
     "muted": "#5a6577",
     "line": "#e7eaef"
   },
-  "validated": "dataviz validate_palette.js, light surface #ffffff: lightness PASS, CVD PASS (adjacent ΔE >= 13), normal-vision PASS; contrast WARN on #76B900 -> always label marks"
+  "validated": "Nemotron marks are neutral graphite (no brand green); every mark carries a visible text label"
 }

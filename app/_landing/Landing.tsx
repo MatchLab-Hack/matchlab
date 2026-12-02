@@ -251,7 +251,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
             <span className="ml-trust-label">Built on open models and open data</span>
             {/* Official logo files, unmodified; sources and terms in public/logos/SOURCES.md. Nominative use only. */}
             <ul className="ml-trust-row">
-              <li><span className="ml-logo-slot"><span className="ml-logo-mono" role="img" aria-label="NVIDIA" style={v({ "--logo": "url(/logos/nvidia.svg)", "--brand": "#76B900" })} /></span><small>Nemotron</small></li>
+              <li><span className="ml-logo-slot"><span className="ml-logo-mono" role="img" aria-label="NVIDIA" style={v({ "--logo": "url(/logos/nvidia.svg)", "--brand": "#1D1F22" })} /></span><small>Nemotron</small></li>
               <li><span className="ml-logo-slot"><img className="ml-logo" src="/logos/nebius.svg" alt="Nebius" width={131} height={36} style={{ height: 24 }} /></span><small>Token Factory</small></li>
               <li><span className="ml-logo-slot"><span className="ml-logo-mono" role="img" aria-label="Qwen" style={v({ "--logo": "url(/logos/qwen.svg)", "--brand": "#6950EF" })} /></span><small>Qwen3 Embedding</small></li>
               <li><span className="ml-logo-slot"><img className="ml-logo" src="/logos/clinicaltrials-gov.svg" alt="ClinicalTrials.gov" width={251} height={38} style={{ height: 26 }} /></span><small>ClinicalTrials.gov API</small></li>
@@ -263,7 +263,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
             <h2 className="ml-stack-title" data-reveal>What MatchLab runs on</h2>
             <ul className="ml-stack-list">
               {[
-                { name: "NVIDIA Nemotron", logos: [<span key="n" className="ml-logo-mono" role="img" aria-label="NVIDIA" style={v({ "--logo": "url(/logos/nvidia.svg)", "--brand": "#76B900" })} />], role: "Nemotron 3 Super gives every verdict. Nemotron 3.5 Super VL reads documents, orchestrates the pipeline and runs the agent chat." },
+                { name: "NVIDIA Nemotron", logos: [<span key="n" className="ml-logo-mono" role="img" aria-label="NVIDIA" style={v({ "--logo": "url(/logos/nvidia.svg)", "--brand": "#1D1F22" })} />], role: "Nemotron 3 Super gives every verdict. Nemotron 3.5 Super VL reads documents, orchestrates the pipeline and runs the agent chat." },
                 { name: "Nebius Token Factory", logos: [<img key="b" className="ml-logo" src="/logos/nebius.svg" alt="Nebius" width={131} height={36} style={{ height: 24 }} />], role: "Serves every open model in the product, Nemotron and Qwen3 Embedding. Our specialist training job ran here too." },
                 { name: "Cloudflare", logos: [<span key="c" className="ml-logo-mono" role="img" aria-label="Cloudflare" style={v({ "--logo": "url(/logos/cloudflare.svg)", "--brand": "#F38020" })} />], role: "Hosts the live app on Workers and Pages." },
                 { name: "Anthropic and OpenAI", logos: [<span key="a" className="ml-logo-mono" role="img" aria-label="Anthropic" style={v({ "--logo": "url(/logos/anthropic.svg)", "--brand": "#191919", width: 26 })} />, <span key="o" className="ml-logo-mono" role="img" aria-label="OpenAI" style={v({ "--logo": "url(/logos/openai-wordmark.svg)", "--brand": "#000000", width: 86, aspectRatio: "1212 / 542" })} />], role: "Comparison baselines in our benchmark: closed models, never in the product path." },
