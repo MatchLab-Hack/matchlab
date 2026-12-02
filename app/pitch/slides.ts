@@ -203,17 +203,17 @@ export const STAGE_HTML = `<div id="stage" aria-live="polite">
 
   <!-- 11 ROADMAP -->
   <section class="slide" data-light="center" data-label="Roadmap"
-    data-n="4:45-4:50 · Roadmap. 'Today every verdict comes from open Nemotron, unmodified. We fine-tuned on Token Factory: an 8B specialist reached .671 versus .635 untuned, at about 1/40 of Nemotron's cost per check. Next: reasoning-distilled data, then route easy cases to it. Then a pilot on a dedicated EU endpoint and on-prem.' Never claim a fine-tuned model runs in the product: it is not used in the live verdict (production advisory specialists are Nemotron 3.5 Lightning stand-ins; 'Specialists advise, Nemotron decides'). Selected on the 2021 held-out set, not on test; .671 CI .614-.725.">
+    data-n="4:45-4:50 · Roadmap. 'Today every verdict comes from open Nemotron, unmodified. We fine-tuned on Token Factory: an 8B specialist scored .674 versus .635 untuned, not yet significant, at about 1/7 of the cost per check. Next: reasoning-distilled data. Then a pilot on a dedicated EU endpoint and on-prem.' Never claim a fine-tuned model runs in the product: it is not used in the live verdict (production advisory specialists are Nemotron 3.5 Lightning stand-ins; 'Specialists advise, Nemotron decides'). Selected on the 2021 held-out set, not on test; .674 CI .618-.731, +.039 vs untuned, p = .16 (not significant); the .729 demo configuration is significantly better than the specialist. Never say 'better' for the specialist.">
     <div class="kicker a" style="--d:0s">Roadmap</div>
     <div class="kline c" style="top:160px"><span class="kin" data-k data-start=".15">From open models to <em>your own model.</em></span></div>
     <div class="road">
       <svg class="wire" viewBox="0 0 1680 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 20 H1680"/></svg>
       <div class="rnode gcard a pop now" style="--d:1.0s"><small>Today</small><b>Live on open Nemotron</b><span>Super VL reads and orchestrates, Super judges; no Nemotron training</span></div>
-      <div class="rnode gcard a pop" style="--d:1.25s"><small>Next</small><b>Fine-tuned 8B specialist: .671 vs .635 untuned</b><span>on Token Factory, ~1/40 of Nemotron's cost per check. Next: reasoning-distilled data, then route easy cases to it</span></div>
+      <div class="rnode gcard a pop" style="--d:1.25s"><small>Next</small><b>Fine-tuned 8B specialist: .674 vs .635 untuned</b><span>on Token Factory, not yet significant, at ~1/7 of the cost per check. Next: reasoning-distilled data</span></div>
       <div class="rnode gcard a pop" style="--d:1.5s"><small>Pilot</small><b>EU dedicated endpoint</b><span>2-3 trial sites</span></div>
       <div class="rnode gcard a pop" style="--d:1.75s"><small>Scale</small><b>On-prem</b><span>open weights inside the hospital</span></div>
     </div>
-    <div class="src">Nemotron runs unmodified today. Specialist: Qwen3-8B, LoRA fine-tuned on Token Factory with TREC 2021 pairs, selected on 2021 held-out data; macro-F1 .671 (95% CI .614-.725) on the 300 TREC CT 2022 test pairs vs .635 untuned, about $0.00004 per pair. Not used in the live verdict. All runs on /eval.</div>
+    <div class="src">Nemotron runs unmodified today. Specialist: Qwen3-8B, LoRA fine-tuned on Token Factory with TREC 2021 pairs, selected on 2021 held-out data; macro-F1 .674 (95% CI .618-.731) on the 300 TREC CT 2022 test pairs vs .635 untuned (+.039, p = .16, not significant), about 1/7 of Nemotron Super's cost per check. Not used in the live verdict. All runs on /eval.</div>
   </section>
 
   <!-- 12 CLOSE -->
