@@ -21,11 +21,10 @@ export const DEMO_PATIENT_COUNT = 3;
  * (hybrid demo config, 50/50 patients, 145 s wall, $0.247 total). Manual figures from the pitch worker.
  */
 export const TIME_SAVED = {
-  claim: "50 patients screened in about 2.5 minutes for about 25 cents, instead of about 1 hour of manual chart review",
-  manual: "Manual chart review: about 1 hour",
-  source: "Beck et al. 2020, JCO Clinical Cancer Informatics",
+  claim: "50 patients screened in under 2.5 minutes for 25 cents - instead of about an hour of manual chart review",
+  source: "Beck et al. 2020",
   url: "https://doi.org/10.1200/CCI.19.00079",
-  vendor: "up to 12-17 hours at 15-20 min per chart (vendor estimate)",
+  note: "MatchLab: full 50-patient batch on production, 145 s, $0.25. Manual review can take up to 12-17 hours at 15-20 min per chart (vendor estimate).",
 } as const;
 
 /** Filename the UI sends for a demo document (basename of its path). */
