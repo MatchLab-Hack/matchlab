@@ -144,9 +144,9 @@ export const STAGE_HTML = `<div id="stage" aria-live="polite">
     <div class="rel">
       <div class="mini a" style="--d:2.5s">json_schema outputs</div>
       <div class="mini a" style="--d:2.58s">temperature 0</div>
-      <div class="mini a" style="--d:2.66s">retries, then fallback model</div>
-      <div class="mini hl a" style="--d:2.74s">letter photos via Super VL: 90% identical verdicts</div>
-      <div class="mini a" style="--d:2.82s">personal data removed before every call</div>
+      <div class="mini a" style="--d:2.66s">retries + fallback model</div>
+      <div class="mini hl a" style="--d:2.74s">letter photos: 90% identical verdicts</div>
+      <div class="mini a" style="--d:2.82s">personal data removed first</div>
     </div>
     <div class="logobar a" style="--d:3.0s">
       <span class="lbh">Built on open models and open data</span>
