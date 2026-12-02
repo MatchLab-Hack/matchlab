@@ -46,6 +46,8 @@ export type VoiceButtonProps = {
   onSession?: (stop: (() => void) | null) => void;
   /** Tool call in flight (Nemotron is thinking), null when done. */
   onBusyTool?: (name: string | null) => void;
+  /** The voice overlay shows its own status and note: hide the button's live card. */
+  hideLiveCard?: boolean;
   endpoints?: Partial<VoiceEndpoints>;
   sessionUrl?: string;
   /** Diameter in px (default 40). */
@@ -178,7 +180,7 @@ export default function VoiceButton(props: VoiceButtonProps) {
       >
         {busy ? <Ring size={size * 0.5} /> : live ? <StopIcon size={size * 0.42} /> : <MicIcon size={size * 0.5} />}
       </button>
-      {live && (
+      {live && !props.hideLiveCard && (
         <span
           role="status"
           className="fade-up pointer-events-none absolute bottom-[calc(100%+10px)] right-0 w-[300px] rounded-xl bg-[#1d1f22]/90 px-3 py-2 text-left text-[12px] leading-snug text-white/75 shadow-[0_8px_28px_rgb(16_24_40/0.18)] backdrop-blur"

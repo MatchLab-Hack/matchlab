@@ -47,12 +47,14 @@ export default function AgentChatVoice() {
               onStream={(s, who) => (who === "user" ? setMic(s) : setRemote(s))}
               onSession={(s) => { stop.current = s; }}
               onBusyTool={setTool}
+              hideLiveCard
               onTranscript={(t) => setLines((l) => [...l, t].slice(-6))}
               onAudioLevel={(level, who) => { if (who === "assistant") setSpeaking((was) => (was ? level > 0.03 : level > 0.08)); }}
               onStatus={(s, d) => {
                 setStatus(s);
                 if (s === "idle" || s === "error") { setMic(null); setRemote(null); setLines([]); setSpeaking(false); }
-                if (s === "live") api.notify("Listening. Voice by OpenAI Realtime - reasoning and decisions by NVIDIA Nemotron. Use synthetic patients only.");
+                // Live: the overlay carries the one provenance line, so no status line here.
+                if (s === "live") api.notify(null);
                 else if (s === "error") api.notify(d ? `Voice: ${d}` : "Voice could not start. You can keep typing.");
                 else if (s === "idle") api.notify(d && d !== "stopped" ? `Voice ended: ${d}.` : null);
               }}

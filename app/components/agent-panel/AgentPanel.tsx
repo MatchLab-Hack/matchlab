@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { AgentBot, accessoriesFor } from "@/app/components/agent-bot";
+import LivingOrb from "@/app/components/voice-overlay/LivingOrb";
 import { MATCHLAB_SHAPES, StippleMorph, useStipple } from "@/app/components/stipple-morph";
 
 /** Light ink: the stipple's default dark ink would vanish on the dark card. Stable object so the morph does not restart. */
@@ -10,10 +10,10 @@ import type { TraceStep } from "@/engine/agent-chat";
 type AgentId = "orchestrator" | "triage" | "judge";
 export type PanelAgent = { id: AgentId; name: string; model: string; role: string; tint: string; bot: string };
 
-const SLIDES: { id: AgentId; title: string; line: string }[] = [
+const SLIDES: { id: AgentId; title: string; line: string; model?: string }[] = [
   { id: "orchestrator", title: "MatchLab reads and plans", line: "reads documents, plans, calls the specialists" },
   { id: "triage", title: "Triage specialist sorts", line: "fast first pass over every trial" },
-  { id: "judge", title: "Eligibility judge decides", line: "criterion-by-criterion verdict with quoted evidence" },
+  { id: "judge", title: "Eligibility judge decides", line: "criterion-by-criterion verdict with quoted evidence", model: "NVIDIA Nemotron 3 Super" },
 ];
 
 function useReducedMotion() {
@@ -29,12 +29,10 @@ function useReducedMotion() {
 }
 
 /** Slide scene: the bot at work on a tiny prop (document, trial tiles, criteria). Calm CSS loops only. */
-function Scene({ id, family }: { id: AgentId; family: string }) {
-  const bot = <AgentBot family={family as never} size={64} state="thinking" seed={id} accessories={accessoriesFor(id)} />;
+function Scene({ id }: { id: AgentId }) {
   if (id === "orchestrator") {
     return (
       <div className="ap-scene">
-        {bot}
         <div className="ap-doc" aria-hidden>
           {[0, 1, 2, 3, 4].map((i) => <span key={i} className="ap-docline" style={{ width: `${[86, 70, 92, 60, 78][i]}%`, animationDelay: `${i * 0.35}s` }} />)}
         </div>
@@ -44,7 +42,6 @@ function Scene({ id, family }: { id: AgentId; family: string }) {
   if (id === "triage") {
     return (
       <div className="ap-scene">
-        {bot}
         <div className="ap-sort" aria-hidden>
           <div className="ap-bin"><span className="ap-binlabel">relevant</span>{[0, 1].map((i) => <span key={i} className="ap-tile ap-tile-in" style={{ animationDelay: `${i * 1.3}s` }} />)}</div>
           <div className="ap-bin ap-bin-out"><span className="ap-binlabel">not relevant</span>{[0, 1].map((i) => <span key={i} className="ap-tile ap-tile-out" style={{ animationDelay: `${0.65 + i * 1.3}s` }} />)}</div>
@@ -54,7 +51,6 @@ function Scene({ id, family }: { id: AgentId; family: string }) {
   }
   return (
     <div className="ap-scene">
-      {bot}
       <ul className="ap-crit" aria-hidden>
         {(["met", "violated", "unclear"] as const).map((s, i) => (
           <li key={s} style={{ animationDelay: `${i * 0.6}s` }}>
@@ -70,7 +66,7 @@ function Scene({ id, family }: { id: AgentId; family: string }) {
 const carousel: { slide: number; selected?: AgentId } = { slide: 0, selected: "orchestrator" };
 
 /** Idle dark card: three explanatory slides, auto-advance every 4 s, dots are clickable. */
-export function AgentCarousel({ agents, selected, reading = false }: { agents: PanelAgent[]; selected?: AgentId; reading?: boolean }) {
+export function AgentCarousel({ agents, selected, reading = false, working = false, level = 0 }: { agents: PanelAgent[]; selected?: AgentId; reading?: boolean; working?: boolean; level?: number }) {
   const reduced = useReducedMotion();
   const stipple = useStipple();
   const [i, setIdx] = useState(() => carousel.slide);
@@ -101,10 +97,11 @@ export function AgentCarousel({ agents, selected, reading = false }: { agents: P
   }
   return (
     <div className={`ap-card ${reduced ? "ap-still" : ""}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <div className="flex justify-center pt-[2px]"><LivingOrb state={level > 0.02 ? "speaking" : working ? "thinking" : "idle"} level={level} size={112} /></div>
       <div key={s.id} className="ap-slide" aria-live="polite">
-        <Scene id={s.id} family={a?.bot ?? "nemotron"} />
+        <Scene id={s.id} />
         <p className="ap-title">{s.title}</p>
-        <p className="ap-line"><span className="text-[#a3d65c]">{a?.model ?? "NVIDIA Nemotron"}</span> - {s.line}</p>
+        <p className="ap-line"><span className="text-[#a3d65c]">{s.model ?? a?.model ?? "NVIDIA Nemotron"}</span> - {s.line}</p>
       </div>
       <div className="flex justify-center gap-[6px] pb-[4px] pt-[8px]" role="tablist" aria-label="What the agents do">
         {SLIDES.map((x, n) => (
@@ -183,7 +180,7 @@ export function PipelineSteps({ trace, working, selected }: { trace: TraceStep[]
 const CSS = `
 .ap-card{padding:14px 10px 4px}
 .ap-slide{display:flex;flex-direction:column;align-items:center;text-align:center;animation:ap-in .45s cubic-bezier(.2,.8,.2,1)}
-.ap-scene{display:flex;align-items:center;justify-content:center;gap:14px;height:96px}
+.ap-scene{display:flex;align-items:center;justify-content:center;gap:14px;height:64px;margin-top:10px;transform:scale(.78)}
 .ap-title{margin-top:10px;color:#f4f1ec;font-size:14.5px;font-weight:600}
 .ap-line{margin-top:3px;color:rgb(244 241 236/.62);font-size:12.5px;line-height:1.4;max-width:280px}
 .ap-doc{width:62px;height:78px;border-radius:6px;background:#f4f1ec;padding:9px 7px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 18px rgb(0 0 0/.35)}
