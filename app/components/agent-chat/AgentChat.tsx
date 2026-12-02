@@ -46,6 +46,8 @@ export type ComposerApi = {
   notify: (text: string | null) => void;
   /** While the agent works: the current Nemotron reasoning step (voice overlay), else null. */
   activity: string | null;
+  /** Adds a spoken turn (voice transcript) to the chat history as a normal message. */
+  addTranscript: (t: { role: "user" | "assistant"; text: string }) => void;
 };
 
 type Choice = { title: string; options: { label: string; value: string | null; hint?: string }[] };
@@ -112,7 +114,7 @@ function introMessages(s: Session): Msg[] {
   ];
 }
 
-export default function AgentChat({ composerAccessory }: { composerAccessory?: (api: ComposerApi) => ReactNode }) {
+export default function AgentChat({ composerAccessory, composerBar }: { composerAccessory?: (api: ComposerApi) => ReactNode; composerBar?: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [patients, setPatients] = useState<{ id: string; text: string }[]>([]);
@@ -415,6 +417,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
     session: session ? { note: session.note, result: session.result } : null,
     screen: (i) => (i.patientId ? runScreening({ patientId: i.patientId }, `Patient ${i.patientId}`, patients.find((p) => String(p.id) === i.patientId)?.text ?? `Patient ${i.patientId}`) : runScreening({ text: i.text }, "Spoken patient", i.text ?? "")),
     notify: setVoiceNote,
+    addTranscript: (t) => { const text = t.text.trim(); if (text) setMsgs((m) => [...m, { id: ++idRef.current, role: t.role, text }]); },
     activity: busy || screening ? ([...rawSteps].reverse().find((s) => s.status === "running")?.summary ?? (screening ? "Screening the open trials" : "Nemotron is reasoning")) : null,
   };
 
@@ -578,6 +581,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               <button type="button" onClick={() => setVoiceNote(null)} className="text-[var(--ac-faint)] hover:text-[var(--ac-ink)]" aria-label="Dismiss"><Icon d={I.close} size={13} /></button>
             </p>
           )}
+          {composerBar}
           <div className="ac-composer flex h-[54px] items-center gap-[10px] pl-[9px] pr-[8px]">
             <button type="button" className="inline-flex h-[44px] w-[44px] shrink-0 md:h-[36px] md:w-[36px] items-center justify-center rounded-full bg-[var(--ac-bubble)] text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)]" title="Attach a photo or PDF" aria-label="Attach a photo or PDF" disabled={screening || !!reading} onClick={() => fileRef.current?.click()}><Icon d={I.plus} size={18} /></button>
             <input ref={fileRef} id="ac-document" name="document" type="file" accept={ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) { setAgent("orchestrator"); void readDocument(f, true); } }} />
@@ -598,7 +602,9 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               <button type="submit" disabled={busy || screening} title={session ? "Send" : "Screen this patient"} className="ac-in inline-flex h-[44px] w-[44px] shrink-0 md:h-[38px] md:w-[38px] items-center justify-center rounded-full bg-[var(--ac-blue)] text-white transition-[background-color,opacity,transform] duration-150 hover:bg-[var(--ac-blue-strong)] active:scale-95 disabled:opacity-45" aria-label="Send">
                 <Icon d={I.send} size={19} stroke={2.1} />
               </button>
-            ) : composerAccessory ? composerAccessory(api) : null}
+            ) : null}
+            {/* While the inline voice bar is up, the accessory stays mounted (it owns the voice session) but hidden: the bar's End button replaces it. */}
+            {composerAccessory && (composerBar ? <span className="hidden">{composerAccessory(api)}</span> : !input.trim() ? composerAccessory(api) : null)}
           </div>
         </form>
       </section>

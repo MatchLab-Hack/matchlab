@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import AgentChat from "@/app/components/agent-chat/AgentChat";
-import VoiceOverlay, { type VoiceMode } from "@/app/components/voice-overlay/VoiceOverlay";
+import VoiceBar, { type VoiceMode } from "@/app/components/voice-bar/VoiceBar";
+import type { ComposerApi } from "@/app/components/agent-chat/AgentChat";
 import VoiceButton, { useVoiceEnabled } from "./VoiceButton";
 import type { Speaker, VoiceStatus } from "./realtime";
 
@@ -12,17 +13,18 @@ type Line = { role: Speaker; text: string };
  * Voice off (default): exactly the plain AgentChat. Voice on: the blue mic starts an OpenAI Realtime session whose
  * every answer comes from the Nemotron orchestrator: a described patient runs the live screening in the chat (with its
  * reasoning block), questions become chat turns, so answers and evidence also show as text.
- * While a session runs, the voice overlay shows listening / thinking / speaking over the dimmed chat.
+ * While a session runs, a light voice bar sits inline in the composer area and the transcript joins the chat history.
  */
 export default function AgentChatVoice() {
   const voice = useVoiceEnabled();
   const [status, setStatus] = useState<VoiceStatus>("idle");
   const [mic, setMic] = useState<MediaStream | null>(null);
   const [remote, setRemote] = useState<MediaStream | null>(null);
-  const [lines, setLines] = useState<Line[]>([]);
+  const [, setLines] = useState<Line[]>([]);
   const [tool, setTool] = useState<string | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const stop = useRef<(() => void) | null>(null);
+  const chatApi = useRef<ComposerApi | null>(null);
   const activity = useRef<string | null>(null);
   const [step, setStep] = useState<string | null>(null);
   const demo = useVoiceDemo(setMic, setRemote, setStatus, setLines, setStep, setSpeaking);
@@ -43,7 +45,18 @@ export default function AgentChatVoice() {
   return (
     <>
       <AgentChat
+        composerBar={open && (voice || demo) ? (
+          <VoiceBar
+            connecting={status === "connecting"}
+            mode={mode}
+            step={tool && !step ? `Nemotron: ${tool.replace(/_/g, " ")}` : step}
+            mic={mic}
+            voice={remote}
+            onEnd={() => (demo ? location.assign(location.pathname) : stop.current?.())}
+          />
+        ) : undefined}
         composerAccessory={voice ? (api) => {
+          chatApi.current = api;
           if (api.activity !== activity.current) {
             activity.current = api.activity;
             queueMicrotask(() => setStep(api.activity));
@@ -57,7 +70,7 @@ export default function AgentChatVoice() {
               onSession={(s) => { stop.current = s; }}
               onBusyTool={setTool}
               hideLiveCard
-              onTranscript={(t) => setLines((l) => [...l, t].slice(-6))}
+              onTranscript={(t) => { setLines((l) => [...l, t].slice(-6)); chatApi.current?.addTranscript(t); }}
               onAudioLevel={(level, who) => { if (who === "assistant") setSpeaking((was) => (was ? level > 0.03 : level > 0.08)); }}
               onStatus={(s, d) => {
                 setStatus(s);
@@ -71,18 +84,6 @@ export default function AgentChatVoice() {
           );
         } : undefined}
       />
-      {(voice || demo) && (
-        <VoiceOverlay
-          open={open}
-          connecting={status === "connecting"}
-          mode={mode}
-          step={tool && !step ? `Nemotron: ${tool.replace(/_/g, " ")}` : step}
-          transcript={lines}
-          mic={mic}
-          voice={remote}
-          onEnd={() => (demo ? location.assign(location.pathname) : stop.current?.())}
-        />
-      )}
     </>
   );
 }
