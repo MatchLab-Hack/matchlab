@@ -94,7 +94,7 @@ describe("combine", () => {
     const c = combine(sv("triage", "eligible", 0.9), sv("judge", "eligible", 0.97), { verdict: "excluded", score: 0.1 }, cfg);
     expect(c.verdict).toBe("excluded");
     expect(c.info.status).toBe(UNCLEAR_PLEASE_CHECK);
-    expect(combine(sv("triage", "eligible", 0.9), sv("judge", "eligible", 0.97), { verdict: "excluded", score: 0.1 }, { override: 0.95 }).verdict).toBe("eligible");
+    expect(combine(sv("triage", "eligible", 0.9), sv("judge", "eligible", 0.97), { verdict: "excluded", score: 0.1 }, { ...cfg, override: 0.95 }).verdict).toBe("eligible");
   });
   it("not deep-checked trials keep the specialists' view", () => {
     expect(combine(sv("triage", "not_relevant", 0.95), undefined, null, cfg)).toMatchObject({ verdict: "not_relevant", score: 0, info: { status: "screened out" } });
@@ -223,6 +223,24 @@ describe("orchestrator", () => {
     expect(seen[0]).toContain("Call screen_trial first");
     expect(seen[1]).toContain("Call screen_trial first");
     expect(r.agent.controllerCompleted).toEqual(expect.arrayContaining(["screen_trial", "deep_check"]));
+  });
+
+  it("advisory mode (gate > 1): nothing dropped, Nemotron decides, trace says so and still fans out / in", async () => {
+    __setPlanner(scripted([], ""));
+    const r = await orchestrate({ note: note() }, { cfg: { gate: 1.01 } });
+    expect(r.agent.advisory).toBe(true);
+    expect(r.trace.find((t) => t.step === "plan")?.mode).toBe("advisory");
+    expect(r.trials.some((t) => t.agent?.status === "screened out")).toBe(false);
+    expect(calls.judge).toHaveLength(r.meta!.candidates); // judges run on every candidate, triage only ranks
+    for (const t of r.trials.filter((x) => x.criteria.length)) expect(t.verdict).toBe(t.agent?.nemotron); // Nemotron decides
+    const { buildTraceModel } = await import("@/app/components/agent-trace/model");
+    const m = buildTraceModel(r.trace, { done: true });
+    expect(m.advisory).toBe(true);
+    expect(m.rows).toHaveLength(r.meta!.candidates);
+    expect(m.rows.every((row) => row.triage && row.judge)).toBe(true); // every trial got its fan-out orbs
+    expect(m.rows.filter((row) => row.deep)).toHaveLength(Math.min(DEFAULT_COMBINE.maxDeep, r.meta!.candidates));
+    expect(m.rows.filter((row) => !row.deep).every((row) => row.outcome === "unchecked")).toBe(true);
+    expect(m.rows.some((row) => row.outcome === "dropped")).toBe(false);
   });
 
   it("judge stage can be switched off", async () => {
