@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { chatJSON, isStubMode } from "./llm";
-import { CRITERIA_MODEL, SCREEN_MODEL } from "./models";
+import { CRITERIA_FALLBACK, CRITERIA_FALLBACK_2, CRITERIA_MODEL, SCREEN_MODEL, SUPER_120B, SUPER_VL } from "./models";
 import { pool } from "./pool";
 import { scrubPII } from "./pii";
 import { clip } from "./text";
@@ -101,7 +101,7 @@ export async function checkCriteria(patient: string, t: Trial, model = CRITERIA_
   const list = items.map((c, i) => `${i}. [${c.type}] ${c.text.slice(0, 400)}`).join("\n");
   const shots = examples.length ? `SIMILAR LABELLED CASES (TREC CT 2021 expert judgments, use them to calibrate how strict to be; they are different patients):\n${formatExamples(examples)}\n\n` : "";
   const user = `${shots}PATIENT:\n${patient}\n\nTRIAL ${t.nctId}: ${t.title}\nCRITERIA:\n${list}`;
-  const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM }, { role: "user", content: user }], criteriaSchema, { model, maxTokens: 12000, timeoutMs: 120_000, thinking: process.env.MATCHLAB_CRITERIA_THINKING === "on" ? undefined : false, stubJson: () => stubCriteria(patient, items) });
+  const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM }, { role: "user", content: user }], criteriaSchema, { model, maxTokens: 12000, timeoutMs: 120_000, thinking: process.env.MATCHLAB_CRITERIA_THINKING === "on" ? undefined : false, fallbacks: model === SUPER_VL ? [SUPER_120B, CRITERIA_FALLBACK, CRITERIA_FALLBACK_2] : undefined, stubJson: () => stubCriteria(patient, items) });
   const byId = new Map(r.output.criteria.map((c) => [c.id, c]));
   const norm = (x: string) => x.toLowerCase().replace(/\s+/g, " ").trim();
   const np = norm(patient);

@@ -32,6 +32,8 @@ export interface CallOptions {
   /** JSON schema for structured output (chatJSON sets this). */
   jsonSchema?: Record<string, unknown>;
   noCache?: boolean;
+  /** Overrides the registry fallback chain (e.g. text-only fallbacks for a vision model used on text). */
+  fallbacks?: string[];
   /** Reasoning models: false disables thinking (chat_template_kwargs.enable_thinking=false). Default: model default. */
   thinking?: boolean;
   /** Deterministic JSON used in stub mode (chatJSON only). */
@@ -146,7 +148,7 @@ async function call(messages: Message[], opts: CallOptions): Promise<LLMResult> 
   const key = createHash("sha256").update(JSON.stringify([model, messages, opts.json, opts.temperature, opts.maxTokens, opts.thinking])).digest("hex");
   const hit = !opts.noCache && !transportOverride ? CACHE.get(key) : undefined;
   if (hit) return { ...hit, latencyMs: 0, costUsd: 0, cached: true };
-  const chain = [model, ...(getModel(model)?.fallbacks ?? [])];
+  const chain = [model, ...(opts.fallbacks ?? getModel(model)?.fallbacks ?? [])];
   let lastErr: unknown;
   for (let ci = 0; ci < chain.length; ci++) {
     for (let attempt = 0; attempt < 2; attempt++) {
