@@ -348,7 +348,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   }
 
   return (
-    <div className={`ac-root relative grid h-[calc(100dvh-8rem)] min-h-[600px] grid-cols-1 overflow-hidden rounded-2xl bg-[var(--ac-mid)] shadow-card min-[768px]:grid-cols-[280px_1fr] ${panel ? "min-[1100px]:grid-cols-[272px_1fr_340px] min-[1440px]:grid-cols-[330px_1fr_370px]" : "min-[1100px]:grid-cols-[272px_1fr] min-[1440px]:grid-cols-[330px_1fr]"}`}>
+    <div className={`ac-root relative grid h-[calc(100dvh-8rem)] min-h-[600px] grid-cols-1 overflow-hidden rounded-2xl bg-[var(--ac-mid)] shadow-card min-[768px]:grid-cols-[260px_minmax(0,1fr)] ${panel ? "min-[1100px]:grid-cols-[250px_minmax(0,1fr)_320px] min-[1440px]:grid-cols-[300px_minmax(0,1fr)_360px]" : "min-[1100px]:grid-cols-[250px_minmax(0,1fr)] min-[1440px]:grid-cols-[300px_minmax(0,1fr)]"}`}>
       {/* Left: agents */}
       <aside className="hidden min-h-0 flex-col bg-[var(--ac-left)] md:flex" aria-label="Agents">
         <div className="flex items-center justify-between px-[16px] pb-[10px] pt-[16px]">
