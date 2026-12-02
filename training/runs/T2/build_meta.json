@@ -1,0 +1,37 @@
+{
+ "source": "ncbi-nlp/TrialGPT dataset/sigir (mirror of CSIRO csiro:17152, CC BY-SA 4.0)",
+ "dropped": {},
+ "excluded_trials_in_2022_qrels": 518,
+ "trial_overlap_with_2022_test_pairs": 4,
+ "patients_near_duplicate_of_2022_topic": 0,
+ "max_jaccard_vs_2022": 0.023,
+ "max_jaccard_vs_2021": 0.012,
+ "val_patients": [
+  "sigir-201412",
+  "sigir-201425",
+  "sigir-201427",
+  "sigir-201514",
+  "sigir-201516",
+  "sigir-201520"
+ ],
+ "train": {
+  "n": 1488,
+  "labels": {
+   "not_relevant": 590,
+   "excluded": 567,
+   "eligible": 331
+  },
+  "patients": 52,
+  "tokens": 1153035
+ },
+ "val": {
+  "n": 116,
+  "labels": {
+   "not_relevant": 60,
+   "eligible": 32,
+   "excluded": 24
+  },
+  "patients": 6,
+  "tokens": 96208
+ }
+}
