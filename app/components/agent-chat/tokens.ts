@@ -17,8 +17,8 @@ export type AgentId = "orchestrator" | "triage" | "judge";
 /** `bot`: the avatar with MATCHLAB_BOTS=on (the chat's specialists run on the Lightning stand-in, so Lightning bots). */
 export const AGENTS: { id: AgentId; name: string; model: string; role: string; tint: string; bot: BotFamilyId }[] = [
   { id: "orchestrator", name: "MatchLab", model: "NVIDIA Nemotron 3.5 Super VL", role: "Orchestrator: plans, checks every criterion, talks to you", tint: ORB.orchestrator, bot: "nemotron" },
-  { id: "triage", name: "Triage specialist", model: "Nemotron 3.5 Lightning", role: "Sorts each trial: relevant vs not relevant", tint: ORB.triage, bot: "lightningTriage" },
-  { id: "judge", name: "Eligibility judge", model: "Nemotron 3.5 Lightning", role: "Decides eligible vs excluded", tint: ORB.judge, bot: "lightningJudge" },
+  { id: "triage", name: "Triage specialist", model: "Nemotron 3.5 Lightning (stand-in for the fine-tuned Qwen3-8B on Modal)", role: "Sorts each trial: relevant vs not relevant", tint: ORB.triage, bot: "lightningTriage" },
+  { id: "judge", name: "Eligibility judge", model: "Nemotron 3 Super 120B, thinking off", role: "Decides eligible vs excluded", tint: ORB.judge, bot: "lightningJudge" },
 ];
 
 export const VERDICT_LABEL = { eligible: "Likely eligible", excluded: "Excluded", not_relevant: "Not relevant", unclear: "Unclear, please check" } as const;
