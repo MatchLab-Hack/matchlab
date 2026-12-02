@@ -17,7 +17,7 @@ export type Palette = {
 
 const N = 6; // 6 x 6 trial cards
 type Tile = { i: number; j: number; land: number; flip: number; verdict: 0 | 1 | 2; dist: number; tint: string };
-type Particle = { tile: number; t0: number; dur: number; lift: number; r: number; tint: string };
+type Particle = { tile: number; t0: number; dur: number; lift: number; r: number; tint: string; bot: boolean };
 type Caption = { at: number; text: string };
 
 const CAPTIONS: Caption[] = [
@@ -64,7 +64,9 @@ export function buildScene(p: Palette) {
     for (let c = 0; c < 2; c++) {
       const t0 = 1.55 + idx * 0.028 + c * 0.12 + r() * 0.08;
       const dur = 1.15 + r() * 0.35;
-      parts.push({ tile: k, t0, dur, lift: 0.75 + r() * 0.5, r: 2.1 + r() * 1.6, tint: tints[(idx + c) % 3] });
+      // A few of the travellers are small helper bots (Nemotron 3.5 Lightning stand-ins, light and dark green); the rest are dots.
+      const bot = c === 0 && idx % 7 === 3;
+      parts.push({ tile: k, t0, dur, lift: 0.75 + r() * 0.5, r: bot ? 6.5 : 2.1 + r() * 1.6, tint: bot ? (idx % 14 === 3 ? p.triage : p.judge) : tints[(idx + c) % 3], bot });
       if (c === 0) tiles[k].land = t0 + dur;
     }
   });
@@ -85,14 +87,30 @@ function typed(t: number) {
   return { text: cur.text.slice(0, n), alpha: next ? alpha : Math.max(0, alpha), caret: !done || Math.floor(t * 2) % 2 === 0, gone: t > 9.4 };
 }
 
-/** Draws frame `t` (seconds into the loop). w/h are CSS pixels; the context is already scaled for DPR. */
-export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, t: number, w: number, h: number) {
+/** Where things sit for a canvas `w` CSS px wide. Left zone: letter + orchestrator. Right zone: the trial field. */
+export function layout(w: number) {
+  const s = Math.max(0.72, Math.min(1, w / 1920));
+  // Keep both zones clear of the centred headline (~740 px wide at most): letter half-width ~90, field half-width 6a.
+  const clearL = w / 2 - 386 - 90 * s, clearR = w / 2 + 386 + 156 * s;
+  const xL = Math.min(clearL, Math.max(150 * s, w * 0.135));
+  const xR = Math.min(w - 156 * s - 20, Math.max(clearR, w * 0.865));
+  const docY = 360 * s, fieldY = 292 * s;
+  return { s, xL, xR, docY, fieldY, orbX: xL + 8 * s, orbY: docY - 128 * s };
+}
+
+/** Orchestrator presence at `t`: 0 hidden, 1 fully in (pops in with a back-out ease, leaves before the loop ends). */
+export const orchestratorPop = (t: number) => backOut(prog(t, 1.05, 0.45)) * (1 - easeInOut(prog(t, 8.7, 0.6)));
+/** The orchestrator is "thinking" while it reads and sends the swarm, idle (breathing, blinking) otherwise. */
+export const orchestratorThinking = (t: number) => t >= 0.9 && t < 4.3;
+
+/**
+ * Draws frame `t` (seconds into the loop). w/h are CSS pixels; the context is already scaled for DPR.
+ * With `bot`, the orchestrator itself is an HTML bot laid over the canvas, so only its pulse ring is drawn here.
+ */
+export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, t: number, w: number, h: number, bot = false) {
   const { tiles, parts, p } = sc;
   ctx.clearRect(0, 0, w, h);
-  const s = Math.max(0.72, Math.min(1, w / 1920));
-  // Left zone: letter + orchestrator. Right zone: the trial field. Both stay clear of the centred headline.
-  const xL = Math.max(150 * s, w * 0.135), xR = Math.min(w - 150 * s, w * 0.865);
-  const docY = 360 * s, fieldY = 292 * s;
+  const { s, xL, xR, docY, fieldY, orbX, orbY } = layout(w);
   const a = 26 * s, b = 15 * s; // iso half-width / half-height of one card cell
 
   // ---------- Patient letter (isometric, lying flat like the reference's laptop) ----------
@@ -135,15 +153,16 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, t: number, w
   ctx.restore();
 
   // ---------- Orchestrator orb ----------
-  const orbX = xL + 8 * s, orbY = docY - 128 * s;
-  const pop = backOut(prog(t, 1.05, 0.45)) * (1 - easeInOut(prog(t, 8.7, 0.6)));
-  const bob = Math.sin(t * 2.1) * 2.5 * s;
+  const pop = orchestratorPop(t);
+  const bob = bot ? 0 : Math.sin(t * 2.1) * 2.5 * s;
   if (pop > 0.001) {
-    const R = 15 * s * pop;
-    // pulse ring when the swarm launches
-    const pr = prog(t, 1.45, 0.9);
-    if (pr > 0 && pr < 1) { ctx.strokeStyle = withAlpha(p.orchestrator, 0.5 * (1 - pr)); ctx.lineWidth = 1.5 * s; ctx.beginPath(); ctx.arc(orbX, orbY + bob, R + 34 * s * easeOut(pr), 0, Math.PI * 2); ctx.stroke(); }
-    orb(ctx, orbX, orbY + bob, R, p.orchestrator, 0.5);
+    const R = (bot ? 20 : 15) * s * pop;
+    // pulse rings as the swarm leaves
+    for (const at of bot ? [1.45, 2.25] : [1.45]) {
+      const pr = prog(t, at, 0.9);
+      if (pr > 0 && pr < 1) { ctx.strokeStyle = withAlpha(p.orchestrator, 0.5 * (1 - pr)); ctx.lineWidth = 1.5 * s; ctx.beginPath(); ctx.arc(orbX, orbY + bob, R + 34 * s * easeOut(pr), 0, Math.PI * 2); ctx.stroke(); }
+    }
+    if (!bot) orb(ctx, orbX, orbY + bob, R, p.orchestrator, 0.5);
   }
 
   // ---------- Trial field ----------
@@ -237,7 +256,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, t: number, w
       // quieter while crossing behind the headline
       const centre = 0.3 + 0.7 * smooth(w * 0.16, w * 0.3, Math.abs(x - cxMid));
       const al = (g === 0 ? 0.95 : 0.32 / g) * centre * (u > 0.96 ? (1.02 - u) / 0.06 : 1);
-      if (g === 0) orb(ctx, x, y, pt.r * s, pt.tint, al);
+      if (g === 0) { if (pt.bot) miniBot(ctx, x, y, pt.r * s, pt.tint, al, x < tx); else orb(ctx, x, y, pt.r * s, pt.tint, al); }
+      else if (pt.bot) continue;
       else { ctx.globalAlpha = al; ctx.fillStyle = pt.tint; ctx.beginPath(); ctx.arc(x, y, pt.r * s * (1 - g * 0.15), 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
     }
   }
@@ -291,6 +311,22 @@ function orb(ctx: CanvasRenderingContext2D, x: number, y: number, R: number, tin
   const g = ctx.createRadialGradient(x - R * 0.32, y - R * 0.44, 0, x, y, R);
   g.addColorStop(0, "#ffffff"); g.addColorStop(0.22, mix("#ffffff", tint, 0.35)); g.addColorStop(0.62, tint); g.addColorStop(1, shade(tint, -0.3));
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+function miniBot(ctx: CanvasRenderingContext2D, x: number, y: number, R: number, tint: string, alpha: number, right: boolean) {
+  // A tiny helper bot in flight, after the agent-bot avatars: rounded body in the family colour, two dark eyes
+  // glancing the way it flies. Generic bot, no face.
+  ctx.globalAlpha = alpha;
+  const glow = ctx.createRadialGradient(x, y, R * 0.3, x, y, R * 2);
+  glow.addColorStop(0, withAlpha(tint, 0.25)); glow.addColorStop(1, withAlpha(tint, 0));
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, R * 2, 0, Math.PI * 2); ctx.fill();
+  const g = ctx.createLinearGradient(x, y - R, x, y + R);
+  g.addColorStop(0, mix("#ffffff", tint, 0.7)); g.addColorStop(1, shade(tint, -0.2));
+  ctx.fillStyle = g; roundRect(ctx, x - R, y - R * 0.92, R * 2, R * 1.84, R * 0.62); ctx.fill();
+  ctx.fillStyle = shade(tint, -0.78);
+  const dx = right ? R * 0.14 : -R * 0.14;
+  for (const ex of [-0.34, 0.34]) { ctx.beginPath(); ctx.ellipse(x + ex * R + dx, y - R * 0.05, R * 0.13, R * 0.22, 0, 0, Math.PI * 2); ctx.fill(); }
   ctx.globalAlpha = 1;
 }
 
