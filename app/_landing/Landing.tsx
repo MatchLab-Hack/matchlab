@@ -242,6 +242,23 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
               <li><span className="ml-logo-slot"><span className="ml-logo-word">TREC</span></span><small>TREC CT 2022</small></li>
             </ul>
           </div>
+          {/* Only partners the product or the benchmark really uses, each with its role. Same logo rules as the bar above. */}
+          <div className="ml-container ml-stack">
+            <h2 className="ml-stack-title" data-reveal>What MatchLab runs on</h2>
+            <ul className="ml-stack-list">
+              {[
+                { name: "NVIDIA Nemotron", logos: [<span key="n" className="ml-logo-mono" role="img" aria-label="NVIDIA" style={v({ "--logo": "url(/logos/nvidia.svg)", "--brand": "#76B900" })} />], role: "Nemotron 3 Super gives every verdict. Nemotron 3.5 Super VL reads documents, orchestrates the pipeline and runs the agent chat." },
+                { name: "Nebius Token Factory", logos: [<img key="b" className="ml-logo" src="/logos/nebius.svg" alt="Nebius" width={131} height={36} style={{ height: 24 }} />], role: "Serves every open model in the product, Nemotron and Qwen3 Embedding. Our specialist training job ran here too." },
+                { name: "Cloudflare", logos: [<span key="c" className="ml-logo-mono" role="img" aria-label="Cloudflare" style={v({ "--logo": "url(/logos/cloudflare.svg)", "--brand": "#F38020" })} />], role: "Hosts the live app on Workers and Pages." },
+                { name: "Anthropic and OpenAI", logos: [<span key="a" className="ml-logo-mono" role="img" aria-label="Anthropic" style={v({ "--logo": "url(/logos/anthropic.svg)", "--brand": "#191919", width: 26 })} />, <span key="o" className="ml-logo-mono" role="img" aria-label="OpenAI" style={v({ "--logo": "url(/logos/openai-wordmark.svg)", "--brand": "#000000", width: 86, aspectRatio: "1212 / 542" })} />], role: "Comparison baselines in our benchmark: closed models, never in the product path." },
+              ].map((p, i) => (
+                <li key={p.name} data-reveal style={v({ "--d": `${i * 60}ms` })}>
+                  <span className="ml-stack-logos">{p.logos}</span>
+                  <span className="ml-stack-text"><b>{p.name}</b><span>{p.role}</span></span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         <section id="how" className="ml-section" data-theme-section="dark">

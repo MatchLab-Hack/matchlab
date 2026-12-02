@@ -118,6 +118,18 @@
 /* One-colour marks (Simple Icons): drawn through a mask so they sit in the bar's grey; full brand colour on hover. */
 .ml-logo-mono { width: 34px; aspect-ratio: 1; background-color: var(--ink-muted); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; transition: background-color var(--theme-duration) var(--ease-out); }
 .ml-trust-row li:hover .ml-logo-mono { background-color: var(--brand); }
+/* What MatchLab runs on: one honest line per partner, logo left. */
+.ml-stack { margin-top: 88px; }
+.ml-stack-title { font-family: var(--font-serif); font-weight: 400; font-size: var(--text-xl); line-height: 1.3; letter-spacing: -0.01em; color: var(--ink); margin: 0 0 20px; }
+.ml-stack-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; border-top: 1px solid var(--line); }
+.ml-stack-list li { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 20px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.ml-stack-logos { display: flex; align-items: center; gap: 14px; height: 34px; }
+.ml-stack-logos .ml-logo-mono { width: 30px; }
+.ml-stack-list li:hover .ml-logo-mono { background-color: var(--brand); }
+.ml-stack-text { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-sm); line-height: 1.5; color: var(--ink-muted); }
+.ml-stack-text b { font-weight: 500; color: var(--ink); }
+@media (max-width: 860px) { .ml-stack-list { grid-template-columns: 1fr; } }
+
 /* TREC publishes no logo file, only a text wordmark on trec.nist.gov: set as plain text. */
 .ml-logo-word { font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink-muted); }
 
