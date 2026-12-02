@@ -70,7 +70,7 @@ let seq = 0;
 export function now(s: RunState) {
   return Math.round(performance.now() - s.t0);
 }
-export function startStep(s: RunState, p: { step: StepName; agent: AgentRole; model: string; summary: string; parentId?: string; nctId?: string; title?: string }): TraceStep {
+export function startStep(s: RunState, p: { step: StepName; agent: AgentRole; model: string; summary: string; parentId?: string; nctId?: string; title?: string; mode?: TraceStep["mode"] }): TraceStep {
   const st: TraceStep = { id: `${p.step}-${++seq}`, costUsd: 0, status: "running", startedMs: now(s), ...p };
   s.trace.push(st);
   s.onStep?.({ ...st });

@@ -104,7 +104,8 @@ export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOpti
 
   const usePlanner = opts.planner !== false && (!!plannerOverride || !isStubMode(ORCHESTRATOR_MODEL));
   const planner = plannerOverride ?? realPlanner;
-  const plan = startStep(s, { step: "plan", agent: "orchestrator", model: ORCHESTRATOR_MODEL, summary: "Planning the screening" });
+  const advisory = cfg.gate > 1;
+  const plan = startStep(s, { step: "plan", agent: "orchestrator", model: ORCHESTRATOR_MODEL, summary: "Planning the screening", mode: advisory ? "advisory" : "gate" });
   let planText = "";
   let explanation = "";
   let turns = 0;
@@ -169,7 +170,7 @@ export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOpti
       score: c.score,
       verdict: c.verdict,
       criteria: deepOk?.criteria ?? [],
-      screen: ranked ? { verdict: "likely", reason: c.info.status === UNCLEAR_PLEASE_CHECK ? `${why} Nemotron: ${NAME[deepOk.verdict]}. Unclear, please check: ${question ?? ""}`.trim() : why } : { verdict: "unlikely", reason: d?.error ? `${why} Criterion check failed.` : c.info.status === "screened out" ? `${why} Ruled out before the deep check.` : `${why} Not deep-checked (outside the top ${cfg.maxDeep}).` },
+      screen: ranked ? { verdict: "likely", reason: c.info.status === UNCLEAR_PLEASE_CHECK ? `${why} Nemotron: ${NAME[deepOk.verdict]}. Unclear, please check: ${question ?? ""}`.trim() : why } : { verdict: "unlikely", reason: d?.error ? `${why} Criterion check failed.` : c.info.status === "screened out" ? `${why} Ruled out before the deep check.` : advisory ? `${why} Specialists' view only: they ranked it below the top ${cfg.maxDeep} that Nemotron checked.` : `${why} Not deep-checked (outside the top ${cfg.maxDeep}).` },
       redFlags: deepOk?.redFlags ?? 0,
       ...(deepOk?.check ? { check: deepOk.check, verdictReason: deepOk.verdictReason } : {}),
       agent: { ...c.info, question },
@@ -218,6 +219,7 @@ export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOpti
     trace: s.trace.map((t) => ({ ...t })),
     agent: {
       mode: "orchestrator",
+      advisory,
       orchestratorModel: ORCHESTRATOR_MODEL,
       triageModel: specialistModelId("triage"),
       triageLive: specialistConfig("triage").live,
