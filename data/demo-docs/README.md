@@ -65,3 +65,43 @@ Field rules:
 
 `python eval/run.py --robustness` reads every `doc-*.json`, sends the pages to the document intake, and reports per document: field recall (age, sex, diagnoses, labs, medications), and, where `source_patient` or `expected_verdicts` are given, verdict agreement with the text path and with the ground truth.
 Until these files exist, the benchmark uses its own rendered TREC patient letters (see `eval/README.md`).
+
+## The pack (doc-01 ... doc-20)
+
+Built by `data/demo-docs/bench/make_pack.py`. Every patient, name (German placeholder names such as Musterfrau, marked `(DEMO)`), clinic, address, date (shifted to 2031) and identifier (`DEMO-...`) is invented. No source patients: `source_patient` is `null` for all 20.
+
+| Ids | Kind | Language | Captures |
+|---|---|---|---|
+| doc-01 ... doc-10 | German doctor's and discharge letters (Arztbrief, Entlassungsbrief): oncology, cardiology, diabetes, neurology, rheumatology, COPD | `de` | rendered, scan, photo in rotation |
+| doc-11 ... doc-15 | Lab reports (table with reference ranges and H/L flags) | `en` | rendered, scan, photo in rotation |
+| doc-16 ... doc-20 | Medication plans (drug, strength, morning/noon/evening/night, indication) | `en` | rendered, scan, photo in rotation |
+
+Captures: `rendered` is the clean digital page (PNG), `scan` is fax quality (rotated, blurred, speckled, JPEG), `photo` is a phone photo of the printed page (perspective, shadow, blur). 7 rendered, 7 scans, 6 photos.
+Ground truth `expected` is in English (diagnoses, lab names, generic drug names), also for the German letters: the reader is expected to translate.
+Regenerate with `python data/demo-docs/bench/make_pack.py` (deterministic).
+
+## Super VL reading benchmark on the pack
+
+`npx tsx data/demo-docs/bench/bench.ts` reads every page with `nvidia/Nemotron-3.5-Super-VL` and scores `extracted` against `expected` with the rules above (raw output in `bench/results.json`).
+Until `engine/document.ts` / `POST /api/document` are on main, the script uses `bench/reader.ts`, a stand-in with the same model, input and `DocResult` output; `--endpoint http://localhost:3000/api/document` measures the product route instead.
+
+Results, 2026-12-02, stand-in reader:
+
+| Documents | Age | Sex | Diagnoses (strict) | Diagnoses (word overlap) | Labs | Medications |
+|---|---|---|---|---|---|---|
+| All 20 | 100% (20/20) | 100% (20/20) | 68% (27/40) | 88% (35/40) | 96% (43/45) | 98% (41/42) |
+| German doctor's letters (10) | 100% (10/10) | 100% (10/10) | 47% (9/19) | 79% (15/19) | 90% (18/20) | 95% (21/22) |
+| Lab reports (5) | 100% (5/5) | 100% (5/5) | 75% (6/8) | 100% (8/8) | 100% (25/25) | n/a |
+| Medication plans (5) | 100% (5/5) | 100% (5/5) | 92% (12/13) | 92% (12/13) | n/a | 100% (20/20) |
+| Clean render (7) | 100% (7/7) | 100% (7/7) | 60% (9/15) | 80% (12/15) | 93% (14/15) | 100% (19/19) |
+| Fax-quality scan (7) | 100% (7/7) | 100% (7/7) | 93% (13/14) | 100% (14/14) | 100% (14/14) | 100% (13/13) |
+| Phone photo (6) | 100% (6/6) | 100% (6/6) | 45% (5/11) | 82% (9/11) | 94% (15/16) | 90% (9/10) |
+
+Cost per document: $0.0010 at the Token Factory catalogue price ($0.30 in / $0.90 out per 1M tokens, region us-north1). Latency per document: p50 2.8 s, max 3.7 s. 0 errors.
+
+How to read it:
+
+- Facts are read almost perfectly from every capture, including fax scans and phone photos: age and sex 20/20, labs 96%, medications 98%.
+- Strict diagnosis recall is lower because of wording, not reading: "prostate carcinoma" vs "prostate cancer", "diabetes mellitus type 2" vs "type 2 diabetes". The word-overlap column folds these. The remaining misses are German diagnoses the reader left untranslated (for example "Mammakarzinom").
+- The reader must be told to answer in English: without that instruction, the first run kept German terms (German letters: diagnoses 16%, medications 68%). Worth checking in `engine/document.ts`.
+- 20 documents is a small sample; differences between captures are within noise.
