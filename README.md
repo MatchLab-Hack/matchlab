@@ -1,9 +1,9 @@
-# Eligo
+# MatchLab
 
 Matches patient summaries to clinical trials with criterion-by-criterion reasoning on open NVIDIA Nemotron models (Nebius Token Factory).
 See `VISION.md` for the product, scoring criteria and ownership.
 
-Production: https://health-hack-ten.vercel.app (`/`, `/batch`, `/eval`, `/models`)
+Production: https://matchlab-app.pages.dev. Vercel mirror: https://matchlab-health.vercel.app (`/`, `/batch`, `/eval`, `/models`)
 
 ## Layout
 - `engine/` - pipeline. `matchPatient(note, opts?) => MatchResult` (`engine/index.ts`). Retrieval, pre-filter, criterion check, PII scrubber, cost tracking, LLM client, model registry.
@@ -39,7 +39,19 @@ Temperature 0, seed 0, json_schema output (json_object fallback), zod validation
 PII scrubber runs before every model call (including embeddings). Nothing is stored.
 
 ## Deploy
-`vercel deploy --prod` (project `health-hack`, stable alias above). Cloudflare: `npm run deploy:cf` once the Cloudflare branch is merged.
+Production: https://matchlab-app.pages.dev (Cloudflare Pages proxy `deploy/pages-proxy/`, service-bound to the OpenNext worker `eligo`; deploy the proxy with `npm run deploy:pages`, the worker with `npm run deploy:cf`). Vercel mirror: https://matchlab-health.vercel.app.
+```
+npm run deploy:cf      # opennextjs-cloudflare build + deploy
+npm run preview:cf     # local workerd preview
+```
+Secrets later (do not commit): `npx wrangler secret put NEBIUS_API_KEY` (same for `OPENAI_API_KEY`), then no redeploy needed.
+Data (`data/`, `public/eval/latest.json`) is bundled at build time by `scripts/bundle-data.mjs` (runs via `predev`/`prebuild`/`pretest`, output `lib/generated/` is git-ignored), so Workers need no fs. Changing data means redeploying. `ELIGO_DATA_DIR` still opts into live fs reads on Node.
+
+Vercel (parallel):
+```
+vercel deploy --prod
+```
+Set secrets later with `vercel env add NEBIUS_API_KEY production`, then redeploy.
 
 ## Eval (TREC CT, model advantage)
 Re-run for real numbers (needs `NEBIUS_API_KEY`; add `ANTHROPIC_API_KEY` for the Claude row, `ANTHROPIC_MODEL` to override `claude-sonnet-5-5`):

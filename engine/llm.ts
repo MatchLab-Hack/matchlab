@@ -32,6 +32,8 @@ export interface CallOptions {
   /** JSON schema for structured output (chatJSON sets this). */
   jsonSchema?: Record<string, unknown>;
   noCache?: boolean;
+  /** Reasoning models: false disables thinking (chat_template_kwargs.enable_thinking=false). Default: model default. */
+  thinking?: boolean;
   /** Deterministic JSON used in stub mode (chatJSON only). */
   stubJson?: () => unknown;
 }
@@ -84,6 +86,7 @@ const realTransport: Transport = async (model, messages, opts) => {
     temperature: opts.temperature ?? 0,
     seed: 0,
     max_tokens: opts.maxTokens ?? 2048,
+    ...(opts.thinking === false && provider === "nebius" ? { chat_template_kwargs: { enable_thinking: false } } : {}),
   };
   const reqOpts = { timeout: opts.timeoutMs ?? 60_000 };
   const modes: (Record<string, unknown> | undefined)[] = [];
@@ -140,7 +143,7 @@ async function once(model: string, messages: Message[], opts: CallOptions): Prom
 /** Cache + retry (2 attempts) + fallback model. Cached hits cost 0 and are flagged. */
 async function call(messages: Message[], opts: CallOptions): Promise<LLMResult> {
   const model = opts.model ?? DEFAULT_MODEL;
-  const key = createHash("sha256").update(JSON.stringify([model, messages, opts.json, opts.temperature, opts.maxTokens])).digest("hex");
+  const key = createHash("sha256").update(JSON.stringify([model, messages, opts.json, opts.temperature, opts.maxTokens, opts.thinking])).digest("hex");
   const hit = !opts.noCache && !transportOverride ? CACHE.get(key) : undefined;
   if (hit) return { ...hit, latencyMs: 0, costUsd: 0, cached: true };
   const chain = [model, ...(getModel(model)?.fallbacks ?? [])];

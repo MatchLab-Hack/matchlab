@@ -3,6 +3,8 @@ import { chatJSON, isStubMode } from "./llm";
 import { CRITERIA_MODEL, SCREEN_MODEL } from "./models";
 import { pool } from "./pool";
 import { scrubPII } from "./pii";
+import { clip } from "./text";
+import { formatExamples, selectExamples, type Example } from "./fewshot";
 import { decide, type CriterionResult, type DecideParams, type Label } from "./ranking";
 import { parseCriteria, tokens, trialToPrompt, type Trial } from "./trials";
 
@@ -20,7 +22,7 @@ Status values:
 - "unclear": the patient text does not say enough.
 "evidence": the exact sentence or phrase copied VERBATIM from the patient text that supports the status ("" if the text says nothing relevant). Never invent or paraphrase evidence.
 "reason": one short sentence explaining the decision.
-"question": only for "unclear": one concrete question or missing data point for the study nurse (e.g. "HbA1c value missing"); otherwise "".
+"question": only for "unclear": ONE short, specific question the study nurse can ask or check in the chart, written as a question (e.g. "Is the patient pregnant?", "What is the latest HbA1c value?"). Never copy the criterion text. Otherwise "".
 Never guess: when the patient text does not say enough, answer "unclear".
 Reply ONLY with JSON: {"criteria":[{"id":<number>,"status":"met"|"violated"|"unclear","evidence":"...","reason":"...","question":"..."}]} covering every id.`;
 
@@ -47,6 +49,8 @@ export interface CascadeResult {
     inputTokens: number;
     outputTokens: number;
     errors: number;
+    fewShotCostUsd: number;
+    fewShotCases: number; // distinct labelled cases shown to the criterion check
   };
   stub: boolean;
   patient: string; // scrubbed text actually sent to models
@@ -73,7 +77,7 @@ export function stubCriteria(patient: string, items: { type: string; text: strin
     criteria: items.map((c, i) => {
       const hits = [...new Set(tokens(c.text).filter((w) => pt.has(w)))];
       const quote = hits.length ? sentenceWith(patient, hits) : "";
-      const ask = `Please confirm: ${c.text.slice(0, 90)}`;
+      const ask = `Does the patient meet this: "${clip(c.text, 80)}"?`;
       if (c.type === "exclusion") {
         if (hits.length >= 3 && quote) return { id: i, status: "violated", evidence: quote, reason: "The patient note matches this exclusion.", question: "" };
         if (hits.length) return { id: i, status: "met", evidence: "", reason: "Exclusion does not appear to apply.", question: "" };
@@ -87,16 +91,17 @@ export function stubCriteria(patient: string, items: { type: string; text: strin
 
 export async function screenTrial(patient: string, t: Trial, model = SCREEN_MODEL) {
   const user = `PATIENT:\n${patient}\n\nTRIAL:\n${trialToPrompt(t, 2500)}`;
-  return chatJSON([{ role: "system", content: SCREEN_SYSTEM }, { role: "user", content: user }], screenSchema, { model, maxTokens: 500, timeoutMs: 45_000, stubJson: () => stubScreen(patient, t) });
+  return chatJSON([{ role: "system", content: SCREEN_SYSTEM }, { role: "user", content: user }], screenSchema, { model, maxTokens: 1500, timeoutMs: 45_000, thinking: false, stubJson: () => stubScreen(patient, t) });
 }
 
 export const MAX_CRITERIA = 24;
 
-export async function checkCriteria(patient: string, t: Trial, model = CRITERIA_MODEL) {
+export async function checkCriteria(patient: string, t: Trial, model = CRITERIA_MODEL, examples: Example[] = []) {
   const items = parseCriteria(t.eligibilityCriteria).slice(0, MAX_CRITERIA);
   const list = items.map((c, i) => `${i}. [${c.type}] ${c.text.slice(0, 400)}`).join("\n");
-  const user = `PATIENT:\n${patient}\n\nTRIAL ${t.nctId}: ${t.title}\nCRITERIA:\n${list}`;
-  const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM }, { role: "user", content: user }], criteriaSchema, { model, maxTokens: 4000, timeoutMs: 90_000, stubJson: () => stubCriteria(patient, items) });
+  const shots = examples.length ? `SIMILAR LABELLED CASES (TREC CT 2021 expert judgments, use them to calibrate how strict to be; they are different patients):\n${formatExamples(examples)}\n\n` : "";
+  const user = `${shots}PATIENT:\n${patient}\n\nTRIAL ${t.nctId}: ${t.title}\nCRITERIA:\n${list}`;
+  const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM }, { role: "user", content: user }], criteriaSchema, { model, maxTokens: 12000, timeoutMs: 120_000, stubJson: () => stubCriteria(patient, items) });
   const byId = new Map(r.output.criteria.map((c) => [c.id, c]));
   const norm = (x: string) => x.toLowerCase().replace(/\s+/g, " ").trim();
   const np = norm(patient);
@@ -104,7 +109,7 @@ export async function checkCriteria(patient: string, t: Trial, model = CRITERIA_
     const m = byId.get(i);
     const evidence = m && m.evidence && np.includes(norm(m.evidence)) ? m.evidence.trim() : ""; // reject non-verbatim evidence
     const status = m?.status ?? "unclear";
-    return { type: c.type, text: c.text, status, reason: m?.reason || "No answer from model.", evidence, question: status === "unclear" ? m?.question || `Is this met: ${c.text.slice(0, 100)}?` : "" };
+    return { type: c.type, text: c.text, status, reason: m?.reason || "No answer from model.", evidence, question: status === "unclear" ? m?.question?.trim() || `Does the patient meet this: "${clip(c.text, 80)}"?` : "" };
   });
   return { ...r, criteria, model: r.model, fallbackUsed: r.fallbackUsed };
 }
@@ -115,6 +120,9 @@ export interface CascadeOptions {
   screenModel?: string;
   criteriaModel?: string;
   params?: DecideParams;
+  /** Dynamic few-shot from similar labelled TREC CT 2021 cases (default off here, on in matchPatient). */
+  fewShot?: boolean;
+  fewShotK?: number;
 }
 
 export async function runCascade(rawPatient: string, trials: Trial[], opts: CascadeOptions = {}): Promise<CascadeResult> {
@@ -142,9 +150,17 @@ export async function runCascade(rawPatient: string, trials: Trial[], opts: Casc
   });
 
   const likely = screened.filter((s) => s.screen.verdict === "likely").slice(0, opts.maxSurvivors ?? 8);
+  let fsCost = 0, fsCases = 0;
+  let shots = new Map<string, Example[]>();
+  if (opts.fewShot && likely.length) {
+    try {
+      const sel = await selectExamples(patient, likely.map((x) => x.t), opts.fewShotK ?? 3);
+      shots = sel.byTrial; fsCost = sel.costUsd; fsCases = sel.distinct;
+    } catch { /* few-shot is best effort */ }
+  }
   const checked = await pool(likely, conc, async (s) => {
     try {
-      const r = await checkCriteria(patient, s.t, criteriaModel);
+      const r = await checkCriteria(patient, s.t, criteriaModel, shots.get(s.t.nctId) ?? []);
       note(r); c2 += r.costUsd; tin += r.usage.inputTokens; tout += r.usage.outputTokens;
       return { ...s, criteria: r.criteria };
     } catch (e) {
@@ -163,7 +179,7 @@ export async function runCascade(rawPatient: string, trials: Trial[], opts: Casc
 
   return {
     results,
-    stats: { candidates: trials.length, survivors: likely.length, costUsd: c1 + c2, stage1CostUsd: c1, stage2CostUsd: c2, latencyMs: Math.round(performance.now() - t0), inputTokens: tin, outputTokens: tout, errors },
+    stats: { candidates: trials.length, survivors: likely.length, costUsd: c1 + c2 + fsCost, stage1CostUsd: c1, stage2CostUsd: c2, latencyMs: Math.round(performance.now() - t0), inputTokens: tin, outputTokens: tout, errors, fewShotCostUsd: fsCost, fewShotCases: fsCases },
     patient,
     redactions: scrubbed.redactions,
     stub: isStubMode(screenModel) || isStubMode(criteriaModel),

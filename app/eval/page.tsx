@@ -1,123 +1,185 @@
-import fs from "fs";
-import path from "path";
+import { bundle } from "@/engine/trials";
+import { Card, ModelBadge, usd } from "@/app/components/ui";
 
 export const dynamic = "force-dynamic";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+// Report is bundled at build time (scripts/bundle-data.mjs) so it also works on Cloudflare Workers.
 function load(): any | null {
-  try {
-    return JSON.parse(fs.readFileSync(path.join(process.cwd(), "public/eval/trec.json"), "utf8"));
-  } catch {
-    return null;
-  }
+  return (bundle.evalReport as any) ?? null;
 }
 
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
-const ci = (c: { value: number; lo: number; hi: number }) => (
-  <>
-    <span className="font-medium">{pct(c.value)}</span> <span className="text-stone-500">[{pct(c.lo)}, {pct(c.hi)}]</span>
-  </>
-);
-const usd = (x: number) => (x === 0 ? "$0" : x < 0.01 ? `$${x.toFixed(5)}` : `$${x.toFixed(3)}`);
 const ms = (x: number) => (x < 10 ? `${x.toFixed(2)} ms` : x < 1000 ? `${x.toFixed(0)} ms` : `${(x / 1000).toFixed(1)} s`);
+
+function AccBar({ c, max }: { c: { value: number; lo: number; hi: number }; max: number }) {
+  const w = (v: number) => `${(v / max) * 100}%`;
+  return (
+    <div className="flex items-center gap-4">
+      <div className="relative h-9 w-[16rem] shrink-0">
+        <div className="absolute inset-y-0 left-0 right-0 rounded-md bg-slate-100" />
+        <div className="absolute inset-y-1.5 left-0 rounded-md bg-accent" style={{ width: w(c.value) }} />
+        <div className="absolute inset-y-0 border-l-2 border-dashed border-slate-400" style={{ left: w(1 / 3) }} title="Chance level 33%" />
+        <div className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-ink" style={{ left: w(c.lo), width: `calc(${w(c.hi)} - ${w(c.lo)})` }} />
+        <div className="absolute top-1/2 h-4 w-0.5 -translate-y-1/2 bg-ink" style={{ left: w(c.lo) }} />
+        <div className="absolute top-1/2 h-4 w-0.5 -translate-y-1/2 bg-ink" style={{ left: w(c.hi) }} />
+      </div>
+      <div className="tnum whitespace-nowrap leading-tight">
+        <div className="text-[1.3rem] font-bold text-ink">{pct(c.value)}</div>
+        <div className="text-[0.9rem] text-muted">{pct(c.lo)} to {pct(c.hi)}</div>
+      </div>
+    </div>
+  );
+}
+
+function Kind({ k }: { k: string }) {
+  const m: Record<string, [string, string]> = {
+    "no-model": ["No model", "bg-slate-100 text-slate-800"],
+    "open-model": ["Open weights", "bg-met-soft text-met"],
+    "open-cascade": ["Open weights", "bg-met-soft text-met"],
+    "closed-model": ["Closed model", "bg-slate-200 text-slate-800"],
+  };
+  const x = m[k];
+  return x ? <span className={`rounded-full px-2.5 py-0.5 text-[0.85rem] font-semibold ${x[1]}`}>{x[0]}</span> : null;
+}
 
 export default function EvalPage() {
   const r = load();
-  if (!r) return <div className="flex flex-col gap-3"><h1 className="text-3xl font-bold">Eval results</h1><p className="text-stone-500">No eval run yet. Run <code>npx tsx eval/trec/run.ts</code>.</p></div>;
+  if (!r) return <div className="flex flex-col gap-3"><h1 className="text-[2.6rem] font-bold">Eval results</h1><p className="text-muted">No eval run yet. Run <code>npx tsx eval/trec/run.ts</code>.</p></div>;
   const cal = r.calibration;
   const cfgs: any[] = r.configs;
   const by = (id: string) => cfgs.find((c) => c.id === id)?.summary;
-  const casc = by("cascade"), oss = by("gpt-oss-120b"), claude = by("claude"), sup = by("nemotron-super");
-  const ratio = (a?: number, b?: number) => (a && b ? (b / a).toFixed(1) : null);
+  const casc = by("cascade"), oss = by("gpt-oss-120b"), claude = by("claude"), sup = by("nemotron-super"), base = by("bm25");
+  const ratio = (a?: number, b?: number) => (a && b ? b / a : null);
   const pub = r.published;
-  return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold">Eval results</h1>
-      <p className="text-stone-600">
-        {r.dataset.test}: {r.dataset.pairs} patient-trial pairs, {r.dataset.patients} patients, 3 classes (eligible / excluded / not relevant), chance 33%. Brackets are 95% confidence intervals ({r.dataset.bootstrap}).
-        {r.stub && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-sm text-amber-800">stub mode: numbers are NOT real, set NEBIUS_API_KEY and re-run</span>}
-      </p>
+  const measured = cfgs.filter((c) => c.summary);
+  const pending = cfgs.filter((c) => !c.summary);
+  const maxAcc = Math.min(1, Math.max(0.6, ...measured.map((c) => c.summary.accuracy.hi + 0.05)));
+  const maxCost = Math.max(...measured.map((c) => c.summary.costPerPatientUsd), 1e-9);
+  const ranked = [...measured].sort((a, b) => b.summary.accuracy.value - a.summary.accuracy.value);
 
-      {casc && (
-        <ul className="list-disc pl-5 text-stone-700">
-          {oss && <li>Cascade vs gpt-oss-120b alone: {ratio(casc.costPerPatientUsd, oss.costPerPatientUsd)}x cost ratio, {ratio(casc.latencyP50Ms, oss.latencyP50Ms) ? `${ratio(casc.latencyP50Ms, oss.latencyP50Ms)}x latency ratio (p50), ` : ""}accuracy {pct(casc.accuracy.value)} vs {pct(oss.accuracy.value)}.</li>}
-          {sup && <li>Cascade vs Nemotron Super alone: {ratio(casc.costPerPatientUsd, sup.costPerPatientUsd)}x cost ratio, accuracy {pct(casc.accuracy.value)} vs {pct(sup.accuracy.value)}.</li>}
-          {claude && <li>Cascade vs {cfgs.find((c) => c.id === "claude").models[0]}: {ratio(casc.costPerPatientUsd, claude.costPerPatientUsd)}x cost ratio, {ratio(casc.latencyP50Ms, claude.latencyP50Ms) ? `${ratio(casc.latencyP50Ms, claude.latencyP50Ms)}x latency ratio (p50), ` : ""}accuracy {pct(casc.accuracy.value)} vs {pct(claude.accuracy.value)}.</li>}
-          <li className="text-stone-500">Ratios above 1 mean the cascade is cheaper or faster. Cost per patient = sum over that patient&apos;s {Math.round(r.dataset.pairs / r.dataset.patients)} candidate trials.</li>
-        </ul>
+  const hl: { big: string; text: string }[] = [];
+  const rOss = ratio(casc?.costPerPatientUsd, oss?.costPerPatientUsd);
+  if (casc && oss && rOss && rOss >= 1.05) hl.push({ big: `${rOss.toFixed(1)}x`, text: "cheaper per patient than gpt-oss-120b alone" });
+  const rCl = ratio(casc?.costPerPatientUsd, claude?.costPerPatientUsd);
+  if (casc && claude && rCl && rCl >= 1.05) hl.push({ big: `${rCl.toFixed(1)}x`, text: "cheaper per patient than Claude" });
+  const rSup = ratio(casc?.costPerPatientUsd, sup?.costPerPatientUsd);
+  if (casc && sup && rSup && rSup >= 1.05) hl.push({ big: `${rSup.toFixed(1)}x`, text: "cheaper per patient than Nemotron Super alone" });
+  if (casc && base && casc.accuracy.value > base.accuracy.value) hl.push({ big: `+${((casc.accuracy.value - base.accuracy.value) * 100).toFixed(1)} pts`, text: "accuracy over the no-model keyword baseline" });
+  if (casc) hl.push({ big: pct(casc.accuracy.value), text: `cascade accuracy on 3 classes, chance is 33%` });
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div>
+        <h1 className="text-[2.6rem] font-bold leading-tight">Model advantage, measured.</h1>
+        <p className="mt-2 max-w-[62rem] text-[1.25rem] text-muted">
+          {r.dataset.test}: {r.dataset.pairs} patient-trial pairs from {r.dataset.patients} patients, three classes (eligible, excluded, not relevant). Bars show accuracy with 95% confidence intervals ({r.dataset.bootstrap}).
+        </p>
+        {r.stub && <p role="alert" className="mt-3 inline-block rounded-xl bg-unc-soft px-4 py-2 font-semibold text-unc">Stub mode: these numbers are NOT real. Set NEBIUS_API_KEY and re-run the eval.</p>}
+      </div>
+
+      {hl.length > 0 && (
+        <div className="grid grid-cols-4 gap-5">
+          {hl.slice(0, 4).map((h) => (
+            <Card key={h.text} className="p-6">
+              <p className="tnum text-[2.8rem] font-bold leading-none text-accent">{h.big}</p>
+              <p className="mt-2 text-[1.1rem] text-ink">{h.text}</p>
+            </Card>
+          ))}
+        </div>
       )}
 
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm">
+      <Card className="overflow-hidden">
+        <div className="flex items-center justify-between border-b border-line px-7 py-4">
+          <h2 className="text-xl font-semibold">Leaderboard</h2>
+          <span className="flex items-center gap-2 text-[0.9rem] text-muted"><span className="inline-block h-4 border-l-2 border-dashed border-slate-400" /> chance level (33%) · whiskers: 95% CI</span>
+        </div>
+        <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-stone-300">
-              {["Config", "Accuracy", "Macro-F1", "Eligible P / R", "$ / patient", "Latency p50 / p95 per pair", "Errors"].map((h) => <th key={h} className="p-2">{h}</th>)}
+            <tr className="border-b border-line bg-canvas text-[0.9rem] uppercase tracking-wider whitespace-nowrap text-muted">
+              <th className="px-7 py-3">Configuration</th>
+              <th className="px-3 py-3">Accuracy</th>
+              <th className="px-3 py-3">Macro-F1</th>
+              <th className="px-3 py-3">Eligible P / R</th>
+              <th className="px-3 py-3">$ per patient</th>
+              <th className="px-3 py-3">Latency p50 / p95</th>
+              <th className="px-7 py-3 text-right">Errors</th>
             </tr>
           </thead>
           <tbody>
-            {cfgs.map((c) => {
+            {ranked.map((c, i) => {
               const s = c.summary;
               const strong = c.id === "cascade";
               return (
-                <tr key={c.id} className={`border-b border-stone-200 align-top ${strong ? "bg-emerald-50" : ""}`}>
-                  <td className="p-2">
-                    <div className="font-medium">{c.label}</div>
-                    <div className="text-xs text-stone-500">{c.note}</div>
-                    {c.kind === "closed-model" && <span className="text-xs text-stone-500">closed model</span>}
-                    {c.kind === "open-model" || c.kind === "open-cascade" ? <span className="text-xs text-emerald-700">open weights</span> : null}
+                <tr key={c.id} className={`border-b border-line align-middle ${strong ? "bg-accent-soft/60" : ""}`}>
+                  <td className="max-w-[26rem] px-7 py-4">
+                    <div className="flex items-center gap-3">
+                      <span className="tnum flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 font-bold text-ink">{i + 1}</span>
+                      <div>
+                        <div className="text-[1.1rem] font-semibold leading-snug text-ink">{c.label}</div>
+                        <div className="mt-1 flex items-center gap-2"><Kind k={c.kind} />{strong && <ModelBadge id="nvidia/nemotron-3-super-120b-a12b" withRole={false} />}</div>
+                      </div>
+                    </div>
                   </td>
-                  {s ? (
-                    <>
-                      <td className="p-2">{ci(s.accuracy)}</td>
-                      <td className="p-2">{ci(s.macroF1)}</td>
-                      <td className="p-2">{pct(s.eligiblePrecision)} / {pct(s.eligibleRecall)}</td>
-                      <td className="p-2">{usd(s.costPerPatientUsd)}</td>
-                      <td className="p-2">{ms(s.latencyP50Ms)} / {ms(s.latencyP95Ms)}</td>
-                      <td className="p-2">{s.errors}</td>
-                    </>
-                  ) : (
-                    <td className="p-2 text-stone-500" colSpan={6}>{c.kind === "published" ? "see published reference below (different metrics)" : c.kind === "pending" ? "pending" : "skipped"}</td>
-                  )}
+                  <td className="px-3 py-4"><AccBar c={s.accuracy} max={maxAcc} /></td>
+                  <td className="tnum whitespace-nowrap px-3 py-4"><div className="font-semibold text-ink">{pct(s.macroF1.value)}</div><div className="text-[0.9rem] text-muted">{pct(s.macroF1.lo)} to {pct(s.macroF1.hi)}</div></td>
+                  <td className="tnum whitespace-nowrap px-3 py-4 text-ink">{pct(s.eligiblePrecision)} / {pct(s.eligibleRecall)}</td>
+                  <td className="px-3 py-4">
+                    <div className="tnum font-semibold text-ink">{usd(s.costPerPatientUsd)}</div>
+                    <div className="mt-1 h-2 w-28 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-slate-500" style={{ width: `${Math.max(2, (s.costPerPatientUsd / maxCost) * 100)}%` }} /></div>
+                  </td>
+                  <td className="tnum whitespace-nowrap px-3 py-4 text-ink">{ms(s.latencyP50Ms)} / {ms(s.latencyP95Ms)}</td>
+                  <td className="tnum px-7 py-4 text-right text-ink">{s.errors}</td>
                 </tr>
               );
             })}
+            {pending.map((c) => (
+              <tr key={c.id} className="border-b border-line last:border-0">
+                <td className="px-7 py-3.5" colSpan={2}>
+                  <div className="flex items-center gap-3 text-muted"><span className="w-8" /><span className="font-semibold text-ink">{c.label}</span></div>
+                </td>
+                <td className="px-3 py-3.5 text-muted" colSpan={5}>
+                  <span className="rounded-full bg-slate-100 px-3 py-0.5 text-[0.9rem] font-semibold text-ink">{c.kind === "published" ? "Published reference" : c.kind === "pending" ? "Training run pending" : "Not run"}</span>{" "}
+                  {c.kind === "published" ? "see below, different task and metrics" : c.note}
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
+      </Card>
+
+      <div className="grid grid-cols-2 gap-6">
+        <Card className="p-7">
+          <h2 className="text-xl font-semibold">Adapted without training</h2>
+          <p className="mt-3 text-[1.1rem] text-body">
+            Calibrated on {cal.split} ({cal.calibPairs} pairs, {cal.calibPatients} patients) in <b className="text-ink">{cal.wallClockMinutes} minutes</b>{cal.stub && " (stub mode, not a real timing)"}, then tested on {cal.testedOn}. No weights changed: only the embedding gate, pre-filter, criterion prompt and decision thresholds were searched ({cal.searchSpace}).
+          </p>
+          <p className="mt-3 text-[1.1rem] text-body">
+            Macro-F1 on 2021 went from {cal.cascade.defaultMacroF1.toFixed(3)} to {cal.cascade.macroF1.toFixed(3)}. On unseen 2022: {by("cascade-default") && <>{pct(by("cascade-default").accuracy.value)} accuracy before, </>}{casc && <>{pct(casc.accuracy.value)} after.</>}
+          </p>
+          <p className="mt-3 break-all text-[0.95rem] text-muted">Frozen settings: <code>{JSON.stringify(cal.cascade.params)}</code></p>
+        </Card>
+        <Card className="p-7">
+          <h2 className="text-xl font-semibold">Control and reproducibility</h2>
+          <p className="mt-3 text-[1.1rem] text-body">Temperature {r.settings.temperature}, fixed seed, json_schema outputs validated with a schema, cached by configuration, pair and prompt hash. {r.settings.latencyNote}</p>
+          <h3 className="mt-5 text-[1.05rem] font-semibold">Raw data</h3>
+          <ul className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1.5 font-semibold text-accent">
+            <li><a className="hover:underline" href="/eval/trec-summary.csv">Summary table (CSV)</a></li>
+            <li><a className="hover:underline" href="/eval/trec-pairs.csv">Per-pair results (CSV)</a></li>
+            <li><a className="hover:underline" href="/eval/trec-pairs.jsonl">Per-pair results (JSONL)</a></li>
+            <li><a className="hover:underline" href="/eval/trec.json">Full report (JSON)</a></li>
+          </ul>
+          <p className="mt-3 text-[0.9rem] text-muted">Generated {r.generatedAt}</p>
+        </Card>
       </div>
 
-      <section className="rounded-lg border border-stone-200 p-4">
-        <h2 className="text-xl font-semibold">Adapted without training</h2>
-        <p className="mt-2 text-stone-700">
-          Calibrated on {cal.split} ({cal.calibPairs} pairs, {cal.calibPatients} patients) in <b>{cal.wallClockMinutes} minutes</b> wall clock{cal.stub && " (stub mode, not a real timing)"}, then tested on {cal.testedOn}. No training, no weights changed: only the embedding gate, pre-filter on/off, criterion prompt variant and decision thresholds were searched ({cal.searchSpace}).
-        </p>
-        <p className="mt-2 text-stone-700">
-          On 2021 the macro-F1 went from {cal.cascade.defaultMacroF1.toFixed(3)} (defaults) to {cal.cascade.macroF1.toFixed(3)} (frozen settings). On unseen 2022: {by("cascade-default") && <>{pct(by("cascade-default").accuracy.value)} accuracy before, </>}{casc && <>{pct(casc.accuracy.value)} after.</>}
-        </p>
-        <p className="mt-2 text-sm text-stone-500">Frozen settings: <code>{JSON.stringify(cal.cascade.params)}</code></p>
-      </section>
-
-      <section className="rounded-lg border border-stone-200 p-4">
-        <h2 className="text-xl font-semibold">Control and reproducibility</h2>
-        <p className="mt-2 text-stone-700">temperature {r.settings.temperature}, fixed seed, json_schema outputs validated with a schema, cached by config + pair + prompt hash. {r.settings.latencyNote}</p>
-      </section>
-
-      <section className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-        <h2 className="text-xl font-semibold">TrialGPT published reference (not comparable like for like)</h2>
-        <p className="mt-2 text-stone-700">{pub.source.paper}. {pub.model}. Averaged over SIGIR 2016, TREC CT 2021 and TREC CT 2022, ranking the top 500 retrieved trials: NDCG@10 {pub.ranking["TrialGPT-Ranking (GPT-4), feature combination"]["NDCG@10"]}, P@10 {pub.ranking["TrialGPT-Ranking (GPT-4), feature combination"]["P@10"]}, AUROC (excluding) {pub.ranking["TrialGPT-Ranking (GPT-4), feature combination"]["AUROC_excluding"]}. Criterion-level accuracy 87.3% on SIGIR 2016. We did not re-run TrialGPT.</p>
-        <p className="mt-2 text-sm text-stone-600">{pub.caveat}</p>
-        <a className="mt-1 inline-block text-sm underline" href={pub.source.url}>Paper</a>
-      </section>
-
-      <section>
-        <h2 className="text-xl font-semibold">Raw data</h2>
-        <ul className="mt-2 list-disc pl-5">
-          <li><a className="underline" href="/eval/trec-summary.csv">Summary table (CSV)</a></li>
-          <li><a className="underline" href="/eval/trec-pairs.csv">Per-pair results (CSV)</a></li>
-          <li><a className="underline" href="/eval/trec-pairs.jsonl">Per-pair results (JSONL)</a></li>
-          <li><a className="underline" href="/eval/trec.json">Full report with calibration (JSON)</a></li>
-        </ul>
-        <p className="mt-2 text-sm text-stone-500">Generated {r.generatedAt}. Re-run: <code>npx tsx eval/trec/run.ts --recalibrate</code></p>
-      </section>
+      {pub && (
+        <Card className="border-unc/30 bg-unc-soft/50 p-7">
+          <h2 className="text-xl font-semibold">TrialGPT published reference (not comparable like for like)</h2>
+          <p className="mt-3 text-[1.1rem] text-body">{pub.source.paper}. {pub.model}. Averaged over SIGIR 2016, TREC CT 2021 and TREC CT 2022, ranking the top 500 retrieved trials: NDCG@10 {pub.ranking["TrialGPT-Ranking (GPT-4), feature combination"]["NDCG@10"]}, P@10 {pub.ranking["TrialGPT-Ranking (GPT-4), feature combination"]["P@10"]}, AUROC (excluding) {pub.ranking["TrialGPT-Ranking (GPT-4), feature combination"]["AUROC_excluding"]}. Criterion-level accuracy 87.3% on SIGIR 2016. We did not re-run TrialGPT.</p>
+          <p className="mt-2 text-muted">{pub.caveat} <a className="font-semibold text-accent hover:underline" href={pub.source.url}>Paper</a></p>
+        </Card>
+      )}
     </div>
   );
 }

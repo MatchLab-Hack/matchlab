@@ -103,3 +103,14 @@ describe("matchPatient (stub)", () => {
     for (const t of r.trials) expect(["eligible", "excluded", "not_relevant"]).toContain(t.verdict);
   });
 });
+
+describe("few-shot", () => {
+  it("adds similar labelled cases and reports the count (stub)", async () => {
+    const note = "A 61-year-old man with nonproductive cough, pleural effusion and pleural mesothelioma on biopsy.";
+    const a = await matchPatient(note, { fewShot: true });
+    const b = await matchPatient(note, { fewShot: false });
+    expect(a.meta?.fewShot.enabled).toBe(true);
+    expect(a.meta?.fewShot.cases).toBeGreaterThan(0);
+    expect(b.meta?.fewShot.cases).toBe(0);
+  });
+});

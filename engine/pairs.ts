@@ -42,11 +42,11 @@ export function stubSingle(patient: string, t: Trial) {
   return { label: decide(true, crit).label, confidence: 0.6 };
 }
 
-export async function runPair(config: PairConfig, patient: string, trial: Trial, opts: { params?: DecideParams } = {}): Promise<PairResult> {
+export async function runPair(config: PairConfig, patient: string, trial: Trial, opts: { params?: DecideParams; fewShot?: boolean } = {}): Promise<PairResult> {
   const t0 = performance.now();
   try {
     if (config === "cascade") {
-      const r = await runCascade(patient, [trial], { maxSurvivors: 1, params: opts.params });
+      const r = await runCascade(patient, [trial], { maxSurvivors: 1, params: opts.params, fewShot: opts.fewShot });
       const t = r.results[0];
       return { label: t.label, score: t.score, costUsd: r.stats.costUsd, latencyMs: Math.round(performance.now() - t0), stub: r.stub, error: r.stats.errors ? "model call failed" : undefined };
     }

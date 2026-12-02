@@ -1,0 +1,20 @@
+{
+ "why": {
+  "ok": 9,
+  "verdict_contradicts_qrels": 3
+ },
+ "kept": {
+  "train": 8,
+  "val": 1
+ },
+ "teacher": "nvidia/Nemotron-3-Ultra-550b-a55b",
+ "blind": true,
+ "acceptance": {
+  "train": 0.727,
+  "val": 1.0
+ },
+ "usage_tokens": [
+  12750,
+  35245
+ ]
+}

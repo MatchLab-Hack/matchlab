@@ -1,4 +1,4 @@
-# Eligo - Vision (read this first, every agent)
+# MatchLab - Vision (read this first, every agent)
 
 Accel AI Innovate Berlin, 2026-12-02.
 Submission closes 15:00 CET.
@@ -7,7 +7,7 @@ Nothing ships after 14:15 except bug fixes approved by the integrator.
 
 ## One sentence
 
-Eligo matches patients to the right clinical trials in seconds, privacy-safe on open NVIDIA Nemotron models, at a fraction of the cost.
+MatchLab matches patients to the right clinical trials in seconds, privacy-safe on open NVIDIA Nemotron models, at a fraction of the cost.
 Nemotron is the model that does the real work: it powers the screening agent end to end.
 
 ## Problem
@@ -58,38 +58,26 @@ Every slide maps to one criterion.
 
 ## Training experiments (parallel, never on the demo path)
 
-Each teammate owns one training run on a different dataset, same base model, same test set (TREC CT 2022, never trained on).
-The `eval/` owner runs the shared runner and the comparison table.
+Same base model, same test set (TREC CT 2022, never trained on), same runner in `training/`.
+Base model: a Nemotron model if Token Factory can fine-tune it, otherwise the smallest supported base (for example Qwen3-8B); Teammate B confirms before anyone starts.
+The leaderboard on `/eval` compares T1, T2, T3 against the untrained base, Nemotron Super and Claude on accuracy, cost per patient and latency.
+Serving a trained adapter needs a Nebius dedicated endpoint (support unlock, ask at the Nebius booth); without it, show offline eval numbers as proof and roadmap.
 
-| Run | Owner | Training data |
-|---|---|---|
-| T1 | Teammate A | TREC CT 2021 patient-trial labels |
-| T2 | Teammate B | SIGIR 2016 patient-trial cohort |
-| T3 | Firstmate crew | Criterion-level reasoning distilled from a large model on TREC CT 2021 |
+## Team: three big tasks, everyone trains
 
-Base model: a Nemotron model if Token Factory can fine-tune it, otherwise the smallest supported base (for example Qwen3-8B); the `eval/` owner confirms before anyone starts.
-Serving a trained adapter needs a Nebius dedicated endpoint (support unlock, ask at the Nebius booth); without it, report offline eval numbers as roadmap evidence.
+Everyone has access to the whole repo and may run as many agents as they like.
+Each person owns one big task end to end, including one training run.
+Stay inside your own folders; for anything in another owner's folder, message that owner.
+Each person uses their own Nebius Token Factory account and key (each redeems the $100 Builders Pack), so training runs in parallel without sharing keys.
 
-## Data
+| Owner | Big task | Folders | Training run |
+|---|---|---|---|
+| Teammate A | Product: the clinician UI, single flow, batch screening of all 50 demo patients, German doctor's letter input, hosting on Cloudflare | `app/` | T1: TREC CT 2021 patient-trial labels |
+| Teammate B | Proof: benchmark runner, all baselines, `/eval` page with confidence intervals and raw data, the training leaderboard | `eval/`, `training/` | T2: SIGIR 2016 cohort (or synthetic German notes if SIGIR is unavailable) |
+| Firstmate crew | Engine: retrieval, Nemotron pre-filter and criterion agent, PII scrubber, cost tracking, data | `engine/`, `data/` | T3: criterion-level reasoning distilled from a large model on TREC CT 2021 |
+| Captain | Pitch: slides, 5-minute script, submission texts, customer quotes from the event, final integration call | `pitch/` | - |
 
-- Test: TREC CT 2022, 300 balanced patient-trial pairs (100 eligible, 100 excluded, 100 not relevant).
-- Calibration: 150 pairs from TREC CT 2021. Never tune on 2022.
-- Trials: 449 cached from ClinicalTrials.gov API v2. The demo must work from the cache if the API blocks us.
-
-## Repo layout and ownership
-
-Each folder has exactly one owner.
-Do not edit another owner's folder; open an issue or message the owner.
-
-| Folder | Owner | Content |
-|---|---|---|
-| `engine/` | Firstmate crew | Pipeline: retrieval, pre-filter, criterion check, PII scrubber, cost tracking |
-| `app/` | Teammate A | Next.js UI, single flow, batch view, `/models`, hosting on Cloudflare |
-| `eval/` | Teammate B | Benchmark runner, baselines, `/eval` data, training job |
-| `pitch/` | Captain | Slides, 5-minute script, submission texts, customer quotes |
-| `data/` | Firstmate crew | TREC pairs, trial cache, calibration split |
-
-## Contract between engine and app
+## Contract between engine and app (do not break it)
 
 ```ts
 matchPatient(note: string, opts?: { maxTrials?: number }): Promise<MatchResult>
@@ -114,7 +102,7 @@ type MatchResult = {
 }
 ```
 
-Change this contract only with the integrator's OK.
+Change this contract only with the captain's OK.
 
 ## Rules for every agent
 

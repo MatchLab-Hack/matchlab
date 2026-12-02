@@ -10,3 +10,6 @@ eval/results/*
 *.key
 *.pem
 .env.local
+lib/generated/
+.open-next
+.wrangler

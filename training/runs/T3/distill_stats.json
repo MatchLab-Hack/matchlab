@@ -1,0 +1,16 @@
+{
+ "why": {
+  "evidence_not_verbatim": 613,
+  "ok": 2200,
+  "verdict_contradicts_qrels": 196,
+  "excluded_without_violation": 48,
+  "bad_criterion": 12,
+  "bad_criteria_count": 3,
+  "eligible_with_violation": 4,
+  "unclear_without_question": 1
+ },
+ "kept": {
+  "train": 1977,
+  "val": 223
+ }
+}
