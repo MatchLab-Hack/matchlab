@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T11:43:59.211Z",
+ "generatedAt": "2026-12-02T12:07:45.300Z",
  "dataset": {
   "name": "TREC Clinical Trials 2022 (test)",
   "pairs": 300,
@@ -2142,8 +2142,92 @@
    }
   },
   {
+   "id": "triage-8b-v2",
+   "label": "Triage specialist v2 alone (Qwen3-8B, fine-tuned on Token Factory, selected on 2021)",
+   "group": "specialist",
+   "config": "Specialist A v2 alone: same prompt and serving as v1 (one call per pair, temperature 0, verdict from label-token log-probabilities, vLLM on one Modal L40S); LoRA on Token Factory with lr 2e-5, 1 epoch on 3,540 TREC 2021 judgments, chosen over v1 on held-out 2021 data, not on the test set. Cost = GPU time / pairs, training excluded.",
+   "models": [
+    "Qwen/Qwen3-8B + MatchLab LoRA v2"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.68,
+     "lo": 0.6233,
+     "hi": 0.7333
+    },
+    "macroF1": {
+     "value": 0.6741,
+     "lo": 0.6182,
+     "hi": 0.7309
+    },
+    "perClass": [
+     {
+      "precision": 0.719,
+      "recall": 0.87,
+      "f1": 0.7873,
+      "support": 100
+     },
+     {
+      "precision": 0.6,
+      "recall": 0.54,
+      "f1": 0.5684,
+      "support": 100
+     },
+     {
+      "precision": 0.7079,
+      "recall": 0.63,
+      "f1": 0.6667,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      87,
+      10,
+      3,
+      0
+     ],
+     [
+      23,
+      54,
+      23,
+      0
+     ],
+     [
+      11,
+      26,
+      63,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.0126,
+    "costPerPatientUsd": 0.00025216575428469264,
+    "costPer1kPairsUsd": 0.04202762571411544,
+    "latencyP50Ms": 1095,
+    "latencyP95Ms": 3507,
+    "tokensIn": 225826,
+    "tokensOut": 2732
+   }
+  },
+  {
    "id": "triage-8b",
-   "label": "Triage specialist alone (Qwen3-8B, fine-tuned on Token Factory)",
+   "label": "Triage specialist v1 alone (Qwen3-8B, fine-tuned on Token Factory)",
    "group": "specialist",
    "config": "Specialist A alone: its own specialist prompt (specialist_format.py), one call per pair, temperature 0, verdict from label-token log-probabilities; LoRA job ftjob-078be26b (1 epoch on 3,540 TREC 2021 judgments), served with vLLM on one Modal L40S. Cost = GPU time / pairs.",
    "models": [
@@ -4030,6 +4114,29 @@
    "significant": false,
    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
   },
+  "triage-8b-v2": {
+   "a": "super-120b-nothink",
+   "b": "triage-8b-v2",
+   "deltaMacroF1": {
+    "value": 0.055,
+    "lo": 0.0119,
+    "hi": 0.1031,
+    "p": 0.012
+   },
+   "deltaAccuracy": {
+    "value": 0.0533,
+    "lo": 0.01,
+    "hi": 0.1,
+    "p": 0.018
+   },
+   "mcnemar": {
+    "onlyA": 35,
+    "onlyB": 19,
+    "p": 0.0402
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than triage-8b-v2 (macro-F1, 95% paired CI excludes 0)"
+  },
   "triage-8b": {
    "a": "super-120b-nothink",
    "b": "triage-8b",
@@ -4737,28 +4844,52 @@
    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
   },
   {
-   "why": "demo model vs the fine-tuned 8B specialist",
+   "why": "demo model vs the fine-tuned 8B specialist (v2)",
    "a": "super-120b-nothink",
-   "b": "triage-8b",
+   "b": "triage-8b-v2",
    "deltaMacroF1": {
-    "value": 0.1415,
-    "lo": 0.0747,
-    "hi": 0.215,
-    "p": 0
+    "value": 0.055,
+    "lo": 0.0119,
+    "hi": 0.1031,
+    "p": 0.012
    },
    "deltaAccuracy": {
-    "value": 0.1333,
-    "lo": 0.07,
-    "hi": 0.2067,
-    "p": 0
+    "value": 0.0533,
+    "lo": 0.01,
+    "hi": 0.1,
+    "p": 0.018
    },
    "mcnemar": {
-    "onlyA": 63,
-    "onlyB": 23,
-    "p": 0
+    "onlyA": 35,
+    "onlyB": 19,
+    "p": 0.0402
    },
    "significant": true,
-   "reading": "super-120b-nothink better than triage-8b (macro-F1, 95% paired CI excludes 0)"
+   "reading": "super-120b-nothink better than triage-8b-v2 (macro-F1, 95% paired CI excludes 0)"
+  },
+  {
+   "why": "fine-tuned 8B specialist v2 vs untuned Qwen3-8B",
+   "a": "triage-8b-v2",
+   "b": "triage-8b-base",
+   "deltaMacroF1": {
+    "value": 0.0389,
+    "lo": -0.0127,
+    "hi": 0.0889,
+    "p": 0.164
+   },
+   "deltaAccuracy": {
+    "value": 0.05,
+    "lo": -0.0033,
+    "hi": 0.1,
+    "p": 0.076
+   },
+   "mcnemar": {
+    "onlyA": 50,
+    "onlyB": 35,
+    "p": 0.1284
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
   }
  ],
  "ablation": [
@@ -4966,10 +5097,39 @@
    }
   },
   {
-   "piece": "Fine-tuning the 8B triage specialist",
+   "piece": "Fine-tuning the 8B triage specialist (v2)",
+   "with": "triage-8b-v2",
+   "without": "triage-8b-base",
+   "note": "Same prompt and serving; LoRA v2 weights (chosen on 2021) vs base Qwen3-8B.",
+   "result": {
+    "a": "triage-8b-v2",
+    "b": "triage-8b-base",
+    "deltaMacroF1": {
+     "value": 0.0389,
+     "lo": -0.0127,
+     "hi": 0.0889,
+     "p": 0.164
+    },
+    "deltaAccuracy": {
+     "value": 0.05,
+     "lo": -0.0033,
+     "hi": 0.1,
+     "p": 0.076
+    },
+    "mcnemar": {
+     "onlyA": 50,
+     "onlyB": 35,
+     "p": 0.1284
+    },
+    "significant": false,
+    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+   }
+  },
+  {
+   "piece": "Fine-tuning the 8B triage specialist (v1, superseded)",
    "with": "triage-8b",
    "without": "triage-8b-base",
-   "note": "Same prompt and serving; LoRA weights vs base Qwen3-8B.",
+   "note": "First LoRA run; v2 replaced it after a 2021 held-out check.",
    "result": {
     "a": "triage-8b",
     "b": "triage-8b-base",
@@ -5063,6 +5223,7 @@
    "nano",
    "pipe-super-nothink",
    "pipe-hybrid",
+   "triage-8b-v2",
    "triage-8b-base"
   ]
  },
@@ -6722,6 +6883,19 @@
    "how": "One configuration each (provider default reasoning)."
   },
   {
+   "model": "Triage specialist (Qwen3-8B LoRA)",
+   "test": [
+    "triage-8b (v1)",
+    "triage-8b-v2",
+    "triage-8b-base (untuned)"
+   ],
+   "calibration": [
+    "v2 chosen over v1 on held-out TREC 2021 (by the specialist lane)"
+   ],
+   "used": "triage-8b-v2",
+   "how": "Selected on 2021, not on the test set. v1 (.588) stays listed as superseded."
+  },
+  {
    "model": "Nemotron 3.5 Lightning",
    "test": [
     "lightning",
@@ -6906,7 +7080,7 @@
     "usd": 0.5245
    }
   ],
-  "updatedAt": "2026-12-02T11:43:51.963Z",
+  "updatedAt": "2026-12-02T12:07:36.831Z",
   "totalUsd": 26.9099
  }
 }

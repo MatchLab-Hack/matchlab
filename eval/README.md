@@ -63,7 +63,8 @@ Showing the best of several configurations of one model on the test set inflates
 - Open models (protocol A): Nemotron 3 Super 120B (thinking off = demo verdict model, and on), Super 120B + 3 TREC 2021 examples, Nemotron 3.5 Super VL (on / off), Ultra 550B, Nano 30B, Lightning (on / off), DeepSeek V4.1 Flash, gpt-oss-120b, Qwen3.8 27B.
 - Closed models, comparison only (protocol A): Claude Opus 5.5, Claude Sonnet 5.5, GPT-6.2 Sol, GPT-6.2 Sol Healthcare.
 - Product systems, measured through the product code path: the verdict path as shipped (`pipe-super-nothink`), the earlier per-criterion pipeline (`pipe-cascade-demo`), the Super VL pipeline, the hybrid mode and the full orchestrator system (pending until their runners deliver).
-- Specialists alone: triage (Qwen3-8B LoRA) and eligibility judge (Qwen3-32B LoRA), pending until their results arrive.
+- Specialists alone: triage (Qwen3-8B LoRA fine-tuned on Token Factory) v2, chosen over v1 on held-out TREC 2021, scores 0.674 macro-F1 (v1 0.588, untuned Qwen3-8B 0.635; v2 vs untuned +0.039, not significant; the demo config is significantly better than v2, +0.055) at $0.00025 per patient, about 1/7 of the demo config.
+  Eligibility judge (Qwen3-32B LoRA) pending until its results arrive.
 - No AI: BM25 with two thresholds tuned on 2021.
 - Protocol B rows and "engine path" rows only in the ablation tables.
 
@@ -93,7 +94,7 @@ Write one JSON object per pair, all 300 pairs of `data/pairs.jsonl`:
 ```
 
 `pred`: 0 not relevant, 1 excluded, 2 eligible, -1 invalid. The label is taken from the dataset; do not send it.
-Then `npx tsx eval/bench/import.ts external <file.jsonl> <row id>` (row ids: `triage-8b`, `judge-32b`, `system-full`, `pipe-hybrid`) and `npm run bench -- --report`.
+Then `npx tsx eval/bench/import.ts external <file.jsonl> <row id>` (row ids: `triage-8b`, `triage-8b-v2`, `judge-32b`, `system-full`, `pipe-hybrid`) and `npm run bench -- --report`.
 Missing pairs count as wrong.
 
 ## Earlier runner

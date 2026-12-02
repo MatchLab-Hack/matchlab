@@ -83,7 +83,8 @@ const CHART: Record<string, [string, string]> = {
   "pipe-hybrid": ["MatchLab hybrid check", "MatchLab system"],
   "system-full": ["MatchLab agent system", "MatchLab system"],
   "pipe-cascade-demo": ["Per-criterion pipeline", "Previous pipeline"],
-  "triage-8b": ["Triage specialist 8B, fine-tuned", "Fine-tuned specialist"],
+  "triage-8b-v2": ["Triage specialist 8B, fine-tuned", "Fine-tuned specialist"],
+  "triage-8b": ["Triage specialist 8B v1 (superseded)", "Fine-tuned specialist"],
   "triage-8b-base": ["Qwen3-8B, untuned", "Open weights"],
 };
 

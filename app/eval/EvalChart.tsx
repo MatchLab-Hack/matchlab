@@ -154,7 +154,7 @@ function Cost({ rows, m, metricName, sel, liveId, setHover, opusRatio }: { rows:
   const boxes: number[][] = pts.map((p) => [X(p.costPerPatient) - 10, Y(m(p).value) - 9, X(p.costPerPatient) + 10, Y(m(p).value) + 9]);
   const pos = new Map<string, [number, number, "start" | "end"]>();
   // selective direct labels: one configuration per model; the other variants are drawn and named on hover
-  const VARIANT = new Set(["super-120b", "super-120b-nothink-fewshot", "super-vl-nothink", "lightning-nothink", "claude-opus-5-5-high", "claude-sonnet-5-5-nothink", "triage-8b-base"]);
+  const VARIANT = new Set(["super-120b", "super-120b-nothink-fewshot", "super-vl-nothink", "lightning-nothink", "claude-opus-5-5-high", "claude-sonnet-5-5-nothink", "triage-8b-base", "triage-8b"]);
   const labelled = (p: ChartRow) => !VARIANT.has(p.id) || p.id === sel;
   for (const p of [...pts].filter(labelled).sort((a, b) => (a.id === liveId ? -1 : b.id === liveId ? 1 : m(b).value - m(a).value))) {
     const cx = X(p.costPerPatient), cy = Y(m(p).value), w = p.name.length * 7.4 + 8;
