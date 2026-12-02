@@ -5,7 +5,7 @@
  */
 import { z } from "zod";
 import { chatJSON, isStubMode } from "./llm";
-import { CRITERIA_MODEL } from "./models";
+import { ASK_MODEL } from "./models";
 import { scrubPII } from "./pii";
 import type { MatchCriterion } from "./index";
 
@@ -105,8 +105,8 @@ export async function askMatchLab(input: AskInput): Promise<AskResult> {
   const question = scrubPII(input.question).text.slice(0, 500);
   const criteria = input.result.criteria ?? [];
   let cost = 0, steps = 0;
-  let model = CRITERIA_MODEL;
-  const stub = isStubMode(CRITERIA_MODEL);
+  let model = ASK_MODEL;
+  const stub = isStubMode(ASK_MODEL);
   let final: { answer: string; citations: { criterion: number; evidence: string }[] } | null = null;
 
   if (stub) {
@@ -118,7 +118,7 @@ export async function askMatchLab(input: AskInput): Promise<AskResult> {
     ];
     for (let i = 0; i < 5 && !final; i++) {
       if (i === 4) msgs.push({ role: "user", content: 'No more tool calls. Reply now with action "answer".' });
-      const r = await chatJSON(msgs, stepSchema, { model: CRITERIA_MODEL, maxTokens: 6000, timeoutMs: 60_000 });
+      const r = await chatJSON(msgs, stepSchema, { model: ASK_MODEL, maxTokens: 6000, timeoutMs: 60_000 });
       cost += r.costUsd; steps++; model = r.model;
       const s = r.output;
       if (process.env.ASK_DEBUG) console.log("step", JSON.stringify(s).slice(0, 300));
