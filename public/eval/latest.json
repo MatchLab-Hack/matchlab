@@ -1,0 +1,40 @@
+{
+  "timestamp": "2026-12-02T09:15:28.863Z",
+  "dataset": "eval/datasets/sample-labs.jsonl",
+  "task": "lab-extract",
+  "rows": 4,
+  "runs": 1,
+  "stub": true,
+  "results": [
+    {
+      "model": "none",
+      "accuracy": 1,
+      "meanLatencyMs": 0.07870850000000473,
+      "p95LatencyMs": 0.25625000000002274,
+      "meanTokens": 0,
+      "costPerRequestUsd": 0,
+      "errors": 0,
+      "n": 4
+    },
+    {
+      "model": "meta-llama/Llama-3.3-70B-Instruct",
+      "accuracy": 0,
+      "meanLatencyMs": 0,
+      "p95LatencyMs": 0,
+      "meanTokens": 75.25,
+      "costPerRequestUsd": 0.0000138325,
+      "errors": 0,
+      "n": 4
+    },
+    {
+      "model": "gpt-4o-mini",
+      "accuracy": 0,
+      "meanLatencyMs": 0,
+      "p95LatencyMs": 0,
+      "meanTokens": 69.25,
+      "costPerRequestUsd": 0.000014437499999999999,
+      "errors": 0,
+      "n": 4
+    }
+  ]
+}

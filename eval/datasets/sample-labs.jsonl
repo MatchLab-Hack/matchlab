@@ -1,0 +1,4 @@
+{"id":"s1","input":{"text":"SYNTHETIC REPORT\nGlucose 5.4 mmol/L\nHbA1c 5.9 %\nLDL 3.8 mmol/L"},"expected":{"glucose":5.4,"hba1c":5.9,"ldl":3.8}}
+{"id":"s2","input":{"text":"SYNTHETIC REPORT\nFerritin: 12 ug/L\nVitamin D 18 ng/mL\nTSH 2.1 mIU/L"},"expected":{"ferritin":12,"vitamin_d":18,"tsh":2.1}}
+{"id":"s3","input":{"text":"SYNTHETIC REPORT\nCreatinine 0,9 mg/dL\nALT 41 U/L\nCRP 7.5 mg/L"},"expected":{"creatinine":0.9,"alt":41,"crp":7.5}}
+{"id":"s4","input":{"text":"SYNTHETIC REPORT\nHemoglobin 11.2 g/dL\nTriglycerides 2.4 mmol/L"},"expected":{"hemoglobin":11.2,"triglycerides":2.4}}
