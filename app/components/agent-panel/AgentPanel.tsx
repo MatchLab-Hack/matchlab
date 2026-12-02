@@ -159,7 +159,7 @@ export function PipelineSteps({ trace, working, selected }: { trace: TraceStep[]
                 {r.done ? "✓" : ""}
               </span>
               <span className="min-w-0 flex-1 text-[var(--ac-ink)]">{r.label}{r.n > 1 ? <span className="text-[var(--ac-faint)]"> · {r.n}</span> : null}</span>
-              {r.done && r.ms > 0 && <span className="tnum shrink-0 text-[12.5px] text-[var(--ac-faint)]">{secs(r.ms)}</span>}
+              {r.done && r.ms >= 50 &&<span className="tnum shrink-0 text-[12.5px] text-[var(--ac-faint)]">{secs(r.ms)}</span>}
             </li>
           );
         })}
