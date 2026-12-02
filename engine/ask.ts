@@ -1,0 +1,124 @@
+/**
+ * "Ask MatchLab": a small Nemotron Super agent that answers a nurse's question about ONE trial result.
+ * Its only tools read that result (criteria, evidence, patient sentences). Answers must be grounded:
+ * citations are validated against the data and ungrounded answers are replaced by "not in the data".
+ */
+import { z } from "zod";
+import { chatJSON, isStubMode } from "./llm";
+import { CRITERIA_MODEL } from "./models";
+import { scrubPII } from "./pii";
+import type { MatchCriterion } from "./index";
+
+export interface AskInput {
+  nctId: string;
+  question: string;
+  result: { nctId?: string; title?: string; criteria: MatchCriterion[]; note?: string };
+  note?: string;
+}
+export interface Citation { criterion: number; text: string; evidence: string }
+export interface AskResult {
+  answer: string;
+  citations: Citation[];
+  grounded: boolean;
+  costUsd: number;
+  latencyMs: number;
+  model: string;
+  stub: boolean;
+  steps: number;
+}
+
+export const NOT_IN_DATA = "This is not in the screening data (criteria, evidence and patient note), so I cannot answer it.";
+
+const stepSchema = z.object({
+  action: z.enum(["get_criteria", "get_evidence", "get_patient_sentence", "answer"]),
+  status: z.string(),
+  index: z.number(),
+  answer: z.string(),
+  citations: z.array(z.object({ criterion: z.number(), evidence: z.string() })),
+});
+
+const SYSTEM = `You are MatchLab's assistant for a study nurse. You answer questions about ONE clinical trial screening result.
+You may ONLY use these tools, which read that result:
+- get_criteria(status): list criteria; status is "met", "violated", "unclear" or "" for all.
+- get_evidence(index): the evidence sentence and reason of criterion number index.
+- get_patient_sentence(index): sentence number index of the patient note.
+Reply ONLY with JSON {"action":...,"status":"","index":0,"answer":"","citations":[]}. Fill only the fields the action needs.
+Use tools first (at most 3), then action "answer" with "answer" and "citations":[{"criterion":<index>,"evidence":"<verbatim evidence sentence>"}].
+Answer only from tool results. If the data does not contain the answer, answer exactly: ${NOT_IN_DATA}
+Each criterion has a "meaning" field: trust it, never invert it (for an exclusion criterion, "met" means the exclusion does NOT apply).
+Never use outside medical knowledge and never guess.`;
+
+const sentences = (note: string) => note.split(/(?<=[.!?])\s+/).filter(Boolean);
+const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+
+/** Citation guard: keep only citations that point at a real criterion and quote real evidence. */
+export function guardCitations(cites: { criterion: number; evidence: string }[], criteria: MatchCriterion[], note: string): Citation[] {
+  const out: Citation[] = [];
+  for (const c of cites) {
+    const crit = criteria[c.criterion];
+    if (!crit) continue;
+    const ev = norm(c.evidence ?? "");
+    if (!ev) continue;
+    const ok = (crit.evidence && norm(crit.evidence).includes(ev)) || norm(note).includes(ev);
+    if (ok) out.push({ criterion: c.criterion, text: crit.text, evidence: c.evidence.trim() });
+  }
+  return out;
+}
+
+/** Plain-language meaning of a status, so the agent cannot invert exclusion semantics. */
+export function meaning(c: MatchCriterion): string {
+  if (c.kind === "exclusion") return c.status === "met" ? "exclusion does NOT apply to the patient (good)" : c.status === "violated" ? "exclusion APPLIES to the patient (red flag)" : "unclear whether the exclusion applies";
+  return c.status === "met" ? "patient satisfies this inclusion criterion" : c.status === "violated" ? "patient FAILS this inclusion criterion" : "unclear whether the patient satisfies this";
+}
+
+function runTool(step: z.infer<typeof stepSchema>, criteria: MatchCriterion[], note: string): unknown {
+  if (step.action === "get_criteria") return criteria.map((c, i) => ({ index: i, kind: c.kind, status: c.status, meaning: meaning(c), text: c.text })).filter((c) => !step.status || c.status === step.status);
+  if (step.action === "get_evidence") { const c = criteria[step.index]; return c ? { index: step.index, text: c.text, status: c.status, meaning: meaning(c), evidence: c.evidence ?? "", reason: c.reason ?? "" } : { error: "no such criterion" }; }
+  if (step.action === "get_patient_sentence") return sentences(note)[step.index] ?? { error: "no such sentence" };
+  return null;
+}
+
+/** Deterministic stub: answers from the criteria statuses, always grounded. */
+function stubAgent(question: string, criteria: MatchCriterion[]) {
+  const q = question.toLowerCase();
+  const want = /violat|exclu|red flag|why not/.test(q) ? "violated" : /unclear|missing|unknown|ask/.test(q) ? "unclear" : "met";
+  const hits = criteria.map((c, i) => ({ c, i })).filter((x) => x.c.status === want);
+  const cited = hits.filter((x) => x.c.evidence).slice(0, 3);
+  if (!hits.length) return { answer: NOT_IN_DATA, citations: [] as { criterion: number; evidence: string }[] };
+  return { answer: `${hits.length} criteri${hits.length === 1 ? "on is" : "a are"} ${want}: ${hits.slice(0, 3).map((x) => x.c.text).join("; ")}.`, citations: cited.map((x) => ({ criterion: x.i, evidence: x.c.evidence! })) };
+}
+
+export async function askMatchLab(input: AskInput): Promise<AskResult> {
+  const t0 = performance.now();
+  const note = scrubPII(input.note ?? input.result.note ?? "").text;
+  const question = scrubPII(input.question).text.slice(0, 500);
+  const criteria = input.result.criteria ?? [];
+  let cost = 0, steps = 0;
+  let model = CRITERIA_MODEL;
+  const stub = isStubMode(CRITERIA_MODEL);
+  let final: { answer: string; citations: { criterion: number; evidence: string }[] } | null = null;
+
+  if (stub) {
+    final = stubAgent(question, criteria);
+  } else {
+    const msgs: { role: "system" | "user" | "assistant"; content: string }[] = [
+      { role: "system", content: SYSTEM },
+      { role: "user", content: `Trial ${input.nctId}: ${input.result.title ?? ""}. The result has ${criteria.length} criteria and ${sentences(note).length} patient sentences.\nQUESTION: ${question}` },
+    ];
+    for (let i = 0; i < 5 && !final; i++) {
+      if (i === 4) msgs.push({ role: "user", content: 'No more tool calls. Reply now with action "answer".' });
+      const r = await chatJSON(msgs, stepSchema, { model: CRITERIA_MODEL, maxTokens: 6000, timeoutMs: 60_000 });
+      cost += r.costUsd; steps++; model = r.model;
+      const s = r.output;
+      if (process.env.ASK_DEBUG) console.log("step", JSON.stringify(s).slice(0, 300));
+      if (s.action === "answer") { final = { answer: s.answer, citations: s.citations }; break; }
+      msgs.push({ role: "assistant", content: JSON.stringify(s) }, { role: "user", content: `TOOL RESULT: ${JSON.stringify(runTool(s, criteria, note)).slice(0, 6000)}` });
+    }
+  }
+  const citations = guardCitations(final?.citations ?? [], criteria, note);
+  const claimsNone = !final || !final.answer.trim() || final.answer.trim() === NOT_IN_DATA;
+  const grounded = !claimsNone && citations.length > 0;
+  // Ungrounded answers (no valid citation) are replaced: no free hallucination.
+  const answer = grounded ? final!.answer : NOT_IN_DATA;
+  return { answer, citations: grounded ? citations : [], grounded, costUsd: cost, latencyMs: Math.round(performance.now() - t0), model, stub, steps };
+}
