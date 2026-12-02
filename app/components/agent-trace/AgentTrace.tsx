@@ -44,7 +44,7 @@ export default function AgentTrace({ trace, done = false, elapsedMs, costUsd, cl
             Agent trace
           </h2>
           <p className="mt-1 text-[0.95rem] text-muted">
-            Nemotron orchestrates {tri || "the"} triage{jud ? ` and ${jud} eligibility-judge` : ""} subagents in parallel, then checks the top trials criterion by criterion.
+            <span className="font-semibold text-ink">Specialists advise, Nemotron decides.</span> Nemotron orchestrates {tri || "the"} triage{jud ? ` and ${jud} eligibility-judge` : ""} subagents in parallel, then checks the top trials criterion by criterion.
           </p>
         </div>
         <div className="tnum flex items-baseline gap-6 text-right">
