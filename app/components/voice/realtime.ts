@@ -104,8 +104,9 @@ export async function startVoiceSession(o: VoiceSessionOptions): Promise<VoiceSe
   }
 
   function onEvent(ev: ServerEvent) {
-    // Opt-in event trace for debugging: set window.__MATCHLAB_VOICE_DEBUG = true in the console.
-    if ((globalThis as { __MATCHLAB_VOICE_DEBUG?: boolean }).__MATCHLAB_VOICE_DEBUG) console.debug("[voice]", ev.type, ev);
+    // Opt-in event trace for debugging: set window.__MATCHLAB_VOICE_DEBUG = true; events land in window.__MATCHLAB_VOICE_EVENTS.
+    const g = globalThis as { __MATCHLAB_VOICE_DEBUG?: boolean; __MATCHLAB_VOICE_EVENTS?: ServerEvent[] };
+    if (g.__MATCHLAB_VOICE_DEBUG) (g.__MATCHLAB_VOICE_EVENTS ??= []).push(ev);
     switch (ev.type) {
       case "conversation.item.input_audio_transcription.completed":
         if (ev.transcript?.trim()) o.onTranscript?.({ role: "user", text: ev.transcript.trim() });

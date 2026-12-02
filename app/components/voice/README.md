@@ -48,15 +48,11 @@ import { VoiceButton, VoiceLabel } from "@/app/components/voice";
 <VoiceLabel />                           // label + honesty note for the live panel
 ```
 
-Agent chat (`AgentChat composerAccessory`, inside a client component):
+Agent chat: the one-line hook in `app/agent/page.tsx` is `return <AgentChatVoice />;` instead of `return <AgentChat />;` (import from `@/app/components/voice/AgentChatVoice`).
+With voice off it renders exactly the plain `AgentChat`; with voice on it puts the blue mic into the composer's `composerAccessory` slot.
+In the chat, `ask_matchlab` and `what_if` go to the Nemotron 3.5 Super VL orchestrator (`/api/agent-chat`) with the screening the chat has open, and `api.setAudioLevel` pulses the orchestrator orb with the voice.
+If `ComposerApi` later carries `session` and `send` resolves to the `AgentReply`, voice switches to real chat turns (visible in the conversation and the orb trace) without other changes.
 
-```tsx
-<AgentChat composerAccessory={(api) => <VoiceButton chat={api} size={38} fallback={<SendButton />} />} />
-```
-
-With `chat`, `ask_matchlab` and `what_if` are sent as chat turns (`api.send(text)`) to the Nemotron orchestrator, so they appear in the conversation and the orb trace; when `send` resolves to the `AgentReply`, voice speaks its grounded text and citations, otherwise it falls back to `/api/ask` and `/api/match`.
-`api.session` (note + result) is the voice context, `api.setAudioLevel` pulses the orchestrator orb with the voice.
-`fallback` renders while voice is off.
-
-Tools route to `/api/match` (`screen_patient`, `what_if`) and `/api/ask` (`ask_matchlab`); results are compacted to verdicts, quoted evidence and open questions, and the model is told to speak only those.
-Debug: `window.__MATCHLAB_VOICE_DEBUG = true` logs every Realtime event to the console.
+Outside the chat, tools route to `/api/match` (`screen_patient`, `what_if`) and `/api/ask` (`ask_matchlab`).
+Results are compacted to verdicts, quoted evidence and open questions, and the model is told to speak only those.
+Debug: `window.__MATCHLAB_VOICE_DEBUG = true` records every Realtime event in `window.__MATCHLAB_VOICE_EVENTS`.

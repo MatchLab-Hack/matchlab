@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { MatchResult } from "@/engine";
-import { createVoiceToolRouter, diffResults, type VoiceContext } from "./tools";
+import { agentChatAsker, createVoiceToolRouter, diffResults, type VoiceContext } from "./tools";
 
 const NOTE = "A 58-year-old woman with type 2 diabetes. Her HbA1c is 8.1%. She takes metformin.";
 
@@ -135,6 +135,24 @@ describe("voice function-call router", () => {
       expect(w.output).toMatchObject({ change: "Her HbA1c is 7.2%.", answer: reply.text });
       expect(String(w.output.rule)).toMatch(/hypothetical/);
       expect(f).not.toHaveBeenCalled();
+    });
+
+    it("agentChatAsker posts the screening on screen to /api/agent-chat and reads the NDJSON reply", async () => {
+      const f = vi.fn(async (_u: string | URL | Request, _i?: RequestInit) => new Response(
+        `${JSON.stringify({ type: "trace", step: { step: "plan" } })}\n${JSON.stringify({ type: "reply", reply })}\n`,
+        { status: 200, headers: { "content-type": "application/x-ndjson" } },
+      ));
+      const ctx = { note: NOTE, result: result("excluded") };
+      const ask = agentChatAsker(f as unknown as typeof fetch, () => ctx);
+      expect(await ask("Why is she excluded?")).toMatchObject({ text: reply.text, grounded: true });
+      const [url, init] = f.mock.calls[0];
+      expect(url).toBe("/api/agent-chat");
+      const body = JSON.parse(String(init!.body));
+      expect(body).toMatchObject({ messages: [{ role: "user", content: "Why is she excluded?" }], note: NOTE });
+      expect(body.result.trials).toHaveLength(2);
+      expect(await agentChatAsker(f as unknown as typeof fetch, () => ({}))("x")).toBeNull();
+      const bad = vi.fn(async () => new Response("{}", { status: 404 }));
+      expect(await agentChatAsker(bad as unknown as typeof fetch, () => ctx)("x")).toBeNull();
     });
 
     it("falls back to the direct Nemotron routes when the chat gives no reply or throws", async () => {

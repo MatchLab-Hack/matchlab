@@ -41,6 +41,35 @@ export type RouterDeps = {
   askAgent?: (text: string) => unknown;
 };
 
+export const AGENT_CHAT_ENDPOINT = "/api/agent-chat";
+
+/**
+ * Asks the agent chat's Nemotron orchestrator (/api/agent-chat, NDJSON stream of trace lines then one reply line)
+ * one question about the screening on screen. Resolves to null when there is no screening or the call fails,
+ * so the router falls back to /api/ask.
+ */
+export function agentChatAsker(f: typeof fetch, getContext: () => VoiceContext, url = AGENT_CHAT_ENDPOINT) {
+  return async (text: string): Promise<AgentAnswer | null> => {
+    const ctx = getContext();
+    if (!ctx.result?.trials.length) return null;
+    const res = await f(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: text }], result: { trials: ctx.result.trials }, note: ctx.note ?? "" }),
+    });
+    if (!res.ok) return null;
+    let reply: AgentAnswer | null = null;
+    for (const line of (await res.text()).split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const ev = JSON.parse(line) as { type?: string; reply?: AgentAnswer };
+        if (ev.type === "reply" && ev.reply) reply = ev.reply;
+      } catch { /* partial line */ }
+    }
+    return reply;
+  };
+}
+
 function asAnswer(v: unknown): AgentAnswer | null {
   return v && typeof v === "object" && typeof (v as AgentAnswer).text === "string" && (v as AgentAnswer).text.trim() ? (v as AgentAnswer) : null;
 }
