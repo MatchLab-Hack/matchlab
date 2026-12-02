@@ -1,0 +1,12 @@
+  75/164 |    33s | $0.009 | api calls 75 | disk-cache hits 0 | prompt-cache 40% | out tok/call 233
+  89/164 |    39s | $0.012 | api calls 89 | disk-cache hits 0 | prompt-cache 37% | out tok/call 286
+  100/164 |    46s | $0.014 | api calls 100 | disk-cache hits 0 | prompt-cache 37% | out tok/call 288
+  109/164 |    48s | $0.015 | api calls 109 | disk-cache hits 0 | prompt-cache 38% | out tok/call 290
+  143/164 |    64s | $0.022 | api calls 143 | disk-cache hits 0 | prompt-cache 37% | out tok/call 332
+  153/164 |    68s | $0.024 | api calls 153 | disk-cache hits 0 | prompt-cache 37% | out tok/call 327
+  164/164 |    88s | $0.027 | api calls 164 | disk-cache hits 0 | prompt-cache 37% | out tok/call 346
+
+DONE qwen30b/dev: 164 pairs | valid 73.2% | label = physicians 45.7%
+invalid reasons: {'criteria_ids_mismatch': 26, 'label_inconsistent': 6, 'bad_verdict': 12}
+agreement by gold label: {'eligible': '35/54', 'not_relevant': '20/56', 'excluded': '20/54'}
+cost: $0.027 | api calls 164 | disk-cache hits 0 | prompt-cache 37% | out tok/call 346 | wall 88s | saved data/runs/qwen30b_dev.jsonl

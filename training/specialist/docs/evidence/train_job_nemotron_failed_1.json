@@ -1,0 +1,27 @@
+{
+ "job_id": "ftjob-aba1ed18381a49c897a38f0f061b475f",
+ "model": "Qwen/Qwen3-32B",
+ "from_checkpoint": {
+  "type": "hf",
+  "repo": "nvidia/Qwen3-Nemotron-32B-RLBFF"
+ },
+ "files": [
+  "file-01a236a4-eb58-792b-bf05-882d6c7abd73",
+  "file-01a236a4-ed4a-7a64-ae00-3cf14b0018f2"
+ ],
+ "hyperparameters": {
+  "lora": true,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "n_epochs": 1,
+  "batch_size": 16,
+  "learning_rate": 0.0001,
+  "warmup_ratio": 0.05,
+  "weight_decay": 0.0,
+  "max_grad_norm": 1.0,
+  "packing": true,
+  "context_length": 16384
+ },
+ "created": "2026-12-02 13:05:15"
+}

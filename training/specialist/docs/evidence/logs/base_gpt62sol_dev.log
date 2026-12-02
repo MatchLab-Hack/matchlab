@@ -1,0 +1,12 @@
+  43/164 |    17s | $0.163 | api calls 43 | disk-cache hits 0 | prompt-cache 0% | out tok/call 257
+  80/164 |    29s | $0.375 | api calls 80 | disk-cache hits 0 | prompt-cache 0% | out tok/call 330
+  86/164 |    31s | $0.416 | api calls 86 | disk-cache hits 0 | prompt-cache 0% | out tok/call 340
+  114/164 |    42s | $0.562 | api calls 114 | disk-cache hits 0 | prompt-cache 0% | out tok/call 344
+  151/164 |    55s | $0.792 | api calls 151 | disk-cache hits 0 | prompt-cache 0% | out tok/call 365
+  155/164 |    56s | $0.831 | api calls 155 | disk-cache hits 0 | prompt-cache 0% | out tok/call 374
+  164/164 |    69s | $0.917 | api calls 164 | disk-cache hits 0 | prompt-cache 0% | out tok/call 393
+
+DONE gpt62sol/dev: 164 pairs | valid 97.6% | label = physicians 70.7%
+invalid reasons: {'label_inconsistent': 4}
+agreement by gold label: {'eligible': '41/54', 'excluded': '31/54', 'not_relevant': '44/56'}
+cost: $0.917 | api calls 164 | disk-cache hits 0 | prompt-cache 0% | out tok/call 393 | wall 69s | saved data/runs/gpt62sol_dev.jsonl

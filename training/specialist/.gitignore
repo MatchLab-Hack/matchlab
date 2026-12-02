@@ -1,0 +1,23 @@
+.env
+.env.*
+.venv/
+data/raw/
+data/cache/
+data/runs/
+data/sft/
+__pycache__/
+*.pyc
+.DS_Store
+data/serve_secrets.env
+
+# symlinks to the original checkout (gitignore dir patterns with a slash do not match symlinks)
+.venv
+data/raw
+data/cache
+data/runs
+data/sft
+data/checkpoints
+data/trials_extra.jsonl
+data/serve_secrets.env
+data/sft_wave1/
+data/sft_wave2/

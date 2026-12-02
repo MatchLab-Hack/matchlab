@@ -1,0 +1,132 @@
+{
+ "selected_on": "dev only (TREC 2021 patients)",
+ "criterion": "highest dev accuracy with dev dangerous rate <= 15% of excluded pairs (fixed before any run), then macro-F1, fewer members, milder eligible weight",
+ "chosen": {
+  "qwen32_w2_lp": 1.0,
+  "deepseek_sc": 1.0,
+  "vl_plain": 1.0,
+  "ultra": 1.0
+ },
+ "eligible_weight": 0.8,
+ "preregistered": {
+  "qwen32_w2_lp": 1.0,
+  "deepseek_sc": 1.0,
+  "deepseek_think": 1.0,
+  "vl_plain": 1.0,
+  "ultra": 1.0
+ },
+ "preregistered_eligible_weight": 0.95,
+ "results": [
+  {
+   "name": "specialist alone",
+   "weights": {
+    "qwen32_w2_lp": 1.0
+   },
+   "eligible_weight": 1.0,
+   "dev": {
+    "acc": 0.7073170731707317,
+    "macro_f1": 0.7108091344299005,
+    "dangerous": 19,
+    "n_excluded": 54,
+    "n": 164
+   },
+   "test": {
+    "acc": 0.6566666666666666,
+    "macro_f1": 0.6522533449155644,
+    "dangerous": 33,
+    "n_excluded": 100,
+    "n": 300,
+    "ci": [
+     0.6,
+     0.71
+    ]
+   }
+  },
+  {
+   "name": "pre-registered: all open voters, equal",
+   "weights": {
+    "qwen32_w2_lp": 1.0,
+    "deepseek_sc": 1.0,
+    "deepseek_think": 1.0,
+    "vl_plain": 1.0,
+    "ultra": 1.0
+   },
+   "eligible_weight": 1.0,
+   "dev": {
+    "acc": 0.75,
+    "macro_f1": 0.7474035365499409,
+    "dangerous": 12,
+    "n_excluded": 54,
+    "n": 164
+   },
+   "test": {
+    "acc": 0.71,
+    "macro_f1": 0.707122427735604,
+    "dangerous": 19,
+    "n_excluded": 100,
+    "n": 300,
+    "ci": [
+     0.65,
+     0.7633333333333333
+    ]
+   }
+  },
+  {
+   "name": "pre-registered + safety weight",
+   "weights": {
+    "qwen32_w2_lp": 1.0,
+    "deepseek_sc": 1.0,
+    "deepseek_think": 1.0,
+    "vl_plain": 1.0,
+    "ultra": 1.0
+   },
+   "eligible_weight": 0.95,
+   "dev": {
+    "acc": 0.7560975609756098,
+    "macro_f1": 0.7540036632956987,
+    "dangerous": 11,
+    "n_excluded": 54,
+    "n": 164
+   },
+   "test": {
+    "acc": 0.71,
+    "macro_f1": 0.707122427735604,
+    "dangerous": 19,
+    "n_excluded": 100,
+    "n": 300,
+    "ci": [
+     0.65,
+     0.7633333333333333
+    ]
+   }
+  },
+  {
+   "name": "dev-selected (safety-constrained)",
+   "weights": {
+    "qwen32_w2_lp": 1.0,
+    "deepseek_sc": 1.0,
+    "vl_plain": 1.0,
+    "ultra": 1.0
+   },
+   "eligible_weight": 0.8,
+   "dev": {
+    "acc": 0.7560975609756098,
+    "macro_f1": 0.7551568314726209,
+    "dangerous": 8,
+    "n_excluded": 54,
+    "n": 164
+   },
+   "test": {
+    "acc": 0.6833333333333333,
+    "macro_f1": 0.6816943287814737,
+    "dangerous": 14,
+    "n_excluded": 100,
+    "n": 300,
+    "ci": [
+     0.6333333333333333,
+     0.73
+    ]
+   }
+  }
+ ]
+}
