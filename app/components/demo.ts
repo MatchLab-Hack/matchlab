@@ -13,8 +13,26 @@ export const DEMO_DOCS = [
   { file: "/demo-docs/medication-plan.png", label: "Medication plan" },
 ] as const;
 
-/** How many example patients (the first example buttons) demo safe mode covers. */
+/**
+ * Stage demo patients, in button order (ids from /api/patients). Empty: the first patients in list order.
+ * The Screen example buttons show these first, and demo safe mode records them.
+ */
+export const DEMO_PATIENT_IDS: string[] = [];
+
+/** How many example patients demo safe mode covers when DEMO_PATIENT_IDS is empty. */
 export const DEMO_PATIENT_COUNT = 3;
+
+/** Patients reordered so the stage demo set comes first (unknown ids are ignored). */
+export function demoOrder<T extends { id: string }>(all: T[]): T[] {
+  if (!DEMO_PATIENT_IDS.length) return all;
+  const picked = DEMO_PATIENT_IDS.map((id) => all.find((p) => p.id === id)).filter((p): p is T => !!p);
+  return [...picked, ...all.filter((p) => !DEMO_PATIENT_IDS.includes(p.id))];
+}
+
+/** The patients demo safe mode records. */
+export function demoRecorded<T extends { id: string }>(all: T[]): T[] {
+  return DEMO_PATIENT_IDS.length ? demoOrder(all).slice(0, DEMO_PATIENT_IDS.length) : all.slice(0, DEMO_PATIENT_COUNT);
+}
 
 /**
  * Time-saved line on the result page. MatchLab figure: measured production batch run, 2026-12-02
