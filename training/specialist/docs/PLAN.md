@@ -72,6 +72,7 @@ If the job fails on `from_checkpoint`, relaunch with `--plain-qwen` right away a
 | 14:08 | Ansor: use OpenAI as a stronger teacher. `run_model.py` now talks to OpenAI reasoning models (`--base-url https://api.openai.com/v1 --api-key-env OPENAI_API_KEY --reasoning-effort low`; no temperature, `max_completion_tokens`). The key has gpt-6.2-sol and gpt-6.2-sol-healthcare | | |
 | 14:11 | Blind pilot on hard excluded train pairs DeepSeek missed (9 pairs): gpt-6.2-sol 2/9, gpt-6.2-sol-healthcare 2/9, so these cases are hard or noisy for every teacher. Next: does GPT-6.2 beat DeepSeek across the board? Baseline on matchlab300 + dev with the student prompt | running | $0.17 OpenAI |
 | 14:15 | **Freeze snapshot pushed** (everything so far); work continues after it | | |
+| 14:15 | **Wave 1 (Modal) scored.** matchlab300: label accuracy 66.0% (61.0-70.7) vs 64.7% untrained (inside the noise); strict 64.3% vs 33.7%; valid 96% vs 56%; **dangerous errors 39/100 vs 16/100 untrained (worse)**, excluded agreement 35/100. dev: 70.1% (64.6-76.2), strict 67.1%, valid 96.3%. Training fixed the format and kept accuracy, but made the model too ready to say eligible. Wave 2 (excluded-weighted) targets exactly this | wave 2 scoring started 14:15 | ~$2 Modal |
 | 12:56 | 3. Staged SFT (blind answers only) + leak check | 2,044 train rows (~2.3M tokens), 146 val rows (40 hinted); leak check clean | $0 |
 
 Watching the job: `scripts/watch_job.py` (60 s polls, deadline, writes `data/runs/job_status.json` and `job_events.jsonl`).

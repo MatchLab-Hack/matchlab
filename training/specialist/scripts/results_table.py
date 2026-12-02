@@ -33,6 +33,8 @@ TEACHER = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
 TAG_NAMES = {
     "qwen32_base": "Qwen3-32B, untrained (same prompt)",
     "qwen32_w1": "Qwen3-32B + TrialMatch LoRA, wave 1",
+    "qwen32_w1_modal": "Qwen3-32B + TrialMatch LoRA, wave 1 (trained on Modal)",
+    "gpt62sol": "GPT-6.2 Sol (OpenAI, reasoning low)",
     "qwen32_w2": "Qwen3-32B + TrialMatch LoRA, wave 2",
     "deepseek": "DeepSeek V4.1 Flash (teacher, thinking off)",
 }
@@ -40,12 +42,12 @@ SPECIALIST = TAG_NAMES["qwen32_w2"]
 
 
 def is_specialist(tag, model):
-    return tag in ("qwen32_w1", "qwen32_w2")
+    return tag in ("qwen32_w1", "qwen32_w1_modal", "qwen32_w2")
 
 
 # Rows that must appear even before their run exists: (name, model id, matcher)
 PLANNED = [
-    (TAG_NAMES["qwen32_w1"], "Qwen/Qwen3-32B + LoRA (wave 1)", lambda tag, model: tag == "qwen32_w1"),
+    (TAG_NAMES["qwen32_w1"], "Qwen/Qwen3-32B + LoRA (wave 1)", lambda tag, model: tag.startswith("qwen32_w1")),
     (TAG_NAMES["qwen32_w2"], "Qwen/Qwen3-32B + LoRA (wave 2)", lambda tag, model: tag == "qwen32_w2"),
     (TAG_NAMES["qwen32_base"], "Qwen/Qwen3-32B", lambda tag, model: tag == "qwen32_base"),
 ]

@@ -1,7 +1,7 @@
 {
  "testset": "matchlab300",
  "testset_note": "Shared 300-pair TREC CT 2022 set from MatchLab-Hack/matchlab: 50 unseen patients x 6 trials, 100 eligible / 100 excluded / 100 not relevant, labelled by physicians.",
- "generated_at": "2026-12-02T13:40:16+01:00",
+ "generated_at": "2026-12-02T14:16:03+01:00",
  "bootstrap": {
   "resamples": 2000,
   "seed": 0,
@@ -92,6 +92,48 @@
    "mean_latency_s": 6.640451579093933,
    "usd_per_pair": 0.00016426846666666684,
    "usd_per_patient_500_trials": 0.08213423333333342
+  },
+  {
+   "name": "Qwen3-32B + TrialMatch LoRA, wave 1 (trained on Modal)",
+   "tag": "qwen32_w1_modal",
+   "model": "trialmatch",
+   "status": "done",
+   "run_file": "qwen32_w1_modal_matchlab300.jsonl",
+   "n": 300,
+   "patients": 50,
+   "accuracy": 0.66,
+   "accuracy_ci95_pairs": [
+    0.61,
+    0.7133333333333334
+   ],
+   "accuracy_ci95_patients": [
+    0.61,
+    0.7066666666666667
+   ],
+   "macro_f1": 0.6412316537817423,
+   "macro_f1_ci95_pairs": [
+    0.5877696608451997,
+    0.6940556041014139
+   ],
+   "macro_f1_ci95_patients": [
+    0.5886590309056973,
+    0.6906418689930655
+   ],
+   "strict_accuracy": 0.6433333333333333,
+   "ndcg10": 0.9193654951296889,
+   "valid_rate": 0.96,
+   "no_prediction": 0,
+   "dangerous_rate": 0.39,
+   "dangerous_count": 39,
+   "gold_excluded": 100,
+   "dangerous_ci95_patients": [
+    0.29,
+    0.4802499999999986
+   ],
+   "coverage_accuracy": null,
+   "mean_latency_s": 30.576134889920553,
+   "usd_per_pair": null,
+   "usd_per_patient_500_trials": null
   },
   {
    "name": "Qwen3-32B, untrained (same prompt)",
@@ -218,13 +260,6 @@
    "mean_latency_s": 2.5637141044934593,
    "usd_per_pair": 0.00010917420000000004,
    "usd_per_patient_500_trials": 0.05458710000000002
-  },
-  {
-   "name": "Qwen3-32B + TrialMatch LoRA, wave 1",
-   "tag": null,
-   "model": "Qwen/Qwen3-32B + LoRA (wave 1)",
-   "status": "pending",
-   "n": 0
   },
   {
    "name": "Qwen3-32B + TrialMatch LoRA, wave 2",
