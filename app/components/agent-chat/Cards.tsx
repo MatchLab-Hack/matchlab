@@ -15,9 +15,9 @@ export function VerdictDot({ v, size = 8 }: { v: Verdict | "unclear"; size?: num
 
 function VerdictText({ v }: { v: Verdict | "unclear" }) {
   return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap">
-      <VerdictDot v={v} />
-      {VERDICT_LABEL[v]}
+    <span className="inline-flex max-w-full items-baseline gap-2">
+      <span className="shrink-0 translate-y-[-1px]"><VerdictDot v={v} /></span>
+      <span className="min-w-0">{VERDICT_LABEL[v]}</span>
     </span>
   );
 }
@@ -46,7 +46,7 @@ export function TrialsCard({ rows, onAsk }: { rows: Extract<Card, { type: "trial
     <Shell>
       <table className="w-full table-fixed border-collapse text-left text-[15px]">
         {/* Phones: narrower # and verdict columns, counts column dropped, so the trial id never collides with the verdict. */}
-        <colgroup><col className="w-[34px] sm:w-[44px]" /><col /><col className="w-[128px] sm:w-[150px]" /><col className="hidden w-[96px] sm:table-column" /></colgroup>
+        <colgroup><col className="w-[34px] sm:w-[44px]" /><col /><col className="w-[128px] sm:w-[184px]" /><col className="hidden w-[96px] sm:table-column" /></colgroup>
         <thead>
           <tr className="bg-[#fafbf7] text-[15px] font-semibold text-[var(--ac-ink)]">
             <th className="py-[11px] pl-[12px] pr-2 font-semibold sm:pl-[18px] sm:pr-3">#</th>
