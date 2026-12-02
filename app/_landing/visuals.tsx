@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import sample from "./sample.json";
+import { ClinicLetter, LETTER_CSS } from "./ClinicLetter";
 
 // Product visuals for the landing. All content is real MatchLab output for TREC CT 2022 demo patient 12
 // (sample.json, captured from POST /api/match on the production app). No real patient data.
@@ -235,19 +236,13 @@ export function StepRetrieval() {
 
 /** Document intake: a synthetic clinic letter becomes the pseudonymized summary. */
 export function StepIntake() {
-  const sentences = SAMPLE.note.split(/(?<=\.)\s+/).slice(0, 4);
   return (
     <Frame tone="sage">
-      <div data-anim style={{ display: "grid", gridTemplateColumns: "minmax(0, 0.9fr) minmax(0, 1.1fr)", gap: 14, alignItems: "center" }}>
-        <div className="ml-a" style={v({ "--i": 0, background: "#f7f5ef", color: "#2b2622", borderRadius: 4, padding: "16px 16px 18px", boxShadow: "0 18px 40px -18px rgb(0 0 0 / .5)", transform: "rotate(-1.2deg)", fontSize: 11, lineHeight: "16px" })}>
-          <div style={{ fontFamily: "var(--font-serif)", fontSize: 15, marginBottom: 8 }}>Clinic letter</div>
-          <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 4 }}>Patient <span className="ml-redact" style={{ width: 70, height: 9 }} /></div>
-          <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 10 }}>Born <span className="ml-redact" style={{ width: 48, height: 9 }} /> MRN <span className="ml-redact" style={{ width: 40, height: 9 }} /></div>
-          {sentences.map((s, i) => <p key={i} style={{ margin: "0 0 4px", color: "#5c5650" }}>{s}</p>)}
-          <div style={{ marginTop: 8, height: 1, background: "rgb(26 22 20 / .12)" }} />
-          <div style={{ marginTop: 6, color: "#8a847c" }}>Synthetic demo document</div>
-        </div>
-        <div className="ml-ui">
+      <div data-anim className="ml-intake">
+        <style>{LETTER_CSS}</style>
+        {/* The same fictional letter Super VL reads live (public/demo-docs/clinic-letter-patient12.png). */}
+        <div className="ml-a ml-letter" style={v({ "--i": 0 })}><ClinicLetter /></div>
+        <div className="ml-ui ml-intake-summary">
           <div className="ml-ui-head"><b>Patient summary</b><span className="ml-ui-mono">Nemotron 3.5 Super VL</span></div>
           <div style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
             <div className="ml-a" style={v({ "--i": 2, display: "flex", gap: 6, flexWrap: "wrap" })}>

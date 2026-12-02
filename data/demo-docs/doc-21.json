@@ -1,0 +1,25 @@
+{
+  "id": "doc-21",
+  "kind": "doctor_letter",
+  "language": "en",
+  "capture": "rendered",
+  "pages": 1,
+  "source_patient": { "dataset": "trec2022", "patient_id": "12" },
+  "expected": {
+    "age": 47,
+    "sex": "male",
+    "diagnoses": ["pulmonary fibrosis", "asbestosis", "pleural effusion", "hypertension", "osteoarthritis"],
+    "labs": [],
+    "medications": ["amlodipine", "paracetamol"],
+    "key_findings": ["asbestos bodies", "diffuse pleural thickening", "decreased breath sounds", "current smoker"]
+  },
+  "expected_verdicts": [
+    { "nct_id": "NCT01150591", "verdict": "eligible" },
+    { "nct_id": "NCT03208933", "verdict": "eligible" },
+    { "nct_id": "NCT01501578", "verdict": "excluded" },
+    { "nct_id": "NCT00258570", "verdict": "excluded" },
+    { "nct_id": "NCT02985528", "verdict": "not_relevant" },
+    { "nct_id": "NCT01261546", "verdict": "not_relevant" }
+  ],
+  "notes": "Clean rendered clinic letter for TREC CT 2022 patient 12, the landing's intake example (app/_landing/ClinicLetter.tsx, rendered by scripts/render-clinic-letter.tsx). Fictional clinic, physicians, patient name, date of birth and MRN; the facts match the TREC topic, plus two invented routine medications. Spirometry is stated as pending, as in the topic. Expected verdicts are the TREC 2022 qrels for patient 12. Also served at public/demo-docs/clinic-letter-patient12.png."
+}
