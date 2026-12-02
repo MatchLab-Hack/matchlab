@@ -1,0 +1,38 @@
+{
+ "seed": 20210001,
+ "per_label": 0,
+ "nr_ratio": 1.5,
+ "patients_used": 45,
+ "val_patients": [
+  "20",
+  "28",
+  "42",
+  "44",
+  "61"
+ ],
+ "dropped": {
+  "no_eligibility": 2
+ },
+ "train": {
+  "n": 10615,
+  "labels": {
+   "not_relevant": 4737,
+   "eligible": 2741,
+   "excluded": 3137
+  },
+  "patients": 40,
+  "trials": 9499,
+  "tokens": 10528489
+ },
+ "val": {
+  "n": 1565,
+  "labels": {
+   "not_relevant": 716,
+   "excluded": 500,
+   "eligible": 349
+  },
+  "patients": 5,
+  "trials": 1536,
+  "tokens": 1527397
+ }
+}

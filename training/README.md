@@ -8,6 +8,7 @@ Nemotron cannot be fine-tuned on Token Factory (see `../report.md`).
 | T1 | TREC CT 2021 patient-trial labels | `{"criteria": [], "verdict": ...}` (label only) | Teammate A |
 | T2 | SIGIR 2016 cohort (Koopman & Zuccon) | `{"criteria": [], "verdict": ...}` (label only) | Teammate B |
 | T3 | same 2021 pairs as T1, criterion-level reasoning distilled from gpt-oss-120b | full `criteria[]` + verdict | Firstmate crew |
+| T5 | all usable TREC CT 2021 qrels + all SIGIR 2016 pairs (12,322 train rows, not_relevant capped at 1.5x), see `T5/README.md` | `{"criteria": [], "verdict": ...}` (label only) | Youssef |
 
 Output schema = `MatchResult` criterion fields from VISION.md (`text, kind, status met|violated|unclear, evidence, question`) plus `verdict`.
 Prompts live in `common/matchlab_common.py` (identical for all runs and for `eval_adapter.py`).
