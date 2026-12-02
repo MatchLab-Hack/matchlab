@@ -10,7 +10,7 @@ What a trained model has to beat. Every model below gets the **same prompt and t
   LoRA training data.
 - Parse and scoring: `training/archive/common/eval_adapter.py` (`verdict_of` regex on the answer text; an unparseable answer or API failure counts
   as wrong and belongs to no predicted class). Macro-F1 = mean of the three per-class F1.
-- Decoding: temperature 0, `max_tokens` 16000 (see note 1), one call per pair, bounded concurrency with retry and exponential backoff.
+- Decoding: temperature 0 (frontier: omitted, see note 7), `max_tokens` 16000 (see note 1), one call per pair, bounded concurrency with retry and exponential backoff.
 - Latency: wall time of the successful API call, measured with 12-24 pairs in flight per model (all six models ran at once), so it
   includes provider queueing. p50 / p95 by nearest rank.
 - Cost: usage tokens returned by the API x Token Factory catalogue price (`/api/public/models_info`, fetched at run time, 2026-12-02).
@@ -18,7 +18,8 @@ What a trained model has to beat. Every model below gets the **same prompt and t
 
 ## Results
 
-Run 2026-12-02, Token Factory, 300 pairs per model, 0 API errors. Sorted by macro-F1. Nemotron 3.5 Super VL (the hero model) added at 12:00 CET, text input only.
+Run 2026-12-02, 300 pairs per model, 0 API errors in the final rows. Sorted by macro-F1. Token Factory models plus two closed frontier models
+(`claude-opus-5-5`, `gpt-5.5`, comparison only). Nemotron 3.5 Super VL (the hero model) runs on text input here.
 
 | Model | Acc % (95% CI) | Macro-F1 % (95% CI) | Eligible P / R | Excluded P / R | Not-rel. P / R | Invalid % | p50 / p95 latency (s) | $ / 1,000 pairs |
 |---|---|---|---|---|---|---|---|---|
@@ -27,6 +28,7 @@ Run 2026-12-02, Token Factory, 300 pairs per model, 0 API errors. Sorted by macr
 | `nvidia/Nemotron-3-Ultra-550b-a55b` | 67.7 (61.3-73.0) | 67.6 (61.3-73.0) | 77.3 / 68.0 | 60.5 / 52.0 | 67.5 / 83.0 | 1.0 | 7.6 / 20.2 | 11.616 |
 | `nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B` | 67.7 (61.7-73.3) | 67.4 (61.1-73.0) | 77.3 / 58.0 | 58.8 / 60.0 | 69.7 / 85.0 | 0.3 | 25.0 / 67.1 | 1.142 |
 | `Qwen/Qwen3.8-27B` | 67.3 (61.0-72.7) | 67.2 (60.5-72.9) | 80.2 / 69.0 | 67.1 / 47.0 | 62.3 / 86.0 | 2.0 | 11.7 / 25.2 | 20.555 |
+| `gpt-5.5` | 67.7 (61.7-73.3) | 66.8 (60.5-72.8) | 75.0 / 69.0 | 64.9 / 48.0 | 64.2 / 86.0 | 0.0 | 15.9 / 41.7 | 49.553 |
 | `nvidia/nemotron-3-super-120b-a12b` | 66.7 (61.3-71.3) | 66.4 (61.1-71.1) | 75.0 / 60.0 | 56.9 / 58.0 | 69.5 / 82.0 | 0.0 | 10.4 / 26.6 | 3.170 |
 | `nvidia/Nemotron-3_5-Lightning` | 60.7 (54.3-66.3) | 64.7 (58.3-70.4) | 77.9 / 53.0 | 62.3 / 48.0 | 73.0 / 81.0 | 14.7 | 68.5 / 238.7 | 2.513 |
 | `openai/gpt-oss-120b` | 59.3 (55.0-64.0) | 57.1 (52.0-62.0) | 85.7 / 36.0 | 52.8 / 48.0 | 56.3 / 94.0 | 0.0 | 10.3 / 23.0 | 1.255 |
@@ -34,15 +36,21 @@ Run 2026-12-02, Token Factory, 300 pairs per model, 0 API errors. Sorted by macr
 
 Per-class columns are precision / recall in %. Invalid = API errors + unparseable answers, as % of 300.
 
-**Takeaways for the fine-tune comparison**
+**Takeaways**
 
-- Bar to beat: the best zero-shot model is **Nemotron 3 Ultra, 67.7% accuracy / 67.6% macro-F1**. Nemotron 3 Nano 30B ties it
-  (67.7 / 67.4) at about 1/10 of the price ($1.14 vs $11.62 per 1,000 pairs) and is served from eu-north1.
-- Same-family reference for the `gpt-oss-20b` LoRA runs: **gpt-oss-120b zero-shot, 59.3% / 57.1%**. It is conservative on
-  "eligible" (precision 85.7, recall 36.0) and over-calls "not relevant" (recall 94.0).
-- The top four (Ultra, Nano, Qwen3.8, Super) are within 1.3 points of each other and their 95% CIs overlap almost entirely
-  (about +-6 points at n = 300, 50 patients). Treat them as tied. A fine-tuned model needs a clear margin, or a paired test on the same
-  300 pairs, before calling it better.
+- **Best open model: Nemotron 3.5 Super VL, 68.7% accuracy / 70.5% macro-F1**, at $6.84 per 1,000 pairs. It is the only open model
+  above 70% macro-F1, but the slowest after Lightning (p50 35 s, 16 of 300 answers hit the 16k-token cap).
+- **Best frontier model: Claude Opus 5.5, 75.7% / 75.4%**, at $31.37 per 1,000 pairs (4.6x Super VL).
+- **Super VL vs Claude Opus 5.5:** their 95% CIs overlap (accuracy 62.3-74.3 vs 70.0-81.0), so by the overlap rule they are **tied**.
+  A paired test on the same 300 pairs is more sensitive. It finds Claude ahead by **+7.0 accuracy points (95% CI +2.3 to +11.7)** and
+  **+4.9 macro-F1 (+0.4 to +9.7)**: a real but small lead. Honest framing: Super VL is within about 5 macro-F1 points of Claude Opus 5.5
+  at about a fifth of the cost, with open weights served from Token Factory.
+- **Super VL vs GPT-5.5:** tied. GPT-5.5 scores 67.7% / 66.8%; paired difference vs Super VL is -1.0 accuracy (95% CI -6.0 to +4.0) and
+  -3.6 macro-F1 (-8.6 to +1.4). GPT-5.5 costs $49.55 per 1,000 pairs (7.2x Super VL).
+- The other Nemotrons (Ultra, Nano, Super) and Qwen3.8 sit within 1.3 points of each other at 66-68% (CIs about ±6 points): tied.
+  Nemotron 3 Nano matches Ultra at 1/10 of the price.
+- Same-family reference for the `gpt-oss-20b` LoRA runs: gpt-oss-120b zero-shot, 59.3% / 57.1%.
+- Paired differences: patient-cluster bootstrap of (model A - model B) on the same pairs, 2000 resamples, seed 20221202.
 
 **Prompt matters: same models on `/eval` (direct-label prompt, `eval/trec/run.ts`, run 10:31 on main)**
 
@@ -74,25 +82,33 @@ sit on the same scale but are not same-prompt comparisons with this table.
 4. The base `gpt-oss-20b` (the fine-tune base) is **not served** on Token Factory (`client.models.list()` on 2026-12-02: 25 models,
    no 20b), so there is no zero-shot base row. gpt-oss-120b is the closest same-family reference.
 5. Regions (catalogue): Lightning, Nano and gpt-oss-120b are served from eu-north1; Super, Ultra and Qwen3.8-27B only from us-central1.
-6. Cost of this whole run: about $12.5 (all seven rows plus a 6-pair pilot).
+6. Cost of this whole run: about $39 (all ten rows plus small pilots): $12.5 Token Factory baselines, $2 Super VL, $9.4 Claude Opus 5.5, $14.9 GPT-5.5.
+7. Frontier request settings. Both APIs rejected `temperature`: Claude Opus 5.5 returns "`temperature` is deprecated for this model", and
+   GPT-5.5 rejects it too. The runner therefore omits `temperature` for these two (recorded as `provider_adaptations` in their JSON); every
+   other model runs at temperature 0. GPT-5.5 also needs `max_completion_tokens` (16000) in place of `max_tokens`. Endpoints: Anthropic's
+   OpenAI-compatible `https://api.anthropic.com/v1/` and OpenAI `https://api.openai.com/v1` (Chat Completions), both with default
+   reasoning settings. Same prompt and parser as every other row.
+8. Frontier prices (USD per 1M tokens, list price, standard tier): Claude Opus 5.5 $4 input / $20 output (Anthropic pricing,
+   https://platform.claude.com/docs/en/about-claude/pricing); GPT-5.5 $5 input / $30 output (https://developers.openai.com/api/docs/models/gpt-5.5
+   and https://openai.com/index/introducing-gpt-5-5/). Cost = API usage tokens x these prices, no caching or batch discount.
 
-## Frontier slots (not run: no key)
+## Frontier rows (comparison only)
 
-| Model | Status | Command once the key is in `../.env` |
-|---|---|---|
-| Claude Opus 5.5 (`claude-opus-5-5`) | pending, `ANTHROPIC_API_KEY` not set | `python eval/baselines.py --model claude-opus-5-5 --price <in>,<out>` |
-| GPT (latest OpenAI model) | pending, `OPENAI_API_KEY` not set | `python eval/baselines.py --model <openai model id, gpt-...> --price <in>,<out>` |
+```sh
+python eval/baselines.py --model claude-opus-5-5 --price 4,20 --workers 16 --max-tokens 16000   # ANTHROPIC_API_KEY in ../.env
+python eval/baselines.py --model gpt-5.5 --price 5,30 --workers 12 --max-tokens 16000           # OPENAI_API_KEY in ../.env
+```
 
-Model ids starting `claude-` go to Anthropic's OpenAI-compatible endpoint (`https://api.anthropic.com/v1/`), ids starting `gpt-` to
-`https://api.openai.com/v1/`; everything else to Token Factory. `--price` is USD per 1M input,output tokens from the provider's price page.
-Then re-run `--report` to refresh this table and the app leaderboard. Closed models are labelled "Closed model" in the app.
+Model ids starting `claude-` go to Anthropic's OpenAI-compatible endpoint, ids starting `gpt-` to OpenAI; everything else to Token Factory.
+Closed models are labelled "Closed model" in the app's external-results meta.
 
 ## Reproduce
 
 ```sh
 pip install openai
 # NEBIUS_API_KEY in the environment, or in ../.env next to the repo (never committed)
-python eval/baselines.py --max-tokens 16000                             # all six Token Factory models, sequential
+python eval/baselines.py --max-tokens 16000                             # all Token Factory baselines incl. Super VL, sequential
+python eval/baselines.py --model nvidia/Nemotron-3.5-Super-VL --workers 48 --max-tokens 16000   # hero model
 python eval/baselines.py --model nvidia/Nemotron-3_5-Lightning --workers 24 --max-tokens 16000   # one model
 python eval/baselines.py --model nvidia/Nemotron-3_5-Lightning --no-thinking --workers 16 --max-tokens 16000   # Lightning+nothink row
 python eval/baselines.py --report                                       # markdown table + eval/external/zs-*.jsonl (app format)
