@@ -191,8 +191,8 @@ export function BotAccessories({ accessories, detail = 1 }: { accessories: BotAc
             </g>
           ))}
           <path d={`M${(CX - dx + 8.2).toFixed(2)} ${(y - 2.8).toFixed(2)} Q ${CX} ${(y - 5).toFixed(2)} ${(CX + dx - 8.2).toFixed(2)} ${(y - 2.8).toFixed(2)}`} stroke="#15171c" strokeWidth={sw} />
-          <path d={`M${(CX - dx - 8.2).toFixed(2)} ${(y - 2.5).toFixed(2)} L 21${(y - 4).toFixed(2)}`} stroke="#15171c" strokeWidth={sw} />
-          <path d={`M${(CX + dx + 8.2).toFixed(2)} ${(y - 2.5).toFixed(2)} L 79${(y - 4).toFixed(2)}`} stroke="#15171c" strokeWidth={sw} />
+          <path d={`M${(CX - dx - 8.2).toFixed(2)} ${(y - 2.5).toFixed(2)} L 21 ${(y - 4).toFixed(2)}`} stroke="#15171c" strokeWidth={sw} />
+          <path d={`M${(CX + dx + 8.2).toFixed(2)} ${(y - 2.5).toFixed(2)} L 79 ${(y - 4).toFixed(2)}`} stroke="#15171c" strokeWidth={sw} />
         </g>
       )}
     </g>
