@@ -11,7 +11,7 @@ const trials = {};
 const tdir = path.join(data, "trials");
 if (fs.existsSync(tdir)) for (const f of fs.readdirSync(tdir).sort()) if (f.endsWith(".json")) trials[f.slice(0, -5)] = JSON.parse(fs.readFileSync(path.join(tdir, f), "utf8"));
 const jsonl = (p) => (read(p) ?? "").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
-const evalRaw = read(path.join(root, "public/eval/latest.json"));
+const evalRaw = read(path.join(root, "public/eval/trec.json")) ?? read(path.join(root, "public/eval/latest.json"));
 
 const out = {
   trials,

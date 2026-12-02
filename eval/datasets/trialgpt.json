@@ -1,0 +1,114 @@
+{
+ "source": {
+  "paper": "Jin et al., Matching patients to clinical trials with large language models, Nature Communications 15, 9074 (2024)",
+  "url": "https://www.nature.com/articles/s41467-024-53081-z",
+  "table2_url": "https://www.nature.com/articles/s41467-024-53081-z/tables/2",
+  "table1_url": "https://www.nature.com/articles/s41467-024-53081-z/tables/1",
+  "repo": "https://github.com/ncbi-nlp/TrialGPT",
+  "verified_on": "2026-12-02 by fetching the paper HTML and tables directly"
+ },
+ "model": "GPT-4 (Azure OpenAI, model version 0613, temperature 0); GPT-3.5 0613 as secondary. Source: paper Methods.",
+ "trec_2022_cohort": {
+  "n_patients": 50,
+  "considered_initial_trials": 26581,
+  "eligible_per_patient": "78.8 +- 67.3",
+  "excluded_per_patient": "60.7 +- 65.5",
+  "irrelevant_per_patient": "568.4 +- 164.1",
+  "source": "Table 1"
+ },
+ "verified": {
+  "ranking_and_excluding_table2": {
+   "note": "AVERAGE over the three cohorts (SIGIR 2016, TREC CT 2021, TREC CT 2022). Per-cohort TREC 2022 numbers are NOT in Table 2 or in the repo; not verified. Task: rank the top 500 trials returned by TrialGPT-Retrieval per patient.",
+   "TrialGPT-Ranking (GPT-4), feature combination": {
+    "NDCG@10": 0.7275,
+    "P@10": 0.6688,
+    "AUROC_excluding": 0.7979,
+    "average": 0.7314
+   },
+   "TrialGPT-Ranking (GPT-4), LLM aggr. Sign(Eligibility)": {
+    "NDCG@10": 0.7252,
+    "P@10": 0.6724,
+    "AUROC": 0.7895,
+    "average": 0.729
+   },
+   "TrialGPT-Ranking (GPT-4), LLM aggr. Sign(Relevance)": {
+    "NDCG@10": 0.7281,
+    "P@10": 0.67,
+    "AUROC": 0.7402,
+    "average": 0.7128
+   },
+   "TrialGPT-Ranking (GPT-4), linear Sign(% Included)": {
+    "NDCG@10": 0.6097,
+    "P@10": 0.5653,
+    "AUROC": 0.6765,
+    "average": 0.6172
+   },
+   "TrialGPT-Ranking (GPT-3.5), feature combination": {
+    "NDCG@10": 0.5395,
+    "P@10": 0.5115,
+    "AUROC": 0.6582,
+    "average": 0.5697
+   },
+   "best baseline BioLinkBERT cross-encoder (MedNLI)": {
+    "NDCG@10": 0.4797,
+    "P@10": 0.4281,
+    "AUROC": 0.6176,
+    "average": 0.5085
+   },
+   "PubMedBERT dual-encoder": {
+    "NDCG@10": 0.4327,
+    "P@10": 0.3874,
+    "AUROC": 0.5976,
+    "average": 0.4726
+   },
+   "SciFive": {
+    "NDCG@10": 0.4271,
+    "P@10": 0.3787,
+    "AUROC": 0.5895,
+    "average": 0.4652
+   },
+   "SapBERT": {
+    "NDCG@10": 0.4148,
+    "P@10": 0.3738,
+    "AUROC": 0.5933,
+    "average": 0.4606
+   },
+   "BioBERT": {
+    "NDCG@10": 0.4091,
+    "P@10": 0.3746,
+    "AUROC": 0.5952,
+    "average": 0.4596
+   },
+   "source": "Table 2 (metrics exactly: NDCG@10, P@10, AUROC; AUROC = excluding ineligible trials as binary classification)"
+  },
+  "criterion_level_matching": {
+   "overall_accuracy": 0.873,
+   "inclusion_criteria_accuracy": 0.899,
+   "exclusion_criteria_accuracy": 0.859,
+   "human_expert_accuracy_range": "0.887-0.900 (inclusion 0.876-0.916)",
+   "n": "1015 patient-criterion pairs (105 patient-trial pairs, 53 patients) from the SIGIR 2016 cohort ONLY, 3 physicians",
+   "labels": "inclusion: Included/Not included/Not enough information/Not applicable; exclusion: Excluded/Not excluded/Not enough information/Not applicable (4-way)",
+   "source": "Results text 'TrialGPT-Matching achieves a high criterion-level prediction accuracy', Fig. 3c,d; abstract"
+  },
+  "retrieval": {
+   "avg_recall_at_500_raw_note": 0.5,
+   "avg_recall_at_500_GPT-3.5": 0.834,
+   "avg_recall_at_500_GPT-4": 0.862,
+   "share_of_collection_needed_for_90pct_recall_GPT-4": 0.055,
+   "note": "averaged over three cohorts; source Fig. 2 and text"
+  },
+  "explanations": {
+   "correct": 0.878,
+   "partially_correct": 0.0966,
+   "incorrect": 0.0256,
+   "source": "Fig. 3a"
+  },
+  "user_study": "screening time reduced by 42.6% (abstract/Fig. 5)"
+ },
+ "unverified": [
+  "Per-cohort (TREC 2022 only) NDCG@10 / P@10 / AUROC: not published in Table 2 and not in the repo (repo ships qrels, queries, retrieved_trials only); would require re-running TrialGPT with GPT-4 on the repo's trec_2022 files.",
+  "Any TREC 2022 shared-task leaderboard numbers: not collected.",
+  "Source Data file (Nature) might hold per-cohort numbers: not fetched."
+ ],
+ "comparability_with_our_300_pair_accuracy_setup": "LOW, do not put side by side as like-for-like. (1) TrialGPT ranks up to 500 retrieved trials per patient from a 26,581-trial pool (NDCG@10, P@10, AUROC averaged over 3 cohorts); ours is 3-way classification (eligible / excluded / not relevant) on a balanced 6-trials-per-patient sample, so random-chance and base rates differ completely. (2) Their 87.3% is criterion-level 4-way accuracy on SIGIR 2016, not TREC 2022 trial-level. (3) Their closest trial-level analogue is the AUROC for excluding ineligible trials (0.7979 avg, 0.7895 for eligibility score) and AUROC is computable from our pairs only for a binary split. Recommended honest framing: report our own baselines (same data, same prompts, closed vs open model, no-reasoning vs criterion-by-criterion) as the primary comparison; cite TrialGPT as published context only; optionally compute AUROC on our 300 pairs (eligible vs excluded+irrelevant) for a loose relation to their 'excluding' AUROC."
+}
