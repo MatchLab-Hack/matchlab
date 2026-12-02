@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MatchLab business proof</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: clinical and calm, a trial-site report; facts first, nothing shouted.
+   IDEA: the business case screened the way MatchLab screens a patient: each claim is a criterion, met with quoted evidence or unclear with a follow-up question.
+   PICTURE: a large MatchLab-style verdict card in the hero, then a real accuracy-vs-cost chart.
+   COLOUR and TYPE: MatchLab's own tokens: paper #f5f6f1, ink #1a1614, met sage, unclear ochre, NVIDIA green only on Nemotron; Newsreader + Geist.
+   LAYOUT: hero card full width, sticky section links, every source file rendered in full below. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f6f1,#141110);--ink:light-dark(#1a1614,#f3f2ee);--prose:light-dark(#514e4b,#c9c5bf);--muted:light-dark(#726f6c,#9c9792);
+--line:light-dark(rgb(26 22 20/.1),rgb(250 251 247/.12));--card:light-dark(#fcfcfa,#1d1917);--sunk:light-dark(rgb(26 22 20/.035),rgb(250 251 247/.05));
+--met:light-dark(#55703e,#9cc07a);--met-s:light-dark(#e8eddd,#24301b);--unc:light-dark(#87601a,#e0b25c);--unc-s:light-dark(#f5ead3,#33270f);
+--viol:light-dark(#a3412f,#e48a76);--nv:#76b900;--copper:light-dark(#c96726,#e48b4d);
+--shadow:0 0 0 1px light-dark(rgb(26 22 20/.06),rgb(255 255 255/.06)),0 1px 2px rgb(26 22 20/.04),0 18px 44px -18px rgb(26 22 20/.24);
+--serif:"Newsreader",Georgia,serif;--sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--copper);outline-offset:2px;border-radius:3px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.01em}
+h2{font-size:clamp(28px,3.4vw,38px)}
+.lede{font-size:17px;color:var(--prose);max-width:62ch;margin:14px 0 0}
+.meta{font-size:13px;color:var(--muted)}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);align-items:start}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:28px}
+.fig1{background:var(--bg);padding:16px 18px}
+.fig1 b{display:block;font:400 clamp(26px,3vw,34px)/1.05 var(--serif);white-space:nowrap}
+.fig1 span{font-size:13px;color:var(--muted);display:block;margin-top:6px}
+.vcard{background:var(--card);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;animation:rise .8s cubic-bezier(.22,1,.36,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.vhead{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.vhead .who{font-size:13px;color:var(--muted)}.vhead .who b{color:var(--ink);font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.pill.met{background:var(--met-s);color:var(--met)}.pill.unc{background:var(--unc-s);color:var(--unc)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.crit{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 12px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.crit:last-child{border-bottom:0}
+.mark{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;margin-top:1px}
+.mark svg{width:13px;height:13px}
+.crit.met .mark{background:var(--met-s);color:var(--met)}.crit.unc .mark{background:var(--unc-s);color:var(--unc)}
+.crit .t{font-weight:500;font-size:15px}
+.crit .ev{grid-column:2;font:15px/1.45 var(--serif);color:var(--prose);border-inline-start:2px solid var(--line);padding-inline-start:10px}
+.crit.unc .ev{font-family:var(--sans);font-size:14px;color:var(--unc);border-color:var(--unc-s)}
+.crit .src{grid-column:2;font-size:12.5px;color:var(--muted)}
+/* nav */
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-block:1px solid var(--line)}
+.nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px)}
+.nav a{flex:none;text-decoration:none;font-size:14px;color:var(--prose);padding:10px 12px;border-radius:6px;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover,.nav a.on{background:var(--sunk);color:var(--ink)}
+@media(min-width:900px){.nav{position:sticky}}@media(max-width:899px){.nav{position:static}}
+/* chart */
+.chartrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr);gap:clamp(20px,3vw,40px);align-items:center;margin-top:24px}
+.fig{position:relative;min-height:360px;background:var(--card);border-radius:12px;box-shadow:var(--shadow)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.note{font-size:15px;color:var(--prose)}.note p{margin:0 0 12px}
+.note b{color:var(--ink);font-weight:500}
+/* docs */
+section.doc{border-top:1px solid var(--line)}
+.dhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end;margin-bottom:22px}
+.dhead p{grid-column:1;margin:8px 0 0;color:var(--prose);max-width:70ch}
+.dhead .file{font:13px var(--mono);color:var(--muted);white-space:nowrap}
+.md{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:clamp(18px,3vw,36px)}
+.md>h1:first-child{display:none}
+.md h2{font-size:24px;margin:30px 0 12px}.md h2:first-child,.md h1:first-child+h2,.md h1:first-child+p+h2{margin-top:4px}
+.md h3{font-size:19px;margin:22px 0 8px}
+.md p,.md li{color:var(--prose);max-width:76ch}.md strong{color:var(--ink);font-weight:500}
+.md code{font:13.5px var(--mono);background:var(--sunk);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.md .tw{overflow-x:auto;margin:14px 0 18px;border:1px solid var(--line);border-radius:8px}
+.md table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+.md th{text-align:start;font-weight:500;color:var(--muted);font-size:13px;background:var(--sunk);padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:bottom}
+.md td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--prose)}
+.md tr:last-child td{border-bottom:0}
+.md td:first-child{color:var(--ink)}
+.md blockquote{margin:12px 0;padding:2px 0 2px 14px;border-inline-start:2px solid var(--line);font-family:var(--serif);font-size:17px}
+.unv{background:var(--unc-s);color:var(--unc);border-radius:4px;padding:0 5px;font-size:.9em;white-space:nowrap}
+.flags .md{background:var(--unc-s);box-shadow:none}
+.flags .md li{color:var(--ink);margin-bottom:8px}.flags .md h2{display:none}
+.flags .md strong{color:var(--unc)}
+.nv{color:var(--nv)}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:860px){.hero,.chartrow{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.md table{font-size:13px;min-width:480px}.dhead{grid-template-columns:minmax(0,1fr)}.dhead .file{grid-row:auto}.crit{padding:12px 14px}.vhead{padding:14px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap hero">
+  <div>
+   <p class="meta">MatchLab · Accel AI Innovate Berlin · 2 December 2026</p>
+   <h1>We screened our own business case the way MatchLab screens a patient.</h1>
+   <p class="lede">Each claim is a criterion. Where the evidence is there, it is quoted with its source. Where it isn't, we mark it unclear and write the follow-up question. Every link below was opened twice: once by its writer and once by an independent fact-checker.</p>
+   <div class="figs">
+    <div class="fig1"><b>.729 vs .728</b><span>Macro-F1, demo configuration vs Claude Opus 5.5 (on par, p = 0.97)</span></div>
+    <div class="fig1"><b>~30x</b><span>cheaper per patient than Claude Opus 5.5 ($0.00165 vs $0.049)</span></div>
+    <div class="fig1"><b>$40</b><span>per qualified referral, paid by the sponsor, free for the site</span></div>
+    <div class="fig1"><b>2,871</b><span>recruiting trials with a site in Germany today</span></div>
+   </div>
+  </div>
+  <div class="vcard" aria-label="Business case screening result">
+   <div class="vhead">
+    <div class="who">Patient <b>MatchLab</b> · Trial <b>"Would a sponsor pay for this?"</b></div>
+    <span class="pill met"><span class="dot"></span>Eligible · 5 met, 2 unclear</span>
+   </div>
+   <div id="crits"></div>
+  </div>
+ </div>
+</header>
+
+<nav class="nav" aria-label="Sections"><div class="scroll" id="navlinks"></div></nav>
+
+<section class="band" id="evidence">
+ <div class="wrap">
+  <h2>On par with Opus, at a thirtieth of the cost</h2>
+  <div class="chartrow">
+   <div class="fig" id="chart" role="img" aria-label="Accuracy against cost per patient for six configurations"></div>
+   <div class="note">
+    <p><b>TREC Clinical Trials 2022:</b> 300 physician-labelled patient–trial pairs from 50 patients, with 95% confidence intervals from a patient-cluster bootstrap. Calibrated on 2021 data, with no training.</p>
+    <p>The <b>demo configuration</b> (Nemotron Super, thinking off) matches Claude Opus 5.5: paired Δ +0.0007, p = 0.97. It is significantly better than GPT-6.2 Sol: Δ +0.107, CI 0.05–0.17.</p>
+    <p>Keyword search with no model (BM25) scores .403 and isn't plotted because its cost is $0.</p>
+    <p class="meta">Sources: <code>public/eval/trec.json</code>, <code>public/eval/bench.json</code>, <code>eval/ensemble/results-2022.json</code>.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band doc" id="market" data-nav="Market"><div class="wrap"><div class="dhead"><h2>Recruitment is the bottleneck, and sponsors already pay for it</h2><span class="file">pitch/market.md</span><p>Roughly 30% of trials stop early, poor recruitment is the top reason, and a day of delay costs $500K to $800K in lost sales. The bottom-up SAM is sourced factor by factor and deliberately conservative.</p></div><div class="md"></div><script type="text/markdown"># Market: the numbers behind MatchLab
+
+Sources were opened on 2026-12-02. Units matter here. Our cost is **per patient screened**. Penberthy's screening cost and the recruitment costs below are **per patient enrolled**. Market-report figures are analyst estimates, not measurements.
+
+## The problem in numbers
+
+| Number | What it measures | Source |
+|---|---|---|
+| 30% of RCTs discontinued early (98 of 326); poor recruitment the most common reason (37%, 36 of 98) | 326 RCT protocols approved in 2012 by ethics committees in Switzerland, UK, **Germany**, Canada | [Speich et al., PLOS Medicine 2022](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1003980) |
+| 11% of sites in a trial enrol no patient, 37% under-enrol, 39% meet target, 13% exceed | Site level, Tufts CSDD Impact Report, Jan/Feb 2013 (older data) | [Tufts CSDD 2013 summary (PDF)](https://www.healthworkscollective.com/wp-content/uploads/2016/03/jan-feb_2013_ir_summary.pdf) |
+| 34% screen failure (24,733 of 72,178 screened) | 52 industry-funded phase 3/4 trials, chronic conditions | [Lees et al., BMJ Medicine 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11085787) |
+| $500K to $800K in lost sales per day of delay; direct trial cost about $40K per day (phase III $55,716, phase II $23,737) | Tufts CSDD estimates. The 2024 white paper says about $800,000 per day; the Applied Clinical Trials article says about $500,000. We quote the range | [Tufts CSDD white paper, Aug 2024 (PDF)](https://csdd.tufts.edu/sites/default/files/2025-02/Aug2024%20Day%20of%20Delay%20White%20Paper%20Final.pdf) · [Getz, Applied Clinical Trials 2024](https://www.appliedclinicaltrialsonline.com/view/how-much-does-a-day-of-delay-in-a-clinical-trial-really-cost-) |
+| Manual eligibility screening of 90 patients for 3 trials took 110 minutes; system-assisted took 24 minutes | One US community cancer centre, breast cancer, 2016. That is about 1.2 min per patient for 3 trials (our arithmetic), so roughly 1 hour per 50 patients | [Beck et al., JCO Clin Cancer Inform 2020](https://doi.org/10.1200/CCI.19.00079) ([abstract on Europe PMC](https://europepmc.org/article/MED/31977254)) |
+| Eligibility screening cost $129.15 to $336.48 **per enrolled patient**; more than $90,000 per year | One US cancer centre, 18 months of prospectively tracked staff time | [Penberthy et al., J Oncol Pract 2012](https://europepmc.org/article/PMC/PMC3500483) |
+| TrialGPT cut screening time by 42.6% in a user study; 87.3% criterion accuracy on 1,015 patient-criterion pairs | Synthetic patients; small user study. Company/lab results, not ours | [Jin et al., Nat Commun 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11574183) |
+
+Note on Beck 2020: the deck's "about 1 hour for 50 patients" is a fair extrapolation of the measured 110 min for 90 patients. "About 1 hour **per patient**" is wrong and must not be used.
+
+## Who pays and how much today
+
+| Number | Unit | Source |
+|---|---|---|
+| Median $409 per recruited patient (range $41 to $6,990) | Per patient recruited; systematic review of 56 articles, 30 on recruitment | [Speich et al., J Clin Epidemiol 2018](https://edoc.unibas.ch/74331) |
+| $72 online vs $199 offline | Per enrollee; meta-analysis of 23 studies | [Brøgger-Mikkelsen et al., JMIR 2020](https://www.jmir.org/2020/11/e22179/) |
+| Median $41,413 per patient (IQR $29,894 to $75,047); median $19M per trial | Whole-trial cost per patient, 225 pivotal trials behind 101 FDA approvals 2015 to 2017. Authors: Moore, Heyward, Anderson, Alexander; journal is **BMJ Open 2020**, not JAMA Intern Med | [Moore et al., BMJ Open 2020](https://doi.org/10.1136/bmjopen-2020-038863) |
+| No public per-referral price list; vendors quote per lead, per screened or per randomised patient | Pricing models only | [IntuitionLabs 2026 (vendor blog)](https://intuitionlabs.ai/articles/clinical-trial-patient-recruitment-vendors-compared) |
+
+## Market size
+
+| Number | Scope and quality | Source |
+|---|---|---|
+| Patient recruitment services: $11.7B (2025), $12.5B (2026) to $22.9B (2033), 9.0% CAGR 2026 to 2033; North America 50.3% | Analyst report, publisher Grand View Research; historical data 2021 to 2025, forecast 2026 to 2033 (no base year stated on the page); scope includes retention services. Paywalled method, so treat it as an order of magnitude | [Grand View Research](https://www.grandviewresearch.com/industry-analysis/clinical-trial-patient-recruitment-services-market-report) |
+| CRO market $93.02B (2026) to $140.32B (2031), 8.6% CAGR | Analyst press release, context only (the planning note's "$79.1B 2024, 8.3%" is outdated: the page now shows the 2026 figures) | [MarketsandMarkets](https://www.marketsandmarkets.com/PressReleases/contract-research-organization-service.asp) |
+
+The deck's "$1.5B to $5.8B recruitment market" has no publisher, base year or scope attached. Replace it with the Grand View figure and say it is an analyst estimate.
+
+## Europe and Germany
+
+| Number | Source |
+|---|---|
+| 530 company-sponsored trials started in Germany in 2024 (515 in 2023); below the 5% participant-share goal | [vfa PROUD-Erhebung 2025 (PDF)](https://www.vfa.de/download/proud-und-proud-erhebung-2025.pdf) |
+| Germany's share of global participants in industry drug trials fell from 4.5% (2014) to 3.0% (2024); about 24,000 patients recruited in Germany in 2024, down from about 33,000 in 2014; about 1 million recruited in other countries | [vfa Studienstandort-Barometer, Oct 2025 (PDF)](https://www.vfa.de/download/studienstandort-barometer-okt-2025-praesentation.pdf) (vfa estimate from ClinicalTrials.gov, industry phase I to III) |
+| CTIS: around 200 new initial applications per month (Jan 2023 to Jan 2025), about 80 multinational (the page does not say whether per month or in total); 2,844 initial applications in 2025; more than 10,600 trials authorised | [EMA Annual Report 2025](https://www.ema.europa.eu/assets/en/annual-report/2025/accelerating-and-optimising-the-assessment-of-medicines/index.html) |
+| 2,871 recruiting studies list a site in Germany (re-checked 13:44 CET); 15,817 study-site pairs in Germany; 8,831 distinct facility+city strings (upper bound on sites, names are not de-duplicated) | [ClinicalTrials.gov API v2 query](https://clinicaltrials.gov/api/v2/studies?query.locn=Germany&filter.overallStatus=RECRUITING&countTotal=true&pageSize=1&fields=NCTId), run 2026-12-02; site counts from paging all results and counting `locations` with country = Germany |
+| Of those 2,871 studies, 1,415 have an industry lead sponsor and 1,418 an academic one; Charité alone runs 515 recruiting studies | same query, as pulled for [go-to-market.md](go-to-market.md) |
+| For cancer patients, no trial was available at their institution 55.6% of the time; 21.5% were ineligible; 14.8% did not enrol; 8.1% enrolled. Mostly US, 13 studies, 8,883 patients | [Unger et al., JNCI 2019](https://pubmed.ncbi.nlm.nih.gov/30856272/) |
+
+## Bottom-up SAM
+
+Unit: qualified referrals. A qualified referral is a patient MatchLab flags as eligible and the site's coordinator confirms.
+
+| Factor | Value | Basis |
+|---|---|---|
+| Patients recruited into industry drug trials in Germany per year | ~24,000 | [vfa Barometer Oct 2025](https://www.vfa.de/download/studienstandort-barometer-okt-2025-praesentation.pdf) |
+| Patients recruited in all other countries per year | ~1,000,000 | same |
+| Qualified referrals needed per enrolled patient | 3 | **Assumption.** Grounded in 34% screen failure ([Lees 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11085787)) and in 14.8% of offered patients not enrolling vs 8.1% enrolling ([Unger 2019](https://pubmed.ncbi.nlm.nih.gov/30856272/)) |
+| Price per qualified referral | $40 | Our price, see [pricing.md](pricing.md) |
+| **SAM Germany, industry trials only** | 24,000 × 3 × $40 = **~$2.9M per year** | arithmetic |
+| **SAM worldwide, industry trials only** | ~1,024,000 × 3 × $40 = **~$123M per year** | arithmetic |
+
+Cross-check by site count: Germany has 15,817 recruiting study-site pairs on ClinicalTrials.gov (query above). At ~$2.9M that is about $180 per study-site per year, which is less than one enrolled patient's recruitment cost at the $409 median ([Speich 2018](https://edoc.unibas.ch/74331)).
+
+The SAM counts industry drug trials only. Academic trials, device trials and the screening cost that sites absorb themselves (Penberthy's >$90,000 per centre per year) are left out, so the real ceiling is higher. We have no sourced count of patients pre-screened per site per year, so we did not use that factor.
+
+## Claims we do not use
+
+- "80% of trials miss enrollment": the deck's source, [Brøgger-Mikkelsen JMIR 2020](https://www.jmir.org/2020/11/e22179/), states it in its background section as a citation of older work, not as its own measurement. The same background repeats "$8 million per day". Use Speich 2022 and Tufts 2013 instead.
+- "$4 to 8M per day of delay": a 1990s estimate. Use Tufts 2024 ($500K to $800K).
+- "Recruitment is 30 to 40% of trial budgets": no primary source found.
+- "3 to 5% of cancer patients join trials": Unger 2019 finds 8.1%. Beck 2020 also repeats "less than 5%" in its introduction as background.
+</script></div></section>
+<section class="band doc" id="pricing" data-nav="Pricing"><div class="wrap"><div class="dhead"><h2>$40 per qualified referral, below what sponsors pay today</h2><span class="file">pitch/pricing.md</span><p>That works out to about $120 per enrolled patient, against $199 offline and a $409 median. Inference costs a fraction of a cent, so sales and support set the real margin.</p></div><div class="md"></div><script type="text/markdown"># Pricing and unit economics
+
+**Price: $40 per qualified referral.** A qualified referral is a patient MatchLab flags as eligible and the site's study coordinator confirms. The sponsor pays; screening itself is free to the site. Everything marked **Assumption** is ours, not measured.
+
+## What sponsors pay today (anchors, from [market.md](market.md))
+
+| Anchor | Unit | Source |
+|---|---|---|
+| $72 online, $199 offline | per enrollee | [Brøgger-Mikkelsen et al., JMIR 2020](https://www.jmir.org/2020/11/e22179/) |
+| $409 median (range $41 to $6,990) | per recruited patient | [Speich et al., J Clin Epidemiol 2018](https://edoc.unibas.ch/74331) |
+| $129.15 to $336.48 screening staff cost | per enrolled patient, carried by the site | [Penberthy et al., J Oncol Pract 2012](https://europepmc.org/article/PMC/PMC3500483) |
+| No public per-referral price list | vendors quote per lead, screened or randomised | [IntuitionLabs 2026](https://intuitionlabs.ai/articles/clinical-trial-patient-recruitment-vendors-compared) |
+
+## Unit economics
+
+| Line | Value | Basis |
+|---|---|---|
+| Price per qualified referral | **$40** | Our choice |
+| Referrals per enrolled patient | 3 | **Assumption**, from 34% screen failure ([Lees et al., BMJ Medicine 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11085787)) plus patients who decline ([Unger et al., JNCI 2019](https://pubmed.ncbi.nlm.nih.gov/30856272/)) |
+| Sponsor's effective price per enrolled patient | 3 × $40 = **$120** | arithmetic. Below the $199 offline cost and the $409 median; above the $72 online figure |
+| Model cost per screened patient, demo configuration | **$0.00165** | `public/eval/trec.json` (configs[1], 50 patients, 300 pairs, about 6 trials per patient) |
+| Model cost per screened patient, live agent | **$0.0049** | `public/eval/trec.json` (system-full) |
+| Share of screened patients who become qualified referrals | 5% | **Assumption** (conservative; Unger 2019 finds 8.1% of cancer patients enrolled and 14.8% offered but not enrolled) |
+| Model cost per qualified referral | $0.0049 / 0.05 = **$0.098** live agent; $0.033 demo configuration | arithmetic |
+| Gross margin on inference | ($40 − $0.098) / $40 = **99.8%** | arithmetic, inference cost only |
+| Even at a 1% referral rate | $0.49 model cost per referral, margin 98.8% | arithmetic |
+
+**Assumption:** inference is so cheap that tokens barely move the margin. Real cost of goods will be sales, site onboarding, integration with hospital systems and support. Those set the true gross margin, and we have not measured them yet.
+
+## Against nurse time
+
+| Line | Value | Basis |
+|---|---|---|
+| Study nurse gross salary, Germany | €4,424 per month median (quartiles €3,962 to €4,940), 40 h week | [gehalt.de](https://www.gehalt.de/beruf/study-nurse) |
+| Hourly cost | €4,424 / 173 h ≈ **€25.60 gross**; ≈ **€30.70** with ~20% employer costs | our arithmetic from the monthly figure; the 20% employer add-on is an **assumption** |
+| Manual pre-screen time | 110 min for 90 patients against 3 trials, about 1.2 min per patient | [Beck et al., JCO Clin Cancer Inform 2020](https://doi.org/10.1200/CCI.19.00079) |
+| Nurse cost per manually pre-screened patient | 110 / 90 ≈ 1.22 min × €30.70/h ≈ **€0.63** | arithmetic |
+| MatchLab model cost per screened patient | **$0.0049** (live agent) | `public/eval/trec.json` |
+| 50 patients | nurse ≈ 1 h ≈ €31; MatchLab 50 × $0.0049 ≈ $0.25 | arithmetic |
+
+Beck measured fast chart review at a single community centre. Penberthy's site-borne cost of $129 to $336 per enrolled patient is the fuller picture, but it is per patient **enrolled**, while our cost is per patient **screened**. The two numbers are not directly comparable.
+
+## Alternative: per-site SaaS
+
+Flat **€500 per site per month**, unlimited screening, for sites that want to pre-screen their own patients without a sponsor contract (**assumption**, price not tested with customers).
+</script></div></section>
+<section class="band doc" id="competitors" data-nav="Competitors"><div class="wrap"><div class="dhead"><h2>Ten players, and where each is stronger than us</h2><span class="file">pitch/competitors.md</span><p>TrialMatchAI is the closest. We never claim to be the first open or EU matcher. Our edge is measured: physician labels, cost per patient, document photos, quoted evidence.</p></div><div class="md"></div><script type="text/markdown"># Competitors
+
+Checked 2026-12-02. Performance figures from competitors are their own claims ("company says" / "paper reports"), not numbers we measured. MatchLab numbers come from our repo eval files.
+
+## Table
+
+| Company | What they do | Customers / geography | Model / price if public | Funding / status 2026 | Where they are stronger | How MatchLab differs |
+|---|---|---|---|---|---|---|
+| **Deep 6 AI (now Tempus)** | Matches patients to trials from structured and unstructured EMR data ([HIT Consultant](https://hitconsultant.net/2025/03/13/tempus-acquires-precision-research-platform-deep-6-ai)) | US network of academic medical centers, NCI cancer centers and NCORP sites ([HIT Consultant](https://hitconsultant.net/2025/03/13/tempus-acquires-precision-research-platform-deep-6-ai)) | Not public | Acquired by Tempus AI, announced 13 Mar 2025; the announcement gives no price ([HIT Consultant](https://hitconsultant.net/2025/03/13/tempus-acquires-precision-research-platform-deep-6-ai)) | Live EHR integrations inside US hospitals, Tempus distribution and data | Works from a note or a photo of a letter, no EHR integration needed to start; open models; European |
+| **Triomics** | Oncology AI: trial matching, visit prep and patient summaries, automated tumor registry reporting ([TechCrunch](https://techcrunch.com/2026/05/27/triomics-nabs-22m-to-bring-oncology-specific-ai-to-cancer-centers/)) | US cancer centers, incl. Memorial Sloan Kettering and Yale Cancer Center ([TechCrunch](https://techcrunch.com/2026/05/27/triomics-nabs-22m-to-bring-oncology-specific-ai-to-cancer-centers/)) | Not public | $22M Series B led by Battery Ventures, May 2026; $15M Series A in 2024 ([TechCrunch](https://techcrunch.com/2026/05/27/triomics-nabs-22m-to-bring-oncology-specific-ai-to-cancer-centers/)) | Paying top-tier cancer centers; company says ARR grew tenfold in a year ([TechCrunch](https://techcrunch.com/2026/05/27/triomics-nabs-22m-to-bring-oncology-specific-ai-to-cancer-centers/)); broader oncology workflow | Not oncology-only; public benchmark on physician labels; open models; EU focus |
+| **Phases (YC S25)** | Pivoted out of trial recruitment. Now robot arms for factories and warehouses, paid per robot-hour ([phases.ai](https://phases.ai), [YC](https://www.ycombinator.com/companies/phases): "AI for the physical world") | San Francisco, team of 3 ([YC](https://www.ycombinator.com/companies/phases)) | n/a | Active, different market | n/a | No longer in this market |
+| **Inato** | Platform connecting sponsors, research sites and patients; AI pre-screening that automates chart review ([inato.com](https://inato.com)) | Paris ([tech.eu](https://tech.eu/2023/03/30/inato-raises-20-million-to-make-clinical-trials-more-efficient-and-inclusive/)); company says 25+ sponsors, 6,000+ sites, 50+ countries ([inato.com](https://inato.com)) | Not public | $20M round led by Cathay Innovation, Mar 2023; $35.5M raised since 2017 ([tech.eu](https://tech.eu/2023/03/30/inato-raises-20-million-to-make-clinical-trials-more-efficient-and-inclusive/)) | Large site network and sponsor contracts already in place | We sit at the site, before the referral: per-criterion quoted evidence a nurse can check; open models; measured on public physician labels |
+| **myTomorrows** | Connects patients with pre-approval treatments: clinical trials and expanded access ([PR Newswire](https://www.prnewswire.com/il/news-releases/mytomorrows-raises-29-million-to-scale-and-transform-access-to-innovative-therapies-for-patients-worldwide-302611186.html)) | Amsterdam and New York; company says 16,900+ patients, 2,800 physicians, 340+ sites, 133+ countries ([PR Newswire](https://www.prnewswire.com/il/news-releases/mytomorrows-raises-29-million-to-scale-and-transform-access-to-innovative-therapies-for-patients-worldwide-302611186.html)) | Not public; offers trial recruitment services to biopharma | $29M growth round from Avego, 11 Nov 2025 ([PR Newswire](https://www.prnewswire.com/il/news-releases/mytomorrows-raises-29-million-to-scale-and-transform-access-to-innovative-therapies-for-patients-worldwide-302611186.html)) | European, years of patient and physician reach, expanded-access expertise | Tool for the trial team, not a patient-facing navigator; criterion-level check with quotes and "unclear" |
+| **TrialGPT (NIH/NLM)** | LLM research system for trial retrieval and criterion-level matching ([NLM](https://www.nlm.nih.gov/news/AI_algorithm_volunteers_clinical_trials.html)) | Research prototype; tested on 183 synthetic patients ([arXiv](https://arxiv.org/abs/2307.15051v5)) | Research, not a product | Published in Nature Communications 2024 ([arXiv](https://arxiv.org/abs/2307.15051v5)) | Paper reports 87.3% criterion-level accuracy on 1,015 patient-criterion pairs and 42.6% less screening time in a user study ([arXiv](https://arxiv.org/abs/2307.15051v5)); that study had 2 clinicians, 6 patients, 6 trials ([NLM](https://www.nlm.nih.gov/news/AI_algorithm_volunteers_clinical_trials.html)); NIH credibility | Runs on open NVIDIA Nemotron models, EU-hostable; product with nurse chat and document photos; measured on real TREC 2022 patients against frontier models with cost per patient |
+| **TrialMatchAI** (closest to us) | Open-source, locally deployable matcher on fine-tuned open LLMs with retrieval and per-criterion chain-of-thought ([arXiv 2505.08508](https://arxiv.org/abs/2505.08508)) | European academic consortium: NKI (NL), Bordeaux and ECRIN (FR), Oslo (NO), Vall d'Hebron (ES) ([Nature Index](https://www.nature.com/nature-index/article/10.1038/s41467-026-70509-w)) | Open source, free | Published in Nature Communications, 25 Mar 2026 ([Nature Index](https://www.nature.com/nature-index/article/10.1038/s41467-026-70509-w)) | Paper reports 92% of oncology patients had a relevant trial in the top 20, and over 90% criterion-level accuracy in expert assessment ([arXiv 2505.08508](https://arxiv.org/abs/2505.08508)); fully local deployment; strong EU clinical partners | See section below |
+| **CureNavi** (Berlin) | Charité spin-out; turns unstructured records into insights: guideline care-gap checks and a database of trial-ready patients ([Pistoia Alliance](https://www.pistoiaalliance.org/eventdetails/tinder-for-clinical-trial-enrollment-two-real-world-patient-matching-platforms)) | Sponsors and cancer centers; no customers named ([Pistoia Alliance](https://www.pistoiaalliance.org/eventdetails/tinder-for-clinical-trial-enrollment-two-real-world-patient-matching-platforms)) | Not public | Funding not public | Charité access in our own city; company says it can "quadruple enrollment" ([Pistoia Alliance](https://www.pistoiaalliance.org/eventdetails/tinder-for-clinical-trial-enrollment-two-real-world-patient-matching-platforms)) | Public, physician-labelled benchmark with confidence intervals; quoted evidence per criterion; open models |
+| **TriNetX** | Federated EHR network for providers: trial feasibility, faster recruitment, outcome benchmarking ([TriNetX](https://trinetx.com/healthcare-providers)) | Company says 309M+ patient lives, 14,200+ clinical sites, 20+ countries ([TriNetX](https://trinetx.com/healthcare-providers)) | Not public | Established network | Scale of data and installed base in hospitals | Different job: they find cohorts in coded data; we check one patient's notes against every criterion |
+| **Clariness** | Patient recruitment company with its own patient portal, ClinLife ([Clinical Trials Arena](https://www.clinicaltrialsarena.com/contractors/clinical-trial-patient-recruitment/clariness/)) | Hamburg; company says 25,000+ randomisations, 50+ countries, 7,000+ research centres ([Clinical Trials Arena](https://www.clinicaltrialsarena.com/contractors/clinical-trial-patient-recruitment/clariness/)) | Service vendor, quoted per study | Established vendor, 18 years | Patient outreach and advertising at scale; sponsor relationships | They bring patients in; we pre-screen them at the site. Possible partner more than rival |
+
+## TrialMatchAI vs MatchLab
+
+TrialMatchAI is an open, European, locally deployable matcher in a top journal. We never say "first open matcher" or "first EU matcher". Where we differ:
+
+| | TrialMatchAI (paper reports) | MatchLab (we measured) |
+|---|---|---|
+| Models | Fine-tuned open LLMs ([arXiv](https://arxiv.org/abs/2505.08508)) | Open NVIDIA Nemotron models, no fine-tuning in the product |
+| Evaluation | Synthetic and real clinical datasets; over 90% criterion-level accuracy by expert assessment ([arXiv](https://arxiv.org/abs/2505.08508)) | TREC CT 2022, 300 physician-labelled pairs, 50 patients, patient-cluster bootstrap CIs (`public/eval/trec.json`) |
+| Head-to-head with frontier models | Not reported in the abstract | Demo configuration macro-F1 .729 (.675–.787) vs Claude Opus 5.5 .728; paired Δ +0.0007, p = 0.97, so on par (`public/eval/bench.json`) |
+| Cost per patient | Not reported in the abstract | $0.00165 vs $0.049 for Claude Opus 5.5, ~30x cheaper (`public/eval/trec.json`) |
+| Input | Structured records and physician notes, Phenopackets ([arXiv](https://arxiv.org/abs/2505.08508)) | Notes plus document photos: F1 .704 from photos vs .706 from text, 120 pairs (`public/eval/bench.json`) |
+| Product | Research pipeline, local deployment | Live agent with nurse chat, "unclear" plus a follow-up question instead of a guess |
+
+Their numbers and ours use different datasets and metrics, so they can't be compared directly. Ask them for a TREC 2022 run before claiming either is more accurate.
+
+## Our differentiators (measured only)
+
+- On par with Claude Opus 5.5 on 300 physician-labelled TREC CT 2022 pairs: .729 demo configuration vs .728, p = 0.97 (`public/eval/bench.json`).
+- ~30x cheaper than Claude Opus 5.5 per patient: $0.00165 vs $0.049 (`public/eval/trec.json`).
+- Significantly better than GPT-6.2 Sol: Δ +0.107, CI 0.05–0.17 (`public/eval/bench.json`).
+- Criteria come with a quote from the note as evidence when the note has one; 87% of quotes are verbatim (`public/eval/bench.json`).
+- Says "unclear" and asks a follow-up question instead of guessing.
+- Reads photos of German doctor's letters: F1 .704 from photos vs .706 from text (`public/eval/bench.json`).
+- Open NVIDIA Nemotron models, EU-hostable. Built in Berlin.
+
+## Slide version
+
+Tempus and Triomics sell closed matching to US cancer centers; TrialMatchAI showed open models can match in research. MatchLab is a live screener on open Nemotron models, on par with Claude Opus 5.5 at ~30x lower cost, with a quote from the note behind each criterion call.
+</script></div></section>
+<section class="band doc" id="nemotron" data-nav="Nemotron"><div class="wrap"><div class="dhead"><h2>Nemotron 3.5 Super VL reads, talks and orchestrates</h2><span class="file">pitch/nemotron-bounty.md</span><p>What the model does in the product today, how we get the most out of it, and the training track on Token Factory. Every number comes from the repo&#x27;s eval files.</p></div><div class="md"></div><script type="text/markdown"># NVIDIA Nemotron bounty: how MatchLab uses Nemotron 3.5 Super VL
+
+## What Super VL does in the product
+- **Reads the documents.** Super VL turns a photo of a doctor's letter or lab report into a patient summary ([`engine/document.ts`](../engine/document.ts)). Names and identifiers are scrubbed from that text before it goes to the screening models ([`engine/pii.ts`](../engine/pii.ts)).
+- **Talks to the nurse.** The agent chat runs on Super VL with tools (`get_criteria`, `get_evidence`, `recheck_criteria`, `what_if`). An answer without verbatim evidence or a tool result becomes "not in the data" ([`engine/agent-chat.ts`](../engine/agent-chat.ts)).
+- **Orchestrates.** Behind the flag `MATCHLAB_AGENT_MODE=orchestrator`, Super VL calls `read_document`, `search_trials`, `screen_trial` (parallel subagents), `deep_check` and `ask_nurse` ([`engine/orchestrator/`](../engine/orchestrator/orchestrator.ts)). The deployed demo runs the faster pipeline mode.
+- **Nemotron 3 Super 120B gives the verdict**, then checks each criterion as met, violated or unclear and quotes the sentence from the note ([`engine/verdict.ts`](../engine/verdict.ts)).
+
+Why Super VL: vision, reasoning and tool calls in one open model that a hospital can host itself (EU-hostable).
+
+## How we get the most out of it
+All numbers: TREC CT 2022, 300 physician-labelled pairs, 50 patients, 95% patient-cluster bootstrap CIs.
+
+| What we measured | Result | Source |
+|---|---|---|
+| Super VL, thinking off vs on | macro-F1 .705 vs .691; p50 0.70 s vs 3.9 s; $0.0016 vs $0.0089 per patient | [`bench.json`](../public/eval/bench.json) |
+| Super 120B, thinking off vs on | .729 vs .627 (Δ +0.10, p = 0.002) | [`bench.json`](../public/eval/bench.json) |
+| Document photos vs typed notes (Super VL reads, 120 pairs) | macro-F1 .704 vs .706; 90% identical verdicts | [`bench.json`](../public/eval/bench.json) robustness |
+| Evidence quotes found verbatim in the note, thinking off | Super VL 94% (1,245 of 1,325); Super 120B 87% (903 of 1,033) | [`bench.json`](../public/eval/bench.json) faithfulness |
+| Voting ensemble: Super 120B + Nano + Super VL, thinking off | .746 (.694–.800), $0.0039 per patient, 1.4 s p50 | [`results-2022.json`](../eval/ensemble/results-2022.json) |
+| Claude Opus 5.5, for comparison | .728, $0.049 per patient | [`bench.json`](../public/eval/bench.json) |
+
+Thinking off made both models faster and cheaper with no accuracy loss, and Super 120B got significantly better. The ensemble scores best but isn't in the product yet.
+
+## Training track: pushing Token Factory
+Token Factory's fine-tuning list has no Nemotron. Through an undocumented `from_checkpoint` field in its OpenAPI spec, we started a `Qwen/Qwen3-32B` job on NVIDIA's `nvidia/Qwen3-Nemotron-32B-RLBFF` weights. It processed both datasets, then failed with `500 Internal error` at 0 trained tokens (`ftjob-aba1ed18381a49c897a38f0f061b475f`); the pinned-revision retry is `ftjob-ac78eba40f0846c39b8de0f8c7003d0c`. Super VL can't take this route: no trainable base shares its architecture. Source: MatchLab-Hack/nemotron-training `docs/JOURNEY.md`. The deployed product runs no fine-tuned model.
+</script></div></section>
+<section class="band doc" id="judge-questions" data-nav="Judge Q&amp;A"><div class="wrap"><div class="dhead"><h2>The 15 hardest questions, answered in two sentences each</h2><span class="file">pitch/judge-questions.md</span><p>Covers accuracy, liability, the AI Act and MDR, GDPR, data region, hallucination, business model and competition. The answers are honest where things are still open.</p></div><div class="md"></div><script type="text/markdown"># Judge questions: 15 hard ones, 2-sentence answers
+
+Repo numbers come from `public/eval/bench.json`, `public/eval/trec.json` and `eval/ensemble/results-2022.json`. Legal points come from eur-lex, health.ec.europa.eu and the Digital Omnibus summary. Every web link was opened and its numbers checked on 2 Dec 2026; the US region names in answer 8 come from our Token Factory console.
+
+## Accuracy and safety
+
+**1. How accurate is it, and how did you measure it?**
+On TREC Clinical Trials 2022 (300 patient-trial pairs labelled by physicians, 50 patients, synthetic notes), the demo configuration scores macro-F1 .729 (95% CI .675–.787), on par with Claude Opus 5.5 at .728 (paired difference +0.0007, p = 0.97) ([trec.json](../public/eval/trec.json), [bench.json](../public/eval/bench.json)). We calibrated once on the 2021 set with no training, froze the rule, then scored 2022 a single time with patient-cluster bootstrap CIs, and our Nemotron voting ensemble reaches .746 (.694–.800) ([results-2022.json](../eval/ensemble/results-2022.json)).
+
+**2. What happens when it's wrong?**
+MatchLab only pre-screens: the study nurse and the investigator make every eligibility decision, and each criterion shows the sentence from the note it relied on so a wrong call is visible in seconds. When the note doesn't settle a criterion, the agent says "unclear" and writes the follow-up question for the nurse instead of guessing ([VISION.md](../VISION.md)).
+
+**3. Does it hallucinate?**
+Of 1,033 evidence quotes the demo model gave across all 300 pairs, 903 (87%) appear verbatim in the patient note, and the UI shows the quote next to each verdict so the reader can check it ([bench.json](../public/eval/bench.json), `faithfulness`). The other 13% are paraphrased or not found, which is why a human confirms every match and why we publish the number.
+
+**4. Who is liable if a patient is wrongly excluded or included?**
+The investigator stays responsible for enrolment, as today. MatchLab produces a ranked shortlist with evidence, never an enrolment decision, and we built the workflow around the AI Act's human-oversight rule for high-risk systems (Art. 14) ([AI Act, Reg. (EU) 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1689/oj); [MDCG 2025-6](https://health.ec.europa.eu/document/download/b78a17d7-e3cd-4943-851d-e02a2f22bbb4_en?filename=mdcg_2025-6_en.pdf)). Contract terms and product liability insurance are still open; we would settle them with the first pilot site.
+
+## Regulation and data
+
+**5. Is it a medical device under MDR?**
+Our intended purpose is research pre-screening for the trial team with the investigator deciding, which gives a fair argument that it falls outside the MDR. The guidance doesn't settle it, though: MDCG 2019-11 only names software "intended only for epidemiological studies or registers" as not for individual patients, and it never mentions trial matching ([MDCG 2019-11 rev.1](https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en)). Framed as recommending treatment to a patient, it would likely be class IIa under MDR Rule 11, so a regulatory expert has to confirm the classification before any clinical deployment.
+
+**6. What's the EU AI Act class?**
+If MatchLab is a class IIa+ medical device it is high-risk AI under Art. 6(1) and Annex I; if it stays a research tool outside the MDR, Art. 6(1) does not apply, and we still plan as if it were high-risk ([AI Act](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)). The Digital Omnibus on AI, in force since 27 July 2026, moved the high-risk dates for Annex III systems to 2 December 2027 and for products under Annex I legislation, which lists the MDR, to 2 August 2028; we already build in human oversight, evidence logging and measured accuracy ([Lewis Silkin summary](https://www.lewissilkin.com/insights/2026/07/27/the-digital-omnibus-on-ai-enters-into-force-today)).
+
+**7. GDPR: you're processing health data.**
+Health data is a special category under GDPR Art. 9, so a hospital deployment needs an Art. 9(2) basis (consent, or (h)/(j) with Art. 89 safeguards for research) and an Art. 28 processor agreement with the inference provider ([GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj); [Art. 9 text](https://gdpr-info.eu/art-9-gdpr/)). Names and identifiers are scrubbed from text before it goes to the screening models, but scrubbed text is still personal data under [Recital 26](https://gdpr-info.eu/recitals/no-26/), so we treat it as such ([engine/pii.ts](../engine/pii.ts)).
+
+**8. Where is the data processed?**
+The demo calls Nebius Token Factory public endpoints. Nebius says their processing location "is decided dynamically" and can change without notice, and the models we use show US regions today (Super VL us-north1, Super 120B us-central1, from our Token Factory console, not a public page), so we don't claim EU hosting ([Nebius legal quick guide, 5.1](https://docs.tokenfactory.nebius.com/legal/legal-quick-guide)). The product is EU-hostable: Nebius dedicated endpoints process data only in the region you select, and because Nemotron is open-weight a hospital can run the same models on its own servers ([same guide, 5.2](https://docs.tokenfactory.nebius.com/legal/legal-quick-guide)).
+
+**9. What do you store, and does the provider train on it?**
+Our server has no database: the screening a user has open is kept in the browser tab's `sessionStorage` and is gone when the tab closes, and the API routes don't write notes to disk or logs (checked in `app/` and `engine/`; the only file write is an offline script on synthetic TREC data, `app/sponsor/precompute.ts`, and the only log is an opt-in debug flag in `engine/ask.ts`). Nebius says customer content "is not used to train any models", but by default it keeps inputs and outputs in Finland for speculative decoding, for a period it doesn't state, unless Zero Data Retention is on, so a pilot would run with ZDR enabled ([Nebius legal quick guide, 4.1–4.2, 5.1](https://docs.tokenfactory.nebius.com/legal/legal-quick-guide)).
+
+## Product and models
+
+**10. Why open models?**
+A hospital that won't send patient text to a closed US API can run the same open Nemotron models on an EU dedicated endpoint or on its own servers, and an auditor can inspect exactly which weights ran. They are also cheap: the demo configuration costs $0.00165 per patient, about 30x less than Claude Opus 5.5 at $0.049 for the same accuracy ([trec.json](../public/eval/trec.json), [bench.json](../public/eval/bench.json)).
+
+**11. Why not just use GPT or Claude?**
+We benchmarked both on the same 300 physician-labelled pairs: Claude Opus 5.5 ties our demo configuration (.728 vs .729) at ~30x the cost, and GPT-6.2 Sol scores .622, significantly below ours (difference +0.107, CI 0.05–0.17) ([bench.json](../public/eval/bench.json)). Neither has open weights, so neither can run on a hospital's own servers, and a raw model doesn't give the nurse a workflow with per-criterion evidence, "unclear" flags and follow-up questions.
+
+## Business
+
+**12. Who pays, and how much?**
+Sponsors and CROs pay per qualified referral (a patient MatchLab flagged eligible and the site coordinator confirmed), and the site uses it for free; recruitment today costs a median $409 per recruited patient (range $41–$6,990) in a review of published trial costs ([Speich et al. 2018](https://edoc.unibas.ch/74331)) and manual eligibility screening $129–$336 per enrolled patient ([Penberthy et al. 2012](https://europepmc.org/article/PMC/PMC3500483)). Our model cost is $0.00165 per patient screened in the demo configuration and $0.0049 for the live agent (those two figures are per patient enrolled, ours per patient screened), so we set the referral price by value, with the full unit economics in [pricing.md](pricing.md) ([trec.json](../public/eval/trec.json)).
+
+**13. TrialGPT is free from the NIH. Why you?**
+TrialGPT is a research tool from NIH/NLM built on GPT-4, a closed API, and its authors report 87.3% criterion-level accuracy and 42.6% less screening time in a small user study ([NLM news](https://www.nlm.nih.gov/news/AI_algorithm_volunteers_clinical_trials.html); [Jin et al., Nat Commun 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11574183); [arXiv abstract](https://arxiv.org/abs/2307.15051v5)). We run on open weights deployable in a hospital or EU region, give quoted evidence per criterion with "unclear" plus a question for the nurse, measured on physician labels on par with Claude Opus 5.5 at ~30x lower cost, and ship a workflow for sites and sponsors rather than a research demo. The closest project is TrialMatchAI (open-source, locally deployable, fine-tuned open models, Nat Commun, 25 Mar 2026), so we don't claim to be the first open matcher; what we add is the head-to-head benchmark against frontier models, reading document photos, and a live agent that works with the nurse ([TrialMatchAI, arXiv](https://arxiv.org/abs/2505.08508); [Nature Index entry](https://www.nature.com/nature-index/article/10.1038/s41467-026-70509-w)).
+
+**14. Go-to-market and first customer?**
+First customer is one German university hospital trial unit paired with one sponsor for a 3-month pilot, success measured as confirmed referrals and nurse time saved per patient ([go-to-market.md](go-to-market.md)). Germany is the right start because sponsors want more patients there: its share of global trial recruitment was 3.0% in 2024 against a 5% target ([vfa PROUD 2025](https://www.vfa.de/download/proud-und-proud-erhebung-2025.pdf)), and we have no signed customer yet.
+
+**15. What's your moat, and what's next?**
+The model is open, so the moat is the evaluation harness and the workflow data: every nurse confirmation or correction becomes a labelled criterion-level example for that site's trials, and a new entrant starts without that data. Next is the pilot with EU-region dedicated endpoints and Zero Data Retention, German doctor's letters as input (document photos already score .704 vs .706 from typed text on 120 pairs), and a regulatory review of the intended purpose ([bench.json](../public/eval/bench.json), `robustness`).
+</script></div></section>
+<section class="band doc" id="go-to-market" data-nav="Go-to-market"><div class="wrap"><div class="dhead"><h2>Start at Charité with one sponsor trial</h2><span class="file">pitch/go-to-market.md</span><p>The top 10 German sites and sponsors come from a live ClinicalTrials.gov pull, plus a 3-month pilot with measurable targets.</p></div><div class="md"></div><script type="text/markdown"># Go-to-market: where MatchLab starts in Germany
+
+**Data pull:** ClinicalTrials.gov API v2, 2026-12-02 13:36 CET (12:36 UTC). Query: overall status = Recruiting, location = Germany ([API query](https://clinicaltrials.gov/api/v2/studies?query.locn=Germany&filter.overallStatus=RECRUITING&countTotal=true&pageSize=1&fields=NCTId), [same search on the website](https://clinicaltrials.gov/search?locStr=Germany&country=Germany&aggFilters=status:rec)).
+
+- **2,871** recruiting studies list at least one site in Germany ([API query](https://clinicaltrials.gov/api/v2/studies?query.locn=Germany&filter.overallStatus=RECRUITING&countTotal=true&pageSize=1&fields=NCTId)).
+- **2,574** of them have a German site whose own status is "Recruiting" (computed from the same pull).
+- Lead sponsors split almost evenly: 1,415 industry, 1,418 academic/other, 31 networks, 7 government (computed from the same pull).
+
+## Top 10 trial sites in Germany by recruiting studies
+
+| # | Site | Recruiting studies with this site | Site itself recruiting | Why them |
+|---|---|---|---|---|
+| 1 | Charité – Universitätsmedizin Berlin | 515 | 414 | Most studies in Germany by a wide margin; Berlin CCC ([Deutsche Krebshilfe](https://www.krebshilfe.de/helfen/rat-hilfe/onkologische-spitzenzentren/)); same city as us |
+| 2 | Universitätsklinikum Hamburg-Eppendorf (UKE) | 322 | 261 | University Cancer Center Hamburg is a CCC ([DKH](https://www.krebshilfe.de/helfen/rat-hilfe/onkologische-spitzenzentren/)) |
+| 3 | Universitätsklinikum Tübingen | 302 | 252 | CCC Tübingen-Stuttgart ([DKH](https://www.krebshilfe.de/helfen/rat-hilfe/onkologische-spitzenzentren/)) |
+| 4 | Universitätsklinikum Heidelberg (incl. NCT Heidelberg) | 301 | 248 | National Center for Tumor Diseases (NCT) Heidelberg, CCC ([DKH](https://www.krebshilfe.de/helfen/rat-hilfe/onkologische-spitzenzentren/)) |
+| 5 | Universitätsklinikum Carl Gustav Carus Dresden | 278 | 224 | Dresden CCC ([DKH](https://www.krebshilfe.de/helfen/rat-hilfe/onkologische-spitzenzentren/)) |
+| 6 | LMU Klinikum München | 263 | 202 | CCC München ([DKH](https://www.krebshilfe.de/helfen/rat-hilfe/onkologische-spitzenzentren/)) |
+| 7 | Universitätsklinikum Essen | 259 | 188 | WTZ Essen/Münster CCC ([DKH](https://www.krebshilfe.de/helfen/rat-hilfe/onkologische-spitzenzentren/)) |
+| 8 | Universitätsklinikum Ulm | 236 | 190 | CCC Ulm ([DKH](https://www.krebshilfe.de/helfen/rat-hilfe/onkologische-spitzenzentren/)) |
+| 9 | Universitätsklinikum Frankfurt | 214 | 164 | Frankfurt/Marburg CCC ([DKH](https://www.krebshilfe.de/helfen/rat-hilfe/onkologische-spitzenzentren/)) |
+| 10 | Uniklinik Köln | 213 | 171 | CIO Aachen-Bonn-Köln-Düsseldorf CCC ([DKH](https://www.krebshilfe.de/helfen/rat-hilfe/onkologische-spitzenzentren/)) |
+
+All ten are university hospitals inside a German Cancer Aid "Onkologisches Spitzenzentrum". Oncology trials have long, criterion-heavy eligibility lists, and that is the pre-screening MatchLab automates.
+
+Just below the top 10: Mainz 200, TUM Klinikum rechts der Isar 194, MHH Hannover 189, Münster 189, Bonn 189. Counted as one institution, UKSH (Kiel + Lübeck campuses) would have 270 and LMU + TUM together 439. The busiest non-university hospital is Klinikum Chemnitz (36 under its main name).
+
+**How the counts were made.** One row per (study, site), German sites only, distinct NCT IDs per site. Site names on ClinicalTrials.gov are free text (the Berlin university group alone merged 299 different name strings), so we grouped university-hospital names by city: German/English spellings, umlaut variants, departments and centres of the same hospital (for example NCT Heidelberg, Westdeutsches Tumorzentrum Essen, UKE heart centre). Munich is split into LMU and TUM. Private hospital chains in university cities (Asklepios, Helios, Vivantes) were kept out. 2,940 German site rows in 238 studies hide the institution behind placeholders like "Research Site" (AstraZeneca 1,612 rows, Novartis 799), so they count toward no site; real site totals are a little higher than shown. Name grouping is a regex pass, not a hand-checked list, so treat close ranks (Tübingen vs Heidelberg, Frankfurt vs Köln) as ties. All counts are approximate. An independent re-query of the API on 2026-12-02 gave Charité 519 (vs 515), UKE 324 (vs 322), Ulm 236 (same), and AstraZeneca 94, Novartis 55, Pfizer 29 as lead sponsor (same).
+
+## Top 10 industry sponsors with recruiting studies in Germany
+
+| # | Lead sponsor | Recruiting studies with a German site |
+|---|---|---|
+| 1 | AstraZeneca (incl. Alexion) | 102 |
+| 2 | Novartis | 55 |
+| 3 | Eli Lilly (incl. Morphic) | 49 |
+| 4 | MSD (Merck Sharp & Dohme) | 49 |
+| 5 | Bristol Myers Squibb (incl. Juno, Karuna) | 44 |
+| 6 | Roche (incl. Genentech) | 39 |
+| 7 | Boehringer Ingelheim | 35 |
+| 8 | Sanofi | 34 |
+| 9 | Johnson & Johnson (Janssen, incl. Janssen-Cilag) | 33 |
+| 10 | Pfizer | 29 |
+
+Source: same pull ([API query](https://clinicaltrials.gov/api/v2/studies?query.locn=Germany&filter.overallStatus=RECRUITING&countTotal=true&pageSize=1&fields=NCTId)); sponsor names merged by company where the parent is named in the record or is a known subsidiary (Alexion, Genentech). Next: AbbVie 24, Novo Nordisk 23, Takeda 23, GSK 21, Amgen 20.
+
+**CROs.** ClinicalTrials.gov names the lead sponsor, almost never the CRO running the trial, so the big CROs cannot be ranked from this data. Two German research organisations do appear as lead sponsors: iOMEDICO (14 studies, oncology) and the Institut für Klinische Krebsforschung IKF at Krankenhaus Nordwest, Frankfurt (14).
+
+**AstraZeneca is the natural first sponsor.** It has twice as many recruiting German studies as anyone else, and 70 of its 94 studies filed under the "AstraZeneca" name list a Berlin site (same pull). It hides site names behind "Research Site", so we cannot say from public data which of those run at Charité.
+
+## Pilot: 1 site, 1 sponsor, 3 months
+
+Proposed pair: **Charité oncology + one AstraZeneca oncology trial recruiting at a Berlin site.** Charité has the most recruiting studies in Germany and is in our city; AstraZeneca has the most sponsored studies here. Fallbacks: UKE Hamburg or NCT Heidelberg as site, Novartis or MSD as sponsor.
+
+The pilot runs under the hospital's own data-protection approval, on its pseudonymised records. Names and identifiers are scrubbed from text before it goes to the screening models; the models are open-weight and EU-hostable. MatchLab only suggests. The study coordinator decides on every patient. (See `regulation.md` for the device and GDPR questions to settle before step 2.)
+
+**Step 1. Month 1: shadow mode.** Coordinators pre-screen exactly as today and log minutes per patient (the baseline). MatchLab screens the same patients in parallel; nobody sees its output during screening. At month end we compare MatchLab's met / not met / unclear per criterion against the coordinator's decision.
+
+**Step 2. Month 2: assisted pre-screening.** Coordinators open MatchLab's shortlist first: per-criterion verdicts, quoted evidence from the note, and a follow-up question for every "unclear". They confirm or reject each flag. We log time per patient and every disagreement.
+
+**Step 3. Month 3: readout with the sponsor.** Same measurements, plus referrals into the trial. A shared report to site and sponsor, with one decision at the end: extend to more trials at Charité, or add a second site.
+
+### Success metrics
+
+| Metric | How measured | Target |
+|---|---|---|
+| Coordinator minutes of pre-screening per patient | Timed log, month 1 baseline vs months 2–3 | **Target:** −50% |
+| Share of MatchLab "eligible" flags the coordinator confirms | Coordinator confirm/reject on every flag | **Target:** ≥70% |
+| Eligible patients MatchLab marked "not eligible" (misses) | Coordinator-eligible patients from shadow mode | **Target:** ≤5% |
+| Referrals to the pilot trial per month | Site screening log, months 2–3 vs month 1 | **Target:** +25% |
+| Model cost per patient screened | Token Factory bill / patients screened | **Target:** under $0.01 |
+
+Context for the targets:
+- Manual eligibility screening cost $129–$336 **per enrolled patient** in a US cancer centre, with more than $90,000 a year in screening cost ([Penberthy et al., J Oncol Pract 2012](https://europepmc.org/article/PMC/PMC3500483)).
+- MatchLab's model cost is **per patient screened**: $0.00165 in the demo configuration and $0.0049 for the live agent on the TREC 2022 benchmark (`public/eval/trec.json`). The two units differ; the pilot measures both at one site.
+- With the demo verdict model (Super 120B, thinking off), quotes shown as evidence were verbatim from the note in 87% of cases (903 of 1,033, `public/eval/bench.json`, faithfulness). The pilot checks whether coordinators trust that evidence enough to save time.
+- The ≤5% miss target matters more than the confirm rate: an "unclear" goes to a human and counts as caught, while a wrong "not eligible" loses a patient.
+</script></div></section>
+<section class="band doc" id="regulation" data-nav="Regulation"><div class="wrap"><div class="dhead"><h2>Decision support with a human who decides</h2><span class="file">pitch/regulation.md</span><p>EU AI Act dates after the Digital Omnibus, MDR Rule 11 and MDCG 2019-11, and GDPR Art. 9. The classification is to be confirmed with a regulatory expert.</p></div><div class="md"></div><script type="text/markdown"># Regulation: where MatchLab sits (one page)
+
+Short version for judges: MatchLab is built as research pre-screening for the trial team, and the investigator makes every eligibility call. That intended purpose is our argument under MDR, and nobody has tested it: no guidance rules on trial matching. If a regulator reads a trial as a therapeutic option for the patient, MatchLab is likely class IIa under MDR Rule 11, and then high-risk AI under the AI Act. We plan for that case. **Classification to be confirmed with a regulatory expert.**
+
+## 1. MDR: is pre-screening software a medical device?
+
+| Question | What the source says | Source |
+|---|---|---|
+| Does search count? | "Simple search" (retrieving records by matching metadata against search criteria) is not medical device software. But software is not "simple search" "if it contributes to achieving a medical purpose", and the guidance names NLP search as an example. | [MDCG 2019-11 rev.1, June 2025, section 3.1](https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en) |
+| For individual patients? | Decision step 4: software only aggregating population data, or giving generic pathways "not directed to individual patients", is not medical device software. | same, section 3.2 |
+| Which class if it is one? | Rule 11: software "intended to provide information which is used to take decisions with diagnosis or therapeutic purposes is classified as class IIa"; IIb if a decision could cause serious deterioration or surgery; III if death or irreversible deterioration. All other software is class I. | same, section 4.2.1 |
+| Trial matching named? | No. The guidance never mentions clinical trial matching, so there is no direct ruling either way. | same (full text searched) |
+
+**Honest read.** MatchLab uses NLP and screens one patient at a time, so the "simple search" and "not for individual patients" exits do not clearly apply. The open question is whether trial pre-screening informs a "therapeutic" decision. Our argument: the output feeds a research enrollment decision that the investigator makes under the trial protocol, not a diagnosis or treatment decision. A regulator could still read a trial as a treatment option, which would put us in class IIa.
+
+## 2. EU AI Act: when does medical AI become high-risk?
+
+| Point | What the source says | Source |
+|---|---|---|
+| The link to MDR | A medical-device AI is high-risk under Art. 6(1) if it is a safety component or itself a medical device **and** needs third-party conformity assessment by a notified body under MDR/IVDR. | [MDCG 2025-6 / AIB 2025-1, June 2025, Q2](https://health.ec.europa.eu/document/download/b78a17d7-e3cd-4943-851d-e02a2f22bbb4_en?filename=mdcg_2025-6_en.pdf) |
+| What decides it | "It is rather the classification of a medical device under the MDR/IVDR which determines whether the AI system qualifies as high-risk." | same, Q4 |
+| Consequence for us | Class IIa or higher needs a notified body, so the AI Act high-risk rules apply. A self-certified class I device would not meet the notified-body condition of Art. 6(1). Which class we are is the open question in section 1. | our inference from the two rows above |
+| Human oversight | Art. 14: high-risk MDAI must be designed to "allow human intervention in critical decision-making processes"; oversight also counts as a risk-control measure. | same, Q18 and Q19 |
+| Dates (after the Digital Omnibus on AI, in force 27 July 2026) | Annex III stand-alone high-risk systems: from 2 August 2026 moved to **2 December 2027**. AI in products under Annex I sectoral law, the Art. 6(1) route medical devices take ([MDCG 2025-6 Q2](https://health.ec.europa.eu/document/download/b78a17d7-e3cd-4943-851d-e02a2f22bbb4_en?filename=mdcg_2025-6_en.pdf)): **2 August 2028**. | [Lewis Silkin, 27 Jul 2026](https://www.lewissilkin.com/insights/2026/07/27/the-digital-omnibus-on-ai-enters-into-force-today) (Reg. (EU) 2026/1744, per the OJ link on that page); Regulation text: [EU 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1689/oj) |
+
+So if MatchLab is a class IIa device, the high-risk AI obligations land on **2 August 2028**, the same track as other medical devices. We plan for that case rather than bet against it.
+
+## 3. GDPR: health data
+
+| Rule | What it means for MatchLab | Source |
+|---|---|---|
+| Art. 9(1) and 9(2) | Health data is special-category data. Processing needs an exception: explicit consent (9(2)(a)), healthcare (h), public health (i), or scientific research (j) with Art. 89(1) safeguards. | [GDPR, EU 2016/679](https://eur-lex.europa.eu/eli/reg/2016/679/oj) |
+| Recital 26 | Pseudonymised data is still personal data. Scrubbing names does not take a note out of GDPR. | same |
+| Art. 28 | The hospital is controller. MatchLab is processor and Nebius its sub-processor; each link needs a processor contract (Art. 28(3)). | same |
+| Hosting | EU servers alone do not make processing lawful. | same (Art. 9 and 28 apply wherever the server is) |
+
+## 4. How MatchLab stays on the right side (today vs. before a hospital pilot)
+
+| Today (hackathon build) | Before a real pilot |
+|---|---|
+| Synthetic demo patients only. No real patient data anywhere. | Lawful basis per site: Art. 9(2)(j) research or (a) consent, set by the hospital as controller. |
+| Intended purpose written as research pre-screening for the trial team; the investigator decides. | Formal MDR qualification and classification with a regulatory expert; if class IIa, notified body route and AI Act high-risk file for 2 Aug 2028. |
+| Human in the loop by design: every criterion verdict shows a quote from the note, "unclear" instead of a guess, and a follow-up question. | Document the oversight in instructions for use (MDCG 2025-6 Q18). |
+| Names and identifiers are scrubbed from text before it goes to the screening models (rule-based, [`engine/pii.ts`](../engine/pii.ts)). Still personal data under Recital 26. | Processor contract (Art. 28) with Nebius; account owner turns on Zero Data Retention (below). |
+| The MatchLab server stores nothing. The open screening lives in the browser's sessionStorage and goes away when the tab closes ([`app/components/agent-chat/open.ts`](../app/components/agent-chat/open.ts)). | Hospital decides retention and audit logging as controller. |
+| Inference on Nebius Token Factory. By default Nebius keeps inputs and outputs "to speed up inference using the Speculative Decoding technique", stored "in Finland (EU), regardless of where real-time processing takes place". With Zero Data Retention on, "no inputs or outputs are retained". Content "is not used to train any models in either mode". ZDR is not confirmed on for our account, so assume default retention. | Pin an EU region. Today the models we call run in US regions (Super VL us-north1, Super 120B us-central1); the stack is EU-hostable. |
+
+Nebius quotes: [Token Factory legal quick guide, sections 3.3, 4.1, 4.2, 5.1](https://docs.tokenfactory.nebius.com/legal/legal-quick-guide).
+
+**Never say:** "not a medical device", "not high-risk", "GDPR-compliant because data is in the EU", "zero data retention" (unless ZDR is confirmed on).
+
+Source note: both MDCG documents, the Lewis Silkin note and the Nebius guide were opened and their quotes checked on 2 Dec 2026. EUR-Lex returns an empty page to automated fetching, so the GDPR rows were checked against the [gdpr-info.eu](https://gdpr-info.eu/art-9-gdpr/) mirror (Art. 9, Art. 28(3), Recital 26) and the AI Act Art. 6(1)/Art. 14 points come from MDCG 2025-6, which quotes them. Art. 89(1) itself was not re-opened.
+</script></div></section>
+<section class="band doc" id="trust" data-nav="Trust"><div class="wrap"><div class="dhead"><h2>Six things we can say about responsible design</h2><span class="file">pitch/trust.md</span><p>Each one is worded to match what the code actually does.</p></div><div class="md"></div><script type="text/markdown"># Trust slide: 6 bullets
+
+Slide text first, then the one-line version for the written submission, then what backs it (checked in the code read-only on 2 Dec 2026).
+
+## 1. Identifiers scrubbed before screening
+- **Slide:** Names and identifiers are scrubbed from text before it goes to the screening models.
+- **Submission:** A rule-based scrubber removes emails, phone numbers, record and insurance numbers, dates of birth, street addresses and titled names (for example "Mr", "Dr", "Frau") from the note before retrieval and screening.
+- **Backing:** [`engine/pii.ts`](../engine/pii.ts), called first in `matchPatient` ([`engine/index.ts`](../engine/index.ts)). It is regex, so a bare name with no title or "Name:" label can get through. For document photos, Super VL reads the image first and the scrubber runs on the extracted text. Scrubbed data is still personal data under GDPR Recital 26.
+
+## 2. "Unclear" instead of a guess
+- **Slide:** When the note doesn't say, MatchLab answers "unclear" and asks the follow-up question.
+- **Submission:** Every criterion is met, violated or unclear; unclear comes with the question a coordinator should ask the patient or the record.
+- **Backing:** `status: "met" | "violated" | "unclear"` and `question` ("follow-up question when status is unclear") in [`engine/index.ts`](../engine/index.ts).
+
+## 3. A quote for every verdict
+- **Slide:** Every verdict cites the note. 87% of quotes are word-for-word.
+- **Submission:** Each criterion verdict shows its evidence from the note; on the TREC 2022 benchmark, 903 of 1,033 quotes (87%) appear verbatim in the note.
+- **Backing:** `faithfulness` in [`public/eval/bench.json`](../public/eval/bench.json): 300 answers with content, 1,033 quotes, 903 verbatim, rate 0.8742 (row `cf-super-120b-nothink`). The other 13% are paraphrases, which the reviewer can see next to the note.
+
+## 4. We keep no database of patient notes
+- **Slide:** We keep no database of patient notes. Results live in the user's browser tab.
+- **Submission:** The app has no database or file storage for notes; the agent API streams are sent with `no-store`, and the agent chat keeps its session in the browser tab only. Our inference provider, Nebius, says it does not train on customer content. By default it keeps inputs and outputs for speculative decoding, stored in Finland, unless Zero Data Retention is switched on for the account. ZDR is not confirmed on for our account.
+- **Backing:** grep of `engine/` and `app/` for kv, d1, database, redis, blob, `writeFile`, localStorage, cache writes: none on the request path. `sessionStorage` only in the browser ([`app/components/agent-chat/open.ts`](../app/components/agent-chat/open.ts)). `writeFileSync` appears only in the offline sponsor precompute script on synthetic patients. One opt-in debug log (`ASK_DEBUG` in [`engine/ask.ts`](../engine/ask.ts)) is off by default. Nebius: [content "is not used to train any models in either mode"; by default inputs and outputs are kept for speculative decoding and "stored in Finland (EU)"; with ZDR, "no inputs or outputs are retained"](https://docs.tokenfactory.nebius.com/legal/legal-quick-guide) (sections 3.3, 4.1, 4.2, 5.1). Voice demo runs on OpenAI Realtime with synthetic patients only (`app/api/realtime/session/lib.ts`).
+
+## 5. Open weights, auditable
+- **Slide:** Open-weight NVIDIA Nemotron models: a hospital can inspect them and run them on its own servers.
+- **Submission:** Screening runs on open-weight NVIDIA Nemotron models on Nebius Token Factory, so the same models can be self-hosted or moved to an EU region; the stack is EU-hostable.
+- **Backing:** every model on the screening path is `open: true` in [`engine/models.ts`](../engine/models.ts). Not EU-hosted today: Super VL runs in us-north1, Super 120B in us-central1.
+
+## 6. A human always decides
+- **Slide:** MatchLab pre-screens. The investigator decides who is eligible.
+- **Submission:** MatchLab is decision support for the trial team; it ranks trials and shows evidence, and a physician makes every eligibility call.
+- **Backing:** `DISCLAIMER` in [`app/brand.ts`](../app/brand.ts): "Decision support for trial coordinators, the physician decides." Designed along the lines of AI Act Art. 14 human oversight (which binds high-risk systems; our classification is still to be confirmed), see [regulation.md](regulation.md).
+
+## Wording the app gets wrong (for the captain, not for the slide)
+- [`app/brand.ts`](../app/brand.ts) says "No data is stored." and [`app/components/agent-chat/AgentChat.tsx`](../app/components/agent-chat/AgentChat.tsx) says "nothing is stored on the server". True for our app, but Nebius keeps prompts by default unless ZDR is on.
+- `AgentChat.tsx` says "Personal data is removed before every model call." Not exact: the scrubber is regex, and photos reach Super VL before scrubbing.
+</script></div></section>
+<section class="band doc" id="one-liners" data-nav="One-liners"><div class="wrap"><div class="dhead"><h2>Ten pitches and five titles, ranked</h2><span class="file">pitch/one-liners.md</span><p>Each comes with a one-line reason, and every number in them is verified.</p></div><div class="md"></div><script type="text/markdown"># One-liners and titles
+
+Every number below comes from our own eval on TREC CT 2022 (300 physician-labelled patient–trial pairs, 50 patients; `public/eval/bench.json`, `public/eval/trec.json`), from the 50-patient production batch on deck slide 1 (measured 2026-12-02), or from a linked source. Ranked best first.
+
+## One-sentence pitches
+
+| Rank | Pitch | Why this rank |
+|---|---|---|
+| 1 | MatchLab screens a patient against clinical trials in seconds, on open NVIDIA Nemotron models, on par with Claude Opus 5.5 at ~30x lower cost. | Says what it does, for whom, and the one number judges remember. Parity: paired Δ +0.0007, p = 0.97 (`bench.json`); cost $0.00165 vs $0.049 per patient (`trec.json`). |
+| 2 | By hand, checking 90 cancer patients against 3 trials took one centre 110 minutes; MatchLab does a patient in seconds and shows the sentence behind every checkmark. | Starts from the user's pain and ends on trust. Manual time from [Beck et al. 2020](https://doi.org/10.1200/CCI.19.00079): 110 min for 90 patients and 3 trials, about 1 hour per 50 patients. Never say "an hour per patient". |
+| 3 | Recruitment is the most common reason trials get stopped early; MatchLab finds the eligible patients a site already has. | Problem first, no hype. 37% of early-discontinued RCTs stopped for poor recruitment ([Speich et al. 2022](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1003980)). |
+| 4 | We matched physician labels as well as Claude Opus 5.5 with open weights a hospital can run itself. | Strongest for the NVIDIA and privacy story, weaker on the business side. |
+| 5 | MatchLab screened 50 patients in 145 seconds for $0.25 in total. | Concrete and visual for the demo moment (production batch, deck slide 1). Needs context to land as a pitch. |
+| 6 | Each checkmark points to the sentence in the patient's own record, and each gap becomes a question for the nurse instead of a guess. | Best responsible-design line. Use it on the trust slide. |
+| 7 | Photograph a doctor's letter, get ranked trials with evidence: Nemotron 3.5 Super VL reads it as well as typed text (F1 .704 vs .706). | Shows the vision model doing real work, good for the bounty. 120 pairs (`bench.json` robustness). |
+| 8 | Sponsors pay per qualified referral, the hospital uses it for free, and screening costs us a fraction of a cent per patient. | Business model in one breath. Model cost $0.00165 (demo configuration) to $0.0049 (live agent) per patient (`trec.json`); prices live in `pricing.md`. |
+| 9 | Trial matching that a European hospital can actually deploy: open models, quoted evidence, a human makes the call. | Good closing line, no number. |
+| 10 | Clinical trial pre-screening, measured on physician labels instead of demos. | Short and credible, a bit dry for the opening. |
+
+## Titles
+
+| Rank | Title | Why this rank |
+|---|---|---|
+| 1 | MatchLab: the right trial, with the evidence | Clear, promises proof, works on a slide and in the submission. |
+| 2 | Every patient, every trial, in seconds | Strong rhythm, says speed and coverage. |
+| 3 | Pre-screening at Opus level, on open models | Best for the NVIDIA bounty audience, too technical for the main pitch. |
+| 4 | From doctor's letter to trial shortlist | Shows the flow. Less memorable. |
+| 5 | The study nurse's second pair of eyes | Warm and human, undersells the business. |
+
+Wording rules followed: "on par with" (never "better than"), "~30x cheaper", no "cascade", no fine-tuning claims, no "80% of trials" figure.
+</script></div></section>
+<section class="band doc" id="quotes" data-nav="Quotes"><div class="wrap"><div class="dhead"><h2>Voices from the event</h2><span class="file">pitch/quotes.md</span><p>Filled in by Ansor at the event. Only real, verbatim quotes.</p></div><div class="md"></div><script type="text/markdown"># Voices from the event
+
+Question asked: "Would a trial site or a sponsor pay for this?"
+
+Ansor fills this in at the event. Only real quotes, written down as said. Name and role go on a slide only if the person said yes. Never invent or paraphrase into a quote.
+
+| # | Quote (verbatim) | Name | Role / organisation | OK to name (yes/no) | Date |
+|---|---|---|---|---|---|
+| 1 | | | | | 2026-12-02 |
+| 2 | | | | | 2026-12-02 |
+| 3 | | | | | 2026-12-02 |
+| 4 | | | | | 2026-12-02 |
+| 5 | | | | | 2026-12-02 |
+
+If "OK to name" is no, the slide shows the role only (for example "oncology study nurse, Berlin").
+</script></div></section>
+<section class="band doc flags" id="flags" data-nav="Flags"><div class="wrap"><div class="dhead"><h2>For the captain: public claims to fix before 15:00</h2><span class="file">PR #19, #20</span><p>These appear in the deck, script, submission or app text. Our files avoid all of them.</p></div><div class="md"></div><script type="text/markdown">## Flags for the captain
+Public claims (deck, script, submission, app text, VISION.md) that are wrong or shaky today. Our files avoid all of them.
+
+1. **Super VL as orchestrator.** On production, `/api/agent` returns `"mode":"pipeline","enabled":false`. Super VL reads the documents and runs the nurse chat, but Super 120B makes the verdicts and checks the criteria (issue #9). "Super VL plans the screening" (deck slide 5) only holds with `MATCHLAB_AGENT_MODE=orchestrator`.
+2. **"Open models run on Nebius in the EU."** Wrong today: Super VL runs in us-north1 and Super 120B in us-central1. Nebius says public endpoints choose their location "dynamically". Say "EU-hostable".
+3. **"PII scrubber before every model call"** (VISION, `AgentChat.tsx`). Wrong. The regex scrubber runs after Super VL has read a photo. Say "names and identifiers are scrubbed from text before it goes to the screening models".
+4. **"Zero data retention / nothing stored"** (VISION, `app/brand.ts`, submission). Nebius keeps inputs and outputs by default (stored in Finland) unless Zero Data Retention is switched on for the account, and we haven't confirmed it is. Our server stores nothing; the open screening lives in the browser's sessionStorage. Nebius states it doesn't train on customer content.
+5. **"~80% of trials miss enrollment"** (deck slide 1, script line 10, submission). JMIR 2020 only repeats it as background from older work; it's not that paper's own measurement. Script line 10 also credits it to "Tufts CSDD 2024", which is wrong. Replace with Speich et al. 2022: about 30% of RCTs are discontinued, and poor recruitment is the most common reason (37%).
+6. **"1/30" (deck) vs "1/20" (landing).** Use "~30x cheaper than Claude Opus 5.5" ($0.00165 vs $0.049 per patient).
+7. **"Cascade" and "Lightning pre-filter"** still appear in the script (line 28) and submission (sections 2–3). Don't repeat them.
+8. **Beck et al. 2020.** It measured 110 min to screen 90 patients by hand for 3 trials (24 min with software), about 1 hour per 50 patients. The deck's "1 hour for 50 patients" is fine; "about an hour per patient" is wrong.
+9. **TrialGPT time saving.** The paper says 42.6%; the NLM news page says 40%. Use whichever matches the link you cite.
+10. **Phases (YC)** has pivoted to robotics. List it as "pivoted out", not as a competitor.
+11. **Voice demo** uses OpenAI Realtime, not Nebius. Disclose it, or keep it out of the "open models only" claim.
+12. **Old market numbers in the plan.** The $41,413 per-patient trial cost is Moore et al., BMJ Open 2020, not JAMA. MarketsandMarkets now shows $93.0B (2026) to $140.3B (2031) for CROs.
+13. **`nemotron-training` is private,** so judges can't open the training evidence. Make it public or don't link it.
+</script></div></section>
+
+<footer class="band"><div class="wrap">Built from the PRs <a href="https://github.com/MatchLab-Hack/matchlab/pull/20">#20</a> and <a href="https://github.com/MatchLab-Hack/matchlab/pull/19">#19</a> in MatchLab-Hack/matchlab. Live app: <a href="https://matchlab-app.pages.dev">matchlab-app.pages.dev</a>. No real patient data anywhere.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+{
+const CRITS=[
+ ["met","Trials struggle to recruit",'"Poor recruitment the most common reason (37%)" for stopping a trial early, and 30% of RCTs are discontinued.',"Speich et al., PLOS Medicine 2022","https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1003980"],
+ ["met","Delay costs sponsors real money",'"$500K to $800K in lost sales per day of delay"; about $40K per day in direct trial cost.',"Tufts CSDD 2024","https://csdd.tufts.edu/sites/default/files/2025-02/Aug2024%20Day%20of%20Delay%20White%20Paper%20Final.pdf"],
+ ["met","Accuracy matches a frontier model",'Macro-F1 .729 (demo configuration) vs .728 for Claude Opus 5.5; paired Δ +0.0007, p = 0.97.',"public/eval/bench.json","#evidence"],
+ ["met","The unit economics work",'$0.0049 model cost per screened patient (live agent) against a $40 price per qualified referral.',"pitch/pricing.md","#pricing"],
+ ["met","Buyers are reachable in Germany",'2,871 recruiting trials have a German site; Charité alone runs 515.',"ClinicalTrials.gov API, pulled 2 Dec 2026","#go-to-market"],
+ ["unc","Regulatory class is settled","Follow-up: is research pre-screening for the trial team a medical device under MDR Rule 11? To be confirmed with a regulatory expert.","pitch/regulation.md","#regulation"],
+ ["unc","People in the field would pay","Follow-up: collect 3+ quotes at the event. The quotes table is still empty, and we never invent them.","pitch/quotes.md","#quotes"]];
+const tick='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+const q='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3V10"/><circle cx="8" cy="12.6" r=".4" fill="currentColor"/></svg>';
+document.getElementById('crits').innerHTML=CRITS.map(([s,t,e,src,href])=>`<div class="crit ${s}"><span class="mark" aria-label="${s==='met'?'met':'unclear'}">${s==='met'?tick:q}</span><div class="t">${t}</div><div class="ev">${e}</div><div class="src">${s==='met'?'Evidence':'Open question'} · <a href="${href}">${src}</a></div></div>`).join('');
+
+const REPO='https://github.com/MatchLab-Hack/matchlab/blob/main/';
+const docs=[...document.querySelectorAll('section.doc')];
+document.getElementById('navlinks').innerHTML=[['evidence','Evidence'],...docs.map(d=>[d.id,d.dataset.nav])].map(([id,l])=>`<a href="#${id}">${l}</a>`).join('');
+for(const d of docs){
+ const el=d.querySelector('.md'),src=d.querySelector('script[type="text/markdown"]');
+ let html=window.marked?marked.parse(src.textContent):'<pre>'+src.textContent.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</pre>';
+ el.innerHTML=html;
+ for(const t of el.querySelectorAll('table')){const w=document.createElement('div');w.className='tw';t.before(w);w.append(t)}
+ for(const a of el.querySelectorAll('a[href]')){const h=a.getAttribute('href');
+  if(/^[a-z-]+\.md$/.test(h)){a.href='#'+h.replace('.md','')}
+  else if(!/^(https?:|#)/.test(h)){a.href=REPO+h.replace(/^\.?\//,'')}
+  if(/^https?:/.test(a.href)){a.target='_blank';a.rel='noopener'}}
+ el.innerHTML=el.innerHTML.replace(/\[unverified([^\]]*)\]/g,'<span class="unv">unverified$1</span>');
+}
+const navA=[...document.querySelectorAll('.nav a')];
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)navA.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))},{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('#evidence,section.doc').forEach(s=>io.observe(s));
+
+const P=[
+ {n:'Demo configuration',f:.729,lo:.675,hi:.787,c:.00165,k:'nv',b:1},
+ {n:'Nemotron ensemble',f:.746,lo:.694,hi:.800,c:.0039,k:'nv'},
+ {n:'Live agent',f:.716,c:.0049,k:'nv'},
+ {n:'Claude Opus 5.5',f:.728,lo:.68,hi:.778,c:.049,k:'ink',r:1},
+ {n:'GPT-6.2 Sol',f:.622,c:.0114,k:'ink',r:1}];
+const fig=document.getElementById('chart');
+const draw=()=>{const W=fig.clientWidth,H=fig.clientHeight,sm=W<520,m={l:sm?40:52,r:sm?16:28,t:24,b:sm?44:52};
+ const x0=Math.log10(.001),x1=Math.log10(.1),X=c=>m.l+(Math.log10(c)-x0)/(x1-x0)*(W-m.l-m.r),Y=f=>m.t+(.82-f)/(.82-.58)*(H-m.t-m.b);
+ const cs=getComputedStyle(document.body),ink=cs.getPropertyValue('--ink'),mu=cs.getPropertyValue('--muted'),ln=cs.getPropertyValue('--line'),nv='#76b900';
+ let s='';
+ for(const f of [.6,.65,.7,.75,.8]){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(f)}" y2="${Y(f)}" stroke="${ln}"/><text x="${m.l-8}" y="${Y(f)+4}" text-anchor="end" font-size="12" fill="${mu}">${f.toFixed(2).slice(1)}</text>`}
+ for(const c of (sm?[.001,.01,.1]:[.001,.003,.01,.03,.1])){s+=`<text x="${X(c)}" y="${H-m.b+20}" text-anchor="middle" font-size="12" fill="${mu}">$${c}</text>`}
+ s+=`<text x="${(m.l+W-m.r)/2}" y="${H-10}" text-anchor="middle" font-size="12" fill="${mu}">Model cost per patient (log scale)</text>`;
+ s+=`<text x="${m.l}" y="14" font-size="12" fill="${mu}">Macro-F1, higher is better</text>`;
+ s+=`<line x1="${X(.00165)}" x2="${X(.049)}" y1="${Y(.7285)}" y2="${Y(.7285)}" stroke="${mu}" stroke-dasharray="3 4"/>${sm?'':`<text x="${X(.02)}" y="${Y(.7285)+18}" text-anchor="middle" font-size="12" fill="${mu}">~30x cheaper</text>`}`;
+ for(const p of P){const col=p.k==='nv'?nv:ink,x=X(p.c),y=Y(p.f);
+  if(p.lo)s+=`<line x1="${x}" x2="${x}" y1="${Y(p.hi)}" y2="${Y(p.lo)}" stroke="${col}" stroke-opacity=".45" stroke-width="2"/>`;
+  s+=`<circle cx="${x}" cy="${y}" r="${p.b?7:5.5}" fill="${col}" stroke="var(--card)" stroke-width="2"/>`;
+  const lbl=sm?({'Demo configuration':'Demo','Nemotron ensemble':'Ensemble','Claude Opus 5.5':'Opus','GPT-6.2 Sol':'GPT-6.2'}[p.n]||p.n):p.n;
+  s+=`<text x="${p.r?x-11:x+11}" y="${y+(p.n==='Live agent'?14:-7)}" text-anchor="${p.r?'end':'start'}" font-size="${p.b?13:12}" font-weight="${p.b?600:400}" fill="${ink}">${lbl} ${p.f.toFixed(3).slice(1)}</text>`}
+ fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-family="Geist, system-ui, sans-serif">${s}</svg>`};
+const ro=new ResizeObserver(draw);ro.observe(fig);
+}
+</script>
+</body>
+</html>
