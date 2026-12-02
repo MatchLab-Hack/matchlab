@@ -62,7 +62,7 @@ def rows_of(path, topics):
             yield i, None, m.group(1) if m else user, nct.group(1) if nct else None
         elif "topic" in r:  # pair / run row: (year, topic) points into data/topics.json
             pid = (str(r.get("year")), str(r["topic"]))
-            yield i, pid, topics.get(pid[0], {}).get(pid[1]), r.get("nct_id")
+            yield i, pid, r.get("note") or topics.get(pid[0], {}).get(pid[1]), r.get("nct_id")  # edited notes are checked too
         elif "patient_id" in r:  # matchlab-style row
             yield i, (TEST_YEAR, str(r["patient_id"])), r.get("patient_text"), r.get("nct_id")
         else:

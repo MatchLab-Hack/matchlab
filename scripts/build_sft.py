@@ -50,7 +50,7 @@ def build(pattern, topics, trials, balance, drop_longest, max_tokens=MAX_TOKENS)
     pairs_seen = {(r["year"], r["topic"], r["nct_id"]) for r in rows}
     out, dropped_long = [], 0
     for r in kept:
-        user = user_message(topics[r["year"]][r["topic"]], trials[r["nct_id"]])
+        user = user_message(r.get("note") or topics[r["year"]][r["topic"]], trials[r["nct_id"]])  # "note": one-fact edits
         target = compact(r["output"])
         if approx_tokens(STUDENT_SYSTEM + user + target) > max_tokens:
             dropped_long += 1
@@ -89,6 +89,8 @@ def main():
     ap.add_argument("--val-run", default="data/runs/teacher_dev.jsonl")
     ap.add_argument("--drop-longest", type=float, default=0.05, help="share of longest examples to drop (0.05 = 5%%)")
     ap.add_argument("--max-tokens", type=int, default=MAX_TOKENS, help="drop examples longer than this (approx tokens)")
+    ap.add_argument("--edits-run", default="", help="one-fact edit run file(s) (make_edits.py), train split only")
+    ap.add_argument("--edit-share", type=float, default=0.2, help="max share of edits in the final train set")
     a = ap.parse_args()
     topics = json.loads((ROOT / "data/topics.json").read_text())
     trials = {}
@@ -100,6 +102,14 @@ def main():
     (ROOT / "data/sft").mkdir(exist_ok=True)
     for name, path, bal in (("train", a.train_run, True), ("val", a.val_run, False)):
         rows, stats = build(path, topics, trials, bal, a.drop_longest, a.max_tokens)
+        if name == "train" and a.edits_run:  # added after label balancing, capped at --edit-share of the final set
+            edits, est = build(a.edits_run, topics, trials, False, 0, a.max_tokens)
+            cap = int(len(rows) * a.edit_share / (1 - a.edit_share))
+            random.Random(3).shuffle(edits)
+            rows = rows + edits[:cap]
+            random.Random(4).shuffle(rows)
+            stats["edits_added"] = min(cap, len(edits))
+            stats["edits_available"] = est["final"]
         with open(ROOT / f"data/sft/{name}.jsonl", "w") as f:
             for ex in rows:
                 f.write(json.dumps(ex, ensure_ascii=False) + "\n")
