@@ -109,10 +109,29 @@
 
 .ml-trust { margin-top: 72px; display: flex; flex-direction: column; align-items: center; gap: 28px; }
 .ml-trust-label { font-size: 15px; line-height: 22.5px; font-weight: 500; color: var(--ink-muted); }
-.ml-trust-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px 56px; color: var(--ink-prose); }
-.ml-trust-row span { font-size: 24px; letter-spacing: -0.02em; font-weight: 600; opacity: 0.82; }
-.ml-trust-row span.serif { font-family: var(--font-serif); font-weight: 400; font-size: 28px; }
-.ml-trust-row span.mono { font-family: var(--font-mono); font-size: 19px; font-weight: 500; letter-spacing: 0; }
+.ml-trust-row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 28px 64px; }
+.ml-trust-row li { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+/* Logo slot: same optical height for every mark; each file keeps its own aspect ratio. */
+.ml-logo-slot { height: 34px; display: flex; align-items: center; }
+.ml-trust-row small { font-family: var(--font-mono); font-size: 12px; line-height: 16px; letter-spacing: 0.02em; color: var(--ink-muted); }
+.ml-logo { width: auto; display: block; }
+/* One-colour marks (Simple Icons): drawn through a mask so they sit in the bar's grey; full brand colour on hover. */
+.ml-logo-mono { width: 34px; aspect-ratio: 1; background-color: var(--ink-muted); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; transition: background-color var(--theme-duration) var(--ease-out); }
+.ml-trust-row li:hover .ml-logo-mono { background-color: var(--brand); }
+/* What MatchLab runs on: one honest line per partner, logo left. */
+.ml-stack { margin-top: 88px; }
+.ml-stack-title { font-family: var(--font-serif); font-weight: 400; font-size: var(--text-xl); line-height: 1.3; letter-spacing: -0.01em; color: var(--ink); margin: 0 0 20px; }
+.ml-stack-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; border-top: 1px solid var(--line); }
+.ml-stack-list li { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 20px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.ml-stack-logos { display: flex; align-items: center; gap: 14px; height: 34px; }
+.ml-stack-logos .ml-logo-mono { width: 30px; }
+.ml-stack-list li:hover .ml-logo-mono { background-color: var(--brand); }
+.ml-stack-text { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-sm); line-height: 1.5; color: var(--ink-muted); }
+.ml-stack-text b { font-weight: 500; color: var(--ink); }
+@media (max-width: 860px) { .ml-stack-list { grid-template-columns: 1fr; } }
+
+/* TREC publishes no logo file, only a text wordmark on trec.nist.gov: set as plain text. */
+.ml-logo-word { font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink-muted); }
 
 /* Sections */
 .ml-section { padding-block: 80px; position: relative; }

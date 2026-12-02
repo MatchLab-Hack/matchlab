@@ -7,7 +7,8 @@ export default function AppChrome({ header, footer, children }: { header: React.
   return (
     <>
       {header}
-      <main className="mx-auto max-w-[1760px] px-10 pb-12 pt-6">{children}</main>
+      {/* flex-1 keeps the footer at the bottom of the viewport on short pages (body is a flex column). */}
+      <main className="mx-auto w-full max-w-[1760px] flex-1 px-10 pb-12 pt-6">{children}</main>
       {footer}
     </>
   );

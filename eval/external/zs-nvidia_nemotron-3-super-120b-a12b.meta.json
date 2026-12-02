@@ -1,0 +1,8 @@
+{
+ "label": "Nemotron 3 Super 120B-A12B, zero-shot (fine-tune prompt)",
+ "kind": "open-model",
+ "models": [
+  "nvidia/nemotron-3-super-120b-a12b"
+ ],
+ "note": "Zero-shot, same criteria prompt and parser as the LoRA fine-tune eval (training/archive/common). See eval/BASELINES.md."
+}

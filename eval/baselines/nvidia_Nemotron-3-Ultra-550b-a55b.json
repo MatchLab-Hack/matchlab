@@ -1,0 +1,80 @@
+{
+ "model": "nvidia/Nemotron-3-Ultra-550b-a55b",
+ "n": 300,
+ "accuracy": 0.6767,
+ "macro_f1": 0.6756,
+ "parse_failures": 3,
+ "confusion": {
+  "eligible->eligible": 68,
+  "eligible->excluded": 19,
+  "eligible->not_relevant": 11,
+  "eligible->None": 2,
+  "excluded->eligible": 18,
+  "excluded->excluded": 52,
+  "excluded->not_relevant": 29,
+  "excluded->None": 1,
+  "not_relevant->eligible": 2,
+  "not_relevant->excluded": 15,
+  "not_relevant->not_relevant": 83
+ },
+ "tokens_in": 273746,
+ "tokens_out": 1070378,
+ "per_class": {
+  "eligible": {
+   "precision": 0.7727,
+   "recall": 0.68,
+   "f1": 0.7234
+  },
+  "excluded": {
+   "precision": 0.6047,
+   "recall": 0.52,
+   "f1": 0.5591
+  },
+  "not_relevant": {
+   "precision": 0.6748,
+   "recall": 0.83,
+   "f1": 0.7444
+  }
+ },
+ "invalid": {
+  "api_errors": 0,
+  "unparseable": 3,
+  "truncated_length": 3,
+  "rate": 0.01
+ },
+ "latency_ms": {
+  "p50": 7620.4,
+  "p95": 20246.4,
+  "mean": 9360.0
+ },
+ "price_usd_per_1m": {
+  "input": 1,
+  "output": 3
+ },
+ "regions": [
+  "us-central1"
+ ],
+ "cost_usd_total": 3.48488,
+ "usd_per_1000_pairs": 11.6163,
+ "ci95": {
+  "accuracy": {
+   "value": 0.6766666666666666,
+   "lo": 0.6133333333333333,
+   "hi": 0.73
+  },
+  "macro_f1": {
+   "value": 0.675646219699822,
+   "lo": 0.6125589924982964,
+   "hi": 0.7304880456409518
+  }
+ },
+ "settings": {
+  "prompt": "training/archive/common/matchlab_common.py SYSTEM_PROMPT + user_prompt",
+  "parse": "eval_adapter.verdict_of",
+  "temperature": 0,
+  "max_tokens": 16000,
+  "zero_shot": true,
+  "thinking": "model default"
+ },
+ "generated_at": "2026-12-02T11:43:15+0100"
+}
