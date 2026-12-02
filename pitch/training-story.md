@@ -38,7 +38,9 @@ Don't phrase it as blame: Nebius is a sponsor. The job table speaks for itself.
 | Wave 1 specialist | 65.0% | 40 |
 | Wave 2 specialist (ships) | 65.3% | 33 |
 | Pre-registered combined vote (wave 2 + DeepSeek + Super VL + Ultra) | 71.0% (65.0–76.3) | 19 |
-| Batu's frozen Nemotron vote (best open result) | 74.7% | 15 |
-| Claude Opus 5.5 (comparison only) | 73.0–75.7% | 18 |
+| Batu's frozen Nemotron vote (best open result, not in the live app yet) | 74.7% | 15 |
+| Live app: Nemotron Super 120B, thinking off | 73.3% | 21 |
+| Claude Opus 5.5, same prompt as the app (comparison only) | 73.0% | 13 |
+| Claude Opus 5.5, criteria prompt (comparison only) | 75.7% | 18 |
 
-The trained specialist did not beat the Nemotron vote on accuracy. Its real gains are format (97% well-formed answers vs 56% untrained) and running as one 32B model that a hospital could host on site. The headline stays Batu's Nemotron vote: on par with Claude Opus 5.5, fewer dangerous errors, about 12x cheaper. All 18 runs: `training/specialist/docs/RESULTS.md`.
+The trained specialist did not beat the Nemotron vote on accuracy. Its real gains are format (97% well-formed answers vs 56% untrained) and running as one 32B model that a hospital could host on site. The headline stays the Nemotron result: on par with Claude Opus 5.5 on accuracy at about 30x lower cost (live app, $0.00165 vs $0.049 per patient), and the voting team at about 12x lower cost. On dangerous errors Opus is level or slightly ahead (13 to 18 depending on prompt, vs 15 for the vote), so don't claim the Nemotron models are safer. All 18 runs: `training/specialist/docs/RESULTS.md`.
