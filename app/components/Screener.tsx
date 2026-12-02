@@ -69,9 +69,9 @@ function CriterionRow({ c, activeEv, pinned, onHover, onPin }: { c: MatchCriteri
         {long && <button onClick={(e) => { e.stopPropagation(); setMore(!more); }} className="text-[0.9rem] font-semibold text-accent hover:underline">{more ? "Show less" : "Show full criterion"}</button>}
         {c.evidence ? (
           <blockquote className={`mt-2.5 border-l-4 pl-4 italic text-ink ${c.status === "violated" ? "border-viol" : c.status === "unclear" ? "border-unc" : "border-met"}`}>&ldquo;{c.evidence}&rdquo;</blockquote>
-        ) : (
+        ) : !c.reason ? (
           <p className="mt-2 text-muted">No sentence in the note speaks to this.</p>
-        )}
+        ) : null}
         {c.reason && <p className="mt-1.5 text-muted">{c.reason}</p>}
         {c.status === "unclear" && c.question && (
           <div className="mt-3 flex gap-3 rounded-lg bg-accent-soft px-4 py-3 text-accent-strong">
