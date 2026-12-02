@@ -23,10 +23,10 @@ done
 echo "$(date +%T) server ready" | tee -a "$LOG"
 curl -s -H "Authorization: Bearer $VLLM_API_KEY" "$URL/v1/models" | $PY -c "import sys,json; print('served models:', [m['id'] for m in json.load(sys.stdin)['data']])" | tee -a "$LOG"
 C="--system student --thinking off --base-url $URL/v1 --api-key-env VLLM_API_KEY --budget 5 --concurrency 10 --logprobs"
-$PY scripts/run_model.py --testset matchlab300 $C --model trialmatch   --tag "$TA" >> "$LOG" 2>&1 &
-$PY scripts/run_model.py --split dev           $C --model trialmatch   --tag "$TA" >> "$LOG" 2>&1 &
-$PY scripts/run_model.py --testset matchlab300 $C --model trialmatch_b --tag "$TB" >> "$LOG" 2>&1 &
-$PY scripts/run_model.py --split dev           $C --model trialmatch_b --tag "$TB" >> "$LOG" 2>&1 &
+$PY scripts/run_model.py --testset matchlab300 $C --model trialmatch   --cache-salt "$A" --tag "$TA" >> "$LOG" 2>&1 &
+$PY scripts/run_model.py --split dev           $C --model trialmatch   --cache-salt "$A" --tag "$TA" >> "$LOG" 2>&1 &
+$PY scripts/run_model.py --testset matchlab300 $C --model trialmatch_b --cache-salt "$B" --tag "$TB" >> "$LOG" 2>&1 &
+$PY scripts/run_model.py --split dev           $C --model trialmatch_b --cache-salt "$B" --tag "$TB" >> "$LOG" 2>&1 &
 wait
 grep -E "^DONE|agreement by gold" "$LOG"
 stop

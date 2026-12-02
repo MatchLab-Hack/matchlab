@@ -35,7 +35,7 @@ curl -s -H "Authorization: Bearer $VLLM_API_KEY" "$URL/v1/models" | $PY -c "impo
 for S in "--testset matchlab300" "--split dev"; do
   # shellcheck disable=SC2086
   $PY scripts/run_model.py $S --system student --thinking off --base-url "$URL/v1" --api-key-env VLLM_API_KEY \
-     --model trialmatch --tag "$TAG" --budget 5 --concurrency 16 >> "$LOG" 2>&1 &
+     --model trialmatch --cache-salt "$JOB" --tag "$TAG" --budget 5 --concurrency 16 >> "$LOG" 2>&1 &
 done
 wait
 grep -E "^DONE|invalid reasons|agreement by gold" "$LOG"

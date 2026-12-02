@@ -149,6 +149,8 @@ async def main():
     ap.add_argument("--thinking", choices=["on", "off", "default"], default="on")
     ap.add_argument("--temperature", type=float, default=0.3)
     ap.add_argument("--max-tokens", type=int, default=6000)
+    ap.add_argument("--cache-salt", default="", help="part of the cache key: name the adapter/weights behind --model "
+                    "(the same served name can front different adapters)")
     ap.add_argument("--logprobs", action="store_true", help="ask the server for label-token logprobs -> row confidence/probs")
     ap.add_argument("--reasoning-effort", default="low", help="OpenAI reasoning models only (api.openai.com)")
     ap.add_argument("--limit", type=int, default=0)
@@ -231,7 +233,7 @@ async def main():
             exs = bank.search(note, trial, a.fewshot, exclude_topic=(p["year"], p["topic"])) if bank else []
             messages = build_messages(note, trial, rules, exs)
         temp = a.temperature if attempt == 0 else 0.8
-        key = hashlib.sha256(json.dumps([a.model, a.base_url, messages, temp, extra, a.max_tokens, attempt] + (["hint"] if a.hint else []) + (["logprobs"] if a.logprobs else [])).encode()).hexdigest()
+        key = hashlib.sha256(json.dumps([a.model, a.base_url, messages, temp, extra, a.max_tokens, attempt] + (["hint"] if a.hint else []) + (["logprobs"] if a.logprobs else []) + ([a.cache_salt] if a.cache_salt else [])).encode()).hexdigest()
         hit = cache.get(key)
         if hit is None:
             if meter.over():
