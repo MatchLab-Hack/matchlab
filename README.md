@@ -22,6 +22,7 @@ MatchLab reads a patient letter, finds the matching trials and checks every crit
   <a href="#how-it-works">How it works</a> ·
   <a href="#results">Results</a> ·
   <a href="#partners">Partners</a> ·
+  <a href="#try-it">Try it</a> ·
   <a href="#training">Training</a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="#responsible-design">Responsible design</a> ·
@@ -76,9 +77,27 @@ On par with Claude Opus 5.5 at about 1/30 of the cost, and significantly better 
 | Cloudflare | Hosting |
 | ClinicalTrials.gov, TREC Clinical Trials | Open trial and patient data |
 
+## Try it
+
+| Page | What it shows |
+|---|---|
+| [/agent](https://matchlab-app.pages.dev/agent) | Ask MatchLab: upload a letter or describe a patient, watch the Nemotron agents screen it live |
+| [/batch](https://matchlab-app.pages.dev/batch) | Screen the whole waiting list: all 50 demo patients, shortlist, total cost and time |
+| [/de](https://matchlab-app.pages.dev/de) | German doctor's letter (Arztbrief) photo in, English summary and matched trials out |
+| [/sponsor](https://matchlab-app.pages.dev/sponsor) | The sponsor side: pick a trial, see which patients qualify, ranked |
+| [/eval](https://matchlab-app.pages.dev/eval) | Every model and configuration we ran, with confidence intervals and raw answers to download |
+
 ## Training
 
-An 8B specialist fine-tuned on Token Factory scored 0.674 vs 0.635 untuned. The gain is not significant, and it costs about 1/7 as much per check. It is not used in the live verdict.
+- **Crew 8B specialist** (Qwen3-8B LoRA, Token Factory): 0.674 macro-F1 vs 0.635 untuned, at about 1/200 of the cost of Claude Opus per patient. Not used in the live verdict.
+- **Our 8B fine-tune** (Qwen3-8B LoRA, trained on Modal on 1,927 TREC 2021 pairs with rationales written by Nemotron Super 120B and kept only when they agree with the physician label): 0.643 alone; as the fourth voter next to three Nemotron models it gives the best system on /eval, 0.748 macro-F1.
+- Nemotron itself cannot be fine-tuned on Token Factory yet, so Nemotron stays the unmodified orchestrator and judge. Code and logs: [`eval/finetune/`](eval/finetune/).
+
+## Reproduce the numbers
+
+- Test set: [`data/test/trec2022_300.jsonl`](data/test/trec2022_300.jsonl), never used for training or tuning; every choice was made on TREC 2021 and frozen in a commit before the single 2022 run.
+- Run: `npm run bench` (needs `NEBIUS_API_KEY`); report in [`public/eval/bench.json`](public/eval/bench.json), per-pair answers in [`public/eval/raw/`](public/eval/raw/).
+- Confidence intervals: patient-cluster bootstrap, 1,000 resamples.
 
 ## Quickstart
 
