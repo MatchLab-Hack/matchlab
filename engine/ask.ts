@@ -68,7 +68,12 @@ export function guardCitations(cites: { criterion: number; evidence: string }[],
       out.push({ criterion: c.criterion, text: crit.text, evidence: ev ? c.evidence.trim() : "" });
       continue;
     }
-    if (ev && (norm(crit.evidence).includes(ev) || norm(note).includes(ev))) {
+    if (!ev) { // the model cited an evidenced criterion without quoting: use the criterion's own verified evidence
+      seen.add(c.criterion);
+      out.push({ criterion: c.criterion, text: crit.text, evidence: crit.evidence });
+      continue;
+    }
+    if (norm(crit.evidence).includes(ev) || norm(note).includes(ev)) {
       seen.add(c.criterion);
       out.push({ criterion: c.criterion, text: crit.text, evidence: c.evidence.trim() });
     }
