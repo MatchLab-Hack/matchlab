@@ -3,6 +3,7 @@ import Link from "next/link";
 import bench from "../../public/eval/bench.json";
 import { bundle } from "@/engine/trials";
 import { TIME_SAVED } from "@/app/components/demo";
+import ModelsSection from "@/app/models/ModelsSection";
 import "./partners.css";
 
 export const metadata = { title: "How MatchLab is built" };
@@ -103,6 +104,13 @@ export default function PartnersPage() {
           <p>The live app runs on Cloudflare Workers and Pages.</p>
         </Item>
       </ul>
+
+      <section id="models" className="pb-models fade-up">
+        <span className="pb-kicker">Architecture</span>
+        <h2>Models and architecture</h2>
+        <p className="pb-lead">Open models run on Nebius Token Factory in the EU. Closed models are disclosed and used as eval baselines only. Prices marked * are placeholders until verified against the catalog.</p>
+        <ModelsSection />
+      </section>
 
       <p className="pb-foot">Logos are the owners&apos; trademarks, shown unmodified to name what we use. Sources and terms: <a href="/logos/SOURCES.md">public/logos/SOURCES.md</a>.</p>
     </div>
