@@ -23,7 +23,7 @@ describe("scorer", () => {
 
 describe("cost", () => {
   it("computes from registry prices", () => {
-    const m = { ...getModel("gpt-4o-mini")!, inputPer1M: 1, outputPer1M: 2 };
+    const m = { ...getModel("claude-sonnet-5-5")!, inputPer1M: 1, outputPer1M: 2 };
     expect(costUsd(m, { inputTokens: 1_000_000, outputTokens: 500_000 })).toBeCloseTo(2);
     expect(costUsd(undefined, { inputTokens: 5, outputTokens: 5 })).toBe(0);
   });

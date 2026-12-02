@@ -1,0 +1,14 @@
+{
+ "nct_id": "NCT02122432",
+ "title": "Teledermatology Versus Usual Care on Delay Before Diagnosis and Treatment of Dermatologic Conditions",
+ "brief_summary": "In France, there is usually a long delay (approximately 6 weeks) before a general practitioner can obtain a specialized advice by dermatologists for diagnosis of \"unusual\" dermatologic conditions of their patients.\n\nPrevious studies have shown that teledermatology is a reliable way for diagnosis in dermatology.\n\nWe hypothesize that a teledermatology advice could reduce delay before diagnosis and therefore treatment for patients.",
+ "conditions": [
+  "Dermatologic Conditions"
+ ],
+ "overall_status": "COMPLETED",
+ "eligibility_criteria": "Inclusion Criteria:\n\n* Consultation with a general practitioner for any motive during which, the general practitioner deems necessary to obtain a dermatologic expertise for a skin lesion (for diagnosis or treatment)\n\nExclusion Criteria:\n\n* Emergency, assessed by the general practitioner (needs care or quick telephonic advice in the next 24 hours)\n* Patients for which diagnosis and/or treatment are known by the general practitioner (the GP needs a dermatologic advice for a specific treatment (for example= laser, instrumental treatment...))\n* Patient cannot go the dermatologic consultation by himself (for example: dependant patients...)\n* Cognitive or psychiatric impairment (cannot give informed consent)",
+ "min_age": "18 Years",
+ "max_age": null,
+ "sex": "ALL",
+ "healthy_volunteers": true
+}

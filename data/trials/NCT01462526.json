@@ -1,0 +1,14 @@
+{
+ "nct_id": "NCT01462526",
+ "title": "The Detection of Glaucoma Using Pupillography",
+ "brief_summary": "Current screening methods for glaucoma detection are not perfect and nearly half of those in the United States with glaucoma go undiagnosed. Minority populations are even less likely to be diagnosed. Better screening methods are needed to identify the undiagnosed and to provide them care that can help them retain good vision.\n\nGlaucoma is often more severe in one eye and this fact can be exploited in screening tests. The investigators plan to use a novel screening device that very accurately records the pupillary response from each eye. It is likely that patients with glaucoma will have abnormal responses when measured, and by comparing responses between the two eyes the investigators will be able to determine who has glaucoma. If this test works well, it will provide a low-cost way to screen populations at risk for glaucoma. Furthermore, this research will expand the knowledge base regarding how pupil responses to light differ between persons with and without glaucoma. Insights gained from this study will be useful in the development of an effective screening tool in the detection of glaucoma.",
+ "conditions": [
+  "Glaucoma"
+ ],
+ "overall_status": "COMPLETED",
+ "eligibility_criteria": "Inclusion Criteria:\n\n* Age 40 years or older at enrollment\n* Presenting visual acuity better than 20/100 in both eyes\n* Spherical equivalent refractive error within the range of 4.0 and -6.0 diopters in both eyes\n\nExclusion Criteria:\n\n* Ocular surgery in either eye within 3 months",
+ "min_age": "40 Years",
+ "max_age": null,
+ "sex": "ALL",
+ "healthy_volunteers": true
+}

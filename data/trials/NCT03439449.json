@@ -1,0 +1,15 @@
+{
+ "nct_id": "NCT03439449",
+ "title": "Computerized Medical History Taking for Acute Chest Pain",
+ "brief_summary": "The aim is to determine the additional value of computerized, patient-entered medical histories for the management of patients presenting at the emergency department with chest pain.",
+ "conditions": [
+  "Chest Pain",
+  "Acute Coronary Syndrome"
+ ],
+ "overall_status": "ACTIVE_NOT_RECRUITING",
+ "eligibility_criteria": "Inclusion Criteria:\n\n* Chest pain recorded by a triage nurse or registrar\n* Fluency in Swedish or English\n* Non-diagnostic first ECG and/or serum markers\n* Manchester triage 2-5\n* Informed consent\n\nExclusion Criteria:\n\n* Inability to carry out computerized history-taking on the dedicated device",
+ "min_age": "18 Years",
+ "max_age": null,
+ "sex": "ALL",
+ "healthy_volunteers": false
+}

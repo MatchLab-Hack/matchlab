@@ -4,6 +4,7 @@ import { chat, chatJSON, vision, isStubMode, type LLMResult } from "../lib/llm";
 import { getModel, MODELS } from "../lib/models";
 import { TASKS, type Row } from "./tasks";
 import { percentile } from "./scoring";
+import { pool, withTimeout } from "../lib/pool";
 import type { EvalReport, ModelResult } from "./types";
 
 const ROOT = path.resolve(__dirname, "..");
@@ -12,25 +13,6 @@ function parseArgs(argv: string[]) {
   const a: Record<string, string> = {};
   for (let i = 0; i < argv.length; i++) if (argv[i].startsWith("--")) a[argv[i].slice(2)] = argv[i + 1]?.startsWith("--") || argv[i + 1] === undefined ? "true" : argv[++i];
   return a;
-}
-
-export async function pool<T, R>(items: T[], limit: number, fn: (x: T) => Promise<R>): Promise<R[]> {
-  const out: R[] = new Array(items.length);
-  let next = 0;
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (next < items.length) {
-      const i = next++;
-      out[i] = await fn(items[i]);
-    }
-  }));
-  return out;
-}
-
-export function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
-  return new Promise((ok, no) => {
-    const t = setTimeout(() => no(new Error(`timeout after ${ms}ms`)), ms);
-    p.then((v) => { clearTimeout(t); ok(v); }, (e) => { clearTimeout(t); no(e); });
-  });
 }
 
 function imageDataUrl(p: string): string {
@@ -101,7 +83,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const datasetPath = args.dataset ?? "eval/datasets/sample-labs.jsonl";
   const taskName = args.task ?? "lab-extract";
-  const models = (args.models ?? "none,meta-llama/Llama-3.3-70B-Instruct").split(",").map((s) => s.trim()).filter(Boolean);
+  const models = (args.models ?? "none,openai/gpt-oss-120b").split(",").map((s) => s.trim()).filter(Boolean);
   const runs = Number(args.runs ?? 1);
   const concurrency = Number(args.concurrency ?? 4);
   const timeoutMs = Number(args.timeout ?? 60_000);

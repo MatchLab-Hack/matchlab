@@ -28,7 +28,7 @@ Keys are read server-side only (`lib/llm.ts`, `app/api/run/route.ts`).
 
 ## Eval
 ```
-npm run eval -- --dataset eval/datasets/sample-labs.jsonl --models none,meta-llama/Llama-3.3-70B-Instruct,gpt-4o-mini --runs 3
+npm run eval -- --dataset eval/datasets/sample-labs.jsonl --models none,openai/gpt-oss-120b,gpt-4o-mini --runs 3
 ```
 Optional: `--task lab-extract --concurrency 4 --timeout 60000`.
 Dataset rows: `{id, input: {text?, imagePath?}, expected}`. Model `none` runs the rule-based baseline.

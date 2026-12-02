@@ -1,0 +1,14 @@
+{
+ "nct_id": "NCT01501578",
+ "title": "Pulmonary Fibrosis and Telomerase Mutation Study",
+ "brief_summary": "This study is an observational and retrospective study of patients with pulmonary fibrosis associated or not with telomerase mutation.\n\nThe purpose of this study is to describe in detail the cases with telomerase mutation in terms of features on CT scan, respiratory function and evolution, in comparison to control subjects with idiopathic pulmonary fibrosis and no telomerase mutation identified or family history.",
+ "conditions": [
+  "Pulmonary Fibrosis"
+ ],
+ "overall_status": "COMPLETED",
+ "eligibility_criteria": "Inclusion Criteria:\n\n* Diffuse interstitial lung disease on CT scan\n* Telomerase mutation analysis\n\nExclusion Criteria:\n\n* Presence of connective tissue disease, or pneumoconiosis or drug induced lung disease",
+ "min_age": "18 Years",
+ "max_age": null,
+ "sex": "ALL",
+ "healthy_volunteers": false
+}

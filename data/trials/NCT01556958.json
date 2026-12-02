@@ -1,0 +1,15 @@
+{
+ "nct_id": "NCT01556958",
+ "title": "WheezoMeter\u00ae Correlation Study",
+ "brief_summary": "The primary goal of the study is to more firmly establish correlations between WheezeRate(Wz%) and other parameters used to assess wheezing and asthma including spirometry, provider's auscultation, and symptoms at the time of Wz% measurement.",
+ "conditions": [
+  "Asthma",
+  "Bronchiolitis"
+ ],
+ "overall_status": "TERMINATED",
+ "eligibility_criteria": "Inclusion Criteria:\n\n* Patients \\<= 12 years of age who have wheezing at the time of study as confirmed by the physicians' auscultation.\n\nControl:\n\n* Patients \\<= 12 years of age without history of asthma or other pulmonary conditions, and who are without wheezing on physical exam.\n\nExclusion Criteria:\n\n* Medical problems that would contraindicate Wz% measurement.",
+ "min_age": null,
+ "max_age": "12 Years",
+ "sex": "ALL",
+ "healthy_volunteers": true
+}
