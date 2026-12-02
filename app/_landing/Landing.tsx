@@ -3,7 +3,7 @@ import "./tokens.css";
 import "./landing.css";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { mono, sans, serif } from "./fonts";
+import { mono, sans, serif } from "@/app/fonts";
 import { usd, type ConfigStat, type LandingStats } from "./format";
 import { HeroFloat, HeroStage, Mark, StepCriteria, StepEvidence, StepIntake, StepRetrieval } from "./visuals";
 
