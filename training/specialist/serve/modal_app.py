@@ -236,6 +236,24 @@ def set_base(base: str = "nemotron"):
     print("serving.json ->", json.dumps(cfg))
 
 
+@app.local_entrypoint()
+def use_adapter(path: str = "/adapters/modal-wave1", base: str = "qwen", tag: str = "modal-wave1"):
+    """Serve an adapter that is already on the Volume (e.g. trained on Modal by scripts/modal_train.py) as "trialmatch".
+
+    Writes serving.json only; the adapter files stay where they are. Takes effect at the next container start.
+    """
+    repo, rev = {"nemotron": NEMOTRON, "qwen": QWEN}[base]
+    rel = path.removeprefix("/adapters").lstrip("/")
+    files = {e.path for e in lora_vol.listdir(rel)}
+    if not any(f.endswith("adapter_config.json") for f in files):
+        raise SystemExit(f"no adapter_config.json under {path} on volume trialmatch-lora (found {sorted(files)[:8]})")
+    cfg = {"base_model": repo, "revision": rev, "lora_name": LORA_NAME, "adapter_path": path, "job_id": tag,
+           "trained_on": repo}
+    with lora_vol.batch_upload(force=True) as batch:
+        batch.put_file(io_bytes(json.dumps(cfg, indent=1)), "/serving.json")
+    print("serving.json ->", json.dumps(cfg))
+
+
 def io_bytes(s):
     import io
 

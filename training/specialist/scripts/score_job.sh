@@ -1,6 +1,7 @@
 #!/bin/sh
 # Score one finished fine-tuning job end to end on Modal, then stop the GPU.
 #   scripts/score_job.sh <job_id> <tag>        e.g. scripts/score_job.sh ftjob-3d18... qwen32_w2
+#   scripts/score_job.sh /adapters/modal-wave1 qwen32_w1_modal   (adapter already on the Modal volume)
 # Steps: download the final LoRA checkpoint -> upload to the Modal Volume -> (re)deploy -> warm the server
 # (bounded: 15 min) -> score matchlab300 and dev in parallel with the exact student prompt -> evaluate -> app stop.
 # Never prints secrets: the serving key is loaded from data/serve_secrets.env into the environment only.
@@ -14,9 +15,14 @@ LOG=data/logs/score_${TAG}.log
 mkdir -p data/logs
 stop() { $M app stop trialmatch-specialist -y >> "$LOG" 2>&1; echo "$(date +%T) app stopped" | tee -a "$LOG"; }
 echo "$(date +%T) scoring $JOB as $TAG" | tee "$LOG"
-$PY scripts/download_checkpoint.py "$JOB" --download >> "$LOG" 2>&1 || { echo "download failed"; tail -5 "$LOG"; exit 2; }
 $M app stop trialmatch-specialist -y >> "$LOG" 2>&1   # server reads serving.json only at container start
-$M run serve/modal_app.py::upload --job-id "$JOB" >> "$LOG" 2>&1 || { echo "upload failed"; tail -5 "$LOG"; exit 2; }
+case "$JOB" in
+  /adapters/*)  # an adapter already on the Modal volume (scripts/modal_train.py output)
+    $M run serve/modal_app.py::use_adapter --path "$JOB" --base qwen --tag "$TAG" >> "$LOG" 2>&1 || { echo "use_adapter failed"; tail -5 "$LOG"; exit 2; } ;;
+  *)            # a Token Factory job id
+    $PY scripts/download_checkpoint.py "$JOB" --download >> "$LOG" 2>&1 || { echo "download failed"; tail -5 "$LOG"; exit 2; }
+    $M run serve/modal_app.py::upload --job-id "$JOB" >> "$LOG" 2>&1 || { echo "upload failed"; tail -5 "$LOG"; exit 2; } ;;
+esac
 $M deploy serve/modal_app.py >> "$LOG" 2>&1 || { echo "deploy failed"; tail -5 "$LOG"; exit 2; }
 set -a; . data/serve_secrets.env; set +a
 end=$(( $(date +%s) + 900 ))
