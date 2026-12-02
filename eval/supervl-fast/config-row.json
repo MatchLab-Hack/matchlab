@@ -1,0 +1,32 @@
+{
+  "id": "supervl-fast",
+  "label": "Nemotron 3.5 Super VL, thinking off + retrieved 2021 examples",
+  "kind": "open-model",
+  "models": [
+    "nvidia/Nemotron-3.5-Super-VL"
+  ],
+  "note": "Direct 3-class label, reasoning off (enable_thinking=false), 6 retrieved TREC 2021 examples (BM25 over eval/supervl/pool.json, balanced per label), 1 call at T=0, prompt \"defs\". Selected on the 2021 calibration split (eval/supervl-fast/dev2021.json), frozen 2026-12-02T12:13:12.664Z before this single 2022 run.",
+  "summary": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+      "value": 0.6533333333333333,
+      "lo": 0.5966666666666667,
+      "hi": 0.7066666666666667
+    },
+    "macroF1": {
+      "value": 0.6527918231599682,
+      "lo": 0.5926516161145811,
+      "hi": 0.7056264706104413
+    },
+    "eligiblePrecision": 0.7868852459016393,
+    "eligibleRecall": 0.48,
+    "eligibleF1": 0.5962732919254659,
+    "costPerPairUsd": 0.0008571040000000002,
+    "costPerPatientUsd": 0.005142624000000001,
+    "latencyP50Ms": 802,
+    "latencyP95Ms": 1159,
+    "errors": 0,
+    "stub": false
+  }
+}
