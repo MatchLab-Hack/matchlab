@@ -239,7 +239,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
             Match<span style={{ color: "#2257d6" }}>Lab</span>
           </Link>
           <div className="flex gap-[10px]">
-            <Link href="/" className="ac-btn-round" title="Back to the result page" aria-label="Back to the result page"><Icon d={I.back} /></Link>
+            <Link href="/screen" className="ac-btn-round" title="Back to the result page" aria-label="Back to the result page"><Icon d={I.back} /></Link>
             <button type="button" className="ac-btn-round" title="New screening" aria-label="New screening" onClick={() => { try { sessionStorage.removeItem(STORAGE_KEY); } catch {} setSession(null); setMsgs([]); setTrace([]); setAgent("orchestrator"); }}><Icon d={I.plus} /></button>
           </div>
         </div>
@@ -282,7 +282,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
         </nav>
         <div className="flex items-center gap-[10px] px-[16px] pb-[16px] pt-[10px]">
           <span className="ac-btn-round shrink-0" aria-hidden title="Study nurse"><Icon d={I.user} /></span>
-          <Link href="/" className="ac-pill flex h-[40px] min-w-0 flex-1 items-center justify-center gap-2 px-4 text-[15px] font-medium text-[var(--ac-ink)]">
+          <Link href="/screen" className="ac-pill flex h-[40px] min-w-0 flex-1 items-center justify-center gap-2 px-4 text-[15px] font-medium text-[var(--ac-ink)]">
             <span className="truncate">{session ? session.patientLabel : "Screen a patient"}</span>
             <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#76b900]" />
           </Link>
@@ -297,7 +297,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
             <span className="text-[16px] font-medium text-[var(--ac-ink)]">{active.name}</span>
           </div>
         </div>
-        <Link href="/" className="ac-btn-round absolute left-[12px] top-[17px] z-20 md:hidden" title="Back to the result page" aria-label="Back to the result page"><Icon d={I.back} /></Link>
+        <Link href="/screen" className="ac-btn-round absolute left-[12px] top-[17px] z-20 md:hidden" title="Back to the result page" aria-label="Back to the result page"><Icon d={I.back} /></Link>
         {!panel && (
           <button type="button" onClick={() => setPanel(true)} className="ac-btn-round absolute right-[16px] top-[17px] z-10 hidden xl:inline-flex" title="Show the live panel" aria-label="Show the live panel"><Icon d={I.panel} /></button>
         )}
@@ -310,7 +310,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
                 title={screening ? "Screening the trials..." : "Which patient should I screen?"}
                 disabled={screening}
                 options={[...patients.map((p, i) => ({ label: `Demo patient ${i + 1}`, value: p.id, hint: p.text.length > 120 ? `${p.text.slice(0, 120).replace(/\s\S*$/, "")}...` : p.text })), { label: "Something else: upload a document on the Screen page", value: null }]}
-                onPick={(v) => { if (v === null) { window.location.href = "/"; return; } const i = patients.findIndex((p) => p.id === v); screenPatient(patients[i], `Demo patient ${i + 1}`); }}
+                onPick={(v) => { if (v === null) { window.location.href = "/screen"; return; } const i = patients.findIndex((p) => p.id === v); screenPatient(patients[i], `Demo patient ${i + 1}`); }}
               />
               {err && <p className="text-[15px] font-medium text-[#b42a22]">{err}</p>}
             </div>

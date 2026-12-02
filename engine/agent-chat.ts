@@ -391,6 +391,7 @@ export async function runAgentTurn(input: AgentInput, emit: (s: TraceStep) => vo
       { role: "assistant", content: "Understood. I will answer only from this result and my tools." },
       ...history,
     ];
+    const called = new Set<string>();
     try {
       for (let i = 0; i < 5 && !final; i++) {
         if (i === 4) msgs.push({ role: "user", content: 'No more tool calls. Reply now with action "answer".' });
@@ -398,6 +399,13 @@ export async function runAgentTurn(input: AgentInput, emit: (s: TraceStep) => vo
         cost += r.costUsd; steps++; model = r.model;
         const s = r.output;
         if (s.action === "answer") { final = { answer: s.answer, citations: s.citations }; break; }
+        const key = JSON.stringify([s.action, s.trial || focus, s.specialist, s.status, s.index, s.change]);
+        if (called.has(key)) {
+          // Same call again: no new information, so do not run it twice; nudge the model to answer.
+          msgs.push({ role: "assistant", content: JSON.stringify(s) }, { role: "user", content: 'TOOL RESULT: identical to your earlier call above. Reply now with action "answer".' });
+          continue;
+        }
+        called.add(key);
         const out = await exec(s);
         msgs.push({ role: "assistant", content: JSON.stringify(s) }, { role: "user", content: `TOOL RESULT: ${JSON.stringify(out.result).slice(0, 6000)}` });
       }
