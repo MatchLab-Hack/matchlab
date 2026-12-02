@@ -2,7 +2,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { VERDICT_NAME, type MatchCriterion, type MatchResponse, type MatchTrial } from "./types";
 import AskPanel from "./AskPanel";
+import { openAgentChat } from "./agent-chat/open";
 import DocumentIntake from "./DocumentIntake";
+import { TIME_SAVED, demoOrder } from "./demo";
+import { AgentToggle, AgentTrace, useAgentRun } from "./agent-trace";
 import { Card, ModelBadge, Spinner, StatusChip, StatusIcon, VerdictPill, usd, type Status } from "./ui";
 
 type Patient = { id: string; text: string };
@@ -112,17 +115,24 @@ function TrialCard({ t, rank, open, onToggle, activeEv, onHover, onPin, note }: 
   const counts: Record<Status, number> = { met: 0, violated: 0, unclear: 0 };
   t.criteria.forEach((c) => counts[c.status]++);
   const sorted = [...t.criteria].sort((a, b) => ORDER[a.status] - ORDER[b.status]);
+  const disagree = t.check === "disagree";
   return (
-    <Card className={`fade-up overflow-hidden transition-shadow duration-200 ${open ? "shadow-raised" : ""}`}>
+    <Card className={`fade-up overflow-hidden transition-shadow duration-200 ${open ? "shadow-raised" : ""} ${disagree ? "ring-1 ring-unc/35" : ""}`}>
       <button onClick={onToggle} aria-expanded={open} className="group flex w-full items-start gap-4 px-6 py-5 text-left">
         <span className="tnum w-7 shrink-0 text-[1.15rem] font-semibold leading-[1.75rem] text-muted">{rank}</span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <VerdictPill verdict={t.verdict} />
+            <VerdictPill verdict={t.verdict} check={t.check} />
             <a href={`https://clinicaltrials.gov/study/${t.nctId}`} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="text-[0.9rem] font-medium text-accent hover:underline">{t.nctId}</a>
             <ScoreBar v={t.score} />
           </div>
           <h3 className="mt-2.5 text-[1.2rem] font-semibold leading-snug">{t.title}</h3>
+          {disagree && (
+            <p className="mt-2.5 rounded-lg bg-unc-soft px-3.5 py-2.5 leading-relaxed text-unc">
+              <span className="font-semibold">The direct verdict ({VERDICT_NAME[t.verdict].toLowerCase()}) and the criterion check disagree.</span> Check the criteria below before referring.
+              {t.verdictReason && <span className="mt-1 block text-[0.9rem] text-unc/90">Direct verdict: {t.verdictReason}</span>}
+            </p>
+          )}
           {t.screen?.reason && <p className="mt-1.5 leading-relaxed text-muted">{t.screen.reason}</p>}
           {t.criteria.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
@@ -221,23 +231,30 @@ function Summary({ res }: { res: MatchResponse }) {
   const cost = useCountUp(res.costUsd, res);
   const lat = useCountUp(res.latencyMs, res);
   const m = res.meta;
-  const shortlisted = res.trials.filter((t) => t.verdict === "eligible").length;
+  const shortlisted = res.trials.filter((t) => t.verdict === "eligible" && t.check !== "disagree").length;
+  const hybrid = m?.verdictMode === "hybrid";
   return (
     <Card className="fade-up flex flex-wrap items-center gap-x-14 gap-y-4 px-8 py-6">
       <Metric label="Cost of this screening">{usd(cost)}</Metric>
       <Metric label="Time">{(lat / 1000).toFixed(1)} s</Metric>
       {m && <Metric label="Trials">{m.candidates} <span className="text-[1.15rem] font-medium tracking-normal text-muted">checked</span> <span className="text-muted/50">/</span> {shortlisted} <span className="text-[1.15rem] font-medium tracking-normal text-muted">eligible</span></Metric>}
       <div className="ml-auto flex flex-col items-end gap-2.5">
-        <div className="flex flex-wrap justify-end gap-2">{res.models.map((id) => <ModelBadge key={id} id={id} />)}</div>
+        <div className="flex flex-wrap justify-end gap-2">{res.models.map((id) => <ModelBadge key={id} id={id} role={hybrid && id === m?.verdictModel ? (id === m?.criteriaModel ? "Verdict and criterion check" : "Direct verdict") : undefined} />)}</div>
         {m && (
           <p className="tnum text-[0.85rem] text-muted">
-            retrieval {usd(m.stage0CostUsd)} · {m.preFilter ? `pre-filter ${usd(m.stage1CostUsd)} · ` : ""}criterion check {usd(m.stage2CostUsd)}
+            retrieval {usd(m.stage0CostUsd)} · {m.preFilter ? `${"trace" in res ? "specialists" : "pre-filter"} ${usd(m.stage1CostUsd)} · ` : ""}{hybrid && !("trace" in res) ? `direct verdict ${usd(m.verdictCostUsd ?? 0)} · ` : ""}{"trace" in res ? "Nemotron check" : "criterion check"} {usd(m.stage2CostUsd)}
             {m.redactions > 0 && ` · ${m.redactions} personal data item(s) removed before model calls`}
             {m.stub && " · canned demo outputs"}
           </p>
         )}
         {m && m.fallbacksUsed.length > 0 && <p className="rounded-full bg-unc-soft px-3 py-0.5 text-[0.85rem] font-medium text-unc">Fallback model used: {m.fallbacksUsed.join(", ")}</p>}
         {m && m.errors > 0 && <p className="text-[0.85rem] font-medium text-viol">{m.errors} model call(s) failed</p>}
+      </div>
+      <div className="w-full border-t border-line pt-4">
+        <p className="text-[1rem] font-medium text-ink">
+          {TIME_SAVED.claim} (<a href={TIME_SAVED.url} target="_blank" rel="noreferrer" className="underline decoration-muted/40 hover:text-accent">{TIME_SAVED.source}</a>).
+        </p>
+        <p className="mt-0.5 text-[0.8rem] text-muted">{TIME_SAVED.note}</p>
       </div>
     </Card>
   );
@@ -251,7 +268,7 @@ function label(p: Patient) {
 
 const SELECT = "ml-select press rounded-xl bg-surface py-2.5 pl-4 pr-11 text-ink shadow-card hover:shadow-raised disabled:opacity-50";
 
-export default function Screener() {
+export default function Screener({ agentChat = false }: { agentChat?: boolean }) {
   const [criteriaModel, setCriteriaModel] = useState(DEFAULT_CRITERIA_MODEL);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [text, setText] = useState("");
@@ -269,15 +286,21 @@ export default function Screener() {
   const started = useRef(false);
 
   const active = hover ?? pinned;
+  const agent = useAgentRun();
+  const [agentRun, setAgentRun] = useState(false);
 
   async function run(body: { patientId?: string; text?: string }) {
     setBusy(true); setRes(null); setErr(null); setHover(null); setPinned(null); setElapsed(0);
     const t0 = Date.now();
     timer.current = setInterval(() => setElapsed(Date.now() - t0), 100);
     try {
-      const r = await fetch("/api/match", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-      const d = await r.json();
-      if (!r.ok) setErr(d.error ?? "Request failed");
+      // Agent mode (feature flag + toggle): orchestrator + subagents; any failure falls back to the plain pipeline.
+      const useAgent = await agent.ready();
+      setAgentRun(useAgent);
+      const viaAgent = useAgent ? await agent.run(body).catch(() => { setAgentRun(false); return null; }) : null;
+      const r = viaAgent ? null : await fetch("/api/match", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const d = viaAgent ?? await r!.json();
+      if (r && !r.ok) setErr(d.error ?? "Request failed");
       else {
         setRes(d);
         const first = (d.trials as MatchTrial[]).find((t) => t.screen?.verdict !== "unlikely");
@@ -336,7 +359,10 @@ export default function Screener() {
               <textarea id="note" value={text} onChange={(e) => { setText(e.target.value); setPatientId(null); }} onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && canRun) run(patientId ? { patientId } : { text }); }} rows={5} placeholder="Paste a pseudonymized patient summary in English. Names, dates of birth, IDs and contact data are removed before any model call." className="pane block w-full flex-1 resize-none rounded-t-2xl bg-transparent px-6 pb-2 pt-5 text-[1.15rem] leading-relaxed text-ink placeholder:text-muted/80 focus:outline-none" />
               <div className="flex items-center justify-between gap-6 px-6 pb-5 pt-2">
                 <p className="text-[0.9rem] text-muted">Decision support only. Nothing is stored.</p>
-                <button disabled={!canRun} onClick={() => run(patientId ? { patientId } : { text })} className="press rounded-xl bg-accent px-8 py-3 text-[1.1rem] font-semibold text-white hover:bg-accent-strong disabled:cursor-not-allowed disabled:bg-ink/[0.08] disabled:text-muted">Screen patient</button>
+                <div className="flex shrink-0 items-center gap-5">
+                  {agent.available && <AgentToggle on={agent.on} onChange={agent.setOn} />}
+                  <button disabled={!canRun} onClick={() => run(patientId ? { patientId } : { text })} className="press rounded-xl bg-accent px-8 py-3 text-[1.1rem] font-semibold text-white hover:bg-accent-strong disabled:cursor-not-allowed disabled:bg-ink/[0.08] disabled:text-muted">Screen patient</button>
+                </div>
               </div>
             </Card>
            </div>
@@ -362,7 +388,7 @@ export default function Screener() {
             </div>
             <Card className="grid grid-cols-3 gap-1 p-2">
               {patients.length === 0 && [0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="px-4 py-3.5"><div className="shimmer h-4 w-20 rounded" /><div className="shimmer mt-2.5 h-4 w-11/12 rounded" /></div>)}
-              {patients.slice(0, 6).map((p) => (
+              {demoOrder(patients).slice(0, 6).map((p) => (
                 <button key={p.id} onClick={() => pick(p)} className="press group rounded-xl px-4 py-3.5 text-left hover:bg-canvas">
                   <span className="text-[0.9rem] font-semibold text-accent">Patient {p.id}</span>
                   <span className="mt-1 block leading-snug text-body group-hover:text-ink">{label(p)}</span>
@@ -385,6 +411,12 @@ export default function Screener() {
           </button>
           <span className="h-5 w-px bg-line-strong" aria-hidden />
           <span className="text-[1.15rem] font-semibold text-ink">{patientId ? `Patient ${patientId}` : docSource ? `From document: ${docSource}` : "Custom note"}</span>
+          {agentChat && res && !busy && (
+            <button type="button" onClick={() => openAgentChat({ note: res.meta?.note ?? text, result: res, patientLabel: patientId ? `Patient ${patientId}` : docSource ? `From ${docSource}` : "Custom note" })} className="press inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-strong">
+              <span className="h-2 w-2 rounded-full bg-nv" aria-hidden />
+              Open in agent chat
+            </button>
+          )}
           {patients.length > 0 && (
             <select disabled={busy} value="" onChange={(e) => { const p = patients.find((x) => x.id === e.target.value); if (p) pick(p); }} name="switch-patient" aria-label="Switch demo patient" className={`${SELECT} ml-auto w-[24rem]`}>
               <option value="">Switch to another demo patient</option>
@@ -395,7 +427,7 @@ export default function Screener() {
       )}
 
       {err && <p role="alert" className="fade-up rounded-xl bg-viol-soft px-5 py-4 font-medium text-viol">{err}</p>}
-      {busy && <Loading elapsed={elapsed} criteriaModel={criteriaModel} />}
+      {busy && (agentRun ? <AgentTrace trace={agent.trace} elapsedMs={elapsed} /> : <Loading elapsed={elapsed} criteriaModel={criteriaModel} />)}
 
       {res && !busy && (
         <>
@@ -414,7 +446,7 @@ export default function Screener() {
             <section className="flex flex-col gap-4">
               <div className="flex items-baseline justify-between px-1">
                 <h2 className="text-[1.2rem] font-semibold">Ranked trials</h2>
-                <span className="text-[0.9rem] text-muted">{ranked.length} shortlisted · {screenedOut.length} dropped by the pre-filter</span>
+                <span className="text-[0.9rem] text-muted">{ranked.length} shortlisted{screenedOut.length > 0 && ` · ${screenedOut.length} ${agentRun ? "not checked by Nemotron" : "dropped by the pre-filter"}`}</span>
               </div>
               {ranked.length === 0 && <Card className="px-6 py-5 text-muted">No candidate passed screening. Try another patient or add more detail to the note.</Card>}
               {ranked.map((t, i) => (
@@ -424,7 +456,7 @@ export default function Screener() {
                 <details className="group rounded-2xl px-6 py-4 transition-colors duration-200 open:bg-surface open:shadow-card">
                   <summary className="flex cursor-pointer list-none items-center gap-2 font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
                     <Chevron className="-rotate-90 transition-transform duration-200 group-open:rotate-0" size={18} />
-                    {screenedOut.length} trials dropped by the Nemotron Lightning pre-filter
+                    {screenedOut.length} trials {agentRun ? "dropped by the triage specialist or outside the top checks" : "dropped by the Nemotron Lightning pre-filter"}
                   </summary>
                   <ul className="mt-3 flex flex-col gap-3.5 pl-[26px]">
                     {screenedOut.map((t) => (
@@ -438,6 +470,7 @@ export default function Screener() {
               )}
             </section>
           </div>
+          {agentRun && agent.done && <AgentTrace trace={agent.trace} done costUsd={res.costUsd} />}
         </>
       )}
     </div>

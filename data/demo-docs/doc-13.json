@@ -1,0 +1,50 @@
+{
+  "id": "doc-13",
+  "kind": "lab_report",
+  "language": "en",
+  "capture": "rendered",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 55,
+    "sex": "male",
+    "diagnoses": [
+      "chronic hepatitis C"
+    ],
+    "labs": [
+      {
+        "name": "ALT",
+        "value": "112",
+        "unit": "U/L"
+      },
+      {
+        "name": "AST",
+        "value": "96",
+        "unit": "U/L"
+      },
+      {
+        "name": "Bilirubin",
+        "value": "1.8",
+        "unit": "mg/dL"
+      },
+      {
+        "name": "Albumin",
+        "value": "3.2",
+        "unit": "g/dL"
+      },
+      {
+        "name": "Platelets",
+        "value": "118",
+        "unit": "10^3/uL"
+      },
+      {
+        "name": "HCV RNA",
+        "value": "1200000",
+        "unit": "IU/mL"
+      }
+    ],
+    "medications": [],
+    "key_findings": []
+  },
+  "notes": "Clean digital render. Table layout."
+}

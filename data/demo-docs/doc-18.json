@@ -1,0 +1,24 @@
+{
+  "id": "doc-18",
+  "kind": "medication_plan",
+  "language": "en",
+  "capture": "photo",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 52,
+    "sex": "female",
+    "diagnoses": [
+      "breast cancer",
+      "depression"
+    ],
+    "labs": [],
+    "medications": [
+      "tamoxifen",
+      "sertraline",
+      "zolpidem"
+    ],
+    "key_findings": []
+  },
+  "notes": "Phone photo of the printed page: perspective, shadow, blur. Table layout."
+}

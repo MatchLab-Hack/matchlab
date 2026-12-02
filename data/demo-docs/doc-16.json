@@ -1,0 +1,27 @@
+{
+  "id": "doc-16",
+  "kind": "medication_plan",
+  "language": "en",
+  "capture": "rendered",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 78,
+    "sex": "female",
+    "diagnoses": [
+      "atrial fibrillation",
+      "heart failure",
+      "osteoporosis"
+    ],
+    "labs": [],
+    "medications": [
+      "apixaban",
+      "bisoprolol",
+      "furosemide",
+      "alendronate",
+      "vitamin d3"
+    ],
+    "key_findings": []
+  },
+  "notes": "Clean digital render. Table layout."
+}

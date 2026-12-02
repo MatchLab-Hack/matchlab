@@ -44,6 +44,17 @@ Done when all three work on the production URL in an incognito window at 1920x10
 If blocked for more than 15 minutes, stop and tell Youssef what blocks you.
 ```
 
+**Phase 2 (paste as a second prompt; run in parallel with phase 1, spawn a new subagent team for it):**
+
+```text
+Same project, same rules as before (AGENTS.md, VISION.md, TEAM-TASKS.md). You are Youssef's agent, phase 2.
+Spawn parallel subagents, one per task, plus a QA subagent; coordinate and integrate.
+1. Sponsor view (app/sponsor/): the other side of the market - pick a trial (NCT id) and see which of the 50 demo patients match, ranked, with verdict, open questions and cost; this is what sponsors and CROs pay for. Reuse matchPatient results; no engine changes.
+2. Synthetic document pack (data/demo-docs/, your own folder): 20 realistic but fully invented patient documents as images (10 German Arztbriefe, 5 lab reports, 5 medication lists), each with a matching ground-truth summary JSON; no real names, dates shifted, clearly fake identifiers. The crew uses them for the demo and the document-reading benchmark.
+3. Mobile and accessibility pass on your pages: phone width, keyboard navigation, screen-reader labels, contrast; fix what fails.
+Branch youssef/phase-2, PR to main, never merge yourself. Done by 14:00.
+```
+
 ## Ansor - Business proof and Nemotron bounty (company potential 20% + bounty)
 
 Goal: make "someone would pay for this" undeniable, with sources.
@@ -74,6 +85,18 @@ Tasks:
 English only, short and concrete, no marketing filler.
 Work on branch ansor/business-proof, open a PR to main, never force-push, never merge yourself, never commit keys.
 Done by 14:00. If blocked for more than 15 minutes, stop and tell Ansor.
+```
+
+**Phase 2 (paste as a second prompt; run in parallel, spawn a new subagent team for it):**
+
+```text
+Same project, same rules as before (AGENTS.md, VISION.md, TEAM-TASKS.md). You are Ansor's agent, phase 2.
+Spawn parallel subagents (go-to-market, regulation, trust, fact-checker); the fact-checker opens every source link.
+1. pitch/go-to-market.md: 10 named German and EU university hospitals or trial sites that run many recruiting trials (public sources, e.g. ClinicalTrials.gov site counts), 10 sponsors or CROs with the most recruiting trials in Germany, and a 3-step pilot plan; public information only, no personal contact data.
+2. pitch/regulation.md: one page on EU AI Act risk class, MDR (is decision support a medical device?), GDPR and pseudonymization, with sources and how MatchLab stays compliant (decision support only, human in the loop, open models on EU servers).
+3. pitch/trust.md: the responsible-design story in 6 bullets (PII scrubber, "unclear" instead of guessing, quoted evidence, no data stored, open weights, human decides) for the slide and the submission.
+4. pitch/one-liners.md: 10 candidate one-sentence pitches and 5 candidate titles, ranked, for the captain to pick.
+Branch ansor/phase-2, PR to main, never merge yourself. Done by 14:00.
 ```
 
 Ansor himself (not the agent): collect the quotes at the event and record the 90-second backup screen recording at 13:45.

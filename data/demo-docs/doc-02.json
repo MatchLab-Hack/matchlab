@@ -1,0 +1,38 @@
+{
+  "id": "doc-02",
+  "kind": "doctor_letter",
+  "language": "de",
+  "capture": "scan",
+  "pages": 1,
+  "source_patient": null,
+  "expected": {
+    "age": 58,
+    "sex": "male",
+    "diagnoses": [
+      "non-small cell lung cancer",
+      "COPD"
+    ],
+    "labs": [
+      {
+        "name": "CRP",
+        "value": "14",
+        "unit": "mg/l"
+      },
+      {
+        "name": "LDH",
+        "value": "310",
+        "unit": "U/l"
+      }
+    ],
+    "medications": [
+      "osimertinib",
+      "tiotropium"
+    ],
+    "key_findings": [
+      "EGFR exon 19 deletion",
+      "ECOG 1",
+      "40 pack-years"
+    ]
+  },
+  "notes": "Fax quality: rotated, blurred, speckled, JPEG. German doctor's letter."
+}

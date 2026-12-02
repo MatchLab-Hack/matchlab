@@ -1,0 +1,63 @@
+/* Agent chat: three panes, light and calm. Measurements in px for a 1920x1080 projector.
+   In the components layer so Tailwind utilities (hidden, md:hidden, ...) still win. */
+@layer components {
+/* Colours, type, radii and shadows come from the shared tokens (app/design-tokens.css); --ac-* only names their roles here. */
+.ac-root {
+  --ac-paper: var(--ml-paper); --ac-ink: var(--ml-ink); --ac-glass: var(--ml-surface);
+  --ac-left: color-mix(in oklab, var(--ml-ink) 4%, var(--ml-paper)); --ac-mid: var(--ml-paper);
+  --ac-line: var(--ml-line); --ac-bubble: color-mix(in oklab, var(--ml-ink) 6.5%, var(--ml-paper));
+  --ac-active: color-mix(in oklab, var(--ml-ink) 9%, var(--ml-paper)); --ac-sub: var(--ml-ink-muted);
+  --ac-faint: var(--ml-ink-subtle); --ac-blue: #2257d6; --ac-blue-strong: #1a46b0;
+  --ac-met: var(--ml-met); --ac-viol: var(--ml-viol); --ac-unc: var(--ml-unc); --ac-unc-text: var(--ml-unc);
+  --ac-serif: var(--ml-font-serif);
+}
+.ac-root { color: var(--ac-ink); font-family: var(--ml-font-sans); -webkit-font-smoothing: antialiased; }
+.ac-serif { font-family: var(--ac-serif); font-weight: 400; letter-spacing: -0.01em; }
+
+.ac-btn-round { width: 40px; height: 40px; border-radius: 9999px; background: var(--ac-glass); display: inline-flex; align-items: center; justify-content: center; color: color-mix(in oklab, var(--ac-ink) 80%, transparent); box-shadow: 0 0 0 1px var(--ac-line), 0 1px 2px rgb(0 0 0 / 0.04); backdrop-filter: blur(12px); transition: transform 160ms var(--ease-out), box-shadow 200ms ease, background-color 160ms ease; }
+.ac-btn-round:hover { background: #fafbf7; box-shadow: 0 0 0 1px color-mix(in oklab, var(--ac-ink) 16%, transparent), 0 2px 8px rgb(0 0 0 / 0.06); }
+.ac-btn-round:active { transform: scale(0.95); }
+
+.ac-contact { transition: background-color 160ms ease; }
+.ac-contact:hover { background: color-mix(in oklab, var(--ac-ink) 6%, var(--ac-paper)); }
+.ac-contact[aria-current="true"] { background: var(--ac-active); }
+
+.ac-bubble { background: var(--ac-bubble); border-radius: 18px; }
+.ac-user { background: var(--ac-blue); color: #fafbf7; border-radius: 20px; }
+
+.ac-pill { background: var(--ac-glass); border-radius: 9999px; box-shadow: 0 0 0 1px var(--ac-line), 0 6px 18px -10px rgb(0 0 0 / 0.25); backdrop-filter: blur(12px); }
+
+.ac-composer { background: #fafbf7; border: 1px solid color-mix(in oklab, var(--ac-ink) 12%, transparent); border-radius: 9999px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.03); transition: border-color 160ms ease, box-shadow 200ms ease; }
+.ac-composer:focus-within { border-color: color-mix(in oklab, var(--ac-blue) 40%, transparent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--ac-blue) 10%, transparent); }
+.ac-card { background: var(--ml-surface); border-radius: var(--ml-radius-lg); box-shadow: var(--ml-shadow-card); }
+.ac-composer input:focus-visible { outline: none; }
+
+.ac-option { transition: background-color 140ms ease; }
+.ac-option:hover:not(:disabled) { background: rgb(0 0 0 / 0.035); }
+
+.ac-seg { background: transparent; color: var(--ac-sub); border-radius: 9999px; transition: background-color 160ms ease, color 160ms ease; }
+.ac-seg[aria-selected="true"] { background: #eceeef; color: var(--ac-ink); }
+
+.ac-scroll { scrollbar-width: thin; scrollbar-color: #d9dcdf transparent; }
+
+/* Orbs */
+.ac-orb { transition: transform 200ms var(--ease-out); }
+@keyframes ac-think { 0%, 100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.06); filter: brightness(1.12); } }
+.ac-orb-think { animation: ac-think 1.6s ease-in-out infinite; }
+@keyframes ac-halo { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
+.ac-halo { animation: ac-halo 1.8s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+.ac-fly { transition: transform 720ms var(--ease-out), opacity 300ms ease; transform-box: fill-box; }
+@keyframes ac-dots { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+.ac-typing span { animation: ac-dots 1.2s ease-in-out infinite; }
+.ac-typing span:nth-child(2) { animation-delay: .15s; }
+.ac-typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes ac-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ac-in { animation: ac-in 220ms var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-orb-think, .ac-halo, .ac-typing span { animation: none; }
+  .ac-fly, .ac-orb { transition: opacity 150ms ease; }
+  .ac-in { animation: fade-in 150ms ease both; }
+  .ac-btn-round:active { transform: none; }
+}
+}

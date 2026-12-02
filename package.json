@@ -10,6 +10,7 @@
     "eval": "tsx eval/bench/run.ts",
     "bench": "tsx eval/bench/run.ts",
     "eval:labs": "tsx eval/run.ts",
+    "demo:cache": "tsx scripts/demo-cache.ts",
     "predev": "node scripts/bundle-data.mjs",
     "prebuild": "node scripts/bundle-data.mjs",
     "pretest": "node scripts/bundle-data.mjs",

@@ -1,0 +1,48 @@
+/* Landing-local aliases over the shared tokens in app/design-tokens.css.
+   The landing needs theme-able --paper/--ink (it flips to dark per section) and its fluid type scale;
+   everything else reads the shared --ml-* values. Sizes are px because the app sets html { font-size: 18px }. */
+.ml-landing {
+  --paper-light: var(--ml-paper);
+  --paper-dark: var(--ml-paper-dark);
+  --ink-light: var(--ml-ink);
+  --ink-dark: var(--ml-ink-dark);
+  --paper: var(--paper-light);
+  --ink: var(--ink-light);
+  --ink-muted: color-mix(in oklab, var(--ink), var(--paper) 40%);
+  --ink-subtle: color-mix(in oklab, var(--ink), var(--paper) 55%);
+  --ink-prose: color-mix(in oklab, var(--ink), var(--paper) 25%);
+  --line: color-mix(in oklab, var(--ink) 12%, transparent);
+  --line-strong: color-mix(in oklab, var(--ink) 24%, transparent);
+
+  --copper: var(--ml-copper);
+  --copper-deep: var(--ml-copper-deep);
+  --mauve: var(--ml-mauve);
+  --greige: var(--ml-greige);
+  --sage: var(--ml-sage);
+  --slate: var(--ml-slate);
+
+  --font-serif: var(--ml-font-serif);
+  --font-sans: var(--ml-font-sans);
+  --font-mono: var(--ml-font-mono);
+
+  --text-4xl: clamp(34.2px, 27.23px + 1.859vw, 54px);
+  --text-3xl: clamp(27px, 22.56px + 1.184vw, 39.6px);
+  --text-xl: clamp(20px, 18.59px + 0.376vw, 24px);
+  --text-base: clamp(16px, 15.3px + 0.188vw, 18px);
+  --text-sm: clamp(14px, 13.65px + 0.094vw, 15px);
+
+  --container-max: 1080px;
+  --container-wide: 1400px;
+  --gutter: clamp(12px, 5vw - 8px, 40px);
+  --header-height: 88px;
+
+  --ease-reveal: var(--ml-ease-reveal);
+  --ease-out: var(--ml-ease-out);
+  --ease-in-out: var(--ml-ease-in-out);
+  --ease-text: var(--ml-ease-text);
+  --theme-duration: var(--ml-dur-theme);
+}
+.ml-landing[data-theme="dark"] {
+  --paper: var(--paper-dark);
+  --ink: var(--ink-dark);
+}
