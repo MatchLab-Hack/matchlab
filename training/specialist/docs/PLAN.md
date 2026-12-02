@@ -58,6 +58,10 @@ If the job fails on `from_checkpoint`, relaunch with `--plain-qwen` right away a
 | 13:32-13:38 | Hinted retry, train2 **excluded misses only** (`--gold-only excluded`; budget forces a choice, excluded is the weak and safety-critical label) | **508 / 731 recovered (69.5%)** | $4.69 |
 | 13:39 | **Wave 2 launched: `ftjob-3d1802f72fbb4da99a43aeaecb189423`** (plain Qwen3-32B, wave 1 settings: LoRA r16/a32, lr 1e-4, 1 epoch, context 16384, no drop-longest) | 4,538 train rows: excluded 1,800 / eligible 1,100 / not_relevant 1,100 (`--label-caps`, sized to the budget) + 538 edits (12%); hinted rows 1,070 (24%; 39% of excluded). Same 153 val rows as wave 1. ~5.5M tokens; leak check clean | ~$15.40 est. |
 | 13:39 | Wave 1 Qwen (`ftjob-a076e73c...`) | `Training started` 13:15, still trained_steps 0 at 13:38 (job shows profile_mode=true) | |
+| 13:40 | Wave 1 relaunched at **context 8192** by the teammate session on Ansor's go: **`ftjob-8dab200b47c3464a88e4b32d0b644fc7`** (same uploaded files and hyperparameters; the longest example is ~4,400 tokens, so 16K bought nothing). Now the wave 1 of record | `Training started` 13:44 | ~$8.40 est. |
+| 13:41-13:44 | Cancel the 16K wave 1 (`a076e73c`, 0 tokens) with `scripts/cancel_job.py` | API returned 200, job still `running` after 180 s (known issue); asked Ansor to cancel in the console | $0 so far |
+| 13:43 | Wave 2 (`3d1802f7`, 16K) `Training started` | watching: relaunch at 8192 if the 8K job steps first | |
+| (parallel) | Teammate session: Modal backup training of wave 1 on 1x H200 (Ansor's Modal account), adapter to volume `trialmatch-lora` under `/adapters/modal-wave1/` | running | Modal |
 | 12:56 | 3. Staged SFT (blind answers only) + leak check | 2,044 train rows (~2.3M tokens), 146 val rows (40 hinted); leak check clean | $0 |
 
 Watching the job: `scripts/watch_job.py` (60 s polls, deadline, writes `data/runs/job_status.json` and `job_events.jsonl`).
