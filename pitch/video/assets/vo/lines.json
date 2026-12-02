@@ -1,15 +1,20 @@
 [
-  {"name": "01-hook", "text": "Eighty percent of trials miss enrollment."},
+  {"name": "00a-anna", "text": "Anna, fifty-eight, has stomach cancer."},
+  {"name": "00b-trial", "text": "A trial nearby could have helped her."},
+  {"name": "00c-never", "text": "Nobody screened her record."},
+  {"name": "01-hook", "text": "Eighty percent of trials miss their recruitment target."},
   {"name": "02-problem", "text": "Nurses still screen every patient by hand."},
   {"name": "03-intro", "text": "Introducing MatchLab."},
   {"name": "04-upload", "text": "Snap a photo of the doctor's letter."},
   {"name": "05-read", "text": "Nemotron three point five Super V L reads it."},
   {"name": "06-private", "text": "Personal data removed first."},
-  {"name": "07-agents", "text": "One orchestrator. A specialist for every trial."},
+  {"name": "07-roles", "text": "Super V L reads and orchestrates. Super judges every trial."},
   {"name": "08-criteria", "text": "Every criterion checked, with quoted evidence."},
   {"name": "09-ask", "text": "Ask MatchLab why."},
+  {"name": "09b-agents", "text": "Chat with the agents, and watch them work."},
   {"name": "10-better", "text": "Fifty-four percent better than no model."},
   {"name": "11-cost", "text": "A third of a cent per patient."},
+  {"name": "11b-batch", "text": "Fifty patients in seven minutes, for under fifty cents. Instead of hours of chart review."},
   {"name": "12-measured", "text": "Measured on three hundred real patient-trial pairs."},
   {"name": "13-lockup", "text": "MatchLab. Powered by NVIDIA Nemotron on Nebius Token Factory."}
 ]

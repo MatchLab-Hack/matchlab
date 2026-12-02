@@ -55,6 +55,38 @@
       .cells { display: flex; }
       .cells span { display: inline-block; text-align: center; }
 
+      /* S0 example patient */
+      #anna { position: absolute; left: 330px; top: 250px; width: 600px; height: 330px; border-radius: 40px; padding: 38px 42px; opacity: 0;
+        background: rgba(255, 255, 255, 0.88); box-shadow: 0 30px 70px rgba(34, 70, 160, 0.16), inset 0 0 0 1.5px #ffffff; }
+      #anna .av { position: absolute; left: 42px; top: 38px; width: 104px; height: 104px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        background: radial-gradient(circle at 35% 30%, #c9dafc 0%, #8fb0f0 45%, #2257d6 100%); color: #fff; font-size: 48px; font-weight: 650; box-shadow: 0 12px 26px rgba(34, 87, 214, 0.3); }
+      #anna .nm { position: absolute; left: 172px; top: 44px; font-size: 46px; font-weight: 700; letter-spacing: -0.03em; }
+      #anna .ex { position: absolute; left: 172px; top: 106px; height: 36px; border-radius: 18px; padding: 0 16px; display: flex; align-items: center; font-size: 19px; font-weight: 650; color: #5a6577; background: #eef0f3; letter-spacing: 0.01em; }
+      #anna .rw { position: absolute; left: 42px; height: 58px; width: 516px; border-radius: 16px; background: #f4f7fd; display: flex; align-items: center; padding: 0 20px; font-size: 25px; font-weight: 550; }
+      #anna .rw i { width: 10px; height: 10px; border-radius: 50%; background: var(--b4); margin-right: 14px; }
+      #nots { position: absolute; right: 26px; top: 30px; height: 40px; border-radius: 20px; padding: 0 16px 0 12px; display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 650; color: var(--unc); background: #fdf3dc; opacity: 0; }
+      #ctrial { position: absolute; left: 1140px; top: 300px; width: 450px; height: 230px; border-radius: 36px; padding: 34px 36px; opacity: 0;
+        background: rgba(255, 255, 255, 0.88); box-shadow: 0 30px 70px rgba(34, 70, 160, 0.16), inset 0 0 0 1.5px #ffffff; }
+      #ctrial img { position: absolute; right: 26px; top: 22px; width: 92px; height: 92px; }
+      #ctrial .k { font-size: 20px; font-weight: 650; color: var(--met); }
+      #ctrial .t { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; margin-top: 10px; }
+      #ctrial .s { font-size: 22px; color: var(--ink2); margin-top: 10px; }
+      #link0 { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+      #link0 path { fill: none; stroke: var(--b4); stroke-width: 4; stroke-linecap: round; }
+      .src { position: absolute; left: 0; width: 1920px; text-align: center; font-size: 21px; color: var(--ink2); opacity: 0; letter-spacing: 0; }
+
+      /* S8b agent chat (placeholder until the live /agent capture) */
+      #panelA { left: 304px; top: 186px; width: 1312px; height: 738px; overflow: hidden; border-radius: 34px; }
+      #panelA img { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+      /* S9b batch */
+      #grid { position: absolute; left: 610px; top: 300px; width: 700px; display: grid; grid-template-columns: repeat(10, 52px); gap: 18px; }
+      #grid i { width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7); }
+      #bpills { position: absolute; left: 0; width: 1920px; top: 690px; display: flex; justify-content: center; gap: 22px; }
+      #bpills .pill { position: relative; height: 92px; padding: 0 34px 0 18px; display: flex; align-items: center; font-size: 36px; font-weight: 650; letter-spacing: -0.02em; opacity: 0; }
+      #bpills .pill img { width: 64px; height: 64px; margin-right: 10px; }
+      #bpills .pill small { font-size: 24px; font-weight: 550; color: var(--ink2); margin-left: 10px; }
+
       /* S1 dots pill */
       #dpill { left: 610px; top: 610px; width: 700px; height: 116px; opacity: 0; display: flex; align-items: center; padding-left: 26px; }
       #dpill img { width: 70px; height: 70px; margin-right: 22px; }
@@ -200,7 +232,7 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="57.2" data-width="1920" data-height="1080">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="79" data-width="1920" data-height="1080">
       <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <defs>
           <linearGradient id="gradRibbon" gradientUnits="userSpaceOnUse" x1="0" y1="1080" x2="1920" y2="200"><stop offset="0" stop-color="#1a46b0"/><stop offset="0.32" stop-color="#6a98ff"/><stop offset="0.58" stop-color="#ffffff"/><stop offset="0.8" stop-color="#b3d0ff"/><stop offset="1" stop-color="#5b8ff0"/></linearGradient>
@@ -216,10 +248,28 @@
       <div id="bG" class="blob"></div>
       <div id="bC" class="blob"></div>
 
+      <!-- S0 example patient -->
+      <div id="s0" class="layer">
+        <svg id="link0" viewBox="0 0 1920 1080"><path id="lk" d="M 930 415 C 1010 415, 1060 415, 1140 415" /></svg>
+        <div id="anna">
+          <div class="av">A</div>
+          <div class="nm">Anna, 58</div>
+          <div class="ex">Fictional example patient</div>
+          <div class="rw" style="top: 178px"><i></i>Stomach cancer</div>
+          <div class="rw" style="top: 246px"><i></i>Referral letter on file</div>
+          <div id="nots">?&nbsp;Never screened</div>
+        </div>
+        <div id="ctrial"><img src="assets/img/icon-flask.png" alt="" /><div class="k">● Recruiting</div><div class="t">Open trial</div><div class="s">Gastric cancer · nearby site</div></div>
+        <div id="k0a" class="kwrap"><div id="l0a" class="kline" style="top: 760px"><span class="w">Anna,</span><span class="w">58,</span><span class="w">has</span><span class="w">stomach</span><span class="w">cancer.</span></div></div>
+        <div id="k0b" class="kwrap"><div id="l0b" class="kline" style="top: 760px"><span class="w">A</span><span class="w">trial</span><span class="w">nearby</span><span class="w">could</span><span class="w">have</span><span class="w">helped</span><span class="w">her.</span></div></div>
+        <div id="k0c" class="kwrap"><div id="l0c" class="kline" style="top: 760px"><span class="w">Nobody</span><span class="w">screened</span><span class="w">her</span><span class="w">record.</span></div></div>
+      </div>
+
       <!-- S1 hook -->
       <div id="s1" class="layer">
-        <div id="k1" class="kwrap"><div id="l1" class="kline" style="top: 440px"><span class="w">80%</span><span class="w">of</span><span class="w">trials</span><span class="w">miss</span><span class="w">enrollment.</span></div></div>
+        <div id="k1" class="kwrap"><div id="l1" class="kline" style="top: 440px; font-size: 64px"><span class="w">80%</span><span class="w">of</span><span class="w">trials</span><span class="w">miss</span><span class="w">their</span><span class="w">recruitment</span><span class="w">target.</span></div></div>
         <div id="dpill" class="pill"><img src="assets/img/icon-flask.png" alt="" /></div>
+        <div id="src1" class="src" style="top: 790px">Source: about 80% of trials miss their initial enrollment target and timeline · pmc.ncbi.nlm.nih.gov/articles/PMC7673977</div>
       </div>
 
       <!-- S2 problem -->
@@ -291,9 +341,9 @@
         <div id="cards"></div>
         <div id="sorbs"></div>
         <div id="orbWrap"><div id="orbHalo"></div><div id="orb"></div></div>
-        <div id="orbLabel"><span class="mchip"><i></i>Nemotron 3.5 Super VL · orchestrator</span></div>
-        <div id="k7a" class="kwrap"><div id="l7a" class="kline" style="top: 872px"><span class="w">One</span><span class="w">orchestrator.</span></div></div>
-        <div id="k7b" class="kwrap"><div id="l7b" class="kline" style="top: 872px"><span class="w">A</span><span class="w">specialist</span><span class="w">for</span><span class="w">every</span><span class="w">trial.</span></div></div>
+        <div id="orbLabel"><span class="mchip"><i></i>Nemotron 3.5 Super VL · reads and orchestrates</span></div>
+        <div id="k7a" class="kwrap"><div id="l7a" class="kline" style="top: 872px"><span class="w">Super</span><span class="w">VL</span><span class="w">reads</span><span class="w">and</span><span class="w">orchestrates.</span></div></div>
+        <div id="k7b" class="kwrap"><div id="l7b" class="kline" style="top: 872px"><span class="w">Super</span><span class="w">judges</span><span class="w">every</span><span class="w">trial.</span></div></div>
       </div>
 
       <!-- S7 criteria -->
@@ -320,6 +370,14 @@
         </div>
       </div>
 
+      <!-- S8b agent chat -->
+      <div id="s8b" class="layer">
+        <div id="k9b" class="kwrap"><div id="l9b" class="kline" style="top: 50px; font-size: 62px"><span class="w">Chat</span><span class="w">with</span><span class="w">the</span><span class="w">agents,</span><span class="w">and</span><span class="w">watch</span><span class="w">them</span><span class="w">work.</span></div></div>
+        <div class="stage3d">
+          <div id="panelA" class="gpanel"><img src="assets/screens/agent.png" alt="" /></div>
+        </div>
+      </div>
+
       <!-- S9 numbers -->
       <div id="s9" class="layer">
         <svg id="ribbons" viewBox="0 0 1920 1080"><g id="ribG"></g></svg>
@@ -328,6 +386,19 @@
         <div id="npill"><div id="costV"><img src="assets/img/icon-coin.png" alt="" />$0.0034</div></div>
         <div id="cap10" class="ncap" style="top: 652px">Macro-F1 0.403 with no model → 0.621 with Nemotron Super</div>
         <div id="cap11" class="ncap" style="top: 652px">per patient screened · 2.9 s median · open models on Nebius Token Factory</div>
+      </div>
+
+      <!-- S9b batch -->
+      <div id="s9b" class="layer">
+        <div id="k11b" class="kwrap"><div id="l11b" class="kline" style="top: 130px; font-size: 56px"><span class="w">50</span><span class="w">patients</span><span class="w">in</span><span class="w">[TODO:</span><span class="w">measured</span><span class="w">batch</span><span class="w">time</span><span class="w">and</span><span class="w">cost]</span></div></div>
+        <div id="k11c" class="kwrap"><div id="l11c" class="kline" style="top: 130px; font-size: 64px"><span class="w">Instead</span><span class="w">of</span><span class="w">hours</span><span class="w">of</span><span class="w">chart</span><span class="w">review.</span></div></div>
+        <div id="grid"></div>
+        <div id="bpills">
+          <div class="pill"><img src="assets/img/icon-check.png" alt="" />[TODO] min<small>for 50 patients</small></div>
+          <div class="pill"><img src="assets/img/icon-coin.png" alt="" />$[TODO]<small>total</small></div>
+          <div class="pill" style="color: var(--ink2)">By hand: hours</div>
+        </div>
+        <div id="src9b" class="src" style="top: 840px; color: rgba(255, 255, 255, 0.92)">Manual screening of 50 patients: about 1 hour (Beck et al. 2020, JCO Clin Cancer Inform, doi:10.1200/CCI.19.00079) up to 12-17 hours (vendor estimate, 15-20 min per chart)</div>
       </div>
 
       <!-- S10 compare -->
@@ -353,12 +424,21 @@
       <div id="flash"></div>
       <svg id="cursor" viewBox="0 0 76 76"><path d="M6 4.5 L66 30 Q71 32.5 66 35 L39.5 41.5 L33 67 Q30.5 72 28 67 Z" fill="rgba(255,255,255,0.78)" stroke="#2257d6" stroke-width="3" stroke-linejoin="round" /></svg>
 
-      <audio id="soundtrack" src="assets/soundtrack.m4a" data-start="0" data-duration="57.2" data-track-index="9" data-volume="1"></audio>
+      <audio id="soundtrack" src="assets/soundtrack.m4a" data-start="0" data-duration="79" data-track-index="9" data-volume="1"></audio>
     </div>
 
     <script>
       const CX = 960, CY = 540;
-      const tl = gsap.timeline({ paused: true });
+      const main = gsap.timeline({ paused: true });
+      // Scenes from "Nurses still screen" onward are written in their own clock; D0 shifts them behind the opening.
+      const D0 = 8.4;
+      const clock = (off) => ({
+        to: (a, b, p) => main.to(a, b, p + off),
+        fromTo: (a, b, c, p) => main.fromTo(a, b, c, p + off),
+        set: (a, b, p) => main.set(a, b, p + off),
+        seek: (t) => main.seek(t + off),
+      });
+      let tl = clock(0);
 
       // Word-by-word line that recentres on the visible words; each word lands out of a blur.
       function kinetic(id, steps, opts) {
@@ -394,7 +474,7 @@
         tl.fromTo(wrap, { scale: 1.08, y: y0, transformOrigin: "960px 540px" }, { scale: 0.98, y: 0, duration: t1 - t0, ease: "sine.out" }, t0);
       }
       function walk(sel, pts) {
-        tl.set(sel, { x: pts[0][1], y: pts[0][2], scale: pts[0][3], opacity: pts[0][4] }, 0);
+        tl.set(sel, { x: pts[0][1], y: pts[0][2], scale: pts[0][3], opacity: pts[0][4] }, pts[0][0]);
         for (let i = 1; i < pts.length; i++) {
           const [t, x, y, s, o] = pts[i], t0 = pts[i - 1][0];
           tl.to(sel, { x, y, scale: s, opacity: o, duration: t - t0, ease: "sine.inOut" }, t0);
@@ -428,49 +508,84 @@
       const S = {
         vo1: 0.45, vo2: 3.6, vo3: 9.2, vo4: 11.9, vo5: 14.7, vo6: 18.9, vo7: 21.8, vo8: 28.1, vo9: 33.1,
       };
-      const B = 38.8;           // numbers scene start
-      const C = B + 5.7;        // comparison scene start
+      const A = 38.8;           // agent chat scene start (child clock)
+      const B = A + 5.6;        // numbers scene start
+      const T = B + 5.7;        // batch / time-saved scene start
+      const C = T + 7.8;        // comparison scene start
       const F = C + 4.6;        // finale start
       const END = F + 8.1;
-      window.__cues = { S, B, C, F, END };
+      // opening on the main clock
+      const O = { a: 0.5, b: 4.5, c: 6.6, h: 8.5 };
+      window.__cues = { D0, O, S, A, B, T, C, F, END, TOTAL: D0 + END };
 
       async function build() {
         await Promise.all([document.fonts.load('600 68px "Inter"'), document.fonts.load('700 136px "Inter"')]);
         await document.fonts.ready;
 
-        /* ---------- living light ---------- */
-        walk("#bA", [[0, 0, 700, 1.0, 0], [0.9, -120, 420, 1.05, 0.8], [3.4, 260, 120, 1.25, 0.85], [6.8, -200, -40, 1.4, 0.7], [11.2, 0, 380, 1.1, 0.6],
+        /* ---------- living light (child clock, negative times reach back into the opening) ---------- */
+        tl = clock(D0);
+        walk("#bA", [[-D0, 0, 700, 1.0, 0], [-7.4, -120, 420, 1.05, 0.75], [-4.0, 260, 200, 1.2, 0.8], [-1.0, -150, 300, 1.2, 0.7], [0.9, -120, 420, 1.05, 0.8], [3.4, 260, 120, 1.25, 0.85], [6.8, -200, -40, 1.4, 0.7], [11.2, 0, 380, 1.1, 0.6],
           [15.0, 420, 160, 1.3, 0.7], [21.0, -380, 260, 1.2, 0.6], [27.5, 300, -120, 1.3, 0.7], [32.5, -260, 300, 1.2, 0.65], [B, 0, 100, 1.5, 0.75],
           [C, 360, 380, 1.2, 0.55], [F, -200, 520, 1.3, 0.5], [END, 160, 620, 1.3, 0.45]]);
-        walk("#bB", [[0, -760, -420, 1.0, 0], [1.2, -680, -300, 1.1, 0.5], [5.0, 700, -320, 1.3, 0.7], [10.0, 720, 300, 1.2, 0.6], [16.0, -700, 260, 1.1, 0.55],
+        walk("#bB", [[-D0, -760, -420, 1.0, 0], [-7.0, -680, -300, 1.1, 0.5], [-3.0, 640, -300, 1.2, 0.6], [1.2, -680, -300, 1.1, 0.5], [5.0, 700, -320, 1.3, 0.7], [10.0, 720, 300, 1.2, 0.6], [16.0, -700, 260, 1.1, 0.55],
           [22.0, 660, -300, 1.3, 0.6], [28.0, -720, -260, 1.2, 0.6], [34.0, 700, 300, 1.3, 0.6], [C, -680, -320, 1.1, 0.5], [END, -600, -300, 1.15, 0.35]]);
-        walk("#bC", [[0, -300, -200, 0.6, 0], [6.7, -300, -260, 0.7, 0], [7.4, -420, -260, 1.0, 0.7], [9.0, 420, -180, 1.2, 0.7], [11.1, -200, -260, 1.0, 0],
-          [B - 0.1, 0, 0, 0.6, 0], [B + 0.6, 0, -40, 0.9, 0.8], [B + 3.0, -360, 260, 1.2, 0.85], [C - 0.1, 300, 300, 1.2, 0]]);
-        walk("#bD", [[0, 520, 340, 1.0, 0], [6.7, 520, 340, 1.0, 0], [7.6, 480, 260, 1.2, 0.55], [10.8, -500, -260, 1.3, 0.5], [11.1, -500, -260, 1.3, 0],
+        walk("#bC", [[-D0, -300, -200, 0.6, 0], [6.7, -300, -260, 0.7, 0], [7.4, -420, -260, 1.0, 0.7], [9.0, 420, -180, 1.2, 0.7], [11.1, -200, -260, 1.0, 0],
+          [B - 0.1, -600, -380, 0.6, 0], [B + 0.6, -620, -360, 0.9, 0.4], [B + 3.0, -660, 320, 1.0, 0.35], [T + 3.0, 620, 360, 1.0, 0.3], [C - 0.1, 600, 300, 1.0, 0]]);
+        walk("#bD", [[-D0, 520, 340, 1.0, 0], [6.7, 520, 340, 1.0, 0], [7.6, 480, 260, 1.2, 0.55], [10.8, -500, -260, 1.3, 0.5], [11.1, -500, -260, 1.3, 0],
           [B - 0.1, -400, 300, 1.2, 0], [B + 1.2, -460, 320, 1.4, 0.5], [B + 4.0, 480, -320, 1.4, 0.5], [C - 0.1, 480, -320, 1.4, 0]]);
-        walk("#bG", [[0, 0, 0, 0.8, 0], [14.4, -300, 0, 0.9, 0], [15.2, -280, 60, 1.1, 0.75], [18.6, -260, 40, 1.1, 0.5], [21.2, 0, -60, 0.9, 0.2],
+        walk("#bG", [[-D0, 0, 0, 0.8, 0], [14.4, -300, 0, 0.9, 0], [15.2, -280, 60, 1.1, 0.75], [18.6, -260, 40, 1.1, 0.5], [21.2, 0, -60, 0.9, 0.2],
           [22.2, 0, -80, 1.25, 0.85], [26.4, 0, -60, 1.4, 0.75], [27.6, 0, -40, 1.2, 0], [F + 2.4, 0, 120, 1.0, 0], [F + 3.2, 0, 140, 1.3, 0.35], [END, 0, 160, 1.4, 0.3]]);
         tl.to("#washBlue", { opacity: 1, duration: 0.6, ease: "power2.inOut" }, 6.75);
         tl.set("#washBlue", { opacity: 0 }, 11.27);
         tl.to("#washBlue", { opacity: 1, duration: 0.6, ease: "power2.inOut" }, B - 0.3);
         tl.to("#washBlue", { opacity: 0, duration: 0.6, ease: "power2.inOut" }, C - 0.2);
 
-        /* ---------- S1 hook (VO 0.45) ---------- */
-        const v1 = S.vo1;
-        drift("#k1", 0.2, 3.3);
-        const k1 = kinetic("l1", seq([v1, v1 + 0.58, v1 + 0.68, v1 + 1.0, v1 + 1.27], { 0: ["#8fb0f0", "#2257d6"] }), { from: "#8fb0f0", to: "#101828" });
+        /* ---------- opening, main clock ---------- */
+        tl = clock(0);
+        /* S0 example patient (VO 0.5 / 4.5 / 6.6) */
+        drift("#k0a", 0.3, 4.4, -20);
+        const k0a = kinetic("l0a", seq([O.a, O.a + 1.06, O.a + 2.29, O.a + 2.5, O.a + 2.95], { 0: ["#8fb0f0", "#2257d6"] }), { from: "#8fb0f0", to: "#101828" });
+        k0a.out(4.2, 0.3);
+        const ANNA = 0.55, CTR = 4.6;
+        tl.fromTo("#anna", { opacity: 0, y: 50, scale: 0.92, filter: "blur(12px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.7, ease: "power3.out" }, ANNA);
+        tl.fromTo("#anna .rw", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out", stagger: 0.18 }, O.a + 2.4);
+        tl.fromTo("#anna", { rotationY: 6, rotationX: 3, transformPerspective: 1600 }, { rotationY: -4, rotationX: -1, duration: 7.6, ease: "sine.inOut", immediateRender: false }, ANNA);
+        tl.fromTo("#ctrial", { opacity: 0, x: 80, filter: "blur(12px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.65, ease: "power3.out" }, CTR);
+        const lk = document.getElementById("lk"), LKL = lk.getTotalLength();
+        lk.style.strokeDasharray = `${LKL}`;
+        const LINK = O.b + 0.86;
+        tl.fromTo(lk, { strokeDashoffset: LKL, opacity: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut" }, LINK);
+        const k0b = kinetic("l0b", seq([O.b, O.b + 0.12, O.b + 0.38, O.b + 0.86, O.b + 1.22, O.b + 1.32, O.b + 1.52], { 5: ["#8fb0f0", "#2257d6"] }), { from: "#8fb0f0", to: "#101828" });
+        k0b.out(6.3, 0.3);
+        // nobody screened: the link breaks, the record stays unseen
+        const BREAK = O.c + 0.3;
+        tl.to(lk, { stroke: "#c3cad6", opacity: 0, duration: 0.6, ease: "power2.in" }, BREAK);
+        tl.to("#ctrial", { opacity: 0.45, filter: "blur(3px)", scale: 0.96, duration: 0.6, ease: "power2.inOut" }, BREAK);
+        popIn("#nots", O.c + 0.98, 0.45);
+        const k0c = kinetic("l0c", seq([O.c, O.c + 0.28, O.c + 0.6, O.c + 0.98], { 1: ["#8fb0f0", "#2257d6"] }), { from: "#8fb0f0", to: "#101828" });
+        k0c.out(8.05, 0.35);
+        ["#anna", "#ctrial"].forEach((s) => blurOut(s, 8.05, 0.4, { y: -30 }));
+
+        /* S1 hook (VO 8.5) */
+        const v1 = O.h;
+        drift("#k1", 8.3, 11.8);
+        const k1 = kinetic("l1", seq([v1, v1 + 0.6, v1 + 0.74, v1 + 1.12, v1 + 1.46, v1 + 1.7, v1 + 2.04], { 0: ["#8fb0f0", "#2257d6"] }), { from: "#8fb0f0", to: "#101828" });
         const dp = document.getElementById("dpill");
         const dots = [];
         for (let i = 0; i < 10; i++) { const d = document.createElement("div"); d.className = "dot"; dp.appendChild(d); dots.push(d); }
-        tl.fromTo(dp, { opacity: 0, y: 40, scale: 0.86, filter: "blur(10px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.55, ease: "power3.out" }, 1.05);
+        tl.fromTo(dp, { opacity: 0, y: 40, scale: 0.86, filter: "blur(10px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.55, ease: "power3.out" }, v1 + 0.55);
         const DIM = [];
         for (let i = 0; i < 8; i++) {
-          const t = 1.75 + i * 0.09;
+          const t = v1 + 1.4 + i * 0.09;
           DIM.push(t);
           tl.to(dots[i], { backgroundColor: "#d3d8e0", scale: 0.82, duration: 0.18, ease: "power2.out" }, t);
         }
-        k1.out(3.05, 0.4);
-        blurOut(dp, 3.05, 0.4, { y: 24 });
+        tl.fromTo("#src1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, v1 + 1.2);
+        k1.out(11.55, 0.4);
+        blurOut(dp, 11.55, 0.4, { y: 24 });
+        blurOut("#src1", 11.55, 0.4);
+
+        tl = clock(D0);
 
         /* ---------- S2 problem (VO 3.6) ---------- */
         const v2 = S.vo2;
@@ -579,12 +694,12 @@
           ["NCT00911131", "PillCam ESO", "el", 1590, 230], ["NCT04289961", "PDAC vein sampling", "nr", 1590, 450], ["NCT00361777", "Cushing's screening", "nr", 1590, 670],
         ];
         const cardsEl = document.getElementById("cards"), sorbsEl = document.getElementById("sorbs"), conn = document.getElementById("conn");
-        tl.fromTo("#orbWrap", { opacity: 0, scale: 0.3, filter: "blur(16px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.8, ease: "back.out(1.4)" }, 21.35);
+        tl.fromTo("#orbWrap", { opacity: 0, scale: 0.3, filter: "blur(16px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.8, ease: "back.out(1.4)" }, 21.15);
         tl.fromTo("#orbLabel", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 21.9);
         // calm breathing (finite)
         tl.to("#orb", { scale: 1.06, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: 5 }, 22.1);
         const CIN = CARDS.map((c, i) => 22.55 + i * 0.08);
-        const OUT0 = 23.35, IN0 = 25.45;
+        const OUT0 = 23.6, IN0 = 25.6;
         const VERD = CARDS.map((c, i) => IN0 + 0.55 + i * 0.08);
         CARDS.forEach(([nct, title, vd, cx, cy], i) => {
           const card = document.createElement("div");
@@ -615,9 +730,10 @@
           popIn(card.querySelector(".vd"), VERD[i], 0.4);
         });
         tl.fromTo("#orbHalo", { opacity: 0.9, scale: 0.7 }, { opacity: 0, scale: 1.5, duration: 0.8, ease: "power2.out", immediateRender: false }, IN0 + 0.6);
-        const k7a = kinetic("l7a", seq([v7, v7 + 0.3], { 1: ["#b6e05a", "#4c8a00"] }), { from: "#8fb0f0", to: "#101828" });
-        k7a.out(22.95, 0.3);
-        const k7b = kinetic("l7b", seq([v7 + 1.5, v7 + 2.36, v7 + 2.8, v7 + 3.22, v7 + 3.5], { 1: ["#8fb0f0", "#2257d6"] }), { from: "#8fb0f0", to: "#101828" });
+        const NV = ["#b6e05a", "#4c8a00"];
+        const k7a = kinetic("l7a", seq([v7, v7 + 0.36, v7 + 1.02, v7 + 1.44, v7 + 1.9], { 0: NV, 1: NV }), { from: "#8fb0f0", to: "#101828" });
+        k7a.out(v7 + 3.1, 0.3);
+        const k7b = kinetic("l7b", seq([v7 + 3.64, v7 + 3.96, v7 + 4.36, v7 + 4.92], { 0: NV, 1: ["#8fb0f0", "#2257d6"] }), { from: "#8fb0f0", to: "#101828" });
         k7b.out(27.2, 0.35);
         ["#orbWrap", "#orbLabel", "#cards"].forEach((s) => blurOut(s, 27.25, 0.4));
 
@@ -663,6 +779,15 @@
         k9.out(38.25, 0.35);
         ["#apill", "#ans"].forEach((s) => blurOut(s, 38.25, 0.38, { y: -30 }));
 
+        /* ---------- S8b agent chat (A) ---------- */
+        tl.fromTo("#panelA", { opacity: 0, scale: 1.5, rotationX: 0, y: -80 }, { opacity: 1, scale: 0.96, rotationX: 10, y: 20, duration: 0.9, ease: "power3.out" }, A - 0.1);
+        tl.fromTo("#panelA", { rotationY: -5 }, { rotationY: 4, duration: 5.4, ease: "sine.inOut" }, A - 0.1);
+        // the camera leans into the live agent trace on the right
+        tl.to("#panelA img", { scale: 1.3, xPercent: -11, yPercent: 6, duration: 2.2, ease: "power2.inOut" }, A + 2.4);
+        const k9b = kinetic("l9b", seq([A + 0.2, A + 0.46, A + 0.7, A + 0.84, A + 1.16, A + 1.76, A + 1.96, A + 2.22], { 3: ["#b6e05a", "#4c8a00"] }), { from: "#8fb0f0", to: "#101828" });
+        k9b.out(A + 5.15, 0.35);
+        blurOut("#panelA", A + 5.1, 0.4, { y: -40 });
+
         /* ---------- S9 numbers (B) ---------- */
         const ribG = document.getElementById("ribG");
         const paths = [];
@@ -684,7 +809,7 @@
         });
         tl.to("#ribbons", { opacity: 0.85, duration: 0.3 }, B + 0.45);
         tl.fromTo("#ribG", { x: 140, y: 120 }, { x: -40, y: -40, duration: 2.0, ease: "sine.out" }, B + 0.45);
-        tl.to("#ribG", { x: -360, y: -420, opacity: 0, duration: 0.5, ease: "power2.in" }, B + 2.5);
+        tl.to("#ribG", { x: -360, y: -420, opacity: 0, duration: 0.45, ease: "power2.in" }, B + 1.0);
         const np = document.getElementById("npill");
         tl.fromTo(np, { opacity: 0, x: -900 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, B + 0.05);
         const P0 = B + 0.3, P1 = B + 1.85;
@@ -718,6 +843,25 @@
         tl.to("#cap11", { opacity: 0, filter: "blur(10px)", duration: 0.35, ease: "power2.in" }, B + 5.15);
         tl.to(np, { opacity: 0, x: 240, filter: "blur(14px)", duration: 0.4, ease: "power2.in" }, B + 5.15);
 
+        /* ---------- S9b batch / time saved (T) ---------- */
+        const grid = document.getElementById("grid");
+        const gd = [];
+        for (let i = 0; i < 50; i++) { const d = document.createElement("i"); grid.appendChild(d); gd.push(d); }
+        tl.fromTo(gd, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)", stagger: 0.008 }, T + 0.05);
+        const FILL0 = T + 0.6, FILL1 = T + 3.3;
+        gd.forEach((d, i) => {
+          const t = FILL0 + (FILL1 - FILL0) * (i / 49);
+          tl.to(d, { backgroundColor: "#ffffff", boxShadow: "inset 0 0 0 2px #ffffff, 0 0 18px rgba(255,255,255,0.9)", scale: 1.08, duration: 0.2, ease: "power2.out" }, t);
+        });
+        const BP = [T + 1.7, T + 3.4, T + 5.5];
+        [...document.querySelectorAll("#bpills .pill")].forEach((p, i) => popIn(p, BP[i], 0.5));
+        tl.fromTo("#src9b", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, T + 5.6);
+        const k11b = kinetic("l11b", seq([T + 0.3, T + 0.6, T + 1.0, T + 1.4, T + 1.68, T + 2.8, T + 3.0, T + 3.25, T + 3.6]), { from: "rgba(255,255,255,0.4)", to: "#ffffff" });
+        k11b.out(T + 4.75, 0.3);
+        const k11c = kinetic("l11c", seq([T + 5.1, T + 5.45, T + 5.6, T + 5.92, T + 6.18, T + 6.4]), { from: "rgba(255,255,255,0.4)", to: "#ffffff" });
+        k11c.out(T + 7.3, 0.35);
+        ["#grid", "#bpills", "#src9b"].forEach((s) => blurOut(s, T + 7.3, 0.4, { y: -30 }));
+
         /* ---------- S10 compare (C) ---------- */
         tl.fromTo("#chart", { opacity: 0, y: 60, scale: 0.94, filter: "blur(12px)" }, { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.7, ease: "power3.out" }, C + 0.1);
         const BARS = [C + 0.6, C + 0.85, C + 1.1, C + 1.35];
@@ -743,8 +887,8 @@
 
         window.__cues.extra = { DIM, CHIPS, TAP3, DIVE, FL3, SHUT, SCAN0, ROWS, RED, SHIELD, CIN, OUT0, IN0, VERD, FN, FT, FX, TYPE0, TYPED, TAP8, ANS, CITE, STEPS, P0, P1, COST, BARS, LOCK };
         window.__timelines = window.__timelines || {};
-        window.__timelines["main"] = tl;
-        tl.seek(0);
+        window.__timelines["main"] = main;
+        main.seek(0);
       }
       build();
     </script>
