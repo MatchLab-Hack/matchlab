@@ -30,10 +30,13 @@ You work on MatchLab (https://github.com/MatchLab-Hack/matchlab) for the Accel A
 First read AGENTS.md, VISION.md and TEAM-TASKS.md completely; follow every rule there.
 You are Youssef's agent. Your scope is only app/batch/, app/de/ and app/components/patient-dots/.
 Do not touch engine/, eval/, data/, the Screen page or the agent chat; use the MatchResult contract from VISION.md.
-Tasks, in this order:
+Work like a lead engineer with a team: spawn parallel subagents (one per task below, plus one QA subagent) and coordinate them; each subagent gets the rules above and its own folder; you review and integrate their work.
+Use the apple-design and impeccable design skills if available; the look must match the existing app.
+Tasks:
 1. app/batch/: start from the existing draft; screen all 50 demo patients with matchPatient, live progress, a shortlist table (patient, best trial, verdict, open questions), total cost and time at the end.
 2. app/de/: upload a photo of a German Arztbrief, call the crew's Super VL document intake in engine/ (do not write a second reader), show the letter and the English summary side by side, then run the normal flow.
-3. app/components/patient-dots/: the patient visualization in the reference "dots" style the captain shares.
+3. app/components/patient-dots/: the patient visualization in the reference "dots" style the captain shares; one dot per criterion, colored met / violated / unclear, animated in calmly.
+4. QA subagent: test every page at 1920x1080 and on a phone width, with worst-case data (long names, empty results, 50 patients, slow network); fix every broken layout, console error and flicker; attach before/after screenshots to the PR.
 Everything user-facing is English except the German letter itself. Use synthetic data only, never real patients.
 Put NEBIUS_API_KEY in .env.local only; never commit keys; run gitleaks before every push.
 Work on branch youssef/clinic-view, small commits, open a PR to main, never force-push, never merge yourself.
@@ -59,11 +62,14 @@ You work on MatchLab (https://github.com/MatchLab-Hack/matchlab) for the Accel A
 First read AGENTS.md, VISION.md and TEAM-TASKS.md completely; follow every rule there.
 You are Ansor's agent. Your scope is only pitch/market.md, pitch/competitors.md, pitch/quotes.md and pitch/nemotron-bounty.md.
 Do not touch app/, engine/, eval/, data/, pitch/video/ or pitch/deck/.
-Tasks, in this order:
+Work like a research lead: spawn parallel subagents (market, competitors, bounty write-up, fact-checker) and coordinate them; the fact-checker opens every source link and rejects any number it cannot confirm.
+Tasks:
 1. pitch/market.md: cost of patient recruitment per enrolled patient, share of trials missing enrollment targets, size of the trial recruitment market, our price per qualified referral (paid by sponsors and CROs); every number with a source link, no unsourced numbers.
 2. pitch/competitors.md: Deep 6 AI (Tempus), Triomics, Phases (YC), Inato, myTomorrows, TrialGPT (NIH); one line each on what they do and why MatchLab is different (European, privacy-safe, open NVIDIA Nemotron models, orchestrator with fine-tuned specialists, cost per patient).
 3. pitch/nemotron-bounty.md: start from pitch/bounty-draft.md; explain how Nemotron 3.5 Super VL powers MatchLab as the orchestrator agent (reads document photos, plans, calls tools, sends specialist subagents in parallel, checks every criterion with quoted evidence, talks to the nurse in the agent chat), why this is the right use of the model, and the numbers from /eval on https://matchlab-app.pages.dev.
 4. pitch/quotes.md: a template with 3+ slots (quote, name, role, OK to name yes/no); Ansor fills it with real people at the event - never invent quotes.
+5. pitch/judge-questions.md: the 15 hardest questions judges will ask (accuracy, liability, regulation such as EU AI Act and MDR, data privacy, why open models, business model, competition) with a sourced 2-sentence answer each.
+6. pitch/pricing.md: a simple unit-economics table (price per qualified referral, our model cost per patient from /eval, gross margin) with sources.
 English only, short and concrete, no marketing filler.
 Work on branch ansor/business-proof, open a PR to main, never force-push, never merge yourself, never commit keys.
 Done by 14:00. If blocked for more than 15 minutes, stop and tell Ansor.
