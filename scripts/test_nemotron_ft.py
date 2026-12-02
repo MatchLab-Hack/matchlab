@@ -5,9 +5,16 @@ from openai import OpenAI
 
 BASE = os.environ.get("BASE_MODEL", "Qwen/Qwen3-32B")
 REPO = os.environ.get("HF_REPO", "nvidia/Qwen3-Nemotron-32B-RLBFF")
+if "NEBIUS_API_KEY" not in os.environ:  # fall back to the project .env
+    env = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env")
+    for line in open(env):
+        if "=" in line and not line.startswith("#"):
+            k, v = line.strip().split("=", 1)
+            os.environ.setdefault(k, v)
 client = OpenAI(base_url="https://api.tokenfactory.nebius.com/v1/", api_key=os.environ["NEBIUS_API_KEY"])
 
-path = "/private/tmp/claude-501/-Users-ansorjonjuraev-hackathoDec2/d0ce3b2c-029a-4cd2-bf20-2079b36e27ad/scratchpad/tiny.jsonl"
+path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "probe_tiny.jsonl")
+os.makedirs(os.path.dirname(path), exist_ok=True)
 with open(path, "w") as f:
     for i in range(20):
         f.write(json.dumps({"messages": [

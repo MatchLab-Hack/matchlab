@@ -1,41 +1,63 @@
-# TrialMatch — training plan
+# TrialMatch — plan
 
-## The one skill the model must learn
-Input: a pseudonymized patient note + one clinical trial (title, condition, age/sex limits, inclusion and exclusion criteria, numbered by our code).
-Output (strict JSON, terse so it is fast and cheap at hospital scale):
+## Decision (2026-12-02, 11:35): Nemotron 3.5 Super VL is the model, frozen; everything around it is trained
+The NVIDIA side challenge judges usage of **Nemotron 3.5 Super VL** only (organiser, 2026-12-02). We checked whether the
+Qwen3-Nemotron-32B workaround can be repeated for Super VL. It cannot, for reasons we verified:
 
-```json
-{"relevant": true,
- "criteria": [{"id": "I1", "v": "met", "why": "45-year-old man"},
-              {"id": "E3", "v": "not_met", "why": "no prior chemotherapy mentioned"}],
- "label": "eligible"}
-```
+| Route | Result |
+|---|---|
+| Supervised fine-tune / LoRA of Super VL on Token Factory | Not offered (model page: "Not available"; organiser: "modification isn't supported yet") |
+| `from_checkpoint` trick (what works for Qwen3-Nemotron-32B) | Needs a trainable base with the same architecture. Super VL is `NemotronH_Omni_Reasoning_V3` (hybrid Mamba-Transformer MoE + vision encoder, HF config); no trainable base on Token Factory shares it |
+| Custom speculator (`spec-draft`) for Super VL | Not in the 36 supported targets (`GET /v1/fine_tuning/models/spec-draft`); a speculator would only change speed anyway |
+| Train off-platform | 120B parameters, ~240 GB BF16, multi-GPU cluster, then self-hosting; not possible before the freeze |
 
-- `v` is one of `met | not_met | unknown | n/a`. For exclusion criteria `met` means the exclusion applies.
-- Label rule (TREC assessor guideline):
-  - `not_relevant`: the patient does not have the condition the trial targets.
-  - `excluded`: relevant, but fails an inclusion criterion or meets an exclusion criterion.
-  - `eligible`: relevant, and nothing in the note rules them out (`unknown` does not exclude).
-- Ranking score = `eligible > excluded > not_relevant`, ties broken by share of inclusion criteria met.
+So the model stays as NVIDIA ships it, and we train the three layers around it, with **DeepSeek V4.1 Flash as teacher**
+and the **physicians' labels as ground truth**:
 
-## Data
-- Ground truth: TREC Clinical Trials 2021 (train) and 2022 (test) physician labels, ClinicalTrials.gov snapshot 2021-04-27 parsed from raw XML (keeps age/sex limits).
-- Split by patient, never by pair: 2021 → 68 train topics + 7 dev topics; 2022 → test only (unseen patients).
-- Train pool: balanced, ~1,200 pairs per label, capped per topic so no patient dominates.
+1. **Example bank (distillation in context).** DeepSeek screens 2021 training pairs; only answers that agree with the
+   physicians are kept. For each new case, BM25 retrieves the 2 most similar verified examples (by trial condition and
+   population) and puts them in Super VL's prompt. `scripts/build_bank.py`, `trialmatch/learned.py`.
+2. **Learned rules.** Super VL screens 2021 training pairs; DeepSeek reads its mistakes next to the physicians' labels and
+   writes short general rules. Each candidate is scored on 7 held-out dev patients and kept only if it beats no rules.
+   `scripts/learn_rules.py`.
+3. **Decision head.** A small logistic regression, fit on 2021 physician labels, turns Super VL's per-criterion verdicts
+   into the final label (replaces hand-set thresholds; the MatchLab engine's `calibration.json` is still uncalibrated).
+   Exported as JSON weights so the TypeScript engine can use it. `scripts/fit_head.py`.
 
-## Teacher → student
-- Teacher: DeepSeek V4.1 Flash 1017 on Token Factory, thinking on, blind to the gold label.
-- Keep only outputs whose label matches the physicians' label (rejection sampling); one retry at higher temperature for misses.
-- Caching: identical system prompt first, then the patient note, then the trial; requests ordered patient by patient so the shared prefix hits Token Factory's prompt cache. Every response is also cached on disk (resumable, re-runs cost nothing).
-- Student: NVIDIA Qwen3-Nemotron-32B-RLBFF, LoRA on Token Factory via `from_checkpoint` (base `Qwen/Qwen3-32B`), served on a Qwen3-32B dedicated endpoint in eu-north1.
-- Fallback student: plain `Qwen/Qwen3-32B` (same endpoint template).
+Pitch line: *the model stays NVIDIA's, the expertise is learned from physicians, and every layer is measured on patients
+it never saw.*
 
-## Evaluation (2022 patients, never seen in training)
-- Pair classification: accuracy and macro-F1 over 3 labels, balanced test set.
-- Ranking: NDCG@10 per patient over the judged trials.
-- Cost per screened patient and latency, versus DeepSeek Flash (teacher), Kimi K3.1 Pro, Nemotron Lightning.
+## The one skill
+Input: patient note + one trial (title, conditions, age/sex limits, numbered inclusion I1..In / exclusion E1..Em).
+Output: strict JSON, per-criterion verdict `met | not_met | unknown | n/a` with a short reason, `relevant`, and the label
+`eligible | excluded | not_relevant` (TREC assessor rule: not_relevant = patient lacks the target condition; excluded =
+fails an inclusion or meets an exclusion; otherwise eligible).
 
-## Open items
-- Does the fine-tuning API accept `from_checkpoint` with NVIDIA's repo? (probe script ready: `scripts/test_nemotron_ft.py`)
-- Deploying trained weights to a dedicated endpoint (custom weights, beta): confirm with Nebius.
-- Fine-tuning price is not visible via the API; check console billing before the full run.
+## Data (no leakage)
+- Train: 2021 TREC patients (68), balanced. Dev: 7 held-out 2021 patients. Training and tuning never see 2022.
+- **Headline test: the team's shared set**: 300 pairs, 50 TREC 2022 patients, 100 per label (`data/pairs_shared.jsonl`),
+  with trial text from the 2021 ClinicalTrials.gov snapshot the physicians judged. Secondary: our 450-pair set
+  (15 patients x 30) for ranking (NDCG@10).
+
+## Run order (about $10–15 total, about 75 min)
+| # | Step | Command | Est. cost / time |
+|---|---|---|---|
+| 1 | Teacher: DeepSeek on 1,200 training pairs | `run_model.py --split train --limit 1200 --tag teacher --retry-misses --budget 6` | $3–5, 20 min |
+| 2 | Example bank | `build_bank.py --run data/runs/teacher_train.jsonl` | free |
+| 3 | Super VL + examples on 300 training pairs (mistakes for step 4) | `run_model.py --split train --limit 300 --model nvidia/Nemotron-3.5-Super-VL --system student --thinking off --fewshot 2 --tag vl_fs --budget 2` | $0.5, 5 min |
+| 4 | Learn rules (3 candidates, dev-scored) | `learn_rules.py --errors-run data/runs/vl_fs_train.jsonl --budget 1` | $1.5, 15 min |
+| 5 | Super VL taught (examples + rules) on 300 training pairs (fits the head) | as 3 with `--rules-file data/rules.txt --tag vl_taught` | $0.5, 5 min |
+| 6 | Test: plain Super VL, + examples, + examples + rules | `run_model.py --split shared ... --tag vl_plain / vl_fs / vl_taught` | $1.5, 10 min |
+| 7 | Decision head | `fit_head.py --train-run data/runs/vl_taught_train.jsonl --apply data/runs/vl_taught_shared.jsonl` | free |
+| 8 | Baselines on the same 300 | DeepSeek (teacher), Kimi K3.1 Pro, Nemotron Lightning | $3–5 |
+| 9 | Table | `evaluate.py data/runs/*_shared.jsonl` | free |
+
+Stop rule: if step 6 is not done by 13:30, ship what is measured and put the rest on the roadmap slide.
+
+## Roadmap (not today)
+- **Weight training, Track B:** LoRA of NVIDIA Qwen3-Nemotron-32B on Token Factory via `from_checkpoint`
+  (`scripts/test_nemotron_ft.py` probe, `scripts/train_nemotron.py` launcher). Serving needs a dedicated endpoint with
+  custom weights (beta, Nebius unlock).
+- Super VL fine-tuning as soon as Token Factory supports it: the same teacher data is the training set.
+- Evidence quoted word for word from the note and a follow-up question per `unknown` criterion.
+- Image input: photo or scan of a printed doctor's letter read by Super VL directly.

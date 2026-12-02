@@ -3,6 +3,7 @@
   python scripts/run_model.py --split dev --limit 60 --tag pilot_think
   python scripts/run_model.py --split train --tag teacher --retry-misses
   python scripts/run_model.py --split test --model moonshotai/Kimi-K3.1-Pro --system student --tag kimi
+  python scripts/run_model.py --split test --model nvidia/Nemotron-3.5-Super-VL --system student --fewshot 2 --rules-file data/rules.txt --tag vl_taught
 
 Caching, two layers:
   1. Disk: every response stored in data/cache/responses.sqlite keyed by the exact request,
@@ -16,6 +17,7 @@ import collections
 import hashlib
 import json
 import os
+import random
 import sqlite3
 import sys
 import time
@@ -27,10 +29,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from trialmatch.core import (STUDENT_SYSTEM, TEACHER_SYSTEM, parse_output,  # noqa: E402
                              user_message, validate)
+from trialmatch.learned import ExampleBank, build_messages  # noqa: E402
 
 # $ per 1M tokens: (input, cached input, output). Cached prices are estimates where not published.
 PRICES = {
     "deepseek-ai/DeepSeek-V4.1-Flash-1017": (0.30, 0.03, 1.20),
+    "nvidia/Nemotron-3.5-Super-VL": (0.30, 0.03, 0.90),
     "moonshotai/Kimi-K3.1-Pro": (2.00, 0.20, 10.00),
     "zai-org/GLM-5.4": (1.40, 0.26, 4.40),
     "nvidia/Nemotron-3_5-Lightning": (0.06, 0.01, 0.24),
@@ -99,6 +103,9 @@ async def main():
     ap.add_argument("--parallel-patients", type=int, default=4)
     ap.add_argument("--retry-misses", action="store_true", help="one retry at temp 0.8 when label != gold or invalid")
     ap.add_argument("--budget", type=float, default=15.0, help="hard stop in USD for this run")
+    ap.add_argument("--fewshot", type=int, default=0, help="student only: k verified DeepSeek examples per case")
+    ap.add_argument("--bank", default="data/bank.jsonl")
+    ap.add_argument("--rules-file", default="", help="student only: learned rules appended to the system prompt")
     ap.add_argument("--tag", required=True)
     a = ap.parse_args()
 
@@ -111,13 +118,19 @@ async def main():
     topics = json.loads((ROOT / "data/topics.json").read_text())
     pairs = [json.loads(l) for l in open(ROOT / f"data/pairs_{a.split}.jsonl")]
     pairs = [p for p in pairs if p["nct_id"] in trials]
-    if a.limit:  # keep balance: take round-robin across labels
+    if a.limit:  # balanced random sample across labels and patients (fixed seed, so re-runs hit the cache)
         by = collections.defaultdict(list)
         for p in pairs:
             by[p["gold"]].append(p)
+        for v in by.values():
+            random.Random(0).shuffle(v)
         pairs = [p for trio in zip(*by.values()) for p in trio][: a.limit]
 
     system = TEACHER_SYSTEM if a.system == "teacher" else STUDENT_SYSTEM
+    if a.system == "teacher" and (a.rules_file or a.fewshot):
+        sys.exit("--fewshot / --rules-file are for the student (Super VL) only")
+    rules = (ROOT / a.rules_file).read_text() if a.rules_file else ""
+    bank = ExampleBank.load(ROOT / a.bank) if a.fewshot else None
     extra = {}
     if a.thinking != "default":
         extra["chat_template_kwargs"] = {"thinking": a.thinking == "on", "enable_thinking": a.thinking == "on"}
@@ -131,9 +144,14 @@ async def main():
 
     async def call(p, attempt):
         trial = trials[p["nct_id"]]
-        user = user_message(topics[p["year"]][p["topic"]], trial)
+        note = topics[p["year"]][p["topic"]]
+        if a.system == "teacher":
+            messages = [{"role": "system", "content": system}, {"role": "user", "content": user_message(note, trial)}]
+        else:
+            exs = bank.search(note, trial, a.fewshot, exclude_topic=(p["year"], p["topic"])) if bank else []
+            messages = build_messages(note, trial, rules, exs)
         temp = a.temperature if attempt == 0 else 0.8
-        key = hashlib.sha256(json.dumps([a.model, a.base_url, system, user, temp, extra, a.max_tokens, attempt]).encode()).hexdigest()
+        key = hashlib.sha256(json.dumps([a.model, a.base_url, messages, temp, extra, a.max_tokens, attempt]).encode()).hexdigest()
         hit = cache.get(key)
         if hit is None:
             if meter.over():
@@ -142,7 +160,7 @@ async def main():
                 t = time.time()
                 r = await client.chat.completions.create(
                     model=a.model, temperature=temp, max_tokens=a.max_tokens,
-                    messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+                    messages=messages,
                     extra_body=extra or None)
                 hit = {"content": r.choices[0].message.content or "", "finish": r.choices[0].finish_reason,
                        "usage": r.usage.model_dump() if r.usage else {}, "latency": time.time() - t}

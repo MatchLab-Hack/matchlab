@@ -1,72 +1,62 @@
-# Nemotron training for clinical trial matching
+# Teaching Nemotron 3.5 Super VL to screen patients for clinical trials
 
-Distill a strong open teacher (DeepSeek V4.1 Flash) into NVIDIA **Qwen3-Nemotron-32B** on Nebius Token Factory.
-The trained model reads one patient note and one clinical trial, checks every eligibility criterion, and labels the pair
-`eligible`, `excluded` or `not_relevant`. It is trained and tested on physician judgments from TREC Clinical Trials 2021/2022.
+NVIDIA **Nemotron 3.5 Super VL** reads a patient note and a clinical trial, checks every eligibility criterion, and labels
+the pair `eligible`, `excluded` or `not_relevant`. Its weights can't be trained on Nebius Token Factory, so we keep the
+model as NVIDIA ships it and **train the three layers around it**, with **DeepSeek V4.1 Flash as teacher** and physician
+judgments (TREC Clinical Trials 2021) as ground truth:
 
-Full design and decisions: [docs/PLAN.md](docs/PLAN.md).
+1. **Example bank**: DeepSeek's answers that agree with the physicians, retrieved per case and shown to Super VL.
+2. **Learned rules**: DeepSeek reads Super VL's mistakes and writes rules; only rules that improve held-out patients are kept.
+3. **Decision head**: a small model fit on physician labels turns Super VL's per-criterion verdicts into the final label.
+
+Everything is measured on TREC 2022 patients that no layer ever saw. Design, evidence and run order: [docs/PLAN.md](docs/PLAN.md).
+
+## Why Super VL is not fine-tuned
+Checked on 2026-12-02: Token Factory marks fine-tuning as not available for Nemotron 3 / 3.5, and the organiser confirmed it.
+The `from_checkpoint` trick that works for NVIDIA's Qwen3-Nemotron-32B (same architecture as the trainable Qwen3-32B)
+can't be repeated, because Super VL's architecture (`NemotronH_Omni_Reasoning_V3`, hybrid Mamba-Transformer MoE + vision)
+has no trainable twin there. Speculator training doesn't list it either. The weight-training route stays in the repo as
+the roadmap track (see below).
 
 ## Status
-
 | Step | State |
 |---|---|
-| Data: 3,935 trials parsed from the 2021 ClinicalTrials.gov snapshot, splits by patient | Done (`data/`) |
-| Pipeline: prompts, validator, teacher runner with caching, SFT builder, evaluator | Done, tested offline end to end |
-| Teacher pilot (60 pairs, thinking on vs off) | Not run |
-| Full teacher run (~3,540 pairs, about $10, hard budget cap) | Not run |
-| `from_checkpoint` probe: can Token Factory start a LoRA job from NVIDIA's weights? | Script ready, not run |
-| Fine-tune and evaluation on unseen 2022 patients | Not run |
-| Serving the trained model | Needs a dedicated endpoint with custom weights (beta, unlocked by Nebius support) |
+| Data: 3,935 + 300 trials parsed from the 2021 ClinicalTrials.gov snapshot; splits by patient | Done |
+| Shared test set with the MatchLab team: 300 pairs, 50 patients (2022) | Done (`data/pairs_shared.jsonl`) |
+| Teacher runner, example bank + retrieval, rule learner, decision head, evaluator | Done, tested offline with synthetic data |
+| Teacher run, Super VL runs, rule learning, test runs | Not run (about $10–15 total) |
 
-## Why this route
-Native Nemotron 3 / 3.5 models are not fine-tunable on Token Factory. `nvidia/Qwen3-Nemotron-32B-RLBFF` uses the Qwen3-32B
-architecture, which is. The fine-tuning API accepts `from_checkpoint: {"type": "hf", "repo": ...}`, so the job names
-`Qwen/Qwen3-32B` as base and starts from NVIDIA's weights. `scripts/test_nemotron_ft.py` checks this with 20 tiny rows
-and cancels the job; `scripts/train_nemotron.py` launches the real run the same way.
-
-## Data (in `data/`)
-| File | Content |
-|---|---|
-| `pairs_train.jsonl` | 3,540 pairs, 68 patients (2021), balanced: 1,180 eligible / 1,136 excluded / 1,224 not relevant |
-| `pairs_dev.jsonl` | 164 pairs, 7 held-out 2021 patients |
-| `pairs_test.jsonl` | 450 pairs, 15 unseen 2022 patients, 150 per label |
-| `trials.jsonl` | the 3,935 trials those pairs use, with age/sex limits and criteria split into numbered I1..In / E1..Em |
-| `topics.json` | patient notes, 2021 and 2022 |
-
-Training set size: about 4.2M tokens per epoch, median about 1,000 tokens per example.
-
-## Run
+## Run (order and costs in docs/PLAN.md)
 ```sh
-python3 -m venv .venv && .venv/bin/pip install openai
+python3 -m venv .venv && .venv/bin/pip install openai numpy
 echo "NEBIUS_API_KEY=..." > .env                      # never commit this file
+VL=nvidia/Nemotron-3.5-Super-VL
 
-# rebuild data (needs data/raw: TREC topics/qrels + ClinicalTrials.part1-5.zip from trec.nist.gov)
-.venv/bin/python scripts/build_data.py
+.venv/bin/python scripts/run_model.py --split train --limit 1200 --tag teacher --retry-misses --budget 6
+.venv/bin/python scripts/build_bank.py
+.venv/bin/python scripts/run_model.py --split train --limit 300 --model $VL --system student --thinking off --fewshot 2 --tag vl_fs --budget 2
+.venv/bin/python scripts/learn_rules.py --errors-run data/runs/vl_fs_train.jsonl --budget 1
+.venv/bin/python scripts/run_model.py --split train --limit 300 --model $VL --system student --thinking off --fewshot 2 --rules-file data/rules.txt --tag vl_taught --budget 2
 
-# teacher pilot, then full teacher run (cached on disk; re-runs are free)
-.venv/bin/python scripts/run_model.py --split dev --limit 60 --tag pilot_think --budget 1
-.venv/bin/python scripts/run_model.py --split train --tag teacher --retry-misses --budget 15
-.venv/bin/python scripts/run_model.py --split dev --tag teacher --budget 2
-
-# SFT files (keeps only teacher answers that agree with the physicians)
-.venv/bin/python scripts/build_sft.py
-
-# can we train from NVIDIA's weights? (20-row probe, cancels itself)
-.venv/bin/python scripts/test_nemotron_ft.py
-
-# real fine-tune via the from_checkpoint workaround (dry run first; --go spends credits)
-.venv/bin/python scripts/train_nemotron.py
-.venv/bin/python scripts/train_nemotron.py --go          # --plain-qwen for the Qwen3-32B fallback
-
-# baselines and scoring on unseen 2022 patients
-.venv/bin/python scripts/run_model.py --split test --system student --thinking off --model moonshotai/Kimi-K3.1-Pro --tag kimi
-.venv/bin/python scripts/evaluate.py data/runs/kimi_test.jsonl
+RUN=".venv/bin/python scripts/run_model.py --split shared --model $VL --system student --thinking off --budget 2"
+eval $RUN --tag vl_plain
+eval $RUN --tag vl_fs --fewshot 2
+eval $RUN --tag vl_taught --fewshot 2 --rules-file data/rules.txt
+.venv/bin/python scripts/fit_head.py --train-run data/runs/vl_taught_train.jsonl --apply data/runs/vl_taught_shared.jsonl
+.venv/bin/python scripts/evaluate.py data/runs/*_shared.jsonl
 ```
 
-## Next improvements
-- Require evidence quoted word for word from the note, plus a follow-up question for every `unknown` criterion.
-- Teacher blind first; on a miss, retry with the physicians' label shown, still under the evidence check, to keep hard cases.
-- Use "met = patient passes" for both inclusion and exclusion criteria.
+## Files
+| Path | What |
+|---|---|
+| `trialmatch/core.py` | trial parsing, criteria numbering, prompts, strict output validator |
+| `trialmatch/learned.py` | example bank (BM25), prompt builder, decision head |
+| `scripts/run_model.py` | any Token Factory model over a split; disk cache, prompt-cache ordering, budget cap |
+| `scripts/build_bank.py`, `learn_rules.py`, `fit_head.py` | the three learned layers |
+| `scripts/evaluate.py` | accuracy, macro-F1, NDCG@10, valid-JSON rate, latency, $ per screened patient |
+| `scripts/build_data.py`, `import_shared_test.py` | data from TREC + the 2021 snapshot |
+| `scripts/test_nemotron_ft.py`, `train_nemotron.py`, `build_sft.py` | roadmap: LoRA of Qwen3-Nemotron-32B via `from_checkpoint` |
 
-## Data sources
+## Data
 TREC Clinical Trials 2021/2022 topics and qrels (trec.nist.gov), ClinicalTrials.gov snapshot of 2021-04-27.
+`data/raw/` (1.7 GB) is not committed; `scripts/build_data.py` rebuilds everything from it.
