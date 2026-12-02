@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { VERDICT_NAME, type MatchCriterion, type MatchResponse, type MatchTrial } from "./types";
 import AskPanel from "./AskPanel";
+import ScanIntake from "./ScanIntake";
 import { Card, ModelBadge, Spinner, StatusChip, StatusIcon, VerdictPill, usd, type Status } from "./ui";
 
 type Patient = { id: string; text: string };
@@ -334,6 +335,7 @@ export default function Screener() {
               </div>
             </Card>
           </div>
+          <ScanIntake onConfirm={(note) => { setText(note); setPatientId(null); run({ text: note }); }} />
           <div>
             <div className="mb-2.5 flex items-baseline justify-between">
               <h2 className="text-[1rem] font-medium text-ink">Or try an example patient</h2>

@@ -2,8 +2,9 @@
 // so server code needs no runtime fs access (required on Cloudflare Workers). Output is git-ignored.
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const data = path.join(root, "data");
 const read = (p) => { try { return fs.readFileSync(p, "utf8"); } catch { return null; } };
 
