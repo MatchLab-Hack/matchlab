@@ -226,7 +226,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
                 <HeroStage />
                 <div className="ml-stage-scrim" />
               </div>
-              <div className="ml-stage" style={{ position: "absolute", right: 0, top: 220, zIndex: 6 }}>
+              <div className="ml-stage" style={{ position: "absolute", right: 0, top: 268, zIndex: 6 }}>
                 <HeroFloat />
               </div>
             </div>
