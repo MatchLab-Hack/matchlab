@@ -55,7 +55,7 @@ export interface CascadeResult {
   stub: boolean;
   patient: string; // scrubbed text actually sent to models
   redactions: number;
-  models: { screen: string; criteria: string; used: string[]; fallbacksUsed: string[] };
+  models: { screen: string; criteria: string; prefilter: boolean; used: string[]; fallbacksUsed: string[] };
 }
 
 function sentenceWith(patient: string, words: string[]): string {
@@ -101,7 +101,7 @@ export async function checkCriteria(patient: string, t: Trial, model = CRITERIA_
   const list = items.map((c, i) => `${i}. [${c.type}] ${c.text.slice(0, 400)}`).join("\n");
   const shots = examples.length ? `SIMILAR LABELLED CASES (TREC CT 2021 expert judgments, use them to calibrate how strict to be; they are different patients):\n${formatExamples(examples)}\n\n` : "";
   const user = `${shots}PATIENT:\n${patient}\n\nTRIAL ${t.nctId}: ${t.title}\nCRITERIA:\n${list}`;
-  const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM }, { role: "user", content: user }], criteriaSchema, { model, maxTokens: 12000, timeoutMs: 120_000, stubJson: () => stubCriteria(patient, items) });
+  const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM }, { role: "user", content: user }], criteriaSchema, { model, maxTokens: 12000, timeoutMs: 120_000, thinking: process.env.MATCHLAB_CRITERIA_THINKING === "on" ? undefined : false, stubJson: () => stubCriteria(patient, items) });
   const byId = new Map(r.output.criteria.map((c) => [c.id, c]));
   const norm = (x: string) => x.toLowerCase().replace(/\s+/g, " ").trim();
   const np = norm(patient);
@@ -123,6 +123,8 @@ export interface CascadeOptions {
   /** Dynamic few-shot from similar labelled TREC CT 2021 cases (default off here, on in matchPatient). */
   fewShot?: boolean;
   fewShotK?: number;
+  /** Run the Lightning pre-filter (default true; the demo path skips it, see matchPatient). */
+  prefilter?: boolean;
 }
 
 export async function runCascade(rawPatient: string, trials: Trial[], opts: CascadeOptions = {}): Promise<CascadeResult> {
@@ -130,7 +132,7 @@ export async function runCascade(rawPatient: string, trials: Trial[], opts: Casc
   const patient = scrubbed.text;
   const screenModel = opts.screenModel ?? SCREEN_MODEL;
   const criteriaModel = opts.criteriaModel ?? CRITERIA_MODEL;
-  const conc = opts.concurrency ?? 6;
+  const conc = opts.concurrency ?? 8;
   const t0 = performance.now();
   let errors = 0;
   let c1 = 0, c2 = 0, tin = 0, tout = 0;
@@ -138,7 +140,10 @@ export async function runCascade(rawPatient: string, trials: Trial[], opts: Casc
   const fallbacksUsed = new Set<string>();
   const note = (r: { model: string; fallbackUsed?: boolean }) => { used.add(r.model); if (r.fallbackUsed) fallbacksUsed.add(r.model); };
 
-  const screened = await pool(trials, conc, async (t) => {
+  const usePrefilter = opts.prefilter !== false;
+  const screened = !usePrefilter
+    ? trials.map((t) => ({ t, screen: { verdict: "likely" as const, reason: "" } }))
+    :   await pool(trials, conc, async (t) => {
     try {
       const r = await screenTrial(patient, t, screenModel);
       note(r); c1 += r.costUsd; tin += r.usage.inputTokens; tout += r.usage.outputTokens;
@@ -182,7 +187,7 @@ export async function runCascade(rawPatient: string, trials: Trial[], opts: Casc
     stats: { candidates: trials.length, survivors: likely.length, costUsd: c1 + c2 + fsCost, stage1CostUsd: c1, stage2CostUsd: c2, latencyMs: Math.round(performance.now() - t0), inputTokens: tin, outputTokens: tout, errors, fewShotCostUsd: fsCost, fewShotCases: fsCases },
     patient,
     redactions: scrubbed.redactions,
-    stub: isStubMode(screenModel) || isStubMode(criteriaModel),
-    models: { screen: screenModel, criteria: criteriaModel, used: [...used], fallbacksUsed: [...fallbacksUsed] },
+    stub: (usePrefilter && isStubMode(screenModel)) || isStubMode(criteriaModel),
+    models: { screen: screenModel, criteria: criteriaModel, used: [...used], fallbacksUsed: [...fallbacksUsed], prefilter: usePrefilter },
   };
 }

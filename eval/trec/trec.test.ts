@@ -88,7 +88,7 @@ describe("smoke: stub mode, 18 pairs", () => {
     expect(report.stub).toBe(true);
     expect(samples.cascade).toHaveLength(18);
     const ids = report.configs.map((c) => c.id);
-    expect(ids).toEqual(expect.arrayContaining(["bm25", "nemotron-lightning", "nemotron-super", "gpt-oss-120b", "cascade", "claude", "trialgpt", "t1", "t2", "t3"]));
+    expect(ids).toEqual(expect.arrayContaining(["bm25", "nemotron-lightning", "nemotron-super", "gpt-oss-120b", "cascade", "claude", "trialgpt", "student-ft", "super-fewshot", "teacher-ultra", "teacher-deepseek", "embed-only", "cascade-nothink"]));
     for (const f of ["trec.json", "trec-pairs.csv", "trec-pairs.jsonl", "trec-summary.csv", "calibration.json"]) expect(fs.existsSync(path.join(out, f))).toBe(true);
     // deterministic: second run gives identical predictions
     const again = await runEval({ outDir: out, cacheFile: null, limitPatients: 3, concurrency: 4, recalibrate: true, bootstrap: 100 });

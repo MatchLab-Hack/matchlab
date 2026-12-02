@@ -1,6 +1,7 @@
 # MatchLab
 
 Agents: start with AGENTS.md.
+Teammates: open TEAM-TASKS.md and paste your Run this prompt into your agent.
 
 Matches patient summaries to clinical trials with criterion-by-criterion reasoning on open NVIDIA Nemotron models (Nebius Token Factory).
 See `VISION.md` for the product, scoring criteria and ownership.
@@ -72,7 +73,7 @@ Set secrets later with `vercel env add NEBIUS_API_KEY production`, then redeploy
 ## Eval (TREC CT, model advantage)
 Re-run for real numbers (needs `NEBIUS_API_KEY`; add `ANTHROPIC_API_KEY` for the Claude row, `ANTHROPIC_MODEL` to override `claude-sonnet-5-5`):
 ```
-npx tsx eval/trec/run.ts --recalibrate --no-cache
+node scripts/bundle-data.mjs && npx tsx eval/trec/run.ts --recalibrate --concurrency 5
 ```
 Without a key it runs in stub mode (deterministic fake outputs, flagged on `/eval`). Flags: `--limit-patients N` (smoke), `--only bm25,cascade`, `--concurrency 6`, `--out public/eval`.
 Calibration runs on TREC CT 2021 only (150 pairs), its wall clock is recorded in `public/eval/calibration.json`, the frozen settings are then tested once on TREC CT 2022 (300 pairs). Stub calibration is never reused for real runs. Results are cached in `eval/results/trec-cache.jsonl` by stage, model, pair, prompt hash and stub flag.

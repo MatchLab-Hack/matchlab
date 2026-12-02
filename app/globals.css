@@ -55,6 +55,10 @@ a { text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 .reveal[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
 .reveal > * { min-height: 0; overflow: hidden; }
 
+/* Scan line over a document while the VL model reads it */
+@keyframes scan { from { top: -2rem; } to { top: 100%; } }
+.scan { animation: scan 1.6s var(--ease-in-out) infinite alternate; }
+
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin .7s linear infinite; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
@@ -63,7 +67,8 @@ a { text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 .pulse-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .fade-up, .spin, .shimmer, .pulse-dot { animation: none; }
+  .fade-up, .spin, .shimmer, .pulse-dot, .scan { animation: none; }
+  .scan { display: none; }
   .fade-up { animation: fade-in 150ms ease both; }
   .reveal { transition: opacity 150ms ease; }
   .press:active:not(:disabled) { transform: none; }

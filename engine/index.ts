@@ -1,7 +1,7 @@
 /**
  * MatchLab engine. Public contract (see VISION.md): matchPatient(note, opts?) => Promise<MatchResult>.
- * Pipeline: PII scrub -> retrieval (Qwen3-Embedding-8B over cached trials) -> pre-filter (Nemotron Lightning)
- * -> criterion check (Nemotron Super 120B) -> ranked result with cost and latency.
+ * Pipeline: PII scrub -> retrieval (Qwen3-Embedding-8B over cached trials)
+ * -> criterion check (Nemotron Super, configurable); the Lightning pre-filter and few-shot are options, off by default (eval: no cascade beat Super alone) -> ranked result with cost and latency.
  * Additive optional fields (`meta`, `screen`, `reason`, `redFlags`) are used by the UI; the contract fields are unchanged.
  */
 import { runCascade } from "./cascade";
@@ -48,6 +48,7 @@ export type MatchResult = {
     errors: number;
     fallbacksUsed: string[]; // models that answered as fallback
     fewShot: { enabled: boolean; cases: number; costUsd: number }; // "adapted with N similar labelled cases"
+    preFilter: boolean; // Lightning pre-filter ran (off in the demo path)
     screenModel: string;
     criteriaModel: string;
   };
@@ -55,12 +56,12 @@ export type MatchResult = {
 
 const VERDICT: Verdict[] = ["not_relevant", "excluded", "eligible"];
 
-export async function matchPatient(note: string, opts: { maxTrials?: number; fewShot?: boolean } = {}): Promise<MatchResult> {
+export async function matchPatient(note: string, opts: { maxTrials?: number; fewShot?: boolean; prefilter?: boolean } = {}): Promise<MatchResult> {
   const t0 = performance.now();
   const scrubbed = scrubPII(note);
-  const cand = await candidatesForText(scrubbed.text, opts.maxTrials ?? 8);
+  const cand = await candidatesForText(scrubbed.text, opts.maxTrials ?? 6);
   if (!cand.trials.length) throw new Error("No candidate trials found");
-  const r = await runCascade(scrubbed.text, cand.trials, { maxSurvivors: opts.maxTrials ?? 8, fewShot: opts.fewShot ?? true });
+  const r = await runCascade(scrubbed.text, cand.trials, { maxSurvivors: opts.maxTrials ?? 6, fewShot: opts.fewShot ?? false, prefilter: opts.prefilter ?? false });
   const models = [...new Set([...(cand.embedded || r.stats.fewShotCases > 0 ? [EMBED_MODEL] : []), ...r.models.used])];
   return {
     trials: r.results.map((t) => ({
@@ -69,7 +70,7 @@ export async function matchPatient(note: string, opts: { maxTrials?: number; few
       score: Math.max(0, Math.min(1, t.score)),
       verdict: VERDICT[t.label],
       criteria: t.criteria.map((c) => ({ text: c.text, kind: c.type, status: c.status, evidence: c.evidence || undefined, question: c.question || undefined, reason: c.reason })),
-      screen: t.screen,
+      screen: r.models.prefilter ? t.screen : undefined,
       redFlags: t.redFlags.length,
     })),
     costUsd: r.stats.costUsd + cand.embedCostUsd,
@@ -87,7 +88,8 @@ export async function matchPatient(note: string, opts: { maxTrials?: number; few
       stage2CostUsd: r.stats.stage2CostUsd,
       errors: r.stats.errors,
       fallbacksUsed: r.models.fallbacksUsed,
-      fewShot: { enabled: opts.fewShot ?? true, cases: r.stats.fewShotCases, costUsd: r.stats.fewShotCostUsd },
+      fewShot: { enabled: opts.fewShot ?? false, cases: r.stats.fewShotCases, costUsd: r.stats.fewShotCostUsd },
+      preFilter: r.models.prefilter,
       screenModel: r.models.screen,
       criteriaModel: r.models.criteria,
     },
