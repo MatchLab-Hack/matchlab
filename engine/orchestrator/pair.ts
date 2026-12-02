@@ -16,7 +16,7 @@ import { runSpecialist } from "./specialist";
 import { deepCheckTrial } from "./tools";
 import { DEFAULT_COMBINE, type Agreement, type CombineConfig, type SpecialistVerdict } from "./types";
 
-export const ORCH_PAIR_CONFIGS = ["triage", "judge", "specialists", "orchestrated"] as const;
+export const ORCH_PAIR_CONFIGS = ["triage", "judge", "specialists", "orchestrated", "nemotron"] as const;
 export type OrchPairConfig = (typeof ORCH_PAIR_CONFIGS)[number];
 const LABEL = { not_relevant: 0, excluded: 1, eligible: 2 } as const;
 
@@ -32,6 +32,12 @@ export async function runPairOrchestrated(config: OrchPairConfig, patient: strin
   const t0 = performance.now();
   const p = scrubPII(patient).text;
   try {
+    if (config === "nemotron") {
+      // Baseline on the same code path: the deep check alone (what the product's Nemotron decides), no specialists.
+      const d = await deepCheckTrial(p, trial);
+      if (d.error) return { label: 0, score: 0, costUsd: d.costUsd, latencyMs: Math.round(performance.now() - t0), stub: false, error: d.error };
+      return { label: LABEL[d.verdict] as Label, score: d.score, costUsd: d.costUsd, latencyMs: Math.round(performance.now() - t0), stub: false, deepChecked: true };
+    }
     if (config === "judge") {
       const j = await runSpecialist("judge", p, trial);
       return { ...single(j, t0), judgeLive: j.live };

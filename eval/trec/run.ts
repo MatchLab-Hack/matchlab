@@ -212,6 +212,7 @@ function closedDefs(ctx: Ctx, test: Split): { rep: ConfigReport; run?: PairRun }
 const AGENT_ROWS: [OrchPairConfig, string, string][] = [
   ["triage", "MatchLab triage specialist alone (Qwen3-8B, fine-tuned on Token Factory)", "Specialist A, one call per pair, its 3-class label (the product reads it as relevant / not relevant). Stand-in Nemotron Lightning when MATCHLAB_TRIAGE_URL is unset."],
   ["specialists", "Specialists only: triage -> eligibility judge", "Triage drops not-relevant pairs (confidence >= 0.9), the judge decides eligible vs excluded on the rest; no Nemotron."],
+  ["nemotron", "Nemotron check alone, agent-mode code path (baseline for the row below)", "The deep_check tool alone on every pair: the product's Nemotron logic (hybrid: Super 120B direct verdict + criterion breakdown), no specialists."],
   ["orchestrated", "Orchestrator + subagents: triage -> judge -> Nemotron check (agent mode)", "Exactly the agent-mode decision logic: triage gate, judge, then the product's Nemotron check (hybrid: Super 120B direct verdict + criterion breakdown) decides; disagreements only add a nurse question."],
 ];
 function agentDefs(test: Split): { rep: ConfigReport; run?: PairRun; product?: boolean }[] {
