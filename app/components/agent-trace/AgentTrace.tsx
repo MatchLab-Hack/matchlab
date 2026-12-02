@@ -6,7 +6,7 @@
  */
 import { useMemo } from "react";
 import { Card, Spinner, StatusIcon } from "../ui";
-import { buildTraceModel, type Phase, type TraceStep } from "./model";
+import { buildTraceModel, specialistModelsLine, type Phase, type TraceStep } from "./model";
 import OrbStage from "./orbs/OrbStage";
 import { ORB_COLORS } from "./orbs/tokens";
 
@@ -34,6 +34,7 @@ export default function AgentTrace({ trace, done = false, elapsedMs, costUsd, cl
   const tri = m.rows.filter((r) => r.triage).length;
   const jud = m.rows.filter((r) => r.judge).length;
   const unclear = m.rows.filter((r) => r.disagree).length;
+  const specModels = specialistModelsLine(m.rows);
   const secs = ((done ? m.elapsedMs : elapsedMs ?? m.elapsedMs) / 1000).toFixed(1);
   return (
     <Card className={`fade-up overflow-hidden ${className}`} aria-label="Agent trace" role="region">
@@ -50,8 +51,9 @@ export default function AgentTrace({ trace, done = false, elapsedMs, costUsd, cl
           </h2>
           <p className="mt-1 text-[0.95rem] text-muted">
             {m.advisory
-              ? `${tri || "The"} triage${jud ? ` and ${jud} eligibility-judge` : ""} subagents rank the trials and flag doubts in parallel; Nemotron checks the top trials criterion by criterion and gives every verdict.`
+              ? `Nemotron checks ${tri || "the top"} trials criterion by criterion and gives every verdict; at the same time ${tri ? `${tri} triage${jud ? ` and ${jud} eligibility-judge` : ""}` : "the"} subagents review the same trials and flag doubts.`
               : `Nemotron orchestrates ${tri || "the"} triage${jud ? ` and ${jud} eligibility-judge` : ""} subagents in parallel, then checks the top trials criterion by criterion.`}
+            {specModels && ` Specialists run on ${specModels}.`}
           </p>
         </div>
         <div className="tnum flex items-baseline gap-6 text-right">

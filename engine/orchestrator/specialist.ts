@@ -19,6 +19,12 @@ import type { SpecialistKind, SpecialistVerdict } from "./types";
 export const STANDIN_MODEL = SCREEN_MODEL;
 const env = (k: string) => process.env[k]?.trim() || "";
 
+/** Honest display name of a specialist: the fine-tuned Qwen model only when its endpoint is set, else the stand-in. */
+export function specialistLabel(kind: SpecialistKind, live: boolean): string {
+  const role = kind === "triage" ? "Triage" : "Eligibility judge";
+  return `${role} (${live ? (kind === "triage" ? "fine-tuned Qwen3-8B" : "fine-tuned Qwen3-32B") : "Nemotron 3.5 Lightning"})`;
+}
+
 export function specialistConfig(kind: SpecialistKind) {
   const K = kind === "triage" ? "TRIAGE" : "JUDGE";
   const url = env(`MATCHLAB_${K}_URL`) || (kind === "triage" ? env("MATCHLAB_SPECIALIST_URL") : "");
@@ -29,8 +35,8 @@ export function specialistConfig(kind: SpecialistKind) {
     /** Sent only when set; otherwise the endpoint's default (the proxy serves its LoRA as "matchlab-specialist"). */
     requestModel: env(`MATCHLAB_${K}_MODEL`),
     model: env(`MATCHLAB_${K}_MODEL`) || (kind === "triage" ? "matchlab-triage-qwen3-8b" : "matchlab-judge-qwen3-32b"),
-    /** Display name of the fine-tuned model. */
-    label: kind === "triage" ? "MatchLab triage specialist (Qwen3-8B, fine-tuned)" : "MatchLab eligibility judge (Qwen3-32B, fine-tuned)",
+    /** Display name: says exactly what runs (the fine-tuned model only when its endpoint is configured). */
+    label: specialistLabel(kind, !!url),
     live: !!url,
     /** Price estimate for the self-hosted endpoint (USD per 1M tokens); Modal bills GPU time, not tokens. */
     inputPer1M: Number(env(`MATCHLAB_${K}_IN_PER_1M`) || (kind === "triage" ? 0.03 : 0.1)),

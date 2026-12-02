@@ -5,7 +5,7 @@
  * to the orchestrator (fan-in). Data in, no global state: <OrbStage model={buildTraceModel(trace)} />.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import type { TraceModel, TraceStep, TrialRow } from "../model";
+import { isIrrelevant, specialistName, type TraceModel, type TraceStep, type TrialRow } from "../model";
 import styles from "./orbs.module.css";
 import { ORB_COLORS, ORB_HIGHLIGHT, ORB_LABELS, ORB_SIZES, ORB_TIMINGS, orbShadow, toneFor, type OrbTone } from "./tokens";
 
@@ -30,6 +30,9 @@ function useWidth<T extends HTMLElement>() {
 const usd = (x: number) => (x === 0 ? "$0" : x < 0.01 ? `$${x.toFixed(5)}` : `$${x.toFixed(4)}`);
 const secs = (s?: TraceStep) => (s && s.endedMs !== undefined ? `${((s.endedMs - s.startedMs) / 1000).toFixed(1)} s` : "running");
 const VERDICT: Record<string, string> = { eligible: "Eligible", excluded: "Excluded", not_relevant: "Not relevant" };
+
+/** A row's result is final (no stage still working, not an intermediate specialist result): send the fan-in light. */
+const isFinal = (r: TrialRow) => !r.pending && !["running", "waiting", "relevant", "judged_eligible", "judged_excluded"].includes(r.outcome);
 
 type Tip = { x: number; y: number; who: keyof typeof ORB_LABELS; step?: TraceStep; row?: TrialRow; note?: string };
 
@@ -57,21 +60,30 @@ function Orb({ x, y, size, tone, thinking, from, delay = 0, phase = 0, badge, la
 const OUTCOME: Record<TrialRow["outcome"], { text: string; cls: string }> = {
   running: { text: "Working", cls: "bg-accent-soft text-accent-strong" },
   waiting: { text: "Waiting", cls: "bg-ink/[0.05] text-muted" },
-  eligible: { text: "Eligible", cls: "bg-met-soft text-met" },
-  excluded: { text: "Excluded", cls: "bg-viol-soft text-viol" },
-  not_relevant: { text: "Not relevant", cls: "bg-ink/[0.05] text-muted" },
+  eligible: { text: "✓ Eligible", cls: "bg-met-soft text-met" },
+  excluded: { text: "✗ Excluded", cls: "bg-viol-soft text-viol" },
+  not_relevant: { text: "✗ Not relevant", cls: "bg-ink/[0.05] text-muted" },
+  relevant: { text: "✓ Relevant", cls: "bg-accent-soft text-accent-strong" },
+  judged_eligible: { text: "✓ Judge: eligible", cls: "bg-met-soft text-met" },
+  judged_excluded: { text: "✗ Judge: excluded", cls: "bg-viol-soft text-viol" },
   dropped: { text: "Dropped by triage", cls: "bg-ink/[0.05] text-muted" },
   unchecked: { text: "Not checked by Nemotron", cls: "bg-ink/[0.05] text-muted" },
-  unclear: { text: "Unclear, please check", cls: "bg-unc-soft text-unc" },
+  unclear: { text: "? Unclear, please check", cls: "bg-unc-soft text-unc" },
   error: { text: "Check failed", cls: "bg-ink/[0.05] text-muted" },
 };
 
 export default function OrbStage({ model }: { model: TraceModel }) {
   const [ref, W] = useWidth<HTMLDivElement>();
   const [tip, setTip] = useState<Tip | null>(null);
-  const rows = model.rows;
+  const [showIrrelevant, setShowIrrelevant] = useState(false);
+  // Obviously irrelevant trials (triage: not relevant, no later result) are greyed out and collapsed once triage is in.
+  const triageIn = model.rows.length > 0 && model.rows.every((r) => !r.triage || r.triage.status !== "running");
+  const hidden = triageIn ? model.rows.filter(isIrrelevant) : [];
+  const rows = showIrrelevant ? model.rows : model.rows.filter((r) => !hidden.includes(r));
+  const hasJudge = model.rows.some((r) => r.judge);
+  const hasDeep = model.rows.some((r) => r.deep);
   const n = Math.max(MIN_ROWS, rows.length);
-  const H = TOP + n * ROW_H + 12;
+  const H = TOP + n * ROW_H + 12 + (hidden.length ? 34 : 0);
   const ox = 70, oy = TOP + (n * ROW_H) / 2;
   const xT = Math.max(230, Math.round(W * 0.24));
   const xJ = xT + 84, xD = xJ + 84, xL = xD + 40;
@@ -92,8 +104,8 @@ export default function OrbStage({ model }: { model: TraceModel }) {
           {rows.length > 0 && (
             <div className="pointer-events-none absolute left-0 right-0 top-1 text-[0.8rem] font-medium text-muted" aria-hidden>
               <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: xT }}><Dot tone="triage" />Triage</span>
-              <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: xJ }}><Dot tone="judge" />Judge</span>
-              <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: xD }}><Dot tone="nemotron" />Nemotron</span>
+              {hasJudge && <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: xJ }}><Dot tone="judge" />Judge</span>}
+              {hasDeep && <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: xD }}><Dot tone="nemotron" />Nemotron</span>}
             </div>
           )}
 
@@ -101,7 +113,7 @@ export default function OrbStage({ model }: { model: TraceModel }) {
             {rows.map((r, i) => {
               const y = rowY(i);
               const f = fan(y);
-              const done = r.outcome !== "running" && r.outcome !== "waiting";
+              const done = isFinal(r);
               const tone = r.disagree ? "disagree" : done && (r.outcome === "dropped" || r.outcome === "unchecked" || r.outcome === "not_relevant" || r.outcome === "error") ? "notRelevant" : "triage";
               return (
                 <g key={r.nctId}>
@@ -115,8 +127,7 @@ export default function OrbStage({ model }: { model: TraceModel }) {
 
           {/* fan-in pulses: one light per finished row, travelling back to the orchestrator */}
           {rows.map((r, i) => {
-            const done = r.outcome !== "running" && r.outcome !== "waiting";
-            if (!done) return null;
+            if (!isFinal(r)) return null;
             const tone: OrbTone = r.disagree ? "disagree" : r.outcome === "eligible" ? "eligible" : r.outcome === "excluded" ? "excluded" : "notRelevant";
             return <span key={`${r.nctId}-${r.outcome}`} className={styles.pulse} style={{ offsetPath: `path("${fan(rowY(i)).back}")`, background: ORB_COLORS[tone].core, boxShadow: `0 0 10px 2px ${ORB_COLORS[tone].glow}` }} />;
           })}
@@ -155,14 +166,25 @@ export default function OrbStage({ model }: { model: TraceModel }) {
                 )}
                 <div className={`${styles.rowLabel} flex min-w-0 items-center gap-3`} style={{ left: xL, top: y, width: Math.max(120, W - xL - 4), "--delay": `${d + 120}ms` } as CSSProperties}>
                   <span className="tnum shrink-0 text-[0.9rem] font-semibold text-accent">{r.nctId}</span>
-                  <span className={`min-w-0 flex-1 truncate text-[0.95rem] ${r.outcome === "dropped" || r.outcome === "unchecked" ? "text-muted" : "text-ink"}`} title={r.title}>{r.title}</span>
-                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-[0.8rem] font-semibold leading-none transition-colors duration-300 ${label.cls}`}>{label.text}</span>
+                  <span className={`min-w-0 flex-1 truncate text-[0.95rem] ${isIrrelevant(r) || r.outcome === "unchecked" ? "text-muted" : "text-ink"}`} title={r.title}>{r.title}</span>
+                  <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.8rem] font-semibold leading-none transition-colors duration-300 ${label.cls}`}>
+                    {label.text}
+                    {r.pending && <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60 motion-safe:animate-pulse" aria-label="still checking" />}
+                  </span>
                 </div>
               </div>
             );
           })}
 
-          {rows.length === 0 && (
+          {hidden.length > 0 && (
+            <button type="button" className="absolute flex items-center gap-2 rounded-full px-3 py-1 text-[0.85rem] font-medium text-muted transition-colors hover:bg-ink/[0.05] hover:text-ink" style={{ left: xL - 12, top: TOP + n * ROW_H + 4 }}
+              aria-expanded={showIrrelevant} onClick={() => setShowIrrelevant((v) => !v)}>
+              <span aria-hidden className={`inline-block transition-transform duration-200 ${showIrrelevant ? "rotate-90" : ""}`}>›</span>
+              {showIrrelevant ? `Hide ${hidden.length} not relevant` : `${hidden.length} not relevant`}
+            </button>
+          )}
+
+          {model.rows.length === 0 && (
             <p className="absolute -translate-y-1/2 text-[1rem] text-muted" style={{ left: ox + 70, top: oy }}>{model.orchestrator.plan ?? "Planning the screening..."}</p>
           )}
 
@@ -183,7 +205,7 @@ function TipCard({ tip }: { tip: Tip }) {
   const verdict = s?.verdict ? (tip.who === "triage" ? (s.verdict === "not_relevant" ? "Not relevant" : "Relevant") : VERDICT[s.verdict]) : undefined;
   return (
     <div className={styles.tip} style={{ left: tip.x, top: tip.y }} role="tooltip">
-      <p className="text-[0.8rem] font-semibold uppercase tracking-[0.04em] text-muted">{ORB_LABELS[tip.who]}</p>
+      <p className="text-[0.8rem] font-semibold uppercase tracking-[0.04em] text-muted">{tip.who === "triage" || tip.who === "judge" ? specialistName(tip.who, s?.model) : ORB_LABELS[tip.who]}</p>
       {tip.row && <p className="mt-1 text-[0.9rem] font-semibold text-ink">{tip.row.nctId} <span className="font-normal text-body">{tip.row.title.length > 70 ? tip.row.title.slice(0, 70).replace(/\s\S*$/, "") + "..." : tip.row.title}</span></p>}
       {s && (
         <dl className="tnum mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-[0.85rem]">

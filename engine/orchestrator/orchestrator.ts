@@ -10,10 +10,11 @@ import { createClient, isStubMode } from "../llm";
 import { costUsd, CRITERIA_MODEL, getModel, SUPER_120B, SUPER_VL } from "../models";
 import { VERDICT_MODEL } from "../verdict";
 import { scrubPII } from "../pii";
+import { getTrial } from "../trials";
 import { combine, UNCLEAR_PLEASE_CHECK } from "./reconcile";
 import { specialistConfig, specialistModelId } from "./specialist";
-import { disagreements, endStep, now, recommendedDeep, relevantTrials, runTool, startStep, TOOL_SCHEMAS, toolAskNurse, toolDeepCheck, toolJudgeTrial, toolReadDocument, toolScreenTrial, toolSearchTrials, verdictMode, type DocumentReader, type RunState } from "./tools";
-import { DEFAULT_COMBINE, type AgentTrial, type CombineConfig, type OrchestratedResult, type TraceStep } from "./types";
+import { disagreements, endStep, fanOut, now, recommendedDeep, relevantTrials, runTool, startStep, TOOL_SCHEMAS, toolAskNurse, toolDeepCheck, toolJudgeTrial, toolReadDocument, toolScreenTrial, toolSearchTrials, verdictMode, type DocumentReader, type RunState } from "./tools";
+import { DEFAULT_COMBINE, type AgentTrial, type CombineConfig, type OrchestratedResult, type SpecialistKind, type TraceStep } from "./types";
 
 export const ORCHESTRATOR_MODEL = process.env.MATCHLAB_ORCHESTRATOR_MODEL || SUPER_VL;
 export const MAX_TURNS = 8;
@@ -47,6 +48,10 @@ export interface OrchestrateOptions {
   readDocument?: DocumentReader;
   /** false = skip the orchestrator model and let the controller run the plan (eval hook, stub mode). */
   planner?: boolean;
+  /** Pipeline mode (MATCHLAB_AGENT_MODE=pipeline): no specialists, no orchestrator model; only the Nemotron checks, streamed. */
+  pipeline?: boolean;
+  /** Advisory mode: called with the Nemotron result as soon as it is ready, before the specialists finish. */
+  onPartial?: (r: OrchestratedResult) => void;
 }
 
 type ToolCall = { id: string; name: string; arguments: string };
@@ -86,25 +91,79 @@ const NAME = { eligible: "likely eligible", excluded: "excluded", not_relevant: 
 function fallbackExplanation(trials: AgentTrial[], checked: number, candidates: number): string {
   const best = trials.find((t) => t.verdict === "eligible");
   const open = trials.filter((t) => t.agent?.status === UNCLEAR_PLEASE_CHECK).length;
-  const head = `${candidates} trials screened by specialist subagents, ${checked} checked criterion by criterion by Nemotron.`;
+  const specialists = trials.some((t) => t.agent?.triage || t.agent?.judge);
+  const head = specialists ? `${candidates} trials screened by specialist subagents, ${checked} checked criterion by criterion by Nemotron.` : `${candidates} candidate trials retrieved, ${checked} checked criterion by criterion by Nemotron.`;
   const mid = best ? ` Best match: ${best.nctId} (${best.title}), ${NAME[best.verdict]}.` : " No trial came out eligible.";
   const tail = open ? ` ${open} trial(s) need a nurse check where the specialist and Nemotron disagree.` : "";
   return head + mid + tail;
 }
 
-export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOptions = {}): Promise<OrchestratedResult> {
+function initState(input: OrchestrateInput, opts: OrchestrateOptions): RunState {
   const cfg = { ...DEFAULT_COMBINE, ...(opts.cfg ?? {}) };
   const sc = scrubPII(input.note ?? "");
-  const s: RunState = {
+  return {
     t0: performance.now(), cfg, patient: sc.text, images: input.images ?? [], trials: new Map(), order: [], retrievalSource: "cache", embedCostUsd: 0, embedded: false,
     triage: new Map(), judge: new Map(), deep: new Map(), questions: new Map(), trace: [], used: new Set(), fallbacks: new Set(), errors: 0,
     onStep: opts.onStep, readDocument: opts.readDocument, scrub: scrubPII, redactions: sc.redactions,
   };
+}
+
+/** One specialist fan-out with its parent summary (used by advisory mode and chat follow-ups). */
+async function specialistFan(s: RunState, kind: SpecialistKind, ids: string[]) {
+  const { parent, cost } = await fanOut(s, kind, ids);
+  const n = kind === "triage" ? ids.filter((id) => s.triage.get(id)?.verdict !== "not_relevant").length : ids.filter((id) => s.judge.get(id)?.verdict === "eligible").length;
+  endStep(s, parent, { costUsd: cost, summary: kind === "triage" ? `${ids.length} triage subagents: ${n} relevant, ${ids.length - n} not relevant` : `${ids.length} judge subagents: ${n} eligible, ${ids.length - n} excluded` });
+}
+
+export type RerunKind = "triage" | "judge" | "deep";
+export interface RerunInput {
+  /** The patient note as it stands now (for a what-if: the note plus the changed fact). */
+  note: string;
+  nctId: string;
+  /** Which agents to run again (default: all three). */
+  kinds?: RerunKind[];
+}
+
+/**
+ * Chat follow-up: run only the affected subagents again for ONE trial (e.g. after a what-if changed the note),
+ * concurrently, with the same trace / event stream as a full run. Returns an orchestrated result with that one trial.
+ */
+export async function rerunTrial(input: RerunInput, opts: Pick<OrchestrateOptions, "onStep" | "cfg"> = {}): Promise<OrchestratedResult> {
+  const s = initState({ note: input.note }, opts);
+  if (!s.patient.trim()) throw new Error("Provide the patient note");
+  const t = await getTrial(input.nctId);
+  if (!t) throw new Error(`Unknown trial ${input.nctId}`);
+  s.trials.set(t.nctId, t);
+  s.order.push(t.nctId);
+  const kinds: RerunKind[] = input.kinds?.length ? [...new Set(input.kinds)] : ["triage", "judge", "deep"];
+  const plan = startStep(s, { step: "plan", agent: "orchestrator", model: "controller", summary: "Planning the follow-up", mode: s.cfg.gate > 1 ? "advisory" : "gate" });
+  endStep(s, plan, { summary: `Follow-up on ${t.nctId}: running ${kinds.map((k) => (k === "deep" ? "the Nemotron check" : `the ${k === "triage" ? "triage" : "judge"} subagent`)).join(", ")} again` });
+  await Promise.all([
+    ...(kinds.includes("triage") ? [specialistFan(s, "triage", [t.nctId])] : []),
+    ...(kinds.includes("judge") && s.cfg.judge ? [specialistFan(s, "judge", [t.nctId])] : []),
+    ...(kinds.includes("deep") ? [toolDeepCheck(s, { nct_ids: [t.nctId] })] : []),
+  ]);
+  await toolAskNurse(s, {});
+  const d = s.deep.get(t.nctId), tri = s.triage.get(t.nctId), jud = s.judge.get(t.nctId), q = s.questions.get(t.nctId);
+  const parts = [
+    d && !d.error ? `Nemotron: ${NAME[d.verdict]}` : d?.error ? "Nemotron check failed" : "",
+    tri && tri.confidence > 0 ? `triage: ${tri.verdict === "not_relevant" ? "not relevant" : "relevant"}` : "",
+    jud && jud.confidence > 0 ? `judge: ${NAME[jud.verdict]}` : "",
+  ].filter(Boolean);
+  const explanation = `${t.nctId}: ${parts.join("; ")}.${q ? ` Unclear, please check: ${q}` : ""}`;
+  return assemble(s, { usePlanner: false, plannerError: "", planText: plan.summary, explanation, turns: 0, orchCost: 0, planCostUsd: 0, completed: [], lastToolEnd: -1, final: true });
+}
+
+export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOptions = {}): Promise<OrchestratedResult> {
+  const s = initState(input, opts);
+  const { cfg } = s;
   if (!s.patient.trim() && !s.images.length) throw new Error("Provide a patient note or document images");
 
   const usePlanner = opts.planner !== false && (!!plannerOverride || !isStubMode(ORCHESTRATOR_MODEL));
   const planner = plannerOverride ?? realPlanner;
   const advisory = cfg.gate > 1;
+  if (opts.pipeline) return orchestratePipeline(s);
+  if (advisory) return orchestrateAdvisory(s, opts, usePlanner ? planner : null);
   const plan = startStep(s, { step: "plan", agent: "orchestrator", model: ORCHESTRATOR_MODEL, summary: "Planning the screening", mode: advisory ? "advisory" : "gate" });
   let planText = "";
   let explanation = "";
@@ -150,6 +209,91 @@ export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOpti
   if (recommendedDeep(s).some((id) => !s.deep.has(id)) && s.deep.size < cfg.maxDeep) { completed.push("deep_check"); await toolDeepCheck(s, {}); }
   if (disagreements(s).some((id) => !s.questions.has(id))) { completed.push("ask_nurse"); await toolAskNurse(s, {}); }
 
+  return assemble(s, { usePlanner, plannerError, planText, explanation, turns, orchCost, planCostUsd: plan.costUsd, completed, lastToolEnd, final: true });
+}
+
+/**
+ * Pipeline mode stream (MATCHLAB_AGENT_MODE=pipeline): the product's fast path with a live trace for the chat.
+ * read_document (if any) -> retrieve the top trials -> Nemotron check of each (direct verdict + criterion breakdown,
+ * in parallel) -> done. No specialist fan-out, no orchestrator model call.
+ */
+async function orchestratePipeline(s: RunState): Promise<OrchestratedResult> {
+  const { cfg } = s;
+  const plan = startStep(s, { step: "plan", agent: "orchestrator", model: "controller", summary: "Planning the screening", mode: "pipeline" });
+  endStep(s, plan, { summary: `Plan: retrieve the top ${cfg.maxDeep} trials, then Nemotron checks each one criterion by criterion.` });
+  if (s.images.length) await toolReadDocument(s);
+  await toolSearchTrials(s, { k: cfg.maxDeep });
+  if (!s.order.length) throw new Error("No candidate trials found");
+  await toolDeepCheck(s, { nct_ids: [...s.order] });
+  return assemble(s, { usePlanner: false, plannerError: "", planText: plan.summary, explanation: "", turns: 0, orchCost: 0, planCostUsd: 0, completed: [], lastToolEnd: -1, final: true });
+}
+
+/**
+ * Advisory mode (MATCHLAB_TRIAGE_GATE > 1): the specialists are never on the critical path. Nemotron checks the
+ * top trials while the triage and eligibility-judge subagents review the SAME trials concurrently; the Nemotron
+ * result is handed out (onPartial) as soon as it is ready, the disagreements and the orchestrator's summary follow.
+ */
+async function orchestrateAdvisory(s: RunState, opts: OrchestrateOptions, planner: PlannerLLM | null): Promise<OrchestratedResult> {
+  const { cfg } = s;
+  const plan = startStep(s, { step: "plan", agent: "orchestrator", model: "controller", summary: "Planning the screening", mode: "advisory" });
+  endStep(s, plan, { summary: `Plan: Nemotron checks the top ${cfg.maxDeep} trials while the triage and eligibility-judge specialists review the same trials in parallel; disagreements become follow-up questions.` });
+  if (s.images.length) await toolReadDocument(s);
+  await toolSearchTrials(s, { k: cfg.maxDeep });
+  if (!s.order.length) throw new Error("No candidate trials found");
+  const ids = [...s.order];
+  const specialists = Promise.all([specialistFan(s, "triage", ids), ...(cfg.judge ? [specialistFan(s, "judge", ids)] : [])]).catch(() => { s.errors++; });
+  await toolDeepCheck(s, { nct_ids: ids });
+  const base = { usePlanner: false, plannerError: "", planText: plan.summary, explanation: "", turns: 0, orchCost: 0, planCostUsd: 0, completed: [] as string[], lastToolEnd: -1 };
+  opts.onPartial?.(assemble(s, { ...base, final: false }));
+  await specialists;
+  await toolAskNurse(s, {});
+
+  // The orchestrator's summary: off the critical path (the nurse already sees the Nemotron result).
+  const answerStartMs = now(s);
+  let explanation = "", orchCost = 0, turns = 0;
+  if (planner) {
+    const facts = assemble(s, { ...base, final: false }).trials.map((t) => ({ nct_id: t.nctId, title: t.title, verdict: t.criteria.length ? t.verdict : "not checked", status: t.agent?.status, follow_up: t.agent?.question }));
+    try {
+      const r = await Promise.race([
+        planner([
+          { role: "system", content: "You are the MatchLab orchestrator. Nemotron has checked the trials below; the specialist subagents only advised. Write the final answer for the study nurse in 2-3 plain sentences: the best match, other likely eligible trials, and any open follow-up question. Use only these facts. Do not call tools." },
+          { role: "user", content: JSON.stringify(facts) },
+        ]),
+        new Promise<never>((_, rej) => setTimeout(() => rej(new Error("summary timeout")), 8000)),
+      ]);
+      turns = 1;
+      orchCost = costUsd(getModel(ORCHESTRATOR_MODEL), r.usage);
+      if (!r.toolCalls.length) explanation = r.content;
+    } catch {
+      s.errors++;
+    }
+  }
+  const usedOrchestrator = !!explanation.trim();
+  return assemble(s, { ...base, usePlanner: usedOrchestrator, explanation, turns, orchCost, answerStartMs, final: true });
+}
+
+interface Assembly {
+  usePlanner: boolean;
+  plannerError: string;
+  planText: string;
+  explanation: string;
+  turns: number;
+  orchCost: number;
+  planCostUsd: number;
+  completed: string[];
+  lastToolEnd: number;
+  /** false = the early result (no answer step yet). */
+  final: boolean;
+  answerStartMs?: number;
+}
+
+/** One combined verdict per trial, the costs and the meta. */
+function assemble(s: RunState, x: Assembly): OrchestratedResult {
+  const { cfg } = s;
+  const advisory = cfg.gate > 1;
+  const { usePlanner, plannerError, planText, turns, orchCost, completed, lastToolEnd } = x;
+  let explanation = x.explanation;
+  const plan = { costUsd: x.planCostUsd };
   // Collect: one combined verdict per trial.
   const trials: AgentTrial[] = s.order.map((id) => {
     const t = s.trials.get(id)!;
@@ -185,10 +329,13 @@ export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOpti
   const docCost = s.trace.filter((t) => t.step === "read_document").reduce((a, t) => a + t.costUsd, 0);
   const checked = [...s.deep.values()].filter((d) => !d.error).length;
   explanation = explanation.trim() || fallbackExplanation(trials, checked, s.order.length);
-  const ans = startStep(s, { step: "answer", agent: "orchestrator", model: usePlanner && !plannerError ? ORCHESTRATOR_MODEL : "controller", summary: explanation });
-  if (usePlanner && !completed.length && lastToolEnd >= 0) ans.startedMs = lastToolEnd;
-  endStep(s, ans, { costUsd: Math.max(0, orchCost - plan.costUsd) }); // orchestrator turns after the plan
-  if (usePlanner) s.used.add(ORCHESTRATOR_MODEL);
+  if (x.final) {
+    const ans = startStep(s, { step: "answer", agent: "orchestrator", model: usePlanner && !plannerError ? ORCHESTRATOR_MODEL : "controller", summary: explanation });
+    if (x.answerStartMs !== undefined) ans.startedMs = x.answerStartMs;
+    else if (usePlanner && !completed.length && lastToolEnd >= 0) ans.startedMs = lastToolEnd;
+    endStep(s, ans, { costUsd: Math.max(0, orchCost - plan.costUsd) }); // orchestrator turns after the plan
+    if (usePlanner) s.used.add(ORCHESTRATOR_MODEL);
+  }
 
   const models = [...new Set([...(s.embedded ? ["Qwen/Qwen3-Embedding-8B"] : []), ...(usePlanner ? [ORCHESTRATOR_MODEL] : []), ...[...s.used].filter((m) => m !== ORCHESTRATOR_MODEL)])];
   return {
@@ -212,13 +359,13 @@ export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOpti
       errors: s.errors,
       fallbacksUsed: [...s.fallbacks],
       fewShot: { enabled: false, cases: 0, costUsd: 0 },
-      preFilter: true,
+      preFilter: s.triage.size > 0,
       screenModel: specialistModelId("triage"),
       criteriaModel: criteriaModelNow(),
     },
     trace: s.trace.map((t) => ({ ...t })),
     agent: {
-      mode: "orchestrator",
+      mode: s.trace.some((t) => t.step === "plan" && t.mode === "pipeline") ? "pipeline" : "orchestrator",
       advisory,
       orchestratorModel: ORCHESTRATOR_MODEL,
       triageModel: specialistModelId("triage"),
@@ -235,6 +382,7 @@ export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOpti
       triageCostUsd: triCost,
       judgeCostUsd: judCost,
       deepCheckCostUsd: deepCost,
+      ...(x.final ? {} : { partial: true }),
     },
   };
 }

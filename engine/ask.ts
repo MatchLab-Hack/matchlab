@@ -9,6 +9,7 @@ import { ASK_MODEL } from "./models";
 import { scrubPII } from "./pii";
 import type { MatchCriterion } from "./index";
 import type { TrialAgentInfo } from "./orchestrator/types";
+import { specialistLabel } from "./orchestrator/specialist";
 
 export interface AskInput {
   nctId: string;
@@ -90,14 +91,14 @@ export function meaning(c: MatchCriterion): string {
 }
 
 /** Agent-mode tool: the specialist subagents' and Nemotron's verdicts on this trial (same data the orchestrator used). */
-export const SECOND_OPINION_TOOL = `- get_second_opinion(): the fine-tuned specialist subagents' verdicts on this trial (triage: relevant or not; eligibility judge: eligible or excluded, with confidence), Nemotron's verdict, whether they agree and the follow-up question when they disagree. Use it for questions about the specialists, a second opinion or a disagreement; still cite criteria for every claim.`;
+export const SECOND_OPINION_TOOL = `- get_second_opinion(): the specialist subagents' verdicts (each names the model that ran) on this trial (triage: relevant or not; eligibility judge: eligible or excluded, with confidence), Nemotron's verdict, whether they agree and the follow-up question when they disagree. Use it for questions about the specialists, a second opinion or a disagreement; still cite criteria for every claim.`;
 
 export function secondOpinion(agent: TrialAgentInfo | undefined): unknown {
   if (!agent) return { error: "no specialist opinion in this result" };
   const t = agent.triage, j = agent.judge;
   return {
-    triage_specialist: t ? { relevant: t.verdict !== "not_relevant", confidence: Number(t.confidence.toFixed(2)) } : null,
-    eligibility_judge: j ? { verdict: j.verdict, confidence: Number(j.confidence.toFixed(2)) } : null,
+    triage_specialist: t ? { model: specialistLabel("triage", t.live), relevant: t.verdict !== "not_relevant", confidence: Number(t.confidence.toFixed(2)) } : null,
+    eligibility_judge: j ? { model: specialistLabel("judge", j.live), verdict: j.verdict, confidence: Number(j.confidence.toFixed(2)) } : null,
     nemotron_criterion_check: agent.nemotron ?? null,
     agreement: agent.agreement,
     status: agent.status,
