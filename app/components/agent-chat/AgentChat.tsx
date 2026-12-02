@@ -348,7 +348,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   }
 
   return (
-    <div className={`ac-root relative grid h-[calc(100dvh-8rem)] min-h-[600px] grid-cols-1 overflow-hidden rounded-2xl bg-[var(--ac-mid)] shadow-card min-[768px]:grid-cols-[280px_1fr] ${panel ? "min-[1100px]:grid-cols-[272px_1fr_340px] min-[1440px]:grid-cols-[330px_1fr_370px]" : "min-[1100px]:grid-cols-[272px_1fr] min-[1440px]:grid-cols-[330px_1fr]"}`}>
+    <div className={`ac-root relative grid h-[calc(100dvh-8rem)] min-h-[600px] grid-cols-1 overflow-hidden rounded-2xl bg-[var(--ac-mid)] shadow-card min-[768px]:grid-cols-[260px_minmax(0,1fr)] ${panel ? "min-[1100px]:grid-cols-[250px_minmax(0,1fr)_320px] min-[1440px]:grid-cols-[300px_minmax(0,1fr)_360px]" : "min-[1100px]:grid-cols-[250px_minmax(0,1fr)] min-[1440px]:grid-cols-[300px_minmax(0,1fr)]"}`}>
       {/* Left: agents */}
       <aside className="hidden min-h-0 flex-col bg-[var(--ac-left)] md:flex" aria-label="Agents">
         <div className="flex items-center justify-between px-[16px] pb-[10px] pt-[16px]">
@@ -366,7 +366,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
                 {i === 1 && <p className="px-[12px] pb-[6px] pt-[14px] text-[13px] text-[var(--ac-faint)]">Specialist subagents</p>}
                 <button type="button" aria-current={agent === a.id} onClick={() => setAgent(a.id)} className="ac-contact flex w-full items-center gap-[12px] rounded-[14px] px-[12px] py-[10px] text-left">
                   <span className="relative">
-                    <Orb tint={a.tint} size={a.id === "orchestrator" ? 40 : 34} thinking={isRunning} level={a.id === "orchestrator" ? level : 0} className={a.id === "orchestrator" ? "" : "mx-[3px]"} />
+                    <Orb tint={a.tint} family={a.bot} size={a.id === "orchestrator" ? 40 : 34} thinking={isRunning} level={a.id === "orchestrator" ? level : 0} className={a.id === "orchestrator" ? "" : "mx-[3px]"} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
@@ -407,7 +407,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
       <section className="relative flex min-h-0 flex-col" aria-label="Conversation">
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center bg-[linear-gradient(to_bottom,var(--ac-mid)_62%,transparent)] pb-[22px] pt-[14px]">
           <div className="ac-pill pointer-events-auto flex h-[46px] items-center gap-[10px] pl-[12px] pr-[18px]">
-            <Orb tint={active.tint} size={24} thinking={busy} level={agent === "orchestrator" ? level : 0} />
+            <Orb tint={active.tint} family={active.bot} size={24} thinking={busy} level={agent === "orchestrator" ? level : 0} />
             <span className="text-[16px] font-medium text-[var(--ac-ink)]">{active.name}</span>
           </div>
         </div>
@@ -464,7 +464,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               if (m.role === "user") return (
                 <li key={m.id} className={`flex flex-col gap-[14px] ${gap}`}>
                   <div className="ac-in flex justify-end">
-                    <p className={`ac-user max-w-[min(680px,75%)] whitespace-pre-wrap px-[16px] py-[9px] text-[16px] leading-[1.5] ${m.intro ? "line-clamp-5" : ""}`} title={m.intro ? m.text : undefined}>{m.text}</p>
+                    <p className="ac-user max-w-[min(680px,75%)] whitespace-pre-wrap px-[16px] py-[9px] text-[16px] leading-[1.5]" title={m.intro ? m.text : undefined}><span className={m.intro ? "line-clamp-5" : ""}>{m.text}</span></p>
                   </div>
                   {m.intro && i === 0 && (screening || rawSteps.length > 0) && <ReasoningBlock steps={rawSteps} running={screening} elapsedMs={screenMs} />}
                 </li>
@@ -536,7 +536,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
           </div>
           <div className="ac-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-[18px] pb-[18px]">
             <div className="flex flex-col items-center pt-[6px]">
-              <Orb tint={active.tint} size={68} thinking={busy || screening} level={agent === "orchestrator" ? level : 0} />
+              <Orb tint={active.tint} family={active.bot} size={68} thinking={busy || screening} level={agent === "orchestrator" ? level : 0} />
               <p className="ac-serif mt-[12px] text-[26px] leading-tight text-[var(--ac-ink)]">{active.name}</p>
               <p className="mt-[2px] text-[13.5px] text-[var(--ac-sub)]">{active.model}</p>
               <div role="tablist" className="mt-[14px] flex gap-[4px]">
