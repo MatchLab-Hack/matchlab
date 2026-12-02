@@ -4,11 +4,10 @@ import "./landing.css";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { mono, sans, serif } from "@/app/fonts";
-import { usd, type ConfigStat, type LandingStats } from "./format";
+import { fmtScore, shortName, usd, type ConfigStat, type LandingStats } from "./format";
 import { HeroFloat, HeroStage, Mark, StepCriteria, StepEvidence, StepIntake, StepRetrieval } from "./visuals";
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
-const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 const DEMO = "/screen";
 
 function Arrow() {
@@ -69,11 +68,12 @@ function Advantage({ stats }: { stats: LandingStats }) {
   const [active, setActive] = useState(oursIdx);
   const [paused, setPaused] = useState(false);
   const c = cfgs[active];
-  const lo = Math.max(0, Math.min(1 / 3, ...cfgs.map((x) => x.accuracy.lo)) - 0.05);
-  const hi = Math.min(1, Math.max(...cfgs.map((x) => x.accuracy.hi)) + 0.05);
+  const lo = Math.max(0, Math.min(1 / 3, ...cfgs.map((x) => x.score.lo)) - 0.05);
+  const hi = Math.min(1, Math.max(...cfgs.map((x) => x.score.hi)) + 0.05);
   const x = (val: number) => `${((val - lo) / (hi - lo)) * 100}%`;
-  const kind = (k: string) => (k === "no-model" ? "No model" : k.startsWith("open") ? "Open weights" : k === "closed-model" ? "Closed model" : k === "teacher" ? "Teacher" : k);
-  const name = (k: ConfigStat) => (k.ours ? `MatchLab live: ${k.label.replace(/\s*\(.*\)$/, "").replace(/ alone$/, "")}` : k.label.replace(/^Teacher [^:]+:\s*/, ""));
+  const s = (val: number) => fmtScore(val, stats.metric);
+  const kind = (k: string) => (k === "no-model" ? "No model" : k.startsWith("open") ? "Open weights" : k === "closed-model" ? "Closed" : k === "teacher" ? "Open, large" : k);
+  const name = (k: ConfigStat) => (k.ours ? `MatchLab demo: ${shortName(k.label)}` : shortName(k.label));
   return (
     <section id="advantage" className="ml-section ml-adv" data-theme-section="light">
       <div className="ml-container">
@@ -92,25 +92,25 @@ function Advantage({ stats }: { stats: LandingStats }) {
           <div className="ml-tabs" role="tablist" aria-label="Configurations" data-paused={paused ? "" : undefined} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} style={v({ "--tab-ms": "5000ms" })}>
             {cfgs.map((k, i) => (
               <button key={k.id} role="tab" aria-selected={i === active} className="ml-tab" onClick={() => setActive(i)}>
-                <span className="ml-tab-top"><b title={k.label}>{name(k)}</b><span>{kind(k.kind)}</span><em>{pct(k.accuracy.value)}</em></span>
+                <span className="ml-tab-top"><b title={k.label}>{name(k)}</b><span>{kind(k.kind)}</span><em>{s(k.score.value)}</em></span>
                 <span className="ml-tab-prog"><i onAnimationEnd={() => setActive((a) => (a + 1) % cfgs.length)} /></span>
               </button>
             ))}
           </div>
           <div className="ml-detail" role="tabpanel" aria-label={c.label}>
-            <div className="ml-detail-head"><Mark size={16} /><b>{c.label}</b><span>{c.models.length ? c.models.map((m) => m.split("/").pop()).join(" → ") : "no model call"}</span></div>
+            <div className="ml-detail-head"><Mark size={16} /><b>{shortName(c.label)}</b><span>{c.models.length ? c.models.map((m) => m.split("/").pop()).join(" → ") : "no model call"}</span></div>
             <div className="ml-detail-body">
               <div className="ml-kpis">
-                <div className="ml-kpi"><small>Accuracy, 3 classes</small><strong>{pct(c.accuracy.value)}</strong><span>95% CI {pct(c.accuracy.lo)} to {pct(c.accuracy.hi)}</span></div>
+                <div className="ml-kpi"><small>{stats.metric === "macro-F1" ? "Macro-F1, 3 classes" : "Accuracy, 3 classes"}</small><strong>{s(c.score.value)}</strong><span>95% CI {s(c.score.lo)} to {s(c.score.hi)}</span></div>
                 <div className="ml-kpi"><small>Model cost per patient</small><strong>{usd(c.costPerPatientUsd)}</strong><span>{c.costPerPatientUsd === 0 ? "keyword baseline" : "Token Factory list prices"}</span></div>
                 <div className="ml-kpi"><small>Latency p50 per pair</small><strong>{c.latencyP50Ms ? (c.latencyP50Ms < 1000 ? `${c.latencyP50Ms.toFixed(0)} ms` : `${(c.latencyP50Ms / 1000).toFixed(1)} s`) : "-"}</strong><span>{c.latencyP50Ms ? "API time, retries included" : "not measured in this run"}</span></div>
               </div>
               <div className="ml-ci" aria-hidden>
-                <div className="ml-ci-chance" style={{ left: x(1 / 3) }}><span>chance 33%</span></div>
+                <div className="ml-ci-chance" style={{ left: x(1 / 3) }}><span>chance ≈ {s(1 / 3)}</span></div>
                 {cfgs.map((k: ConfigStat, i) => (
                   <div key={k.id} className="ml-ci-row" data-dim={i === active ? undefined : ""} data-ours={k.ours ? "" : undefined} style={{ top: 26 + i * (170 / Math.max(1, cfgs.length - 1 || 1)) }}>
-                    <span className="ml-ci-wh" style={{ left: x(k.accuracy.lo), width: `calc(${x(k.accuracy.hi)} - ${x(k.accuracy.lo)})` }} />
-                    <span className="ml-ci-pt" style={{ left: x(k.accuracy.value) }} />
+                    <span className="ml-ci-wh" style={{ left: x(k.score.lo), width: `calc(${x(k.score.hi)} - ${x(k.score.lo)})` }} />
+                    <span className="ml-ci-pt" style={{ left: x(k.score.value) }} />
                   </div>
                 ))}
               </div>
@@ -233,13 +233,31 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
           </div>
           <div className="ml-trust ml-wide" data-reveal>
             <span className="ml-trust-label">Built on open models and open data</span>
-            <div className="ml-trust-row">
-              <span>NVIDIA Nemotron</span>
-              <span className="serif">Nebius Token Factory</span>
-              <span className="mono">ClinicalTrials.gov</span>
-              <span>Qwen3 Embedding</span>
-              <span className="serif">TREC CT 2022</span>
-            </div>
+            {/* Official logo files, unmodified; sources and terms in public/logos/SOURCES.md. Nominative use only. */}
+            <ul className="ml-trust-row">
+              <li><span className="ml-logo-slot"><span className="ml-logo-mono" role="img" aria-label="NVIDIA" style={v({ "--logo": "url(/logos/nvidia.svg)", "--brand": "#76B900" })} /></span><small>Nemotron</small></li>
+              <li><span className="ml-logo-slot"><img className="ml-logo" src="/logos/nebius.svg" alt="Nebius" width={131} height={36} style={{ height: 24 }} /></span><small>Token Factory</small></li>
+              <li><span className="ml-logo-slot"><span className="ml-logo-mono" role="img" aria-label="Qwen" style={v({ "--logo": "url(/logos/qwen.svg)", "--brand": "#6950EF" })} /></span><small>Qwen3 Embedding</small></li>
+              <li><span className="ml-logo-slot"><img className="ml-logo" src="/logos/clinicaltrials-gov.svg" alt="ClinicalTrials.gov" width={251} height={38} style={{ height: 26 }} /></span><small>ClinicalTrials.gov API</small></li>
+              <li><span className="ml-logo-slot"><span className="ml-logo-word">TREC</span></span><small>TREC CT 2022</small></li>
+            </ul>
+          </div>
+          {/* Only partners the product or the benchmark really uses, each with its role. Same logo rules as the bar above. */}
+          <div className="ml-container ml-stack">
+            <h2 className="ml-stack-title" data-reveal>What MatchLab runs on</h2>
+            <ul className="ml-stack-list">
+              {[
+                { name: "NVIDIA Nemotron", logos: [<span key="n" className="ml-logo-mono" role="img" aria-label="NVIDIA" style={v({ "--logo": "url(/logos/nvidia.svg)", "--brand": "#76B900" })} />], role: "Nemotron 3 Super gives every verdict. Nemotron 3.5 Super VL reads documents, orchestrates the pipeline and runs the agent chat." },
+                { name: "Nebius Token Factory", logos: [<img key="b" className="ml-logo" src="/logos/nebius.svg" alt="Nebius" width={131} height={36} style={{ height: 24 }} />], role: "Serves every open model in the product, Nemotron and Qwen3 Embedding. Our specialist training job ran here too." },
+                { name: "Cloudflare", logos: [<span key="c" className="ml-logo-mono" role="img" aria-label="Cloudflare" style={v({ "--logo": "url(/logos/cloudflare.svg)", "--brand": "#F38020" })} />], role: "Hosts the live app on Workers and Pages." },
+                { name: "Anthropic and OpenAI", logos: [<span key="a" className="ml-logo-mono" role="img" aria-label="Anthropic" style={v({ "--logo": "url(/logos/anthropic.svg)", "--brand": "#191919", width: 26 })} />, <span key="o" className="ml-logo-mono" role="img" aria-label="OpenAI" style={v({ "--logo": "url(/logos/openai-wordmark.svg)", "--brand": "#000000", width: 86, aspectRatio: "1212 / 542" })} />], role: "Comparison baselines in our benchmark: closed models, never in the product path." },
+              ].map((p, i) => (
+                <li key={p.name} data-reveal style={v({ "--d": `${i * 60}ms` })}>
+                  <span className="ml-stack-logos">{p.logos}</span>
+                  <span className="ml-stack-text"><b>{p.name}</b><span>{p.role}</span></span>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const stub = isStubMode();
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
-      <body className="min-h-screen">
+      <body className="flex min-h-screen flex-col">
         {/* The landing at "/" renders its own chrome; AppChrome drops this header, main wrapper and footer there. */}
         <AppChrome header={
         <header className="sticky top-0 z-30">
