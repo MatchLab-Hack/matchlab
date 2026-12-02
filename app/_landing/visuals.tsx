@@ -13,12 +13,6 @@ const TRIALS = SAMPLE.trials;
 const TOP = TRIALS.find((t) => t.verdict === "eligible") ?? TRIALS[0];
 const STATUS_LABEL: Record<Status, string> = { met: "Met", violated: "Violated", unclear: "Unclear" };
 const VERDICT_LABEL = { eligible: "Likely eligible", excluded: "Excluded", not_relevant: "Not relevant" } as const;
-const MODEL_NAME: Record<string, string> = {
-  "Qwen/Qwen3-Embedding-8B": "Qwen3-Embedding-8B",
-  "nvidia/Nemotron-3_5-Lightning": "Nemotron 3.5 Lightning",
-  "nvidia/nemotron-3-super-120b-a12b": "Nemotron 3 Super 120B",
-};
-const modelName = (id: string) => MODEL_NAME[id] ?? id.split("/").pop() ?? id;
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
@@ -67,9 +61,15 @@ const I_X = "M5 5l10 10M15 5L5 15";
 const I_Q = "M7.5 7.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M10 15h.01";
 const statusIcon = (s: Status) => (s === "met" ? I_CHECK : s === "violated" ? I_X : I_Q);
 
-export function StatusChip({ s }: { s: Status }) {
-  return <span className="ml-chip" data-s={s}><Icon d={statusIcon(s)} size={11} />{STATUS_LABEL[s]}</span>;
+// An exclusion criterion reads from the patient's side: met = "Not excluded" (green), violated = "Excludes" (red).
+const EXCL_LABEL: Record<Status, string> = { met: "Not excluded", violated: "Excludes", unclear: "Unclear" };
+
+export function StatusChip({ s, kind = "inclusion" }: { s: Status; kind?: Crit["kind"] }) {
+  return <span className="ml-chip" data-s={s}><Icon d={statusIcon(s)} size={11} />{(kind === "exclusion" ? EXCL_LABEL : STATUS_LABEL)[s]}</span>;
 }
+
+/** The models in the product path today, each with its role. */
+const ROLES = [["Nemotron 3.5 Super VL", "reads + orchestrates"], ["Nemotron Super", "judges"], ["Qwen3-Embedding", "retrieves"]] as const;
 
 /** Our mark: two overlapping rings (patient and trial). */
 export function Mark({ size = 22, dotted = false }: { size?: number; dotted?: boolean }) {
@@ -120,7 +120,7 @@ export function HeroStage() {
           <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 6 }}>
             <span className="ml-ui-mono">PII scrubbed before every model call</span>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-              {SAMPLE.models.map((m) => <span key={m} className="ml-chip">{modelName(m)}</span>)}
+              {ROLES.map(([m, role]) => <span key={m} className="ml-chip"><span style={{ color: "var(--ui-ink)" }}>{m}</span>{role}</span>)}
             </div>
           </div>
         </aside>
@@ -158,7 +158,7 @@ export function HeroStage() {
                   {c.evidence && <div style={{ color: "var(--ui-muted)", marginTop: 3, fontStyle: "italic" }}>“{clip(c.evidence, 110)}”</div>}
                   {c.question && <div style={{ color: "#e2b660", marginTop: 3 }}>Ask: {clip(c.question, 110)}</div>}
                 </div>
-                <span className="ml-a-node" style={v({ "--i": i, "--base": "2600ms" })}><StatusChip s={c.status} /></span>
+                <span className="ml-a-node" style={v({ "--i": i, "--base": "2600ms" })}><StatusChip s={c.status} kind={c.kind} /></span>
               </div>
             ))}
           </div>
@@ -274,7 +274,7 @@ export function StepCriteria() {
           <div key={i} className="ml-ui-row ml-a" style={v({ "--i": i })}>
             <span className="ml-ui-mono" style={{ width: 66, textTransform: "uppercase", fontSize: 10 }}>{c.kind}</span>
             <span style={{ flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.text}</span>
-            <span className="ml-a-node" style={v({ "--i": i, "--base": "350ms" })}><StatusChip s={c.status} /></span>
+            <span className="ml-a-node" style={v({ "--i": i, "--base": "350ms" })}><StatusChip s={c.status} kind={c.kind} /></span>
           </div>
         ))}
         <div className="ml-ui-foot">temperature 0 · json_schema output · one retry</div>
