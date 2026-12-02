@@ -195,7 +195,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
         setTrace([{ step: "screen", agent: "orchestrator", model: "pipeline", startedMs: 0, endedMs: 0, costUsd: 0, status: "running", summary: "Screening candidate trials" }]);
         d = await screenWithPipeline(b.body);
         const end = Math.round(performance.now() - t0);
-        setRawSteps([{ id: "pipeline", step: "search_trials", agent: "retrieval", model: "pipeline", startedMs: now, endedMs: end, costUsd: d.costUsd, status: "done", summary: `Screened ${d.trials.length} trials` }]);
+        setRawSteps([{ id: "pipeline", step: "search_trials", agent: "retrieval", model: "pipeline", startedMs: now, endedMs: end, costUsd: d.costUsd, status: "done", summary: `${d.trials.length} trials screened` }]);
         setTrace([{ step: "screen", agent: "orchestrator", model: d.models?.join(", ") ?? "", startedMs: 0, endedMs: end, costUsd: d.costUsd, status: "done", summary: `Screened ${d.trials.length} trials` }]);
       }
       setScreenMs(performance.now() - t0);

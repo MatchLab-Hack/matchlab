@@ -1,26 +1,26 @@
 "use client";
-/** Collapsible "Thinking" block in the chat: live phases with agent avatars while the agents work, one line when done. */
+/**
+ * Collapsible "Thinking" block in the chat: one line per phase of the orchestrator's chat event contract
+ * (engine/orchestrator/events.ts: read_document -> retrieve -> triage_fanout -> judge_fanout -> deep_check -> done),
+ * with the inline subagent fan-out, while the agents work; one line when done.
+ */
 import { useEffect, useState } from "react";
+import { eventsFor, type AgentEvent } from "@/engine/orchestrator/events";
 import type { TraceStep as AgentStep } from "@/engine/orchestrator/types";
+import { MiniFanout } from "@/app/components/agent-trace";
 import { Orb } from "./Orb";
 import { ORB } from "./tokens";
-import { phases, workSummary, type Phase } from "./reasoning";
+import { workSummary } from "./reasoning";
 
-const TINT: Record<Phase["agent"], string> = {
-  orchestrator: ORB.orchestrator,
-  nemotron: ORB.orchestrator,
-  reader: ORB.orchestrator,
-  retrieval: "var(--ml-ink-subtle)",
-  triage: ORB.triage,
-  judge: ORB.judge,
+const FANOUT = new Set<AgentEvent["step"]>(["triage_fanout", "judge_fanout", "deep_check"]);
+const DOT: Record<AgentEvent["step"], string> = {
+  read_document: ORB.orchestrator,
+  retrieve: "var(--ml-ink-subtle)",
+  triage_fanout: ORB.triage,
+  judge_fanout: ORB.judge,
+  deep_check: ORB.orchestrator,
+  done: ORB.orchestrator,
 };
-
-function dotColor(d: NonNullable<Phase["fan"]>[number]) {
-  if (d.status === "running") return "color-mix(in oklab, var(--ac-ink) 18%, transparent)";
-  if (d.status === "error") return ORB.excluded;
-  if (d.status === "unclear") return ORB.unclear;
-  return d.verdict ? ORB[d.verdict] : ORB.not_relevant;
-}
 
 const usd = (x: number) => (x === 0 ? "$0" : x < 0.01 ? `$${x.toFixed(4)}` : `$${x.toFixed(3)}`);
 
@@ -28,7 +28,8 @@ export function ReasoningBlock({ steps, running, elapsedMs }: { steps: AgentStep
   const [open, setOpen] = useState(true);
   // Auto-collapse to one line when the work is done; the nurse can expand it again.
   useEffect(() => { setOpen(running); }, [running]);
-  const list = phases(steps);
+  const events = eventsFor(steps);
+  const plan = [...steps].reverse().find((s) => s.step === "plan");
   const sum = workSummary(steps, elapsedMs);
   return (
     <div className="ac-in w-full max-w-[680px]">
@@ -41,21 +42,21 @@ export function ReasoningBlock({ steps, running, elapsedMs }: { steps: AgentStep
         )}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}><path d="M6 9l6 6 6-6" /></svg>
       </button>
-      {open && list.length > 0 && (
-        <ol className="ml-[12px] mt-[6px] flex flex-col gap-[9px] border-l border-[var(--ac-line)] pb-[4px] pl-[18px]">
-          {list.map((p) => (
-            <li key={p.key} className="ac-in">
+      {open && (plan || events.length > 0) && (
+        <ol className="ml-[12px] mt-[6px] flex flex-col gap-[9px] border-l border-[var(--ac-line)] pb-[4px] pl-[18px]" aria-live="polite">
+          {plan && (
+            <li className="ac-in flex items-center gap-[9px] text-[14.5px] leading-snug">
+              <span className={`h-[10px] w-[10px] shrink-0 rounded-full ${plan.status === "running" ? "pulse-dot" : ""}`} style={{ background: ORB.orchestrator }} aria-hidden />
+              <span className="text-[var(--ac-sub)]">{plan.status === "running" ? "Planning the screening" : plan.mode === "advisory" ? "Planned: specialists advise, Nemotron decides" : "Planned the screening"}</span>
+            </li>
+          )}
+          {events.map((e) => (
+            <li key={e.step} className="ac-in">
               <div className="flex items-center gap-[9px] text-[14.5px] leading-snug">
-                <span className={`h-[10px] w-[10px] shrink-0 rounded-full ${p.status === "running" ? "pulse-dot" : ""}`} style={{ background: p.status === "error" ? ORB.excluded : TINT[p.agent] }} aria-hidden />
-                <span className={p.status === "running" ? "text-[var(--ac-ink)]" : "text-[var(--ac-sub)]"}>{p.label}</span>
+                <span className={`h-[10px] w-[10px] shrink-0 rounded-full ${e.status === "running" ? "pulse-dot" : ""}`} style={{ background: e.status === "error" ? ORB.excluded : DOT[e.step] }} aria-hidden />
+                <span className={e.status === "running" ? "text-[var(--ac-ink)]" : "text-[var(--ac-sub)]"}>{e.label}</span>
               </div>
-              {p.fan && p.fan.length > 0 && (
-                <div className="ml-[19px] mt-[6px] flex flex-wrap items-center gap-[5px]" aria-label={`${p.fan.length} subagents`}>
-                  {p.fan.map((d) => (
-                    <span key={d.id} title={`${d.id}${d.title ? `: ${d.title}` : ""}`} className={`h-[9px] w-[9px] rounded-full transition-colors duration-300 ${d.status === "running" ? "pulse-dot" : ""}`} style={{ background: dotColor(d) }} />
-                  ))}
-                </div>
-              )}
+              {FANOUT.has(e.step) && e.agents.length > 1 && <MiniFanout event={e} size={12} max={12} className="ml-[19px] mt-[6px]" />}
             </li>
           ))}
         </ol>
