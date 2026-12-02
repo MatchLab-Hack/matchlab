@@ -2,7 +2,7 @@
 
 Hackathon scaffold: Next.js (App Router, TypeScript, Tailwind) + OpenAI-compatible client for Nebius Token Factory + eval harness.
 
-Production: PROD_URL_PLACEHOLDER (pages: `/`, `/eval`, `/models`)
+Production: https://health-hack-ten.vercel.app (pages: `/`, `/eval`, `/models`)
 
 ## Run
 ```
