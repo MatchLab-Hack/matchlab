@@ -250,10 +250,10 @@ function Summary({ res }: { res: MatchResponse }) {
         {m && m.errors > 0 && <p className="text-[0.85rem] font-medium text-viol">{m.errors} model call(s) failed</p>}
       </div>
       <div className="w-full border-t border-line pt-4">
-        <p className="text-[1rem] font-medium text-ink">{TIME_SAVED.claim}.</p>
-        <p className="mt-0.5 text-[0.8rem] text-muted">
-          {TIME_SAVED.manual} (<a href={TIME_SAVED.url} target="_blank" rel="noreferrer" className="underline decoration-muted/40 hover:text-ink">{TIME_SAVED.source}</a>), {TIME_SAVED.vendor}.
+        <p className="text-[1rem] font-medium text-ink">
+          {TIME_SAVED.claim} (<a href={TIME_SAVED.url} target="_blank" rel="noreferrer" className="underline decoration-muted/40 hover:text-accent">{TIME_SAVED.source}</a>).
         </p>
+        <p className="mt-0.5 text-[0.8rem] text-muted">{TIME_SAVED.note}</p>
       </div>
     </Card>
   );
