@@ -288,26 +288,34 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
   const active = hover ?? pinned;
   const agent = useAgentRun();
   const [agentRun, setAgentRun] = useState(false);
+  const runId = useRef(0);
 
   async function run(body: { patientId?: string; text?: string }) {
     setBusy(true); setRes(null); setErr(null); setHover(null); setPinned(null); setElapsed(0);
     const t0 = Date.now();
     timer.current = setInterval(() => setElapsed(Date.now() - t0), 100);
+    const id = ++runId.current;
+    const stop = () => { if (timer.current) clearInterval(timer.current); setBusy(false); };
+    const show = (d: MatchResponse, open: boolean) => {
+      setRes(d);
+      if (open) setOpenId((d.trials as MatchTrial[]).find((t) => t.screen?.verdict !== "unlikely")?.nctId ?? null);
+    };
     try {
       // Agent mode (feature flag + toggle): orchestrator + subagents; any failure falls back to the plain pipeline.
+      // Advisory mode streams Nemotron's result early (partial): show it right away while the specialist orbs finish.
       const useAgent = await agent.ready();
       setAgentRun(useAgent);
-      const viaAgent = useAgent ? await agent.run(body).catch(() => { setAgentRun(false); return null; }) : null;
+      let early = false;
+      const onPartial = (p: MatchResponse) => { if (runId.current !== id) return; early = true; show(p, true); stop(); };
+      const viaAgent = useAgent ? await agent.run(body, onPartial).catch(() => { if (!early) setAgentRun(false); return null; }) : null;
+      if (runId.current !== id) return;
+      if (early) { if (viaAgent) show(viaAgent, false); return; }
       const r = viaAgent ? null : await fetch("/api/match", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const d = viaAgent ?? await r!.json();
       if (r && !r.ok) setErr(d.error ?? "Request failed");
-      else {
-        setRes(d);
-        const first = (d.trials as MatchTrial[]).find((t) => t.screen?.verdict !== "unlikely");
-        setOpenId(first?.nctId ?? null);
-      }
+      else show(d, true);
     } catch (e) { setErr(String(e)); }
-    finally { if (timer.current) clearInterval(timer.current); setBusy(false); }
+    finally { if (runId.current === id) stop(); }
   }
 
   function pick(p: Patient) { setPatientId(p.id); setDocSource(null); setText(p.text); run({ patientId: p.id }); }
@@ -470,7 +478,7 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
               )}
             </section>
           </div>
-          {agentRun && agent.done && <AgentTrace trace={agent.trace} done costUsd={res.costUsd} />}
+          {agentRun && agent.trace.length > 0 && <AgentTrace trace={agent.trace} done={agent.done} costUsd={agent.done ? res.costUsd : undefined} />}
         </>
       )}
     </div>

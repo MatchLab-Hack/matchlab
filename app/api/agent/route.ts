@@ -22,7 +22,8 @@ export function GET() {
 
 /**
  * POST { patientId? | text? | images?: string[] (data URLs), stream?: boolean }.
- * stream=true: NDJSON lines {"type":"step","step":TraceStep} while the agents work, then {"type":"result","result":OrchestratedResult}
+ * stream=true: NDJSON lines {"type":"step","step":TraceStep} while the agents work, in advisory mode one
+ * {"type":"partial","result":OrchestratedResult} as soon as Nemotron's verdicts are in, then {"type":"result","result":OrchestratedResult}
  * (or {"type":"error","error":string}). Otherwise one JSON OrchestratedResult (MatchResult + trace + agent).
  */
 export async function POST(req: Request) {
@@ -58,7 +59,7 @@ export async function POST(req: Request) {
     async start(ctrl) {
       const send = (o: unknown) => { try { ctrl.enqueue(enc.encode(JSON.stringify(o) + "\n")); } catch { /* client went away */ } };
       try {
-        const result = await orchestrate({ note, images }, { onStep: (step) => send({ type: "step", step }) });
+        const result = await orchestrate({ note, images }, { onStep: (step) => send({ type: "step", step }), onPartial: (r) => send({ type: "partial", result: r }) });
         send({ type: "result", result });
       } catch (e) {
         send({ type: "error", error: e instanceof Error ? e.message : "error" });

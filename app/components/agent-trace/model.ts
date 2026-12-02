@@ -125,3 +125,22 @@ export function buildTraceModel(trace: TraceStep[], opts: { done?: boolean } = {
 }
 
 export const durMs = dur;
+
+/** True when a specialist step ran on the Nemotron stand-in, not on a fine-tuned endpoint. */
+export const isStandin = (model?: string) => !model || /nemotron|lightning/i.test(model);
+
+/** Honest name of a specialist from the model that actually ran (mirrors engine specialistLabel). */
+export function specialistName(kind: "triage" | "judge", model?: string): string {
+  const role = kind === "triage" ? "Triage" : "Eligibility judge";
+  return `${role} (${isStandin(model) ? "Nemotron 3.5 Lightning" : kind === "triage" ? "fine-tuned Qwen3-8B" : "fine-tuned Qwen3-32B"})`;
+}
+
+/** Which specialist models ran in this trace, for the card's subtitle ("" when none yet). */
+export function specialistModelsLine(rows: TrialRow[]): string {
+  const names = new Set<string>();
+  for (const r of rows) {
+    if (r.triage) names.add(isStandin(r.triage.model) ? "Nemotron 3.5 Lightning" : "fine-tuned Qwen3-8B");
+    if (r.judge) names.add(isStandin(r.judge.model) ? "Nemotron 3.5 Lightning" : "fine-tuned Qwen3-32B");
+  }
+  return [...names].join(" and ");
+}
