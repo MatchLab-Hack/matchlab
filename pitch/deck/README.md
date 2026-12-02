@@ -38,9 +38,10 @@ Open `index.html` in a browser (or the hosted URL once the captain approves it),
 
 ## Where the content comes from
 
-- Eval numbers: `public/eval/trec-summary.csv` (300 TREC CT 2022 pairs, macro-F1, 95% CIs); the rows live in `deck.js` (`EVAL`).
-- Demo trials on slide 5: a real result from the live app (demo patient 3), in `deck.js` (`TRIALS`).
-- Screenshots in `assets/shots/`: the production app at 1920x1080, demo data only.
+- Eval numbers: `public/eval/bench.json` (fair protocol: 300 TREC CT 2022 pairs, same prompt and schema for every model, macro-F1 with 95% CIs and significance tests); the rows live in `deck.js` (`EVAL`).
+- Time saved (slide 1): a measured 50-patient batch on production (145 s, $0.25) against Beck et al. 2020 (about 1 hour by hand).
+- Demo trials on slide 5: a real result from the live agent chat (demo patient 3), in `deck.js` (`TRIALS`).
+- Screenshots in `assets/shots/`: the production app at 1920x1080 (Super VL document intake, result page, agent chat), demo data only.
 - Icons in `assets/icons/`: generated for this deck (Codex image_gen), no third-party marks.
 - Fonts: Cal Sans (SIL Open Font License, `assets/fonts/OFL.txt`).
 
