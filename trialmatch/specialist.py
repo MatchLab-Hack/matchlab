@@ -10,7 +10,7 @@ Confidence:
   - no logprobs: 1.0 for a readable label, 0.0 for unreadable output (verdict "unknown", escalate to Super VL)
 
 Config (env): SPECIALIST_BASE_URL (".../v1"), SPECIALIST_MODEL, SPECIALIST_API_KEY (optional),
-SPECIALIST_TIMEOUT_S (90), SPECIALIST_MAX_TOKENS (2048), SPECIALIST_THINKING (off|on|default, default off),
+SPECIALIST_TIMEOUT_S (90), SPECIALIST_MAX_TOKENS (1536), SPECIALIST_THINKING (off|on|default, default off),
 SPECIALIST_ESCALATE_BELOW (0.6).
 
 Smoke test against a live endpoint (calls the endpoint, nothing else):
@@ -40,7 +40,7 @@ class SpecialistConfig:
     model: str
     api_key: str = ""
     timeout_s: float = 90.0
-    max_tokens: int = 2048
+    max_tokens: int = 1536
     thinking: str = "off"
     top_logprobs: int = 5
     escalate_below: float = 0.6
@@ -56,7 +56,7 @@ class SpecialistConfig:
             base_url=url if url.endswith("/v1") else url + "/v1", model=model,
             api_key=env.get("SPECIALIST_API_KEY", "").strip(),
             timeout_s=float(env.get("SPECIALIST_TIMEOUT_S") or 90),
-            max_tokens=int(env.get("SPECIALIST_MAX_TOKENS") or 2048),
+            max_tokens=int(env.get("SPECIALIST_MAX_TOKENS") or 1536),
             thinking=(env.get("SPECIALIST_THINKING") or "off").strip(),
             escalate_below=float(env.get("SPECIALIST_ESCALATE_BELOW") or 0.6),
             extra_body=json.loads(env.get("SPECIALIST_EXTRA_BODY") or "{}"),

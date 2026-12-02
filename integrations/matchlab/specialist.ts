@@ -260,7 +260,7 @@ export function requestBody(c: Pick<EndpointConfig, "requestModel">, messages: {
     ...(c.requestModel ? { model: c.requestModel } : {}),
     messages,
     temperature: 0,
-    max_tokens: Number(env("MATCHLAB_SPECIALIST_MAX_TOKENS") || 2048),
+    max_tokens: Number(env("MATCHLAB_SPECIALIST_MAX_TOKENS") || 1536),
     ...(logprobs ? { logprobs: true, top_logprobs: Number(env("MATCHLAB_SPECIALIST_TOP_LOGPROBS") || 5) } : {}),
     ...(thinking === "on" || thinking === "off" ? { chat_template_kwargs: { thinking: thinking === "on", enable_thinking: thinking === "on" } } : {}),
   };

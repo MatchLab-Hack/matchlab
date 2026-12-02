@@ -28,7 +28,10 @@ Our model needs its own training prompt and about 200-450 output tokens, so the 
    MATCHLAB_TRIAGE_TOKEN=<key, if the endpoint needs one> MATCHLAB_JUDGE_TOKEN=<same>
    MATCHLAB_TRIAGE_TIMEOUT_MS=90000                      MATCHLAB_JUDGE_TIMEOUT_MS=90000
    ```
-   Optional: `MATCHLAB_SPECIALIST_MAX_TOKENS` (2048), `MATCHLAB_SPECIALIST_THINKING` (`off` | `on` | `default`,
+   With `serve/modal_app.py`: URL = `Specialist.get_url()`, model = `trialmatch` (the LoRA; `base` is the bare
+   model), token = the `VLLM_API_KEY` from the `trialmatch-vllm` Modal secret.
+   Optional: `MATCHLAB_SPECIALIST_MAX_TOKENS` (1536; prompt + this must fit the 8,192-token serving context),
+   `MATCHLAB_SPECIALIST_THINKING` (`off` | `on` | `default`,
    default `off`, sent as `chat_template_kwargs`), `MATCHLAB_SPECIALIST_TOP_LOGPROBS` (5).
    Unset `MATCHLAB_SPECIALIST_FORMAT` to go back to the old behaviour.
 
