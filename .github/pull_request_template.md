@@ -1,0 +1,5 @@
+- [ ] I read VISION.md and TEAM-TASKS.md
+- [ ] Only my own folders changed
+- [ ] Build green (`npm run build`, `npm test`)
+- [ ] No keys, no `.env.local`, no real patient data
+- [ ] Everything in English

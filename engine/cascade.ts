@@ -55,7 +55,7 @@ export interface CascadeResult {
   stub: boolean;
   patient: string; // scrubbed text actually sent to models
   redactions: number;
-  models: { screen: string; criteria: string; used: string[]; fallbacksUsed: string[] };
+  models: { screen: string; criteria: string; prefilter: boolean; used: string[]; fallbacksUsed: string[] };
 }
 
 function sentenceWith(patient: string, words: string[]): string {
@@ -123,6 +123,8 @@ export interface CascadeOptions {
   /** Dynamic few-shot from similar labelled TREC CT 2021 cases (default off here, on in matchPatient). */
   fewShot?: boolean;
   fewShotK?: number;
+  /** Run the Lightning pre-filter (default true; the demo path skips it, see matchPatient). */
+  prefilter?: boolean;
 }
 
 export async function runCascade(rawPatient: string, trials: Trial[], opts: CascadeOptions = {}): Promise<CascadeResult> {
@@ -138,7 +140,10 @@ export async function runCascade(rawPatient: string, trials: Trial[], opts: Casc
   const fallbacksUsed = new Set<string>();
   const note = (r: { model: string; fallbackUsed?: boolean }) => { used.add(r.model); if (r.fallbackUsed) fallbacksUsed.add(r.model); };
 
-  const screened = await pool(trials, conc, async (t) => {
+  const usePrefilter = opts.prefilter !== false;
+  const screened = !usePrefilter
+    ? trials.map((t) => ({ t, screen: { verdict: "likely" as const, reason: "" } }))
+    :   await pool(trials, conc, async (t) => {
     try {
       const r = await screenTrial(patient, t, screenModel);
       note(r); c1 += r.costUsd; tin += r.usage.inputTokens; tout += r.usage.outputTokens;
@@ -182,7 +187,7 @@ export async function runCascade(rawPatient: string, trials: Trial[], opts: Casc
     stats: { candidates: trials.length, survivors: likely.length, costUsd: c1 + c2 + fsCost, stage1CostUsd: c1, stage2CostUsd: c2, latencyMs: Math.round(performance.now() - t0), inputTokens: tin, outputTokens: tout, errors, fewShotCostUsd: fsCost, fewShotCases: fsCases },
     patient,
     redactions: scrubbed.redactions,
-    stub: isStubMode(screenModel) || isStubMode(criteriaModel),
-    models: { screen: screenModel, criteria: criteriaModel, used: [...used], fallbacksUsed: [...fallbacksUsed] },
+    stub: (usePrefilter && isStubMode(screenModel)) || isStubMode(criteriaModel),
+    models: { screen: screenModel, criteria: criteriaModel, used: [...used], fallbacksUsed: [...fallbacksUsed], prefilter: usePrefilter },
   };
 }

@@ -1,5 +1,7 @@
 # MatchLab
 
+Agents: start with AGENTS.md.
+
 Matches patient summaries to clinical trials with criterion-by-criterion reasoning on open NVIDIA Nemotron models (Nebius Token Factory).
 See `VISION.md` for the product, scoring criteria and ownership.
 
@@ -12,6 +14,20 @@ Production: https://matchlab-app.pages.dev. Vercel mirror: https://matchlab-heal
 - `data/` - TREC CT 2022 patients and pairs, TREC CT 2021 calibration split, 449 cached trials.
 - `pitch/` - captain's material.
 - `lib/` - compatibility re-exports of `engine/` for eval code.
+
+## Shared test set
+`data/test/trec2022_300.jsonl`: 300 TREC CT 2022 patient-trial pairs, labels 0 not_relevant / 1 excluded / 2 eligible. Never train on it (see `data/test/README.md`).
+```python
+import json
+rows = [json.loads(l) for l in open("data/test/trec2022_300.jsonl")]
+print(len(rows), rows[0]["label_name"], rows[0]["nct_id"])
+```
+```ts
+import fs from "fs";
+const rows = fs.readFileSync("data/test/trec2022_300.jsonl", "utf8").trim().split("\n").map((l) => JSON.parse(l));
+console.log(rows.length, rows[0].label_name, rows[0].nct_id);
+```
+Training lives in https://github.com/MatchLab-Hack/nemotron-training (see `training/README.md`).
 
 ## Run
 ```
@@ -56,7 +72,7 @@ Set secrets later with `vercel env add NEBIUS_API_KEY production`, then redeploy
 ## Eval (TREC CT, model advantage)
 Re-run for real numbers (needs `NEBIUS_API_KEY`; add `ANTHROPIC_API_KEY` for the Claude row, `ANTHROPIC_MODEL` to override `claude-sonnet-5-5`):
 ```
-npx tsx eval/trec/run.ts --recalibrate --no-cache
+node scripts/bundle-data.mjs && npx tsx eval/trec/run.ts --recalibrate --concurrency 5
 ```
 Without a key it runs in stub mode (deterministic fake outputs, flagged on `/eval`). Flags: `--limit-patients N` (smoke), `--only bm25,cascade`, `--concurrency 6`, `--out public/eval`.
 Calibration runs on TREC CT 2021 only (150 pairs), its wall clock is recorded in `public/eval/calibration.json`, the frozen settings are then tested once on TREC CT 2022 (300 pairs). Stub calibration is never reused for real runs. Results are cached in `eval/results/trec-cache.jsonl` by stage, model, pair, prompt hash and stub flag.

@@ -7,11 +7,11 @@ const ITEMS = [["/", "Screen"], ["/batch", "Batch"], ["/eval", "Eval"], ["/model
 export default function Nav() {
   const path = usePathname();
   return (
-    <nav className="flex gap-1.5" aria-label="Main">
+    <nav className="flex gap-1 rounded-xl bg-ink/[0.04] p-1" aria-label="Main">
       {ITEMS.map(([href, label]) => {
         const on = href === "/" ? path === "/" : path.startsWith(href);
         return (
-          <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`rounded-lg px-4 py-2 font-semibold transition-colors ${on ? "bg-accent-soft text-accent-strong" : "text-muted hover:bg-slate-100 hover:text-ink"}`}>
+          <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`press rounded-lg px-4 py-1.5 text-[0.95rem] font-medium ${on ? "bg-surface text-ink shadow-card" : "text-muted hover:text-ink"}`}>
             {label}
           </Link>
         );

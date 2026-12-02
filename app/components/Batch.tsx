@@ -78,7 +78,7 @@ export default function Batch() {
             <Kpi label="Wall time" value={`${(wall / 1000).toFixed(1)} s`} sub={done ? `${(wall / 1000 / done).toFixed(2)} s per patient` : undefined} />
             <Kpi label="Eligible matches" value={String(eligibleTotal)} sub={`${withMatch} patients with at least one`} />
             <div className="ml-auto flex flex-col items-end gap-2">
-              <div className="flex gap-2"><ModelBadge id="nvidia/Nemotron-3_5-Lightning" withRole={false} /><ModelBadge id="nvidia/nemotron-3-super-120b-a12b" withRole={false} /></div>
+              <div className="flex gap-2"><ModelBadge id="Qwen/Qwen3-Embedding-8B" withRole={false} /><ModelBadge id="nvidia/nemotron-3-super-120b-a12b" withRole={false} /></div>
               {stub && <span className="rounded-full bg-unc-soft px-3 py-1 text-[0.9rem] font-semibold text-unc">canned demo outputs</span>}
             </div>
           </div>

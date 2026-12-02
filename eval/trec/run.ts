@@ -5,7 +5,7 @@ import { Bm25, bm25Features, bm25Predict, trialDocs, type BmFeatures, type BmPar
 import { loadSplit, type Pair, type Split } from "./data";
 import { accuracy, macroF1, percentile, summarize, type Sample, type Summary } from "./metrics";
 import { Cache, CASCADE_PROMPT_HASH, DEFAULT_CASCADE, cascadeDecide, makeCtx, sha, stages, type CascadeParams, type CritOut, type Ctx, type Variant } from "./pipeline";
-import { CLAUDE_MODEL, GPT_OSS_MODEL, isStubMode, MODELS, pool, SCREEN_MODEL, SUPER_MODEL, getModel } from "./deps";
+import { CLAUDE_MODEL, GPT_OSS_MODEL, isStubMode, MODELS, pool, SCREEN_MODEL, SUPER_MODEL, TEACHER_DEEPSEEK, TEACHER_ULTRA, getModel } from "./deps";
 
 const ROOT = path.resolve(__dirname, "../..");
 
@@ -22,7 +22,7 @@ export interface Options {
 export interface ConfigReport {
   id: string;
   label: string;
-  kind: "no-model" | "open-model" | "open-cascade" | "closed-model" | "published" | "pending" | "skipped";
+  kind: "no-model" | "teacher" | "open-model" | "open-cascade" | "closed-model" | "published" | "pending" | "skipped";
   models: string[];
   note: string;
   summary?: Summary;
@@ -51,7 +51,8 @@ function tuneBm25(split: Split): { params: BmParams; macroF1: number; accuracy: 
 }
 
 // ---------- cascade calibration ----------
-interface Raw { label: number; cos: number; verdict: "likely" | "unlikely"; crit: Record<Variant, CritOut[]> }
+interface Raw { label: number; cos: number; verdict: Record<"think" | "nothink", "likely" | "unlikely">; crit: Record<Variant, CritOut[]> }
+const verdictFor = (r: Raw, p: CascadeParams) => (p.screen === "off" ? undefined : r.verdict[p.screen]);
 
 export interface Calibration {
   split: "TREC CT 2021";
@@ -62,11 +63,14 @@ export interface Calibration {
   wallClockMinutes: number;
   llmCostUsd: number;
   calibPairs: number;
+  calibFailedPairs: number;
   calibPatients: number;
   stub: boolean;
   cachedStageCalls: number;
   searchSpace: string;
   bm25: { params: { relMin: number; excMin: number | null }; macroF1: number; accuracy: number };
+  embedOnly: { params: CascadeParams; macroF1: number; accuracy: number };
+  noThink: { params: CascadeParams; macroF1: number; accuracy: number };
   cascade: { params: CascadeParams; macroF1: number; accuracy: number; defaultMacroF1: number; defaultAccuracy: number; variantMacroF1: Record<string, number> };
   topGrid: { params: CascadeParams; macroF1: number; accuracy: number }[];
 }
@@ -74,18 +78,19 @@ export interface Calibration {
 export function candidateGrid(cosines: number[]): CascadeParams[] {
   const taus = [-1, ...[10, 20, 30, 40].map((q) => percentile(cosines, q))];
   const out: CascadeParams[] = [];
-  for (const embedTau of taus) for (const useScreen of [true, false]) for (const variant of ["base", "absence"] as Variant[]) for (const minMetFrac of [0, 0.25, 0.5, 0.7]) for (const inclViolatedLabel of [0, 1] as const) out.push({ embedTau, useScreen, variant, minMetFrac, inclViolatedLabel });
+  for (const embedTau of taus) for (const screen of ["off", "think", "nothink"] as const) for (const variant of ["base", "absence"] as Variant[]) for (const minMetFrac of [0, 0.25, 0.5, 0.7]) for (const inclViolatedLabel of [0, 1] as const) out.push({ embedTau, screen, variant, minMetFrac, inclViolatedLabel });
   return out;
 }
 
+const rank = (x: string) => (x === "nothink" ? 0 : x === "off" ? 1 : 2);
 export function pickBest(raws: Raw[], grid: CascadeParams[]) {
   const y = raws.map((r) => r.label);
   const scored = grid.map((p) => {
-    const pred = raws.map((r) => cascadeDecide(p, r.cos, r.verdict, r.crit[p.variant]));
+    const pred = raws.map((r) => cascadeDecide(p, r.cos, verdictFor(r, p), r.crit[p.variant]));
     return { params: p, macroF1: macroF1(y, pred), accuracy: accuracy(y, pred) };
   });
   // best macro-F1; ties (within 0.005) prefer stronger gating (cheaper), then the screen on
-  scored.sort((a, b) => (Math.abs(b.macroF1 - a.macroF1) > 0.005 ? b.macroF1 - a.macroF1 : b.params.embedTau - a.params.embedTau || Number(b.params.useScreen) - Number(a.params.useScreen)));
+  scored.sort((a, b) => (Math.abs(b.macroF1 - a.macroF1) > 0.005 ? b.macroF1 - a.macroF1 : b.params.embedTau - a.params.embedTau || rank(a.params.screen) - rank(b.params.screen)));
   return scored;
 }
 
@@ -94,18 +99,24 @@ async function calibrate(opts: Options, ctx: Ctx): Promise<Calibration> {
   const split = loadSplit("trec2021", opts.limitPatients);
   const hits0 = ctx.cache.hits;
   let cost = 0;
-  const raws: Raw[] = await pool(split.pairs, opts.concurrency, async (p) => {
+  let failed = 0;
+  const raws0 = await pool(split.pairs, opts.concurrency, async (p): Promise<Raw | null> => {
+    try {
     const s = stages(ctx, split.name, p.patientId, split.patients.get(p.patientId)!, split.trials.get(p.nctId)!);
-    const [e, sc, cb, ca] = await Promise.all([s.embed(), s.screen(SCREEN_MODEL), s.criteria(SUPER_MODEL, "base"), s.criteria(SUPER_MODEL, "absence")]);
-    cost += e.costUsd + sc.costUsd + cb.costUsd + ca.costUsd;
-    return { label: p.label, cos: e.out, verdict: sc.out, crit: { base: cb.out, absence: ca.out } };
+    const [e, sc, sn, cb, ca] = await Promise.all([s.embed(), s.screen(SCREEN_MODEL, true), s.screen(SCREEN_MODEL, false), s.criteria(SUPER_MODEL, "base"), s.criteria(SUPER_MODEL, "absence")]);
+    cost += e.costUsd + sc.costUsd + sn.costUsd + cb.costUsd + ca.costUsd;
+    return { label: p.label, cos: e.out, verdict: { think: sc.out, nothink: sn.out }, crit: { base: cb.out, absence: ca.out } };
+    } catch (err) { failed++; console.warn(`calibration pair ${p.patientId}/${p.nctId} failed: ${err instanceof Error ? err.message : err}`); return null; }
   });
+  const raws = raws0.filter((r): r is Raw => !!r);
   const bm = tuneBm25(split);
   const grid = candidateGrid(raws.map((r) => r.cos));
   const scored = pickBest(raws, grid);
   const best = scored[0];
+  const bestOff = scored.find((x) => x.params.screen === "off")!;
+  const bestNoThink = scored.find((x) => x.params.screen === "nothink")!;
   const y = raws.map((r) => r.label);
-  const def = raws.map((r) => cascadeDecide(DEFAULT_CASCADE, r.cos, r.verdict, r.crit.base));
+  const def = raws.map((r) => cascadeDecide(DEFAULT_CASCADE, r.cos, verdictFor(r, DEFAULT_CASCADE), r.crit.base));
   const variantMacroF1: Record<string, number> = {};
   for (const v of ["base", "absence"] as Variant[]) variantMacroF1[v] = Math.max(...scored.filter((x) => x.params.variant === v).map((x) => x.macroF1));
   const secs = (performance.now() - t0) / 1000;
@@ -114,11 +125,13 @@ async function calibrate(opts: Options, ctx: Ctx): Promise<Calibration> {
     startedAt: new Date().toISOString(),
     wallClockSeconds: Math.round(secs * 10) / 10, wallClockMinutes: Math.round((secs / 60) * 100) / 100,
     llmCostUsd: cost,
-    calibPairs: split.pairs.length, calibPatients: split.patients.size,
+    calibPairs: raws.length, calibFailedPairs: failed, calibPatients: split.patients.size,
     stub: [SCREEN_MODEL, SUPER_MODEL].some(isStubMode),
     cachedStageCalls: ctx.cache.hits - hits0,
-    searchSpace: `${grid.length} cascade settings (embedding gate x pre-filter on/off x 2 criterion prompts x met-fraction x inclusion-fail label) + BM25 threshold grid; selection = macro-F1 on 2021 only`,
+    searchSpace: `${grid.length} cascade settings (embedding gate x pre-filter off/reasoning/no-reasoning x 2 criterion prompts x met-fraction x inclusion-fail label) + BM25 threshold grid; selection = macro-F1 on 2021 only`,
     bm25: { params: { relMin: bm.params.relMin, excMin: Number.isFinite(bm.params.excMin) ? bm.params.excMin : null }, macroF1: bm.macroF1, accuracy: bm.accuracy },
+    embedOnly: { params: bestOff.params, macroF1: bestOff.macroF1, accuracy: bestOff.accuracy },
+    noThink: { params: bestNoThink.params, macroF1: bestNoThink.macroF1, accuracy: bestNoThink.accuracy },
     cascade: { params: best.params, macroF1: best.macroF1, accuracy: best.accuracy, defaultMacroF1: macroF1(y, def), defaultAccuracy: accuracy(y, def), variantMacroF1 },
     topGrid: scored.slice(0, 5),
   };
@@ -148,16 +161,28 @@ const directRun = (ctx: Ctx, split: Split, model: string): PairRun => async (p) 
   return { pred: r.out, costUsd: r.costUsd, latencyMs: r.latencyMs, inputTokens: r.inputTokens, outputTokens: r.outputTokens, stub: r.stub };
 };
 
-const cascadeRun = (ctx: Ctx, split: Split, prm: CascadeParams): PairRun => async (p) => {
+const cascadeRun = (ctx: Ctx, split: Split, prm: CascadeParams, fewShot = false): PairRun => async (p) => {
   const s = stages(ctx, split.name, p.patientId, split.patients.get(p.patientId)!, split.trials.get(p.nctId)!);
   const a = acc();
   const e = await s.embed(); add(a, e);
   let verdict: "likely" | "unlikely" | undefined, crit: CritOut[] | undefined;
   if (e.out >= prm.embedTau) {
-    if (prm.useScreen) { const sc = await s.screen(SCREEN_MODEL); add(a, sc); verdict = sc.out; }
-    if (!(prm.useScreen && verdict === "unlikely")) { const c = await s.criteria(SUPER_MODEL, prm.variant); add(a, c); crit = c.out; }
+    if (prm.screen !== "off") { const sc = await s.screen(SCREEN_MODEL, prm.screen === "think"); add(a, sc); verdict = sc.out; }
+    if (!(prm.screen !== "off" && verdict === "unlikely")) {
+      let shots: string[] = [];
+      if (fewShot) { const f = await s.shots(); add(a, f); shots = f.out; }
+      const c = await s.criteria(SUPER_MODEL, prm.variant, shots); add(a, c); crit = c.out;
+    }
   }
   return { pred: cascadeDecide(prm, e.out, verdict, crit), ...a };
+};
+
+const directFsRun = (ctx: Ctx, split: Split, model: string): PairRun => async (p) => {
+  const s = stages(ctx, split.name, p.patientId, split.patients.get(p.patientId)!, split.trials.get(p.nctId)!);
+  const f = await s.shots();
+  const r = await s.direct(model, f.out);
+  const a = acc(); add(a, f); add(a, r);
+  return { pred: r.out, ...a };
 };
 
 function ensureClaudeModel(): string {
@@ -184,42 +209,71 @@ export async function runEval(opts: Options) {
   const claudeId = ensureClaudeModel();
   const hasClaude = !!process.env.ANTHROPIC_API_KEY;
   const frozen = calibration.cascade.params;
+  const OPEN_CASCADE = ["Qwen/Qwen3-Embedding-8B", SCREEN_MODEL, SUPER_MODEL];
+  const ND: CascadeParams = { ...DEFAULT_CASCADE, screen: "nothink" };
 
-  type Def = { rep: ConfigReport; run?: PairRun };
+  type Def = { rep: ConfigReport; run?: PairRun; product?: boolean };
   const defs: Def[] = [
     { rep: { id: "bm25", label: "No model: BM25 keyword match", kind: "no-model", models: [], note: "Okapi BM25 of the patient note against the trial text; two thresholds tuned on TREC 2021 (relevance, exclusion-section overlap)." }, run: async (p) => {
       const t0 = performance.now();
       const f = bm25Features(bmIndex, test.patients.get(p.patientId)!, test.trials.get(p.nctId)!);
       return { pred: bm25Predict(f, bmParams), latencyMs: performance.now() - t0, costUsd: 0, inputTokens: 0, outputTokens: 0, stub: false };
     } },
-    { rep: { id: "nemotron-lightning", label: "Nemotron 3.5 Lightning alone", kind: "open-model", models: [SCREEN_MODEL], note: "One call, direct 3-class label, no criterion reasoning." }, run: directRun(ctx, test, SCREEN_MODEL) },
-    { rep: { id: "nemotron-super", label: "Nemotron 3 Super 120B alone", kind: "open-model", models: [SUPER_MODEL], note: "One call, direct 3-class label, no criterion reasoning." }, run: directRun(ctx, test, SUPER_MODEL) },
+    { rep: { id: "nemotron-lightning", label: "Nemotron 3.5 Lightning alone", kind: "open-model", models: [SCREEN_MODEL], note: "One call, direct 3-class label, no criterion reasoning." }, run: directRun(ctx, test, SCREEN_MODEL), product: true },
+    { rep: { id: "nemotron-super", label: "Nemotron 3 Super 120B alone (live product model)", kind: "open-model", models: [SUPER_MODEL], note: "One call, direct 3-class label, no criterion reasoning." }, run: directRun(ctx, test, SUPER_MODEL), product: true },
+    { rep: { id: "super-fewshot", label: "Nemotron Super alone + dynamic few-shot", kind: "open-model", models: [SUPER_MODEL, "Qwen/Qwen3-Embedding-8B"], note: "Direct label with the 3 most similar labelled TREC 2021 cases in the prompt (retrieved with Qwen3-Embedding-8B). No training." }, run: directFsRun(ctx, test, SUPER_MODEL), product: true },
     { rep: { id: "gpt-oss-120b", label: "gpt-oss-120b alone (open comparison)", kind: "open-model", models: [GPT_OSS_MODEL], note: "One call, direct 3-class label." }, run: directRun(ctx, test, GPT_OSS_MODEL) },
-    { rep: { id: "cascade-default", label: "Nemotron cascade, before calibration", kind: "open-cascade", models: ["Qwen/Qwen3-Embedding-8B", SCREEN_MODEL, SUPER_MODEL], note: "Production defaults: pre-filter on, base criterion prompt, no embedding gate." }, run: cascadeRun(ctx, test, DEFAULT_CASCADE) },
-    { rep: { id: "cascade", label: "Nemotron cascade (calibrated on TREC 2021)", kind: "open-cascade", models: ["Qwen/Qwen3-Embedding-8B", SCREEN_MODEL, SUPER_MODEL], note: "Embedding gate -> Lightning pre-filter -> Super per-criterion check, settings frozen from the 2021 search.", extra: { params: frozen } }, run: cascadeRun(ctx, test, frozen) },
+    { rep: { id: "teacher-ultra", label: "Teacher T3b: NVIDIA Nemotron Ultra 550B", kind: "teacher", models: [TEACHER_ULTRA], note: "Large Nemotron used as teacher for distillation. One call, direct 3-class label. Not the live product." }, run: directRun(ctx, test, TEACHER_ULTRA) },
+    { rep: { id: "teacher-deepseek", label: "Teacher T4: DeepSeek V4.1 Flash", kind: "teacher", models: [TEACHER_DEEPSEEK], note: "Teacher for distillation run T4. One call, direct 3-class label. Not Nemotron, not the live product." }, run: directRun(ctx, test, TEACHER_DEEPSEEK) },
+    { rep: { id: "cascade-default", label: "Embedding + Lightning (reasoning on) + Super, uncalibrated", kind: "open-cascade", models: OPEN_CASCADE, note: "First version: pre-filter with Lightning thinking, base criterion prompt, no embedding gate." }, run: cascadeRun(ctx, test, DEFAULT_CASCADE), product: true },
+    { rep: { id: "cascade-nothink", label: "Embedding + Lightning (reasoning off) + Super", kind: "open-cascade", models: OPEN_CASCADE, note: "Pre-filter with Lightning reasoning disabled, small token budget; Super checks each criterion." }, run: cascadeRun(ctx, test, ND), product: true },
+    { rep: { id: "cascade-nothink-fewshot", label: "Embedding + Lightning (reasoning off) + Super + dynamic few-shot", kind: "open-cascade", models: OPEN_CASCADE, note: "Same as above, plus the 3 most similar labelled TREC 2021 cases in the criterion prompt (no training)." }, run: cascadeRun(ctx, test, ND, true), product: true },
+    { rep: { id: "embed-only", label: "Embedding gate + Super (no Lightning)", kind: "open-cascade", models: ["Qwen/Qwen3-Embedding-8B", SUPER_MODEL], note: "Qwen3-Embedding similarity gate (threshold calibrated on 2021) removes clear misses, Super checks the rest.", extra: { params: calibration.embedOnly.params } }, run: cascadeRun(ctx, test, calibration.embedOnly.params), product: true },
+    { rep: { id: "cascade", label: "Calibrated pipeline (best settings found on TREC 2021)", kind: "open-cascade", models: OPEN_CASCADE, note: "Gate, pre-filter mode, prompt and thresholds frozen from the 2021 search.", extra: { params: frozen } }, run: cascadeRun(ctx, test, frozen), product: true },
     hasClaude
       ? { rep: { id: "claude", label: `${claudeId} alone (closed comparison)`, kind: "closed-model", models: [claudeId], note: "Closed model, disclosed. One call, direct 3-class label." }, run: directRun(ctx, test, claudeId) }
-      : { rep: { id: "claude", label: "Claude (closed comparison)", kind: "skipped", models: [claudeId], note: "Skipped: ANTHROPIC_API_KEY not set." } },
+      : { rep: { id: "claude", label: "Closed model (Claude / GPT)", kind: "skipped", models: [], note: "Skipped: no working API key (Anthropic key invalid, OpenAI key expired)." } },
     { rep: { id: "trialgpt", label: "TrialGPT (GPT-4), published", kind: "published", models: ["gpt-4-0613"], note: "Published reference, different task and metrics (see caveat). Not re-run by us." } },
-    ...["T1: fine-tuned on TREC 2021 labels", "T2: fine-tuned on SIGIR 2016", "T3: fine-tuned on distilled criterion reasoning"].map((l, i) => ({ rep: { id: `t${i + 1}`, label: l, kind: "pending" as const, models: [], note: "Pending: offline eval of the trained adapter, filled in later." } })),
+    { rep: { id: "student-ft", label: "Student: Qwen3-Nemotron-32B-RLBFF fine-tuned (teacher DeepSeek-V4.1-Flash)", kind: "pending", models: [], note: "Pending: results file from the training track (see eval/README.md, Adding external results)." } },
   ];
 
   const samples: Record<string, Sample[]> = {};
   const reports: ConfigReport[] = [];
+  await Promise.all(defs.map(async (d) => {
+    if (!d.run || (opts.only && !opts.only.includes(d.rep.id))) return;
+    const t0 = performance.now();
+    const s = await runConfig(test, opts, d.run);
+    samples[d.rep.id] = s;
+    d.rep.summary = summarize(s, opts.bootstrap);
+    console.log(`${d.rep.id.padEnd(24)} acc ${(d.rep.summary.accuracy.value * 100).toFixed(1)}% F1 ${d.rep.summary.macroF1.value.toFixed(3)} $${d.rep.summary.costPerPatientUsd.toFixed(5)}/patient p50 ${d.rep.summary.latencyP50Ms.toFixed(0)}ms p95 ${d.rep.summary.latencyP95Ms.toFixed(0)}ms err ${d.rep.summary.errors} (${((performance.now() - t0) / 1000).toFixed(1)}s)`);
+  }));
+  // External results (e.g. the training track): eval/external/<id>.jsonl + <id>.meta.json, same per-pair format as public/eval/trec-pairs.jsonl
+  const extDir = path.join(ROOT, "eval/external");
+  const truth = new Map(test.pairs.map((p) => [`${p.patientId}|${p.nctId}`, p.label]));
   for (const d of defs) {
-    if (d.run && (!opts.only || opts.only.includes(d.rep.id))) {
-      const t0 = performance.now();
-      const s = await runConfig(test, opts, d.run);
-      samples[d.rep.id] = s;
-      d.rep.summary = summarize(s, opts.bootstrap);
-      console.log(`${d.rep.id.padEnd(20)} acc ${(d.rep.summary.accuracy.value * 100).toFixed(1)}% F1 ${d.rep.summary.macroF1.value.toFixed(3)} $${d.rep.summary.costPerPatientUsd.toFixed(5)}/patient p50 ${d.rep.summary.latencyP50Ms.toFixed(0)}ms err ${d.rep.summary.errors} (${((performance.now() - t0) / 1000).toFixed(1)}s)`);
-    }
-    reports.push(d.rep);
+    const f = path.join(extDir, `${d.rep.id}.jsonl`), m = path.join(extDir, `${d.rep.id}.meta.json`);
+    if (d.run || !fs.existsSync(f)) continue;
+    const meta = fs.existsSync(m) ? JSON.parse(fs.readFileSync(m, "utf8")) : {};
+    const ext: Sample[] = fs.readFileSync(f, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l)).map((r) => ({ patientId: String(r.patientId), nctId: String(r.nctId), label: truth.get(`${r.patientId}|${r.nctId}`) ?? -1, pred: Number(r.pred), latencyMs: Number(r.latencyMs ?? 0), costUsd: Number(r.costUsd ?? 0), inputTokens: Number(r.inputTokens ?? 0), outputTokens: Number(r.outputTokens ?? 0), error: r.error, stub: false })).filter((r) => r.label >= 0);
+    if (ext.length < test.pairs.length) console.warn(`external ${d.rep.id}: only ${ext.length}/${test.pairs.length} pairs, missing pairs count as errors`);
+    const got = new Set(ext.map((r) => `${r.patientId}|${r.nctId}`));
+    for (const p of test.pairs) if (!got.has(`${p.patientId}|${p.nctId}`)) ext.push({ patientId: p.patientId, nctId: p.nctId, label: p.label, pred: -1, latencyMs: 0, costUsd: 0, inputTokens: 0, outputTokens: 0, error: "missing", stub: false });
+    samples[d.rep.id] = ext;
+    d.rep.kind = meta.kind ?? "open-model";
+    d.rep.label = meta.label ?? d.rep.label;
+    d.rep.models = meta.models ?? [];
+    d.rep.note = meta.note ?? "External results file.";
+    d.rep.summary = summarize(ext, opts.bootstrap);
   }
+  for (const d of defs) reports.push(d.rep);
 
-  // Zero-shot baselines with the fine-tune prompt (eval/baselines.py --report), full 300-pair set only.
-  const zsFile = path.join(ROOT, "eval/baselines/app-configs.json");
-  if (!opts.limitPatients && fs.existsSync(zsFile)) reports.splice(reports.findIndex((r) => r.id === "trialgpt"), 0, ...JSON.parse(fs.readFileSync(zsFile, "utf8")));
+  const superCost = defs.find((d) => d.rep.id === "nemotron-super")?.rep.summary?.costPerPatientUsd;
+  for (const d of defs) {
+    if (d.rep.kind === "open-cascade" && d.rep.summary && superCost !== undefined && d.rep.summary.costPerPatientUsd > superCost) d.rep.note += " NOTE: costs more per patient than Super alone, so it is not a cost saver.";
+  }
+  const prod = defs.filter((d) => d.product && d.rep.summary).map((d) => d.rep);
+  prod.sort((a, b) => (Math.abs(b.summary!.macroF1.value - a.summary!.macroF1.value) > 0.005 ? b.summary!.macroF1.value - a.summary!.macroF1.value : a.summary!.costPerPatientUsd - b.summary!.costPerPatientUsd));
+  const bestProduct = prod[0]?.id ?? null;
 
   const trialgpt = JSON.parse(fs.readFileSync(path.join(ROOT, "eval/datasets/trialgpt.json"), "utf8"));
   const report = {
@@ -228,6 +282,7 @@ export async function runEval(opts: Options) {
     dataset: { test: "TREC CT 2022", pairs: test.pairs.length, patients: test.patients.size, classes: ["not_relevant", "excluded", "eligible"], bootstrap: `${opts.bootstrap} patient-cluster resamples, seeded` },
     settings: { temperature: 0, seed: 0, output: "json_schema (zod), one retry", concurrency: opts.concurrency, cache: "results cached by (stage, model, pair, prompt hash, stub flag)", latencyNote: "Latency = sum of API call times per pair (retries included), measured with up to " + opts.concurrency + " pairs in flight." },
     calibration,
+    bestProduct,
     configs: reports,
     published: { source: trialgpt.source, model: trialgpt.model, ranking: trialgpt.verified.ranking_and_excluding_table2, criterionLevel: trialgpt.verified.criterion_level_matching, caveat: trialgpt.comparability_with_our_300_pair_accuracy_setup },
   };

@@ -114,3 +114,31 @@ describe("few-shot", () => {
     expect(b.meta?.fewShot.cases).toBe(0);
   });
 });
+
+import { askMatchLab, guardCitations, NOT_IN_DATA } from "@/engine/ask";
+
+describe("ask citation guard", () => {
+  const criteria = [
+    { text: "Age over 18", kind: "inclusion" as const, status: "met" as const, evidence: "A 61-year-old man comes to the clinic." },
+    { text: "No pregnancy", kind: "exclusion" as const, status: "unclear" as const },
+  ];
+  const note = "A 61-year-old man comes to the clinic. He smokes.";
+  it("keeps real evidence, drops invented evidence and bad indexes", () => {
+    const c = guardCitations([{ criterion: 0, evidence: "61-year-old man" }, { criterion: 0, evidence: "He has diabetes." }, { criterion: 9, evidence: "x" }], criteria, note);
+    expect(c).toHaveLength(1);
+    expect(c[0].criterion).toBe(0);
+  });
+  it("allows citing an evidence-less criterion by itself but not an evidenced one with empty quote", () => {
+    expect(guardCitations([{ criterion: 1, evidence: "" }], criteria, note)).toHaveLength(1);
+    expect(guardCitations([{ criterion: 0, evidence: "" }], criteria, note)).toHaveLength(0);
+    expect(guardCitations([{ criterion: 1, evidence: "He has diabetes." }], criteria, note)).toHaveLength(0);
+  });
+  it("answers from data in stub mode and says so when absent", async () => {
+    const a = await askMatchLab({ nctId: "N", question: "Which criteria are met?", result: { criteria }, note });
+    expect(a.grounded).toBe(true);
+    expect(a.citations.length).toBeGreaterThan(0);
+    const b = await askMatchLab({ nctId: "N", question: "Which criteria are violated?", result: { criteria }, note });
+    expect(b.answer).toBe(NOT_IN_DATA);
+    expect(b.grounded).toBe(false);
+  });
+});

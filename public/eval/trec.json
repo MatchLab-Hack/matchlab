@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-02T09:41:26.714Z",
-  "stub": true,
+  "generatedAt": "2026-12-02T10:31:30.075Z",
+  "stub": false,
   "dataset": {
     "test": "TREC CT 2022",
     "pairs": 300,
@@ -16,23 +16,24 @@
     "temperature": 0,
     "seed": 0,
     "output": "json_schema (zod), one retry",
-    "concurrency": 6,
+    "concurrency": 5,
     "cache": "results cached by (stage, model, pair, prompt hash, stub flag)",
-    "latencyNote": "Latency = sum of API call times per pair (retries included), measured with up to 6 pairs in flight."
+    "latencyNote": "Latency = sum of API call times per pair (retries included), measured with up to 5 pairs in flight."
   },
   "calibration": {
     "split": "TREC CT 2021",
     "testedOn": "TREC CT 2022",
     "trainingUsed": false,
-    "startedAt": "2026-12-02T09:41:26.481Z",
-    "wallClockSeconds": 0.1,
-    "wallClockMinutes": 0,
-    "llmCostUsd": 0.16936184999999995,
+    "startedAt": "2026-12-02T10:13:01.582Z",
+    "wallClockSeconds": 417.7,
+    "wallClockMinutes": 6.96,
+    "llmCostUsd": 0.8222319900000001,
     "calibPairs": 150,
+    "calibFailedPairs": 0,
     "calibPatients": 30,
-    "stub": true,
-    "cachedStageCalls": 300,
-    "searchSpace": "160 cascade settings (embedding gate x pre-filter on/off x 2 criterion prompts x met-fraction x inclusion-fail label) + BM25 threshold grid; selection = macro-F1 on 2021 only",
+    "stub": false,
+    "cachedStageCalls": 0,
+    "searchSpace": "240 cascade settings (embedding gate x pre-filter off/reasoning/no-reasoning x 2 criterion prompts x met-fraction x inclusion-fail label) + BM25 threshold grid; selection = macro-F1 on 2021 only",
     "bm25": {
       "params": {
         "relMin": 0.0227455056222842,
@@ -41,81 +42,104 @@
       "macroF1": 0.5132324808835563,
       "accuracy": 0.5133333333333333
     },
-    "cascade": {
+    "embedOnly": {
       "params": {
-        "embedTau": 0.1683958419822369,
-        "useScreen": true,
+        "embedTau": 0.31779497310272736,
+        "screen": "off",
         "variant": "base",
-        "minMetFrac": 0.5,
+        "minMetFrac": 0,
         "inclViolatedLabel": 1
       },
-      "macroF1": 0.5164186669563015,
-      "accuracy": 0.52,
-      "defaultMacroF1": 0.4198432564515168,
-      "defaultAccuracy": 0.43333333333333335,
+      "macroF1": 0.5891307512176405,
+      "accuracy": 0.5866666666666667
+    },
+    "noThink": {
+      "params": {
+        "embedTau": 0.24624529751984559,
+        "screen": "nothink",
+        "variant": "base",
+        "minMetFrac": 0,
+        "inclViolatedLabel": 1
+      },
+      "macroF1": 0.44306021962202946,
+      "accuracy": 0.4866666666666667
+    },
+    "cascade": {
+      "params": {
+        "embedTau": 0.31779497310272736,
+        "screen": "off",
+        "variant": "base",
+        "minMetFrac": 0,
+        "inclViolatedLabel": 1
+      },
+      "macroF1": 0.5891307512176405,
+      "accuracy": 0.5866666666666667,
+      "defaultMacroF1": 0.4138888888888889,
+      "defaultAccuracy": 0.4866666666666667,
       "variantMacroF1": {
-        "base": 0.5164186669563015,
-        "absence": 0.5164186669563015
+        "base": 0.5891307512176405,
+        "absence": 0.5626899696048633
       }
     },
     "topGrid": [
       {
         "params": {
-          "embedTau": 0.1683958419822369,
-          "useScreen": true,
+          "embedTau": 0.31779497310272736,
+          "screen": "off",
+          "variant": "base",
+          "minMetFrac": 0,
+          "inclViolatedLabel": 1
+        },
+        "macroF1": 0.5891307512176405,
+        "accuracy": 0.5866666666666667
+      },
+      {
+        "params": {
+          "embedTau": 0.3411759872883246,
+          "screen": "off",
+          "variant": "base",
+          "minMetFrac": 0,
+          "inclViolatedLabel": 1
+        },
+        "macroF1": 0.5752969127520383,
+        "accuracy": 0.58
+      },
+      {
+        "params": {
+          "embedTau": 0.31779497310272736,
+          "screen": "off",
+          "variant": "base",
+          "minMetFrac": 0.25,
+          "inclViolatedLabel": 1
+        },
+        "macroF1": 0.5791769393946533,
+        "accuracy": 0.5866666666666667
+      },
+      {
+        "params": {
+          "embedTau": 0.3411759872883246,
+          "screen": "off",
+          "variant": "base",
+          "minMetFrac": 0.25,
+          "inclViolatedLabel": 1
+        },
+        "macroF1": 0.5670659777145067,
+        "accuracy": 0.58
+      },
+      {
+        "params": {
+          "embedTau": 0.31779497310272736,
+          "screen": "off",
           "variant": "base",
           "minMetFrac": 0.5,
           "inclViolatedLabel": 1
         },
-        "macroF1": 0.5164186669563015,
-        "accuracy": 0.52
-      },
-      {
-        "params": {
-          "embedTau": 0.1683958419822369,
-          "useScreen": true,
-          "variant": "absence",
-          "minMetFrac": 0.5,
-          "inclViolatedLabel": 1
-        },
-        "macroF1": 0.5164186669563015,
-        "accuracy": 0.52
-      },
-      {
-        "params": {
-          "embedTau": 0.21327646718989116,
-          "useScreen": true,
-          "variant": "base",
-          "minMetFrac": 0.5,
-          "inclViolatedLabel": 1
-        },
-        "macroF1": 0.4940653594771242,
-        "accuracy": 0.5066666666666667
-      },
-      {
-        "params": {
-          "embedTau": 0.21327646718989116,
-          "useScreen": true,
-          "variant": "absence",
-          "minMetFrac": 0.5,
-          "inclViolatedLabel": 1
-        },
-        "macroF1": 0.4940653594771242,
-        "accuracy": 0.5066666666666667
-      },
-      {
-        "params": {
-          "embedTau": 0.19598237397554633,
-          "useScreen": true,
-          "variant": "base",
-          "minMetFrac": 0.5,
-          "inclViolatedLabel": 1
-        },
-        "macroF1": 0.4934454191033138,
-        "accuracy": 0.5
+        "macroF1": 0.5653262892299952,
+        "accuracy": 0.58
       }
     ]
   },
+  "bestProduct": "super-fewshot",
   "configs": [
     {
       "id": "bm25",
@@ -141,8 +165,8 @@
         "eligibleF1": 0.3383084577114428,
         "costPerPairUsd": 0,
         "costPerPatientUsd": 0,
-        "latencyP50Ms": 0.0731670000000122,
-        "latencyP95Ms": 0.23879199999998946,
+        "latencyP50Ms": 0.09258300000010422,
+        "latencyP95Ms": 0.32187500000009095,
         "errors": 0,
         "stub": false
       }
@@ -159,29 +183,29 @@
         "n": 300,
         "patients": 50,
         "accuracy": {
-          "value": 0.4033333333333333,
-          "lo": 0.3466666666666667,
-          "hi": 0.4633333333333333
+          "value": 0.6333333333333333,
+          "lo": 0.57,
+          "hi": 0.6933333333333334
         },
         "macroF1": {
-          "value": 0.38022837041793456,
-          "lo": 0.3205020775156868,
-          "hi": 0.4402554085376195
+          "value": 0.6225501861461906,
+          "lo": 0.554501511550835,
+          "hi": 0.6869795010943336
         },
-        "eligiblePrecision": 0.39855072463768115,
-        "eligibleRecall": 0.55,
-        "eligibleF1": 0.4621848739495798,
-        "costPerPairUsd": 4.3495e-05,
-        "costPerPatientUsd": 0.00026097,
-        "latencyP50Ms": 0,
-        "latencyP95Ms": 0,
-        "errors": 0,
-        "stub": true
+        "eligiblePrecision": 0.8305084745762712,
+        "eligibleRecall": 0.49,
+        "eligibleF1": 0.6163522012578617,
+        "costPerPairUsd": 0.0005867190000000002,
+        "costPerPatientUsd": 0.003520314000000001,
+        "latencyP50Ms": 16067,
+        "latencyP95Ms": 89814,
+        "errors": 1,
+        "stub": false
       }
     },
     {
       "id": "nemotron-super",
-      "label": "Nemotron 3 Super 120B alone",
+      "label": "Nemotron 3 Super 120B alone (live product model)",
       "kind": "open-model",
       "models": [
         "nvidia/nemotron-3-super-120b-a12b"
@@ -191,24 +215,57 @@
         "n": 300,
         "patients": 50,
         "accuracy": {
-          "value": 0.39,
-          "lo": 0.32666666666666666,
-          "hi": 0.44666666666666666
+          "value": 0.63,
+          "lo": 0.5733333333333334,
+          "hi": 0.69
         },
         "macroF1": {
-          "value": 0.37598567717205383,
-          "lo": 0.31667053106493154,
-          "hi": 0.43174712352825756
+          "value": 0.6210972370878816,
+          "lo": 0.5589035363046663,
+          "hi": 0.6833270104551169
         },
-        "eligiblePrecision": 0.3560606060606061,
-        "eligibleRecall": 0.47,
-        "eligibleF1": 0.4051724137931035,
-        "costPerPairUsd": 0.00017398,
-        "costPerPatientUsd": 0.00104388,
-        "latencyP50Ms": 0,
-        "latencyP95Ms": 0,
+        "eligiblePrecision": 0.8085106382978723,
+        "eligibleRecall": 0.38,
+        "eligibleF1": 0.5170068027210885,
+        "costPerPairUsd": 0.0005704140000000006,
+        "costPerPatientUsd": 0.003422484000000004,
+        "latencyP50Ms": 2881,
+        "latencyP95Ms": 6317,
         "errors": 0,
-        "stub": true
+        "stub": false
+      }
+    },
+    {
+      "id": "super-fewshot",
+      "label": "Nemotron Super alone + dynamic few-shot",
+      "kind": "open-model",
+      "models": [
+        "nvidia/nemotron-3-super-120b-a12b",
+        "Qwen/Qwen3-Embedding-8B"
+      ],
+      "note": "Direct label with the 3 most similar labelled TREC 2021 cases in the prompt (retrieved with Qwen3-Embedding-8B). No training.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.6433333333333333,
+          "lo": 0.59,
+          "hi": 0.6966666666666667
+        },
+        "macroF1": {
+          "value": 0.6334420603318414,
+          "lo": 0.5750734783483799,
+          "hi": 0.6914245321561454
+        },
+        "eligiblePrecision": 0.8444444444444444,
+        "eligibleRecall": 0.38,
+        "eligibleF1": 0.5241379310344828,
+        "costPerPairUsd": 0.0009143608666666666,
+        "costPerPatientUsd": 0.0054861651999999995,
+        "latencyP50Ms": 5388,
+        "latencyP95Ms": 12266,
+        "errors": 0,
+        "stub": false
       }
     },
     {
@@ -223,76 +280,207 @@
         "n": 300,
         "patients": 50,
         "accuracy": {
-          "value": 0.39,
-          "lo": 0.3233333333333333,
-          "hi": 0.46
+          "value": 0.6266666666666667,
+          "lo": 0.5733333333333334,
+          "hi": 0.6833333333333333
         },
         "macroF1": {
-          "value": 0.3789057201287998,
-          "lo": 0.3120338559138948,
-          "hi": 0.4502320314727199
+          "value": 0.6148546921551789,
+          "lo": 0.5531528113687738,
+          "hi": 0.6775078722447144
         },
-        "eligiblePrecision": 0.3543307086614173,
-        "eligibleRecall": 0.45,
-        "eligibleF1": 0.3964757709251101,
-        "costPerPairUsd": 0.000130485,
-        "costPerPatientUsd": 0.0007829099999999999,
-        "latencyP50Ms": 0,
-        "latencyP95Ms": 0,
+        "eligiblePrecision": 0.8571428571428571,
+        "eligibleRecall": 0.42,
+        "eligibleF1": 0.5637583892617449,
+        "costPerPairUsd": 0.00024227600000000014,
+        "costPerPatientUsd": 0.0014536560000000009,
+        "latencyP50Ms": 1246,
+        "latencyP95Ms": 2889,
         "errors": 0,
-        "stub": true
+        "stub": false
       }
     },
     {
-      "id": "cascade-default",
-      "label": "Nemotron cascade, before calibration",
-      "kind": "open-cascade",
+      "id": "teacher-ultra",
+      "label": "Teacher T3b: NVIDIA Nemotron Ultra 550B",
+      "kind": "teacher",
       "models": [
-        "Qwen/Qwen3-Embedding-8B",
-        "nvidia/Nemotron-3_5-Lightning",
-        "nvidia/nemotron-3-super-120b-a12b"
+        "nvidia/Nemotron-3-Ultra-550b-a55b"
       ],
-      "note": "Production defaults: pre-filter on, base criterion prompt, no embedding gate.",
+      "note": "Large Nemotron used as teacher for distillation. One call, direct 3-class label. Not the live product.",
       "summary": {
         "n": 300,
         "patients": 50,
         "accuracy": {
-          "value": 0.41333333333333333,
-          "lo": 0.35,
-          "hi": 0.47333333333333333
+          "value": 0.6466666666666666,
+          "lo": 0.6033333333333334,
+          "hi": 0.6933333333333334
         },
         "macroF1": {
-          "value": 0.3958551030386938,
-          "lo": 0.33513392650248996,
-          "hi": 0.4556324607475502
+          "value": 0.6344134734714947,
+          "lo": 0.5845914434149728,
+          "hi": 0.6836733633743095
         },
-        "eligiblePrecision": 0.3624161073825503,
-        "eligibleRecall": 0.54,
-        "eligibleF1": 0.4337349397590362,
-        "costPerPairUsd": 0.0003563816666666667,
-        "costPerPatientUsd": 0.00213829,
-        "latencyP50Ms": 0,
-        "latencyP95Ms": 0,
+        "eligiblePrecision": 0.8823529411764706,
+        "eligibleRecall": 0.45,
+        "eligibleF1": 0.5960264900662252,
+        "costPerPairUsd": 0.0020886300000000006,
+        "costPerPatientUsd": 0.012531780000000003,
+        "latencyP50Ms": 1313,
+        "latencyP95Ms": 5288,
         "errors": 0,
-        "stub": true
+        "stub": false
       }
     },
     {
-      "id": "cascade",
-      "label": "Nemotron cascade (calibrated on TREC 2021)",
+      "id": "teacher-deepseek",
+      "label": "Teacher T4: DeepSeek V4.1 Flash",
+      "kind": "teacher",
+      "models": [
+        "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+      ],
+      "note": "Teacher for distillation run T4. One call, direct 3-class label. Not Nemotron, not the live product.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.6566666666666666,
+          "lo": 0.59,
+          "hi": 0.7166666666666667
+        },
+        "macroF1": {
+          "value": 0.6471349375945223,
+          "lo": 0.5788023736737996,
+          "hi": 0.7085654288240496
+        },
+        "eligiblePrecision": 0.847457627118644,
+        "eligibleRecall": 0.5,
+        "eligibleF1": 0.6289308176100629,
+        "costPerPairUsd": 0.0005848820000000001,
+        "costPerPatientUsd": 0.0035092920000000007,
+        "latencyP50Ms": 2811,
+        "latencyP95Ms": 12592,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
+      "id": "cascade-default",
+      "label": "Embedding + Lightning (reasoning on) + Super, uncalibrated",
       "kind": "open-cascade",
       "models": [
         "Qwen/Qwen3-Embedding-8B",
         "nvidia/Nemotron-3_5-Lightning",
         "nvidia/nemotron-3-super-120b-a12b"
       ],
-      "note": "Embedding gate -> Lightning pre-filter -> Super per-criterion check, settings frozen from the 2021 search.",
+      "note": "First version: pre-filter with Lightning thinking, base criterion prompt, no embedding gate. NOTE: costs more per patient than Super alone, so it is not a cost saver.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.52,
+          "lo": 0.48,
+          "hi": 0.5633333333333334
+        },
+        "macroF1": {
+          "value": 0.4424957493181792,
+          "lo": 0.39220902518032136,
+          "hi": 0.494271295418698
+        },
+        "eligiblePrecision": 0.7794117647058824,
+        "eligibleRecall": 0.53,
+        "eligibleF1": 0.6309523809523809,
+        "costPerPairUsd": 0.0011732858666666675,
+        "costPerPatientUsd": 0.0070397152000000055,
+        "latencyP50Ms": 11840,
+        "latencyP95Ms": 38523,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
+      "id": "cascade-nothink",
+      "label": "Embedding + Lightning (reasoning off) + Super",
+      "kind": "open-cascade",
+      "models": [
+        "Qwen/Qwen3-Embedding-8B",
+        "nvidia/Nemotron-3_5-Lightning",
+        "nvidia/nemotron-3-super-120b-a12b"
+      ],
+      "note": "Pre-filter with Lightning reasoning disabled, small token budget; Super checks each criterion. NOTE: costs more per patient than Super alone, so it is not a cost saver.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.5633333333333334,
+          "lo": 0.52,
+          "hi": 0.6033333333333334
+        },
+        "macroF1": {
+          "value": 0.5076149207380927,
+          "lo": 0.4549707602339181,
+          "hi": 0.5583121309708443
+        },
+        "eligiblePrecision": 0.7160493827160493,
+        "eligibleRecall": 0.58,
+        "eligibleF1": 0.6408839779005524,
+        "costPerPairUsd": 0.001011909266666667,
+        "costPerPatientUsd": 0.006071455600000001,
+        "latencyP50Ms": 5164,
+        "latencyP95Ms": 23805,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
+      "id": "cascade-nothink-fewshot",
+      "label": "Embedding + Lightning (reasoning off) + Super + dynamic few-shot",
+      "kind": "open-cascade",
+      "models": [
+        "Qwen/Qwen3-Embedding-8B",
+        "nvidia/Nemotron-3_5-Lightning",
+        "nvidia/nemotron-3-super-120b-a12b"
+      ],
+      "note": "Same as above, plus the 3 most similar labelled TREC 2021 cases in the criterion prompt (no training). NOTE: costs more per patient than Super alone, so it is not a cost saver.",
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.5566666666666666,
+          "lo": 0.52,
+          "hi": 0.5966666666666667
+        },
+        "macroF1": {
+          "value": 0.5015531711587099,
+          "lo": 0.4552787962240988,
+          "hi": 0.5508510745382255
+        },
+        "eligiblePrecision": 0.717948717948718,
+        "eligibleRecall": 0.56,
+        "eligibleF1": 0.6292134831460674,
+        "costPerPairUsd": 0.0012114003666666665,
+        "costPerPatientUsd": 0.007268402199999999,
+        "latencyP50Ms": 5415,
+        "latencyP95Ms": 28182,
+        "errors": 0,
+        "stub": false
+      }
+    },
+    {
+      "id": "embed-only",
+      "label": "Embedding gate + Super (no Lightning)",
+      "kind": "open-cascade",
+      "models": [
+        "Qwen/Qwen3-Embedding-8B",
+        "nvidia/nemotron-3-super-120b-a12b"
+      ],
+      "note": "Qwen3-Embedding similarity gate (threshold calibrated on 2021) removes clear misses, Super checks the rest. NOTE: costs more per patient than Super alone, so it is not a cost saver.",
       "extra": {
         "params": {
-          "embedTau": 0.1683958419822369,
-          "useScreen": true,
+          "embedTau": 0.31779497310272736,
+          "screen": "off",
           "variant": "base",
-          "minMetFrac": 0.5,
+          "minMetFrac": 0,
           "inclViolatedLabel": 1
         }
       },
@@ -300,258 +488,75 @@
         "n": 300,
         "patients": 50,
         "accuracy": {
-          "value": 0.3933333333333333,
-          "lo": 0.3433333333333333,
-          "hi": 0.44666666666666666
+          "value": 0.62,
+          "lo": 0.56,
+          "hi": 0.6733333333333333
         },
         "macroF1": {
-          "value": 0.3786126018684158,
-          "lo": 0.32438122744076137,
-          "hi": 0.43709399684682143
+          "value": 0.6223515470899215,
+          "lo": 0.563963796455778,
+          "hi": 0.676732421732475
         },
-        "eligiblePrecision": 0.4117647058823529,
-        "eligibleRecall": 0.28,
-        "eligibleF1": 0.3333333333333333,
-        "costPerPairUsd": 0.0002577525000000002,
-        "costPerPatientUsd": 0.0015465150000000011,
-        "latencyP50Ms": 0,
-        "latencyP95Ms": 0,
+        "eligiblePrecision": 0.6296296296296297,
+        "eligibleRecall": 0.68,
+        "eligibleF1": 0.6538461538461539,
+        "costPerPairUsd": 0.001869564266666668,
+        "costPerPatientUsd": 0.011217385600000008,
+        "latencyP50Ms": 11057,
+        "latencyP95Ms": 25876,
         "errors": 0,
-        "stub": true
+        "stub": false
+      }
+    },
+    {
+      "id": "cascade",
+      "label": "Calibrated pipeline (best settings found on TREC 2021)",
+      "kind": "open-cascade",
+      "models": [
+        "Qwen/Qwen3-Embedding-8B",
+        "nvidia/Nemotron-3_5-Lightning",
+        "nvidia/nemotron-3-super-120b-a12b"
+      ],
+      "note": "Gate, pre-filter mode, prompt and thresholds frozen from the 2021 search. NOTE: costs more per patient than Super alone, so it is not a cost saver.",
+      "extra": {
+        "params": {
+          "embedTau": 0.31779497310272736,
+          "screen": "off",
+          "variant": "base",
+          "minMetFrac": 0,
+          "inclViolatedLabel": 1
+        }
+      },
+      "summary": {
+        "n": 300,
+        "patients": 50,
+        "accuracy": {
+          "value": 0.62,
+          "lo": 0.57,
+          "hi": 0.6733333333333333
+        },
+        "macroF1": {
+          "value": 0.6217283989221211,
+          "lo": 0.5707574315324525,
+          "hi": 0.6758016079496182
+        },
+        "eligiblePrecision": 0.6160714285714286,
+        "eligibleRecall": 0.69,
+        "eligibleF1": 0.6509433962264152,
+        "costPerPairUsd": 0.0018884672666666668,
+        "costPerPatientUsd": 0.011330803600000001,
+        "latencyP50Ms": 10918,
+        "latencyP95Ms": 26507,
+        "errors": 0,
+        "stub": false
       }
     },
     {
       "id": "claude",
-      "label": "Claude (closed comparison)",
+      "label": "Closed model (Claude / GPT)",
       "kind": "skipped",
-      "models": [
-        "claude-sonnet-5-5"
-      ],
-      "note": "Skipped: ANTHROPIC_API_KEY not set."
-    },
-    {
-      "id": "zs-nvidia_Nemotron-3-Ultra-550b-a55b",
-      "label": "Nemotron 3 Ultra 550B-A55B, zero-shot",
-      "kind": "open-model",
-      "models": [
-        "nvidia/Nemotron-3-Ultra-550b-a55b"
-      ],
-      "note": "Zero-shot, same prompt and parser as the fine-tuned adapters (training/common). eval/baselines.py.",
-      "summary": {
-        "n": 300,
-        "patients": 50,
-        "accuracy": {
-          "value": 0.6766666666666666,
-          "lo": 0.6133333333333333,
-          "hi": 0.73
-        },
-        "macroF1": {
-          "value": 0.675646219699822,
-          "lo": 0.6125589924982964,
-          "hi": 0.7304880456409518
-        },
-        "eligiblePrecision": 0.7727,
-        "eligibleRecall": 0.68,
-        "eligibleF1": 0.7234,
-        "costPerPairUsd": 0.011616300000000001,
-        "costPerPatientUsd": 0.0696978,
-        "latencyP50Ms": 7620.4,
-        "latencyP95Ms": 20246.4,
-        "errors": 3,
-        "stub": false
-      }
-    },
-    {
-      "id": "zs-nvidia_NVIDIA-Nemotron-3-Nano-30B-A3B",
-      "label": "Nemotron 3 Nano 30B-A3B, zero-shot",
-      "kind": "open-model",
-      "models": [
-        "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B"
-      ],
-      "note": "Zero-shot, same prompt and parser as the fine-tuned adapters (training/common). eval/baselines.py.",
-      "summary": {
-        "n": 300,
-        "patients": 50,
-        "accuracy": {
-          "value": 0.6766666666666666,
-          "lo": 0.6166666666666667,
-          "hi": 0.7333333333333333
-        },
-        "macroF1": {
-          "value": 0.6742274381878341,
-          "lo": 0.6106434185633764,
-          "hi": 0.7302867630108946
-        },
-        "eligiblePrecision": 0.7733,
-        "eligibleRecall": 0.58,
-        "eligibleF1": 0.6629,
-        "costPerPairUsd": 0.0011422000000000001,
-        "costPerPatientUsd": 0.0068532,
-        "latencyP50Ms": 25034.2,
-        "latencyP95Ms": 67141.4,
-        "errors": 1,
-        "stub": false
-      }
-    },
-    {
-      "id": "zs-Qwen_Qwen3.8-27B",
-      "label": "Qwen3.8 27B, zero-shot",
-      "kind": "open-model",
-      "models": [
-        "Qwen/Qwen3.8-27B"
-      ],
-      "note": "Zero-shot, same prompt and parser as the fine-tuned adapters (training/common). eval/baselines.py.",
-      "summary": {
-        "n": 300,
-        "patients": 50,
-        "accuracy": {
-          "value": 0.6733333333333333,
-          "lo": 0.61,
-          "hi": 0.7266666666666667
-        },
-        "macroF1": {
-          "value": 0.6725219119906027,
-          "lo": 0.60519784309258,
-          "hi": 0.7291595474342804
-        },
-        "eligiblePrecision": 0.8023,
-        "eligibleRecall": 0.69,
-        "eligibleF1": 0.7419,
-        "costPerPairUsd": 0.0205549,
-        "costPerPatientUsd": 0.1233294,
-        "latencyP50Ms": 11657.2,
-        "latencyP95Ms": 25156.8,
-        "errors": 6,
-        "stub": false
-      }
-    },
-    {
-      "id": "zs-nvidia_nemotron-3-super-120b-a12b",
-      "label": "Nemotron 3 Super 120B-A12B, zero-shot",
-      "kind": "open-model",
-      "models": [
-        "nvidia/nemotron-3-super-120b-a12b"
-      ],
-      "note": "Zero-shot, same prompt and parser as the fine-tuned adapters (training/common). eval/baselines.py.",
-      "summary": {
-        "n": 300,
-        "patients": 50,
-        "accuracy": {
-          "value": 0.6666666666666666,
-          "lo": 0.6133333333333333,
-          "hi": 0.7133333333333334
-        },
-        "macroF1": {
-          "value": 0.6644058901302974,
-          "lo": 0.6112793394638717,
-          "hi": 0.7113305621147767
-        },
-        "eligiblePrecision": 0.75,
-        "eligibleRecall": 0.6,
-        "eligibleF1": 0.6667,
-        "costPerPairUsd": 0.0031696,
-        "costPerPatientUsd": 0.0190176,
-        "latencyP50Ms": 10439.8,
-        "latencyP95Ms": 26581.2,
-        "errors": 0,
-        "stub": false
-      }
-    },
-    {
-      "id": "zs-nvidia_Nemotron-3_5-Lightning",
-      "label": "Nemotron 3.5 Lightning, zero-shot",
-      "kind": "open-model",
-      "models": [
-        "nvidia/Nemotron-3_5-Lightning"
-      ],
-      "note": "Zero-shot, same prompt and parser as the fine-tuned adapters (training/common). eval/baselines.py.",
-      "summary": {
-        "n": 300,
-        "patients": 50,
-        "accuracy": {
-          "value": 0.6066666666666667,
-          "lo": 0.5433333333333333,
-          "hi": 0.6633333333333333
-        },
-        "macroF1": {
-          "value": 0.6470666666666667,
-          "lo": 0.5834666666666667,
-          "hi": 0.7037666666666667
-        },
-        "eligiblePrecision": 0.7794,
-        "eligibleRecall": 0.53,
-        "eligibleF1": 0.631,
-        "costPerPairUsd": 0.0025126,
-        "costPerPatientUsd": 0.015075599999999998,
-        "latencyP50Ms": 68497.1,
-        "latencyP95Ms": 238655.8,
-        "errors": 44,
-        "stub": false
-      }
-    },
-    {
-      "id": "zs-openai_gpt-oss-120b",
-      "label": "gpt-oss-120b, zero-shot",
-      "kind": "open-model",
-      "models": [
-        "openai/gpt-oss-120b"
-      ],
-      "note": "Zero-shot, same prompt and parser as the fine-tuned adapters (training/common). eval/baselines.py.",
-      "summary": {
-        "n": 300,
-        "patients": 50,
-        "accuracy": {
-          "value": 0.5933333333333334,
-          "lo": 0.55,
-          "hi": 0.64
-        },
-        "macroF1": {
-          "value": 0.5712599682518377,
-          "lo": 0.5202094449352282,
-          "hi": 0.6202187558674881
-        },
-        "eligiblePrecision": 0.8571,
-        "eligibleRecall": 0.36,
-        "eligibleF1": 0.507,
-        "costPerPairUsd": 0.0012551,
-        "costPerPatientUsd": 0.007530600000000001,
-        "latencyP50Ms": 10306.3,
-        "latencyP95Ms": 23001.7,
-        "errors": 0,
-        "stub": false
-      }
-    },
-    {
-      "id": "zs-nvidia_Nemotron-3_5-Lightning_nothink",
-      "label": "Nemotron 3.5 Lightning, thinking off, zero-shot",
-      "kind": "open-model",
-      "models": [
-        "nvidia/Nemotron-3_5-Lightning+nothink"
-      ],
-      "note": "Zero-shot, same prompt and parser as the fine-tuned adapters (training/common). eval/baselines.py.",
-      "summary": {
-        "n": 300,
-        "patients": 50,
-        "accuracy": {
-          "value": 0.42,
-          "lo": 0.38,
-          "hi": 0.4633333333333333
-        },
-        "macroF1": {
-          "value": 0.35950995877436176,
-          "lo": 0.3066115285312018,
-          "hi": 0.4146362554723688
-        },
-        "eligiblePrecision": 0.9444,
-        "eligibleRecall": 0.17,
-        "eligibleF1": 0.2881,
-        "costPerPairUsd": 0.0002862,
-        "costPerPatientUsd": 0.0017172,
-        "latencyP50Ms": 2605.4,
-        "latencyP95Ms": 9381.8,
-        "errors": 1,
-        "stub": false
-      }
+      "models": [],
+      "note": "Skipped: no working API key (Anthropic key invalid, OpenAI key expired)."
     },
     {
       "id": "trialgpt",
@@ -563,25 +568,11 @@
       "note": "Published reference, different task and metrics (see caveat). Not re-run by us."
     },
     {
-      "id": "t1",
-      "label": "T1: fine-tuned on TREC 2021 labels",
+      "id": "student-ft",
+      "label": "Student: Qwen3-Nemotron-32B-RLBFF fine-tuned (teacher DeepSeek-V4.1-Flash)",
       "kind": "pending",
       "models": [],
-      "note": "Pending: offline eval of the trained adapter, filled in later."
-    },
-    {
-      "id": "t2",
-      "label": "T2: fine-tuned on SIGIR 2016",
-      "kind": "pending",
-      "models": [],
-      "note": "Pending: offline eval of the trained adapter, filled in later."
-    },
-    {
-      "id": "t3",
-      "label": "T3: fine-tuned on distilled criterion reasoning",
-      "kind": "pending",
-      "models": [],
-      "note": "Pending: offline eval of the trained adapter, filled in later."
+      "note": "Pending: results file from the training track (see eval/README.md, Adding external results)."
     }
   ],
   "published": {

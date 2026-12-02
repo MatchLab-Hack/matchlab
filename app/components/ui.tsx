@@ -10,16 +10,16 @@ export function StatusIcon({ status, size = 18 }: { status: Status; size?: numbe
 }
 
 const CHIP: Record<Status, string> = {
-  met: "bg-met-soft text-met border-met/25",
-  violated: "bg-viol-soft text-viol border-viol/25",
-  unclear: "bg-unc-soft text-unc border-unc/30",
+  met: "bg-met-soft text-met",
+  violated: "bg-viol-soft text-viol",
+  unclear: "bg-unc-soft text-unc",
 };
 const CHIP_LABEL: Record<Status, string> = { met: "Met", violated: "Violated", unclear: "Unclear" };
 
 export function StatusChip({ status, count }: { status: Status; count?: number }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[0.9rem] font-semibold leading-none whitespace-nowrap ${CHIP[status]}`}>
-      <StatusIcon status={status} size={16} />
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.85rem] font-semibold leading-none whitespace-nowrap ${CHIP[status]}`}>
+      <StatusIcon status={status} size={15} />
       {count !== undefined ? <span className="tnum">{count}</span> : null}
       {CHIP_LABEL[status]}
     </span>
@@ -28,12 +28,17 @@ export function StatusChip({ status, count }: { status: Status; count?: number }
 
 export function VerdictPill({ verdict }: { verdict: "eligible" | "excluded" | "not_relevant" }) {
   const map = {
-    eligible: ["bg-met text-white", "Likely eligible"],
-    excluded: ["bg-viol text-white", "Excluded"],
-    not_relevant: ["bg-slate-200 text-slate-800", "Not relevant"],
+    eligible: ["bg-met-soft text-met", "bg-met", "Likely eligible"],
+    excluded: ["bg-viol-soft text-viol", "bg-viol", "Excluded"],
+    not_relevant: ["bg-ink/[0.05] text-muted", "bg-muted", "Not relevant"],
   } as const;
-  const [cls, label] = map[verdict];
-  return <span className={`inline-flex items-center rounded-full px-3.5 py-1 text-[0.9rem] font-semibold whitespace-nowrap ${cls}`}>{label}</span>;
+  const [cls, dot, label] = map[verdict];
+  return (
+    <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[0.85rem] font-semibold whitespace-nowrap ${cls}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+      {label}
+    </span>
+  );
 }
 
 export function modelShort(id: string): { name: string; role: string } {
@@ -50,16 +55,16 @@ export function ModelBadge({ id, withRole = true }: { id: string; withRole?: boo
   const m = modelShort(id);
   const nv = m.name.startsWith("Nemotron");
   return (
-    <span className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-[0.9rem] font-semibold ${nv ? "border-[#76b900]/50 bg-[#f4fae6] text-[#2f4a00]" : "border-line-strong bg-white text-ink"}`}>
-      <span className={`h-2.5 w-2.5 rounded-sm ${nv ? "bg-[#76b900]" : "bg-accent"}`} />
+    <span className="inline-flex items-center gap-2 rounded-full bg-ink/[0.04] px-3 py-1 text-[0.85rem] font-medium text-ink whitespace-nowrap">
+      <span className={`h-2 w-2 rounded-full ${nv ? "bg-nv" : "bg-muted/60"}`} />
       {m.name}
-      {withRole && m.role && <span className="font-medium text-muted">{m.role}</span>}
+      {withRole && m.role && <span className="text-muted">{m.role}</span>}
     </span>
   );
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-line bg-surface shadow-card ${className}`}>{children}</div>;
+  return <div className={`rounded-2xl bg-surface shadow-card ${className}`}>{children}</div>;
 }
 
 export function Spinner({ size = 20 }: { size?: number }) {
