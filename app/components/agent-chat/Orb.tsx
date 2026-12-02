@@ -1,7 +1,7 @@
 "use client";
 import { AgentBot } from "../agent-bot/AgentBot";
 import { useBots } from "../agent-bot/flag";
-import type { BotFamilyId } from "../agent-bot/tokens";
+import { accessoriesFor, type BotFamilyId } from "../agent-bot/tokens";
 
 /**
  * A glass-and-light orb: the face of an agent. No faces, no mascot.
@@ -9,12 +9,13 @@ import type { BotFamilyId } from "../agent-bot/tokens";
  */
 export function Orb({ tint, size = 36, thinking = false, level = 0, className = "", family }: { tint: string; size?: number; thinking?: boolean; level?: number; className?: string; family?: BotFamilyId }) {
   const bots = useBots();
+  const accessories = !family ? [] : family === "nemotron" ? accessoriesFor("orchestrator") : /triage/i.test(family) ? accessoriesFor("triage") : /judge/i.test(family) ? accessoriesFor("judge") : [];
   if (bots && family) {
     // the bot's body fills about two thirds of its box: give it a larger box centred on the orb's slot
     const box = Math.round(size * 1.45);
     return (
       <span aria-hidden className={`relative inline-block shrink-0 ${className}`} style={{ width: size, height: size }}>
-        <AgentBot family={family} size={box} state={thinking ? "thinking" : "idle"} seed={family} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+        <AgentBot family={family} size={box} state={thinking ? "thinking" : "idle"} seed={family} accessories={accessories} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
       </span>
     );
   }
