@@ -6,13 +6,20 @@ import { CRITERIA_MODEL } from "@/engine/models";
 export const runtime = "nodejs";
 export const maxDuration = 180;
 
+/** Pipeline mode has no specialists: a follow-up re-runs only the Nemotron check. */
+const rerunInput = (note: string, f: { nctId: string; kinds?: RerunKind[] }, pipeline: boolean) =>
+  ({ note, nctId: f.nctId, kinds: pipeline ? (["deep"] as RerunKind[]) : f.kinds });
+
 /** Agent mode availability for the UI (the "Agent mode" toggle only shows when the flag allows it). */
 export function GET() {
   const tri = specialistConfig("triage"), jud = specialistConfig("judge");
   if (agentMode() === "orchestrator") warmSpecialists(); // the page asks on load: wake Modal before the nurse clicks
   return NextResponse.json({
     mode: agentMode(),
+    /** The Screen page's "Agent mode" toggle (specialist fan-out): orchestrator mode only. */
     enabled: agentMode() === "orchestrator",
+    /** POST always streams: pipeline mode = retrieve -> Nemotron checks -> done (no specialists). */
+    stream: agentMode() === "orchestrator" ? "orchestrator" : "pipeline",
     orchestratorModel: ORCHESTRATOR_MODEL,
     criteriaModel: CRITERIA_MODEL,
     triage: { model: specialistModelId("triage"), live: tri.live, label: tri.label },
@@ -30,7 +37,9 @@ export function GET() {
  * run again for that one trial, same stream.
  */
 export async function POST(req: Request) {
-  if (agentMode() !== "orchestrator") return NextResponse.json({ error: "Agent mode is off (MATCHLAB_AGENT_MODE=pipeline)" }, { status: 403 });
+  // MATCHLAB_AGENT_MODE=pipeline (default): the fast stream (retrieve -> Nemotron checks -> done), no specialists.
+  // Specialist fan-out (advisory / gate) only with MATCHLAB_AGENT_MODE=orchestrator.
+  const pipeline = agentMode() !== "orchestrator";
   let note = "";
   let images: string[] = [];
   let stream = false;
@@ -58,7 +67,7 @@ export async function POST(req: Request) {
 
   if (!stream) {
     try {
-      return NextResponse.json(followUp ? await rerunTrial({ note, nctId: followUp.nctId, kinds: followUp.kinds }) : await orchestrate({ note, images }));
+      return NextResponse.json(followUp ? await rerunTrial(rerunInput(note, followUp, pipeline)) : await orchestrate({ note, images }, { pipeline }));
     } catch (e) {
       return NextResponse.json({ error: e instanceof Error ? e.message : "error" }, { status: 500 });
     }
@@ -79,8 +88,8 @@ export async function POST(req: Request) {
           if (event) send({ type: "event", event });
         };
         const result = followUp
-          ? await rerunTrial({ note, nctId: followUp.nctId, kinds: followUp.kinds }, { onStep })
-          : await orchestrate({ note, images }, { onStep, onPartial: (r) => send({ type: "partial", result: r }) });
+          ? await rerunTrial(rerunInput(note, followUp, pipeline), { onStep })
+          : await orchestrate({ note, images }, { pipeline, onStep, onPartial: (r) => send({ type: "partial", result: r }) });
         send({ type: "result", result });
       } catch (e) {
         send({ type: "error", error: e instanceof Error ? e.message : "error" });
