@@ -63,12 +63,20 @@ function Scene({ id, family }: { id: AgentId; family: string }) {
   );
 }
 
+const carousel: { slide: number; selected?: AgentId } = { slide: 0, selected: "orchestrator" };
+
 /** Idle dark card: three explanatory slides, auto-advance every 4 s, dots are clickable. */
 export function AgentCarousel({ agents, selected }: { agents: PanelAgent[]; selected?: AgentId }) {
   const reduced = useReducedMotion();
-  const [i, setI] = useState(() => Math.max(0, SLIDES.findIndex((s) => s.id === selected)));
+  const [i, setIdx] = useState(() => carousel.slide);
+  const setI = (f: number | ((n: number) => number)) => setIdx((n) => (carousel.slide = typeof f === "function" ? f(n) : f));
   const [paused, setPaused] = useState(false);
-  useEffect(() => { if (selected) setI(Math.max(0, SLIDES.findIndex((s) => s.id === selected))); }, [selected]);
+  useEffect(() => {
+    // Selecting an agent on the left jumps to its slide; a remount keeps the current one.
+    if (!selected || selected === carousel.selected) return;
+    carousel.selected = selected;
+    setI(Math.max(0, SLIDES.findIndex((s) => s.id === selected)));
+  }, [selected]);
   useEffect(() => {
     if (reduced || paused) return;
     const t = setInterval(() => setI((n) => (n + 1) % SLIDES.length), 4000);
