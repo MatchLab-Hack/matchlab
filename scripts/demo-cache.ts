@@ -9,7 +9,7 @@
  */
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { DEMO_AGENT, DEMO_DOCS, DEMO_PATIENT_COUNT, SUGGEST, agentPrepared, demoDocName, demoKey, type DemoEntry, type DemoFixture, type DemoIndex } from "../app/components/demo";
+import { DEMO_AGENT, DEMO_DOCS, SUGGEST, agentPrepared, demoDocName, demoKey, demoRecorded, type DemoEntry, type DemoFixture, type DemoIndex } from "../app/components/demo";
 
 type Trial = { nctId: string; title: string; verdict: string; criteria: unknown[]; screen?: { verdict: string } };
 type Match = { trials: Trial[]; meta?: { note?: string } };
@@ -96,7 +96,7 @@ async function main() {
   fixtures.push({ scenario: "patients", label: "Demo patient list", recordedAt, base: BASE, entries: common });
 
   const matched: { p: { id: string; text: string }; m: Match }[] = [];
-  for (const p of patients.slice(0, DEMO_PATIENT_COUNT)) {
+  for (const p of demoRecorded(patients)) {
     console.log(`Patient ${p.id}`);
     const entries: DemoEntry[] = [];
     const m = (await call(entries, "POST", "/api/match", { patientId: p.id })) as Match;
