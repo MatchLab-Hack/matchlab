@@ -7,7 +7,7 @@
   {"name": "03-intro", "text": "Introducing MatchLab."},
   {"name": "04-upload", "text": "Snap a photo of the doctor's letter."},
   {"name": "05-read", "text": "Nemotron three point five Super V L reads it."},
-  {"name": "06-private", "text": "Personal data removed first."},
+  {"name": "06-private", "text": "Personal data removed from the text before matching."},
   {"name": "07-roles", "text": "Super V L reads and orchestrates. Super judges every trial."},
   {"name": "08-criteria", "text": "Every criterion checked, with quoted evidence."},
   {"name": "09-ask", "text": "Ask MatchLab why."},
