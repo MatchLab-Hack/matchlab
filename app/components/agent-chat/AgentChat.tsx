@@ -235,7 +235,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
       {/* Left: agents */}
       <aside className="hidden min-h-0 flex-col bg-[var(--ac-left)] md:flex" aria-label="Agents">
         <div className="flex items-center justify-between px-[16px] pb-[10px] pt-[16px]">
-          <Link href="/" className="rounded-full px-1 text-[17px] font-semibold tracking-[-0.01em] text-[var(--ac-ink)]">
+          <Link href="/" className="rounded-full px-1 text-[17px] font-medium tracking-[-0.01em] text-[var(--ac-ink)]">
             Match<span style={{ color: "#2257d6" }}>Lab</span>
           </Link>
           <div className="flex gap-[10px]">
@@ -257,9 +257,9 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
                       <span className="truncate text-[16px] font-medium text-[var(--ac-ink)]">{a.name}</span>
-                      {isRunning ? <span className="pulse-dot h-[8px] w-[8px] shrink-0 rounded-full" style={{ background: a.tint }} /> : p.amber ? <span className="h-[8px] w-[8px] shrink-0 rounded-full bg-[#e8930c]" /> : null}
+                      {isRunning ? <span className="pulse-dot h-[8px] w-[8px] shrink-0 rounded-full" style={{ background: a.tint }} /> : p.amber ? <span className="h-[8px] w-[8px] shrink-0 rounded-full bg-[var(--ac-unc)]" /> : null}
                     </span>
-                    <span className={`block truncate text-[14.5px] ${p.amber ? "text-[#b26a00]" : "text-[var(--ac-sub)]"}`}>{p.text}</span>
+                    <span className={`block truncate text-[14.5px] ${p.amber ? "text-[var(--ac-unc-text)]" : "text-[var(--ac-sub)]"}`}>{p.text}</span>
                   </span>
                 </button>
               </div>
@@ -312,7 +312,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
                 options={[...patients.map((p, i) => ({ label: `Demo patient ${i + 1}`, value: p.id, hint: p.text.length > 120 ? `${p.text.slice(0, 120).replace(/\s\S*$/, "")}...` : p.text })), { label: "Something else: upload a document on the Screen page", value: null }]}
                 onPick={(v) => { if (v === null) { window.location.href = "/screen"; return; } const i = patients.findIndex((p) => p.id === v); screenPatient(patients[i], `Demo patient ${i + 1}`); }}
               />
-              {err && <p className="text-[15px] font-medium text-[#b42a22]">{err}</p>}
+              {err && <p className="text-[15px] font-medium text-[var(--ac-viol)]">{err}</p>}
             </div>
           )}
           <ol className="flex flex-col gap-[8px]">
@@ -328,12 +328,12 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
                 <li key={m.id} className={`flex flex-col items-start gap-[8px] ${gap}`}>
                   {m.pending && (
                     <div className="ac-bubble ac-in flex items-center gap-3 px-[14px] py-[11px] text-[15px] text-[var(--ac-sub)]" aria-busy="true">
-                      <span className="ac-typing flex gap-1"><span className="h-[7px] w-[7px] rounded-full bg-[#9a9ea4]" /><span className="h-[7px] w-[7px] rounded-full bg-[#9a9ea4]" /><span className="h-[7px] w-[7px] rounded-full bg-[#9a9ea4]" /></span>
+                      <span className="ac-typing flex gap-1"><span className="h-[7px] w-[7px] rounded-full bg-[var(--ac-faint)]" /><span className="h-[7px] w-[7px] rounded-full bg-[var(--ac-faint)]" /><span className="h-[7px] w-[7px] rounded-full bg-[var(--ac-faint)]" /></span>
                       {running.at(-1)?.summary ?? "Thinking"}
                     </div>
                   )}
                   {m.error && (
-                    <div className="ac-bubble flex items-center gap-3 px-[14px] py-[10px] text-[15px] text-[#b42a22]">
+                    <div className="ac-bubble flex items-center gap-3 px-[14px] py-[10px] text-[15px] text-[var(--ac-viol)]">
                       Could not answer: {m.error}
                     </div>
                   )}
@@ -352,14 +352,14 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
         </div>
         <form className="px-[20px] pb-[16px] lg:px-[24px]" onSubmit={(e) => { e.preventDefault(); if (input.trim()) send(input); else inputRef.current?.focus(); }}>
           <div className="ac-composer flex h-[54px] items-center gap-[10px] pl-[9px] pr-[8px]">
-            <button type="button" className="inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[#f1f2f3] text-[#5d6168] transition-colors duration-150 hover:bg-[#e8e9eb]" title="Ask a what-if" aria-label="Ask a what-if" onClick={() => { setInput((v) => v || "What if "); inputRef.current?.focus(); }}><Icon d={I.plus} size={18} /></button>
+            <button type="button" className="inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[var(--ac-bubble)] text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)]" title="Ask a what-if" aria-label="Ask a what-if" onClick={() => { setInput((v) => v || "What if "); inputRef.current?.focus(); }}><Icon d={I.plus} size={18} /></button>
             <input
               ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={!session}
               placeholder={session ? (focusTrial && agent === "orchestrator" ? `Message MatchLab about ${focusTrial.nctId}` : `Message ${active.name}`) : "Pick a patient first"}
-              className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--ac-ink)] placeholder:text-[#9a9ea4]"
+              className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--ac-ink)] placeholder:text-[var(--ac-faint)]"
               aria-label="Message"
             />
             {composerAccessory && !input.trim() ? composerAccessory(api) : (
@@ -381,7 +381,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
           <div className="ac-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-[18px] pb-[18px]">
             <div className="flex flex-col items-center pt-[6px]">
               <Orb tint={active.tint} size={68} thinking={busy || screening} level={agent === "orchestrator" ? level : 0} />
-              <p className="mt-[14px] text-[19px] font-medium text-[var(--ac-ink)]">{active.name}</p>
+              <p className="ac-serif mt-[12px] text-[26px] leading-tight text-[var(--ac-ink)]">{active.name}</p>
               <p className="mt-[2px] text-[13.5px] text-[var(--ac-sub)]">{active.model}</p>
               <div role="tablist" className="mt-[14px] flex gap-[4px]">
                 {(["details", "trace", "advanced"] as const).map((t) => (
@@ -392,7 +392,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
             {tab === "trace" && (
               <div className="mt-[16px] flex flex-col gap-[14px]">
                 <figure>
-                  <div className="overflow-hidden rounded-[18px] bg-[#0c0f13] p-[8px] shadow-[0_8px_24px_rgb(0_0_0/0.18)]">
+                  <div className="overflow-hidden rounded-[18px] bg-[#1a1614] p-[8px] shadow-[0_8px_24px_rgb(0_0_0/0.18)]">
                     <OrbTrace trials={trials} trace={trace} focus={focus} thinking={busy || screening} level={level} />
                     <div className="flex justify-center gap-[6px] pb-[4px] pt-[2px]">
                       {AGENTS.map((a) => <span key={a.id} className="h-[6px] w-[14px] rounded-full" style={{ background: a.tint, opacity: agent === a.id ? 1 : 0.45 }} />)}
@@ -471,7 +471,7 @@ function PanelSection({ title, children }: { title: string; children: ReactNode 
   return (
     <section>
       <p className="px-[4px] pb-[6px] text-[13px] text-[var(--ac-faint)]">{title}</p>
-      <div className="rounded-[14px] border border-[#ececec] bg-white px-[14px] py-[12px]">{children}</div>
+      <div className="ac-card px-[14px] py-[12px]">{children}</div>
     </section>
   );
 }

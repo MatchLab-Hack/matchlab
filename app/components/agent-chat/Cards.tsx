@@ -43,7 +43,7 @@ export function TrialsCard({ rows, onAsk }: { rows: Extract<Card, { type: "trial
     <Shell>
       <table className="w-full border-collapse text-left text-[15px]">
         <thead>
-          <tr className="bg-white text-[15px] font-semibold text-[var(--ac-ink)]">
+          <tr className="bg-[#fafbf7] text-[15px] font-semibold text-[var(--ac-ink)]">
             <th className="py-[11px] pl-[18px] pr-3 font-semibold">#</th>
             <th className="py-[11px] pr-4 font-semibold">Trial</th>
             <th className="py-[11px] pr-4 font-semibold">Verdict</th>
@@ -77,8 +77,8 @@ function CriterionRow({ c }: { c: CriterionCardItem }) {
       <span className="mt-[3px] inline-flex h-[20px] shrink-0 items-center rounded-full px-2 text-[12px] font-semibold text-white" style={{ background: STATUS_TINT[c.status] }}>{STATUS_WORD[c.status]}</span>
       <div className="min-w-0 text-[15px] leading-[1.5]">
         <p className="text-[var(--ac-ink)]"><span className="text-[13px] font-medium uppercase tracking-[0.04em] text-[var(--ac-faint)]">{c.kind} </span>{c.text}</p>
-        {c.evidence && <p className="mt-1 border-l-2 border-black/15 pl-2.5 text-[14px] italic text-[#3d4148]">&ldquo;{c.evidence}&rdquo;</p>}
-        {c.status === "unclear" && c.question && <p className="mt-1 text-[14px] font-medium" style={{ color: "#9a6100" }}>Please check: {c.question}</p>}
+        {c.evidence && <p className="mt-1 border-l-2 border-black/15 pl-2.5 text-[14px] italic text-[#3b3531]">&ldquo;{c.evidence}&rdquo;</p>}
+        {c.status === "unclear" && c.question && <p className="mt-1 text-[14px] font-medium" style={{ color: "#8a5a12" }}>Please check: {c.question}</p>}
       </div>
     </li>
   );
@@ -87,7 +87,7 @@ function CriterionRow({ c }: { c: CriterionCardItem }) {
 export function CriteriaCard({ card }: { card: Extract<Card, { type: "criteria" }> }) {
   return (
     <Shell title={`${card.nctId}`} sub={card.title}>
-      <ul className="bg-white/60 pb-1">{card.items.map((c) => <CriterionRow key={c.index} c={c} />)}</ul>
+      <ul className="bg-[#fafbf7]/60 pb-1">{card.items.map((c) => <CriterionRow key={c.index} c={c} />)}</ul>
     </Shell>
   );
 }
@@ -103,7 +103,7 @@ export function ChoiceCard({ title, options, onPick, disabled }: { title: string
         {options.map((o, i) => (
           <li key={i}>
             <button type="button" disabled={disabled} onClick={() => onPick(o.value)} className="ac-option flex w-full items-center gap-3 rounded-[12px] px-[8px] py-[9px] text-left disabled:opacity-60">
-              <span className="inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full bg-white text-[12px] font-semibold text-[var(--ac-sub)] shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">{LETTERS[i]}</span>
+              <span className="inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full bg-[#fafbf7] text-[12px] font-semibold text-[var(--ac-sub)] shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">{LETTERS[i]}</span>
               <span className={`text-[15px] leading-snug ${o.value === null ? "text-[var(--ac-faint)]" : "text-[var(--ac-ink)]"}`}>
                 {o.label}
                 {o.hint && <span className="block text-[13px] text-[var(--ac-sub)]">{o.hint}</span>}
@@ -130,7 +130,7 @@ export function FollowupsCard({ card, onAnswer, disabled }: { card: Extract<Card
 function Changes({ changes }: { changes: ChangeItem[] }) {
   if (!changes.length) return <p className="px-[18px] pb-[14px] text-[15px] text-[var(--ac-sub)]">No criterion changed.</p>;
   return (
-    <ul className="bg-white/60 pb-1">
+    <ul className="bg-[#fafbf7]/60 pb-1">
       {changes.slice(0, 6).map((c) => (
         <li key={c.index} className="flex items-start gap-3 border-t border-black/[0.05] px-[18px] py-[10px] text-[15px] leading-[1.5] first:border-t-0">
           <span className="mt-[2px] inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold">
@@ -138,7 +138,7 @@ function Changes({ changes }: { changes: ChangeItem[] }) {
             <span className="text-[var(--ac-faint)]">&rarr;</span>
             <span style={{ color: STATUS_TINT[c.after as keyof typeof STATUS_TINT] }}>{STATUS_WORD[c.after as keyof typeof STATUS_WORD]}</span>
           </span>
-          <span className="min-w-0 text-[var(--ac-ink)]">{c.text}{c.evidence && <span className="mt-0.5 block text-[14px] italic text-[#3d4148]">&ldquo;{c.evidence}&rdquo;</span>}</span>
+          <span className="min-w-0 text-[var(--ac-ink)]">{c.text}{c.evidence && <span className="mt-0.5 block text-[14px] italic text-[#3b3531]">&ldquo;{c.evidence}&rdquo;</span>}</span>
         </li>
       ))}
     </ul>
@@ -184,7 +184,7 @@ export function SpecialistCard({ card, name, tint }: { card: Extract<Card, { typ
         Says <span className="font-semibold">{card.says}</span> · current verdict {VERDICT_LABEL[card.current].toLowerCase()}
       </p>
       <p className="mt-1 text-[15px] leading-[1.5] text-[var(--ac-sub)]">{card.reason}</p>
-      <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[13px] font-semibold" style={{ color: card.agrees ? "#137a4b" : "#9a6100" }}>
+      <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#fafbf7] px-3 py-1 text-[13px] font-semibold" style={{ color: card.agrees ? "#56703f" : "#8a5a12" }}>
         <VerdictDot v={card.agrees ? "eligible" : "unclear"} />
         {card.agrees ? "Agrees with MatchLab" : "Disagrees: unclear, please check"}
       </p>

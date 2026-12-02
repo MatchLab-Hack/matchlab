@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { agentChatEnabled } from "@/engine/agent-chat";
+import { sans, serif } from "@/app/_landing/fonts";
 import AgentChat from "@/app/components/agent-chat/AgentChat";
 
 export const metadata: Metadata = { title: "MatchLab - Agent chat" };
@@ -17,5 +18,10 @@ export default function AgentPage() {
       </div>
     );
   }
-  return <AgentChat />;
+  // Landing type system (Geist + Newsreader) via its font variables; the chat reads them in agent-chat.css.
+  return (
+    <div className={`${sans.variable} ${serif.variable}`}>
+      <AgentChat />
+    </div>
+  );
 }
