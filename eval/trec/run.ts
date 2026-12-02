@@ -234,23 +234,38 @@ export async function runEval(opts: Options) {
       ? { rep: { id: "claude", label: `${claudeId} alone (closed comparison)`, kind: "closed-model", models: [claudeId], note: "Closed model, disclosed. One call, direct 3-class label." }, run: directRun(ctx, test, claudeId) }
       : { rep: { id: "claude", label: "Closed model (Claude / GPT)", kind: "skipped", models: [], note: "Skipped: no working API key (Anthropic key invalid, OpenAI key expired)." } },
     { rep: { id: "trialgpt", label: "TrialGPT (GPT-4), published", kind: "published", models: ["gpt-4-0613"], note: "Published reference, different task and metrics (see caveat). Not re-run by us." } },
-    { rep: { id: "qwen3-8b-base", label: "Qwen3-8B base (before training)", kind: "skipped", models: [], note: "n/a: not served on Token Factory as a base model." } },
-    { rep: { id: "qwen3-8b-ft", label: "Qwen3-8B fine-tuned on Token Factory (after training)", kind: "pending", models: [], note: "Pending until trained weights are evaluable." } },
-    ...["T1: fine-tuned on TREC 2021 labels", "T2: fine-tuned on SIGIR 2016", "T3: fine-tuned on distilled criterion reasoning"].map((l, i) => ({ rep: { id: `t${i + 1}`, label: l, kind: "pending" as const, models: [], note: "Pending: offline eval of the trained adapter, filled in later." } })),
+    { rep: { id: "student-ft", label: "Student: Qwen3-Nemotron-32B-RLBFF fine-tuned (teacher DeepSeek-V4.1-Flash)", kind: "pending", models: [], note: "Pending: results file from the training track (see eval/README.md, Adding external results)." } },
   ];
 
   const samples: Record<string, Sample[]> = {};
   const reports: ConfigReport[] = [];
+  await Promise.all(defs.map(async (d) => {
+    if (!d.run || (opts.only && !opts.only.includes(d.rep.id))) return;
+    const t0 = performance.now();
+    const s = await runConfig(test, opts, d.run);
+    samples[d.rep.id] = s;
+    d.rep.summary = summarize(s, opts.bootstrap);
+    console.log(`${d.rep.id.padEnd(24)} acc ${(d.rep.summary.accuracy.value * 100).toFixed(1)}% F1 ${d.rep.summary.macroF1.value.toFixed(3)} $${d.rep.summary.costPerPatientUsd.toFixed(5)}/patient p50 ${d.rep.summary.latencyP50Ms.toFixed(0)}ms p95 ${d.rep.summary.latencyP95Ms.toFixed(0)}ms err ${d.rep.summary.errors} (${((performance.now() - t0) / 1000).toFixed(1)}s)`);
+  }));
+  // External results (e.g. the training track): eval/external/<id>.jsonl + <id>.meta.json, same per-pair format as public/eval/trec-pairs.jsonl
+  const extDir = path.join(ROOT, "eval/external");
+  const truth = new Map(test.pairs.map((p) => [`${p.patientId}|${p.nctId}`, p.label]));
   for (const d of defs) {
-    if (d.run && (!opts.only || opts.only.includes(d.rep.id))) {
-      const t0 = performance.now();
-      const s = await runConfig(test, opts, d.run);
-      samples[d.rep.id] = s;
-      d.rep.summary = summarize(s, opts.bootstrap);
-      console.log(`${d.rep.id.padEnd(20)} acc ${(d.rep.summary.accuracy.value * 100).toFixed(1)}% F1 ${d.rep.summary.macroF1.value.toFixed(3)} $${d.rep.summary.costPerPatientUsd.toFixed(5)}/patient p50 ${d.rep.summary.latencyP50Ms.toFixed(0)}ms err ${d.rep.summary.errors} (${((performance.now() - t0) / 1000).toFixed(1)}s)`);
-    }
-    reports.push(d.rep);
+    const f = path.join(extDir, `${d.rep.id}.jsonl`), m = path.join(extDir, `${d.rep.id}.meta.json`);
+    if (d.run || !fs.existsSync(f)) continue;
+    const meta = fs.existsSync(m) ? JSON.parse(fs.readFileSync(m, "utf8")) : {};
+    const ext: Sample[] = fs.readFileSync(f, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l)).map((r) => ({ patientId: String(r.patientId), nctId: String(r.nctId), label: truth.get(`${r.patientId}|${r.nctId}`) ?? -1, pred: Number(r.pred), latencyMs: Number(r.latencyMs ?? 0), costUsd: Number(r.costUsd ?? 0), inputTokens: Number(r.inputTokens ?? 0), outputTokens: Number(r.outputTokens ?? 0), error: r.error, stub: false })).filter((r) => r.label >= 0);
+    if (ext.length < test.pairs.length) console.warn(`external ${d.rep.id}: only ${ext.length}/${test.pairs.length} pairs, missing pairs count as errors`);
+    const got = new Set(ext.map((r) => `${r.patientId}|${r.nctId}`));
+    for (const p of test.pairs) if (!got.has(`${p.patientId}|${p.nctId}`)) ext.push({ patientId: p.patientId, nctId: p.nctId, label: p.label, pred: -1, latencyMs: 0, costUsd: 0, inputTokens: 0, outputTokens: 0, error: "missing", stub: false });
+    samples[d.rep.id] = ext;
+    d.rep.kind = meta.kind ?? "open-model";
+    d.rep.label = meta.label ?? d.rep.label;
+    d.rep.models = meta.models ?? [];
+    d.rep.note = meta.note ?? "External results file.";
+    d.rep.summary = summarize(ext, opts.bootstrap);
   }
+  for (const d of defs) reports.push(d.rep);
 
   const superCost = defs.find((d) => d.rep.id === "nemotron-super")?.rep.summary?.costPerPatientUsd;
   for (const d of defs) {
