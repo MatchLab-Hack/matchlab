@@ -348,7 +348,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
 
       <footer className="ml-footer" data-theme-section="dark">
         <div className="ml-foot-grid">
-          <div className="ml-foot-col"><h4>Product</h4><ul><li><Link href={DEMO}>{CTA}</Link></li><li><Link href="/screen">Screen</Link></li><li><Link href="/batch">Batch</Link></li><li><Link href="/eval">Eval</Link></li><li><Link href="/partners">How it&apos;s built</Link></li></ul></div>
+          <div className="ml-foot-col"><h4>Product</h4><ul><li><Link href={DEMO}>Agent</Link></li><li><Link href="/screen" style={{ fontSize: "0.85em", opacity: 0.75 }}>Classic view</Link></li><li><Link href="/batch">Batch</Link></li><li><Link href="/eval">Eval</Link></li><li><Link href="/partners">How it&apos;s built</Link></li></ul></div>
           <div className="ml-foot-col"><h4>Built with</h4><ul><li><span>NVIDIA Nemotron</span></li><li><span>Nebius Token Factory</span></li><li><span>ClinicalTrials.gov</span></li><li><span>TREC CT 2022</span></li><li><Link href="/partners">How MatchLab is built</Link></li></ul></div>
           <div className="ml-foot-col"><h4>Team</h4><ul><li><span>Team MatchLab</span></li><li><span>Accel AI Innovate</span></li><li><span>Berlin, Dec 2026</span></li></ul></div>
           <div className="ml-foot-col">
