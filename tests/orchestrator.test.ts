@@ -30,8 +30,10 @@ function deepTransport() {
   __setTransport(async (_model, messages) => {
     const user = String(messages[messages.length - 1].content);
     const ids = [...user.matchAll(/^(\d+)\. \[/gm)].map((m) => Number(m[1]));
-    const nct = user.match(/TRIAL (NCT\d+)/)?.[1] ?? "";
+    const nct = user.match(/TRIAL (NCT\d+)/)?.[1] ?? user.match(/(NCT\d+):/)?.[1] ?? "";
     const bad = /[02468]$/.test(nct);
+    // hybrid mode: the direct verdict call (engine/verdict.ts) gets the same answer as the criterion breakdown
+    if (String(messages[0].content).includes("clinical trial recruiter")) return { text: JSON.stringify({ label: bad ? "excluded" : "eligible", reason: "r" }), usage: { inputTokens: 80, outputTokens: 10 }, stub: false };
     const crit = ids.map((id) => ({ id, status: bad && id === ids[ids.length - 1] ? "violated" : "met", evidence: "", reason: "r", question: "" }));
     const lines = user.split("\n").filter((l) => /^\d+\. \[exclusion\]/.test(l));
     if (bad && lines.length) crit[crit.length - 1] = { id: Number(lines[0].split(".")[0]), status: "violated", evidence: "", reason: "r", question: "" };
@@ -185,6 +187,9 @@ describe("orchestrator", () => {
     for (const t of flagged) { expect(t.agent?.question).toBeTruthy(); expect(t.verdict).not.toBe("eligible"); }
     expect(r.trace.filter((t) => t.step === "ask_nurse")).toHaveLength(flagged.length);
     expect(r.trials.filter((t) => t.agent?.status === "screened out")).toHaveLength(2);
+    // hybrid (default, as in matchPatient): the direct verdict decides, the breakdown explains
+    expect(r.meta!.verdictMode).toBe("hybrid");
+    expect(r.trials.filter((t) => t.criteria.length).every((t) => t.check === "agree" && t.verdictReason === "r")).toBe(true);
     expect(r.costUsd).toBeGreaterThan(0);
   });
 

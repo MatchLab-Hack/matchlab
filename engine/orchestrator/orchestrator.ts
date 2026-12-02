@@ -7,15 +7,17 @@
  */
 import OpenAI from "openai";
 import { createClient, isStubMode } from "../llm";
-import { costUsd, CRITERIA_MODEL, getModel, SUPER_VL } from "../models";
+import { costUsd, CRITERIA_MODEL, getModel, SUPER_120B, SUPER_VL } from "../models";
+import { VERDICT_MODEL } from "../verdict";
 import { scrubPII } from "../pii";
 import { combine, UNCLEAR_PLEASE_CHECK } from "./reconcile";
 import { specialistConfig, specialistModelId } from "./specialist";
-import { disagreements, endStep, now, recommendedDeep, relevantTrials, runTool, startStep, TOOL_SCHEMAS, toolAskNurse, toolDeepCheck, toolJudgeTrial, toolReadDocument, toolScreenTrial, toolSearchTrials, type DocumentReader, type RunState } from "./tools";
+import { disagreements, endStep, now, recommendedDeep, relevantTrials, runTool, startStep, TOOL_SCHEMAS, toolAskNurse, toolDeepCheck, toolJudgeTrial, toolReadDocument, toolScreenTrial, toolSearchTrials, verdictMode, type DocumentReader, type RunState } from "./tools";
 import { DEFAULT_COMBINE, type AgentTrial, type CombineConfig, type OrchestratedResult, type TraceStep } from "./types";
 
 export const ORCHESTRATOR_MODEL = process.env.MATCHLAB_ORCHESTRATOR_MODEL || SUPER_VL;
 export const MAX_TURNS = 8;
+const criteriaModelNow = () => (verdictMode() === "hybrid" ? SUPER_120B : CRITERIA_MODEL);
 
 /** Feature flag: MATCHLAB_AGENT_MODE=orchestrator enables agent mode; default "pipeline" (today's Nemotron pipeline). */
 export function agentMode(): "orchestrator" | "pipeline" {
@@ -169,6 +171,7 @@ export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOpti
       criteria: deepOk?.criteria ?? [],
       screen: ranked ? { verdict: "likely", reason: c.info.status === UNCLEAR_PLEASE_CHECK ? `${why} Nemotron: ${NAME[deepOk.verdict]}. Unclear, please check: ${question ?? ""}`.trim() : why } : { verdict: "unlikely", reason: d?.error ? `${why} Criterion check failed.` : c.info.status === "screened out" ? `${why} Ruled out before the deep check.` : `${why} Not deep-checked (outside the top ${cfg.maxDeep}).` },
       redFlags: deepOk?.redFlags ?? 0,
+      ...(deepOk?.check ? { check: deepOk.check, verdictReason: deepOk.verdictReason } : {}),
       agent: { ...c.info, question },
     };
   });
@@ -202,12 +205,15 @@ export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOpti
       stage0CostUsd: s.embedCostUsd,
       stage1CostUsd: specCost,
       stage2CostUsd: deepCost,
+      verdictMode: verdictMode(),
+      verdictCostUsd: 0, // the direct verdict is part of the Nemotron check here (stage2CostUsd)
+      ...(verdictMode() === "hybrid" ? { verdictModel: VERDICT_MODEL } : {}),
       errors: s.errors,
       fallbacksUsed: [...s.fallbacks],
       fewShot: { enabled: false, cases: 0, costUsd: 0 },
       preFilter: true,
       screenModel: specialistModelId("triage"),
-      criteriaModel: CRITERIA_MODEL,
+      criteriaModel: criteriaModelNow(),
     },
     trace: s.trace.map((t) => ({ ...t })),
     agent: {
@@ -217,7 +223,7 @@ export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOpti
       triageLive: specialistConfig("triage").live,
       judgeModel: specialistModelId("judge"),
       judgeLive: specialistConfig("judge").live,
-      criteriaModel: CRITERIA_MODEL,
+      criteriaModel: criteriaModelNow(),
       plan: planText,
       explanation,
       turns,

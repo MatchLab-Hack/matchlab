@@ -3,14 +3,15 @@
  * returns a compact JSON summary for the orchestrator model. The same building blocks are exported as
  * standalone functions (rerunSpecialist, recheckCriteria) for the agent chat and Ask MatchLab.
  */
-import type { MatchCriterion, Verdict } from "../index";
+import { conflict, type MatchCriterion, type Verdict } from "../index";
 import { checkCriteria } from "../cascade";
 import { candidatesForText } from "../cases";
 import { chat, type Message } from "../llm";
-import { CRITERIA_MODEL, EMBED_MODEL, SUPER_VL } from "../models";
+import { CRITERIA_MODEL, EMBED_MODEL, SUPER_120B, SUPER_VL } from "../models";
 import { pool } from "../pool";
 import { decide } from "../ranking";
 import { getTrial, type Trial } from "../trials";
+import { directVerdict, VERDICT_MODEL } from "../verdict";
 import { conflicts, deepCheckOrder, nurseQuestion, passesTriage, specialistView } from "./reconcile";
 import { runSpecialist, specialistModelId } from "./specialist";
 import type { AgentRole, CombineConfig, SpecialistKind, SpecialistVerdict, StepName, TraceStep } from "./types";
@@ -23,10 +24,18 @@ export interface DeepResult {
   score: number;
   redFlags: number;
   costUsd: number;
+  /** Criterion-check model (and the direct-verdict model in hybrid mode, see `verdictModel`). */
   model: string;
+  verdictModel?: string;
+  /** Hybrid mode: the direct verdict's one-line reason, and whether the criterion breakdown supports it. */
+  verdictReason?: string;
+  check?: "agree" | "disagree";
   fallbackUsed: boolean;
   error?: string;
 }
+
+/** Same switch as matchPatient (engine/index.ts): hybrid unless MATCHLAB_VERDICT_MODE=pipeline. */
+export const verdictMode = (): "pipeline" | "hybrid" => (process.env.MATCHLAB_VERDICT_MODE === "pipeline" ? "pipeline" : "hybrid");
 
 export interface DocumentReader {
   (images: string[]): Promise<{ summary: string; costUsd: number; model: string }>;
@@ -185,32 +194,57 @@ export function recommendedDeep(s: RunState): string[] {
 }
 
 // ---- deep_check: Nemotron criterion by criterion with the evidence sentence ----
-export async function deepCheckTrial(patient: string, t: Trial, model = CRITERIA_MODEL): Promise<DeepResult> {
-  try {
-    const r = await checkCriteria(patient, t, model);
-    const d = decide(true, r.criteria);
-    const criteria: MatchCriterion[] = r.criteria.map((c) => ({ text: c.text, kind: c.type, status: c.status, evidence: c.evidence || undefined, question: c.question || undefined, reason: c.reason }));
-    return { criteria, verdict: VERDICT_OF[d.label], score: Math.max(0, Math.min(1, d.score)), redFlags: d.redFlags.length, costUsd: r.costUsd, model: r.model, fallbackUsed: !!r.fallbackUsed };
-  } catch (e) {
-    return { criteria: [], verdict: "not_relevant", score: 0, redFlags: 0, costUsd: 0, model, fallbackUsed: false, error: e instanceof Error ? e.message : String(e) };
-  }
+/**
+ * Nemotron on one trial, exactly as the product pipeline does it (matchPatient):
+ * hybrid (default) = direct Super 120B verdict decides the class + criterion breakdown explains it and orders the score;
+ * pipeline = the criterion breakdown decides via decide().
+ */
+export async function deepCheckTrial(patient: string, t: Trial, model?: string): Promise<DeepResult> {
+  const hybrid = verdictMode() === "hybrid";
+  const critModel = model ?? (hybrid ? SUPER_120B : CRITERIA_MODEL);
+  const [cr, v] = await Promise.all([
+    checkCriteria(patient, t, critModel).catch((e: unknown) => (e instanceof Error ? e : new Error(String(e)))),
+    hybrid ? directVerdict(patient, t).catch(() => null) : Promise.resolve(null),
+  ]);
+  const crOk = cr instanceof Error ? null : cr;
+  if (!crOk && !v) return { criteria: [], verdict: "not_relevant", score: 0, redFlags: 0, costUsd: 0, model: critModel, fallbackUsed: false, error: cr instanceof Error ? cr.message : "verdict failed" };
+  const d = decide(true, crOk?.criteria ?? []);
+  const criteria: MatchCriterion[] = (crOk?.criteria ?? []).map((c) => ({ text: c.text, kind: c.type, status: c.status, evidence: c.evidence || undefined, question: c.question || undefined, reason: c.reason }));
+  const label = v ? v.label : d.label;
+  // Hybrid ranking (as in matchPatient): the verdict decides the class, the criterion score orders within it.
+  const score = v ? (label === 2 ? 0.4 + 0.6 * Math.max(0.2, d.score) : label === 1 ? 0.3 * Math.max(0.2, d.score) : 0) : d.score;
+  return {
+    criteria,
+    verdict: VERDICT_OF[label],
+    score: Math.max(0, Math.min(1, score)),
+    redFlags: d.redFlags.length,
+    costUsd: (crOk?.costUsd ?? 0) + (v?.costUsd ?? 0),
+    model: crOk?.model ?? critModel,
+    ...(v ? { verdictModel: v.model, verdictReason: v.reason, check: conflict(v.label, { criteria, redFlags: d.redFlags }) ? ("disagree" as const) : ("agree" as const) } : {}),
+    fallbackUsed: !!crOk?.fallbackUsed || !!v?.fallbackUsed,
+  };
 }
+
+/** Model label for the Nemotron check step in the trace. */
+export const deepCheckModel = () => (verdictMode() === "hybrid" ? VERDICT_MODEL : CRITERIA_MODEL);
 
 export async function toolDeepCheck(s: RunState, args: { nct_ids?: unknown }) {
   let ids = valid(s, args.nct_ids).filter((id) => !s.deep.has(id));
   if (!ids.length) ids = recommendedDeep(s).filter((id) => !s.deep.has(id));
   ids = ids.slice(0, Math.max(0, s.cfg.maxDeep - s.deep.size));
   if (!ids.length) return { error: "Nothing to deep-check (all recommended trials are done or the limit is reached)." };
-  const parent = startStep(s, { step: "deep_check", agent: "nemotron", model: CRITERIA_MODEL, summary: `Nemotron checks ${ids.length} trial(s) criterion by criterion` });
-  const kids = new Map(ids.map((id) => [id, startStep(s, { step: "deep_check", agent: "nemotron", model: CRITERIA_MODEL, summary: "Checking every criterion", parentId: parent.id, nctId: id, title: s.trials.get(id)!.title })]));
+  const model = deepCheckModel();
+  const parent = startStep(s, { step: "deep_check", agent: "nemotron", model, summary: `Nemotron checks ${ids.length} trial(s) criterion by criterion` });
+  const kids = new Map(ids.map((id) => [id, startStep(s, { step: "deep_check", agent: "nemotron", model, summary: "Checking every criterion", parentId: parent.id, nctId: id, title: s.trials.get(id)!.title })]));
   await pool(ids, s.cfg.concurrency, async (id) => {
     const r = await deepCheckTrial(s.patient, s.trials.get(id)!);
     s.deep.set(id, r);
     if (r.error) s.errors++;
-    else { s.used.add(r.model); if (r.fallbackUsed) s.fallbacks.add(r.model); }
+    else { s.used.add(r.model); if (r.verdictModel) s.used.add(r.verdictModel); if (r.fallbackUsed) s.fallbacks.add(r.model); }
     const n = { met: 0, violated: 0, unclear: 0 };
     r.criteria.forEach((c) => n[c.status]++);
-    endStep(s, kids.get(id)!, r.error ? { status: "error", summary: `Criterion check failed: ${r.error}` } : { model: r.model, costUsd: r.costUsd, verdict: r.verdict, summary: `${n.met} met, ${n.violated} violated, ${n.unclear} unclear` });
+    const breakdown = r.criteria.length ? `${n.met} met, ${n.violated} violated, ${n.unclear} unclear` : "criterion breakdown unavailable";
+    endStep(s, kids.get(id)!, r.error ? { status: "error", summary: `Criterion check failed: ${r.error}` } : { model: r.verdictModel ?? r.model, costUsd: r.costUsd, verdict: r.verdict, summary: r.verdictReason ? `${r.verdictReason} (${breakdown})` : breakdown });
   });
   const cost = ids.reduce((a, id) => a + (s.deep.get(id)?.costUsd ?? 0), 0);
   const disagree = disagreements(s);
@@ -237,7 +271,7 @@ export async function toolAskNurse(s: RunState, args: { nct_ids?: unknown }) {
   ids = ids.filter((id) => !s.questions.has(id));
   if (!ids.length) return { questions: [] };
   for (const id of ids) {
-    const st = startStep(s, { step: "ask_nurse", agent: "nurse", model: CRITERIA_MODEL, summary: "Writing a follow-up question", nctId: id, title: s.trials.get(id)!.title });
+    const st = startStep(s, { step: "ask_nurse", agent: "nurse", model: s.deep.get(id)!.model, summary: "Writing a follow-up question", nctId: id, title: s.trials.get(id)!.title });
     const q = nurseQuestion(viewOf(s, id)!.verdict, s.deep.get(id)!.verdict, s.deep.get(id)!.criteria);
     s.questions.set(id, q);
     endStep(s, st, { status: "unclear", summary: q, verdict: s.deep.get(id)!.verdict });
