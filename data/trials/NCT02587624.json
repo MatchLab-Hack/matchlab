@@ -1,0 +1,14 @@
+{
+ "nct_id": "NCT02587624",
+ "title": "Remote MAGNetic Catheter Ablation for Atrial Fibrillation",
+ "brief_summary": "Prospective observational single center trial, evaluating the safety, radiation exposure and efficacy of remote magnetic catheter ablation for atrial fibrillation in daily routine.",
+ "conditions": [
+  "Atrial Fibrillation"
+ ],
+ "overall_status": "COMPLETED",
+ "eligibility_criteria": "Inclusion Criteria:\n\n* Consecutive patients with class I or class IIa indication for catheter ablation for symptomatic atrial fibrillation according to the current guidelines.\n\nExclusion Criteria:\n\n* Contraindication for AF catheter ablation\n* Contraindication for magnetically guided ablation procedure\n* Age \\< 18 years, gravidity, breast feeding",
+ "min_age": "18 Years",
+ "max_age": null,
+ "sex": "ALL",
+ "healthy_volunteers": false
+}

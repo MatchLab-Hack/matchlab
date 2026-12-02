@@ -1,0 +1,15 @@
+{
+ "nct_id": "NCT01199406",
+ "title": "Pain Reduction After Cholecystectomy",
+ "brief_summary": "To determine the effect of combined intracutaneous infiltration and intraperitoneal instillation of 80 mL 0,125% levobupivacaine prior to the start of laparoscopic cholecystectomy on abdominal pain up to 24 hours after surgery.",
+ "conditions": [
+  "Cholecystolithiasis",
+  "Postoperative Pain"
+ ],
+ "overall_status": "COMPLETED",
+ "eligibility_criteria": "Inclusion Criteria:\n\n* between 18 and 80\n* ASA I or II\n* with symptomatic gallstone disease which requires elective laparoscopic cholecystectomy\n\nExclusion Criteria:\n\n* acute cholecystitis, cholangitis, severe acute pancreatitis, advanced liver cirrhosis or suspected gallbladder cancer,\n* a medical history of epilepsy, cardiac arrhythmias or chronic pain of any kind, - allergy to amid type drugs\n* pregnancy\n* patients suffering from hypotension or hypovolemia\n* infectious liver disease\n* conditions obstructing adequate pain scoring\n* patients using drugs that deduce function of the CYP3A4 or CYP1A2 system\n* patients having an American Society of Anaesthesiologists (ASA) classification of three or higher.",
+ "min_age": "18 Years",
+ "max_age": "80 Years",
+ "sex": "ALL",
+ "healthy_volunteers": false
+}

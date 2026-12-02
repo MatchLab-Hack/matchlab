@@ -1,0 +1,15 @@
+{
+ "nct_id": "NCT00933140",
+ "title": "Anal HPV Infection and Abnormal Cytology in HIV-infected Women",
+ "brief_summary": "The population of HIV infected women seen at Boston Medical Center may have a higher frequency of anal cytologic and histologic abnormalities than what is reported for the non-HIV infected population.",
+ "conditions": [
+  "Cervical Cancer Screening",
+  "HIV Infections"
+ ],
+ "overall_status": "COMPLETED",
+ "eligibility_criteria": "Inclusion Criteria:\n\n* Age 18-64 years\n* HIV infected women\n* due for cervical cytologic screening\n\nExclusion Criteria:\n\n* Pregnancy\n* On chronic anticoagulation medication\n* Life expectancy of the woman is less than 1 year\n* If the woman has had a cervical or anal pap test in the last 6 months",
+ "min_age": "18 Years",
+ "max_age": "64 Years",
+ "sex": "FEMALE",
+ "healthy_volunteers": false
+}

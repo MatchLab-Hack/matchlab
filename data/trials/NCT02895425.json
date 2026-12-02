@@ -1,0 +1,14 @@
+{
+ "nct_id": "NCT02895425",
+ "title": "Registry for End Stage Renal Failure",
+ "brief_summary": "The rein registry collects case record data from patients with end stage renal disease followed in French Guiana. This allows to generate incidence and rates for terminal renal disease, mortality rates for each territory. The regional data are pooled in order to get national statistics for end stage renal disease and transplantation activity in order to adapt prevention to the main causes of renal failure and treatment and care infrastructure.",
+ "conditions": [
+  "End Stage Renal Failure"
+ ],
+ "overall_status": "UNKNOWN",
+ "eligibility_criteria": "Inclusion Criteria:\n\n* End Stage Renal Failure\n\nExclusion Criteria:\n\n* Refusal to participate",
+ "min_age": null,
+ "max_age": null,
+ "sex": "ALL",
+ "healthy_volunteers": false
+}

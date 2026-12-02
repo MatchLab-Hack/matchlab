@@ -3,7 +3,7 @@ import { chatJSON, isStubMode } from "./llm";
 import { CRITERIA_MODEL, SCREEN_MODEL } from "./models";
 import { pool } from "./pool";
 import { scrubPII } from "./pii";
-import { decide, type CriterionResult, type Label } from "./ranking";
+import { decide, type CriterionResult, type DecideParams, type Label } from "./ranking";
 import { parseCriteria, tokens, trialToPrompt, type Trial } from "./trials";
 
 export const screenSchema = z.object({ verdict: z.enum(["likely", "unlikely"]), reason: z.string() });
@@ -114,6 +114,7 @@ export interface CascadeOptions {
   concurrency?: number;
   screenModel?: string;
   criteriaModel?: string;
+  params?: DecideParams;
 }
 
 export async function runCascade(rawPatient: string, trials: Trial[], opts: CascadeOptions = {}): Promise<CascadeResult> {
@@ -152,7 +153,7 @@ export async function runCascade(rawPatient: string, trials: Trial[], opts: Casc
 
   const results: TrialResult[] = screened.map((s) => {
     const criteria = byNct.get(s.t.nctId) ?? [];
-    const d = decide(s.screen.verdict === "likely" && byNct.has(s.t.nctId), criteria);
+    const d = decide(s.screen.verdict === "likely" && byNct.has(s.t.nctId), criteria, opts.params);
     return { nctId: s.t.nctId, title: s.t.title, conditions: s.t.conditions, screen: s.screen, criteria, label: d.label, score: d.score, redFlags: d.redFlags };
   });
   results.sort((a, b) => b.score - a.score || a.nctId.localeCompare(b.nctId));

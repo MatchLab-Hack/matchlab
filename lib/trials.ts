@@ -159,9 +159,9 @@ function readJsonl(file: string): Json[] {
 }
 
 /** Tolerant readers: accept a few field-name variants. */
-export function loadPatients(): Patient[] {
-  return readJsonl("patients.jsonl").map((r) => ({ id: String(r.id ?? r.patient_id ?? r.topic ?? r.number), text: String(r.text ?? r.description ?? r.patient ?? "") }));
+export function loadPatients(file = "patients.jsonl"): Patient[] {
+  return readJsonl(file).map((r) => ({ id: String(r.id ?? r.patient_id ?? r.topic ?? r.number), text: String(r.text ?? r.description ?? r.patient ?? "") }));
 }
-export function loadPairs(): Pair[] {
-  return readJsonl("pairs.jsonl").map((r) => ({ patientId: String(r.patientId ?? r.patient_id ?? r.topic), nctId: String(r.nctId ?? r.nct_id ?? r.trial_id ?? r.trialId), label: Number(r.label ?? r.relevance) as 0 | 1 | 2 }));
+export function loadPairs(file = "pairs.jsonl"): Pair[] {
+  return readJsonl(file).map((r) => ({ patientId: String(r.patientId ?? r.patient_id ?? r.topic), nctId: String(r.nctId ?? r.nct_id ?? r.trial_id ?? r.trialId), label: Number(r.label ?? r.relevance) as 0 | 1 | 2 }));
 }

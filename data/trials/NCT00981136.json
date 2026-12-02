@@ -1,0 +1,14 @@
+{
+ "nct_id": "NCT00981136",
+ "title": "Single Incision Laparoscopic Surgery (SILS) Versus Laparoscopic Appendectomy",
+ "brief_summary": "This is a prospective trial of single incision versus standard 3-port laparoscopic appendectomy.\n\nThe hypothesis is that there may a difference in wound infection rates, operative time, doses of analgesics post-operatively, and patient/parent perception of scars.",
+ "conditions": [
+  "Appendicitis"
+ ],
+ "overall_status": "COMPLETED",
+ "eligibility_criteria": "Inclusion Criteria:\n\n* Children under 18 years\n* Non-perforated appendicitis\n\nExclusion Criteria:\n\n* Perforated appendicitis as identified as a hole in the appendix for fecalith in the abdomen",
+ "min_age": "1 Month",
+ "max_age": "18 Years",
+ "sex": "ALL",
+ "healthy_volunteers": false
+}

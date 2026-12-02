@@ -1,0 +1,14 @@
+{
+ "nct_id": "NCT00148044",
+ "title": "Uremic Toxins of Patients With Acute Kidney Failure",
+ "brief_summary": "Determination of the concentration of uremic toxins of sepsis patients with or without acute kidney failure compared to the concentrations of uremic toxins of chronically uremic patients",
+ "conditions": [
+  "Kidney Failure, Acute"
+ ],
+ "overall_status": "COMPLETED",
+ "eligibility_criteria": "Inclusion Criteria:\n\n* Intensive Care patients with sepsis\n* Patients with acute kidney failure: serum creatinin \\> 2 mg/dl\n* Chronic haemodialysis patients\n\nExclusion Criteria:\n\n* \\< 18 years",
+ "min_age": "18 Years",
+ "max_age": null,
+ "sex": "ALL",
+ "healthy_volunteers": false
+}
