@@ -107,7 +107,7 @@ function TrialCard({ t, i }: { t: MatchTrial; i: number }) {
   const n = (k: "met" | "violated" | "unclear") => t.criteria.filter((c) => c.status === k).length;
   const notMet = t.criteria.filter((c) => c.status !== "met");
   return (
-    <Card className="fade-up px-6 py-5" style={{ animationDelay: `${i * 60}ms` }}>
+    <Card className="fade-up min-w-0 break-words px-6 py-5" style={{ animationDelay: `${i * 60}ms` }}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-[0.9rem] text-muted"><a className="font-semibold text-accent hover:underline" href={`https://clinicaltrials.gov/study/${t.nctId}`} target="_blank" rel="noreferrer">{t.nctId}</a> · score <span className="tnum">{t.score.toFixed(2)}</span></p>
@@ -117,7 +117,7 @@ function TrialCard({ t, i }: { t: MatchTrial; i: number }) {
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <CriterionDots criteria={t.criteria} />
-        <span className="flex gap-1.5"><StatusChip status="met" count={n("met")} /><StatusChip status="violated" count={n("violated")} /><StatusChip status="unclear" count={n("unclear")} /></span>
+        <span className="flex flex-wrap gap-1.5"><StatusChip status="met" count={n("met")} /><StatusChip status="violated" count={n("violated")} /><StatusChip status="unclear" count={n("unclear")} /></span>
       </div>
       {notMet.length > 0 && (
         <ul className="mt-4 flex flex-col gap-2.5 border-t border-line pt-3">
@@ -214,10 +214,10 @@ export default function GermanLetter() {
         {st.s !== "idle" && <button type="button" onClick={reset} className="press rounded-xl px-5 py-2.5 font-semibold text-muted hover:bg-ink/[0.04] hover:text-ink">Start over</button>}
       </div>
 
-      <input ref={file} type="file" accept={ACCEPT} aria-label="Upload a doctor's letter" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) take(f, f.name); }} />
+      <input ref={file} type="file" accept={ACCEPT} aria-label="Upload a doctor's letter" tabIndex={-1} className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) take(f, f.name); }} />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="flex min-h-[36rem] flex-col overflow-hidden">
+        <Card className="flex min-h-[36rem] min-w-0 flex-col overflow-hidden">
           <div className="flex items-center justify-between border-b border-line px-6 py-4">
             <h2 className="text-xl font-semibold">Letter <span className="font-normal text-muted">(German)</span></h2>
             {doc && <span className="truncate pl-4 text-[0.9rem] text-muted">{doc.name}</span>}
@@ -250,8 +250,8 @@ export default function GermanLetter() {
           )}
         </Card>
 
-        <Card className="flex min-h-[36rem] flex-col">
-          <div className="flex items-center justify-between gap-3 border-b border-line px-6 py-4">
+        <Card className="flex min-h-[36rem] min-w-0 flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
             <h2 className="text-xl font-semibold">English summary</h2>
             <ModelBadge id={reading?.model ?? "nvidia/Nemotron-3.5-Super-VL"} withRole={false} />
           </div>
@@ -267,7 +267,7 @@ export default function GermanLetter() {
               <>
                 <p className="tnum text-[0.9rem] text-muted">Read in {(reading.latencyMs / 1000).toFixed(1)} s · {usd(reading.costUsd)}{typeof reading.confidence === "number" ? ` · confidence ${Math.round(reading.confidence * 100)}%` : ""}</p>
                 {reading.facts.length > 0 && (
-                  <dl className="grid grid-cols-[9rem_1fr] gap-x-4 gap-y-2 text-[0.95rem]">
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-4 sm:grid-cols-[9rem_1fr] gap-y-2 text-[0.95rem]">
                     {reading.facts.map(([k, v]) => (
                       <div key={k} className="contents"><dt className="text-muted">{k}</dt><dd className="text-ink">{v}</dd></div>
                     ))}
@@ -276,7 +276,7 @@ export default function GermanLetter() {
                 {reading.unreadable.length > 0 && <p className="rounded-lg bg-unc-soft px-3.5 py-2 text-[0.9rem] text-unc"><span className="font-semibold">Could not read:</span> {reading.unreadable.join("; ")}</p>}
                 <label className="flex flex-1 flex-col gap-1.5">
                   <span className="text-[0.9rem] font-semibold text-muted">Patient summary used for screening (check and edit)</span>
-                  <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={8} className="pane min-h-[10rem] flex-1 resize-y rounded-xl border border-line bg-canvas px-4 py-3 text-[0.95rem] leading-relaxed text-ink" />
+                  <textarea value={note} onChange={(e) => setNote(e.target.value)} readOnly={st.s === "matching"} rows={8} className="pane min-h-[10rem] flex-1 resize-y rounded-xl border border-line bg-canvas px-4 py-3 text-[0.95rem] leading-relaxed text-ink" />
                 </label>
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[0.85rem] text-muted">Personal data is removed again before every model call.</span>

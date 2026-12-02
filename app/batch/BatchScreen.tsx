@@ -56,6 +56,9 @@ export default function BatchScreen() {
   async function go() {
     setRunning(true);
     setLoadErr("");
+    setWall(0);
+    // Keep the rows (no layout jump) but drop the previous results, so a re-run never shows stale numbers.
+    setRows((rs) => rs.map(({ id, snippet }) => ({ id, snippet, state: "queued" })));
     let patients: { id: string; text: string }[];
     try {
       const cfg = (await (await fetch("/api/patients")).json()) as { patients: { id: string; text: string }[]; criteriaModel?: string };
@@ -63,6 +66,7 @@ export default function BatchScreen() {
       if (cfg.criteriaModel) setCriteriaModel(cfg.criteriaModel);
     } catch (e) {
       setLoadErr(`Could not load the demo patients: ${e instanceof Error ? e.message : String(e)}`);
+      setRows([]);
       setRunning(false);
       return;
     }
@@ -114,8 +118,10 @@ export default function BatchScreen() {
 
       {loadErr && <p role="alert" className="rounded-xl bg-viol-soft px-5 py-3 font-medium text-viol">{loadErr}</p>}
 
+      {/* Live region stays mounted so screen readers announce the result when it appears (sr-only is out of the flex flow). */}
+      <p role="status" className="sr-only">{finished ? `Done. ${done} patients screened in ${(wall / 1000).toFixed(1)} seconds for ${usd(cost)} in total. ${withMatch} have at least one eligible trial.` : ""}</p>
       {finished && (
-        <div role="status" className="fade-up rounded-2xl bg-met-soft px-7 py-4 text-[1.15rem] text-ink">
+        <div className="fade-up rounded-2xl bg-met-soft px-7 py-4 text-[1.15rem] text-ink">
           <span className="font-semibold">Done.</span> {done} patients screened in <span className="tnum font-semibold">{(wall / 1000).toFixed(1)} s</span> for <span className="tnum font-semibold">{usd(cost)}</span> in total.
           {" "}{withMatch} have at least one eligible trial{questions ? `, ${questions} open questions to check` : ""}{failed ? `, ${failed} failed` : ""}.
         </div>
@@ -154,7 +160,7 @@ export default function BatchScreen() {
             </label>
           </div>
           <div className="overflow-x-auto">
-          <table className="w-full min-w-[68rem] table-fixed text-left">
+          <table className="w-full min-w-[68rem] table-fixed break-words text-left">
             <thead>
               <tr className="border-b border-line bg-canvas text-[0.9rem] uppercase tracking-wider text-muted">
                 <th className="w-[22%] px-6 py-3">Patient</th>
