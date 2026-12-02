@@ -4,16 +4,18 @@
  * 1. Field extraction from the fax-quality scans (and 5 phone photos) vs the source text:
  *    age and sex vs regex gold from the note; diagnoses and lab values vs the same extraction run on the clean text;
  *    numeric-value and word recall of the transcribed note.
- * 2. End to end: the 300 TREC pairs classified with the same match prompt (eval/trec directStage, Nemotron Super)
- *    from the image-derived note and from the original text; verdict agreement and accuracy vs TREC labels.
- * Results: eval/vision/results/{report.md,summary.json,cache.jsonl}. Needs NEBIUS_API_KEY (env or .env.local).
+ * 2. End to end: the 300 TREC pairs classified with the same match prompt (eval/trec directStage) from the
+ *    image-derived note and from the original text; verdict agreement and accuracy vs TREC labels.
+ *    Match model: --match-model <id>, default Super VL, so image -> facts -> verdict is all Nemotron 3.5 Super VL.
+ * Results: eval/vision/results/{report,summary}[-match-<model>].{md,json} and cache.jsonl (failed calls are not cached).
+ * Needs NEBIUS_API_KEY (env or .env.local).
  */
 import fs from "fs";
 import path from "path";
-import { extractIntake, type Intake } from "../../app/api/intake/extract";
+import { extractIntake, VL_MODEL, VL_PRICE, type Intake } from "../../app/api/intake/extract";
 import { loadSplit } from "../trec/data";
 import { Cache, directStage } from "../trec/pipeline";
-import { pool, SUPER_MODEL } from "../trec/deps";
+import { pool } from "../trec/deps";
 
 const ROOT = path.resolve(__dirname, "../..");
 const OUT = path.join(__dirname, "results");
@@ -22,14 +24,19 @@ for (const f of [".env.local", ".env"]) {
   if (!process.env.NEBIUS_API_KEY && fs.existsSync(p)) for (const l of fs.readFileSync(p, "utf8").split(/\r?\n/)) { const m = l.match(/^\s*([A-Z_]+)\s*=\s*(.*)$/); if (m && !process.env[m[1]]) process.env[m[1]] = m[2].trim().replace(/^["']|["']$/g, ""); }
 }
 if (!process.env.NEBIUS_API_KEY) throw new Error("NEBIUS_API_KEY missing");
-const limit = Number(process.argv[process.argv.indexOf("--limit") + 1]) || undefined;
+const arg = (k: string) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : undefined);
+const limit = Number(arg("--limit")) || undefined;
+const MATCH_MODEL = arg("--match-model") ?? VL_MODEL;
+const SUFFIX = MATCH_MODEL === VL_MODEL ? "" : `-match-${MATCH_MODEL.split("/").pop()}`;
+const vlCost = (inT: number, outT: number) => (inT * VL_PRICE.inputPer1M + outT * VL_PRICE.outputPer1M) / 1_000_000;
 
-type Ex = { intake: Intake | null; costUsd: number; latencyMs: number; error?: string };
+type Ex = { intake: Intake | null; costUsd: number; latencyMs: number; usage?: { inputTokens: number; outputTokens: number }; error?: string };
 const cache = new Cache(path.join(OUT, "cache.jsonl"));
-const run = (key: string, pages: string[] | string) => cache.get<Ex>(key, async () => {
-  try { const r = await extractIntake(pages); return { intake: r.intake, costUsd: r.costUsd, latencyMs: r.latencyMs }; }
+// v2 keys: extraction re-run with token usage stored (v1 entries were priced with a placeholder and kept no usage).
+const run = async (key: string, pages: string[] | string): Promise<Ex> => {
+  try { return await cache.get<Ex>(`v2:${key}`, async () => { const r = await extractIntake(pages); return { intake: r.intake, usage: r.usage, costUsd: vlCost(r.usage.inputTokens, r.usage.outputTokens), latencyMs: r.latencyMs }; }); }
   catch (e) { return { intake: null, costUsd: 0, latencyMs: 0, error: String(e).slice(0, 300) }; }
-});
+};
 const dataUrl = (f: string) => `data:image/jpeg;base64,${fs.readFileSync(f).toString("base64")}`;
 
 // ---------- gold from the source text ----------
@@ -91,13 +98,19 @@ async function main() {
     { p, src: "fax" as const, note: notes.get(p.patientId) ?? "" },
     ...(photoNotes.has(p.patientId) ? [{ p, src: "photo" as const, note: photoNotes.get(p.patientId)! }] : []),
   ]);
-  console.log(`classifying ${jobs.length} pair inputs with ${SUPER_MODEL}...`);
+  console.log(`classifying ${jobs.length} pair inputs with ${MATCH_MODEL}...`);
   let done = 0;
-  const preds = await pool(jobs, 12, (j) => cache.get(`direct:${SUPER_MODEL}:${j.src}:${j.p.patientId}:${j.p.nctId}`, async () => {
-    try { if (!j.note) throw new Error("empty note"); const s = await directStage(SUPER_MODEL, j.note, split.trials.get(j.p.nctId)!); return { label: s.out, costUsd: s.costUsd, latencyMs: s.latencyMs }; }
-    catch (e) { return { label: null as number | null, costUsd: 0, latencyMs: 0, error: String(e).slice(0, 200) }; }
+  const preds = await pool(jobs, 12, async (j) => {
+    try {
+      // failures throw out of cache.get, so a rerun retries them
+      return await cache.get(`direct:v2:${MATCH_MODEL}:${j.src}:${j.p.patientId}:${j.p.nctId}`, async () => {
+        if (!j.note) throw new Error("empty note");
+        const s = await directStage(MATCH_MODEL, j.note, split.trials.get(j.p.nctId)!);
+        return { label: s.out as number | null, costUsd: MATCH_MODEL === VL_MODEL ? vlCost(s.inputTokens, s.outputTokens) : s.costUsd, latencyMs: s.latencyMs };
+      });
+    } catch (e) { return { label: null as number | null, costUsd: 0, latencyMs: 0, error: String(e).slice(0, 200) }; }
     finally { if (++done % 50 === 0) console.log(`  ${done}/${jobs.length}`); }
-  }));
+  });
   const byKey = new Map(jobs.map((j, i) => [`${j.src}:${j.p.patientId}:${j.p.nctId}`, preds[i]]));
   const e2e = (src: "fax" | "photo" | "text2") => {
     const ps = split.pairs.filter((p) => byKey.has(`${src}:${p.patientId}:${p.nctId}`));
@@ -122,12 +135,12 @@ async function main() {
     };
   };
   const summary = {
-    model: "nvidia/Nemotron-3.5-Super-VL", matchModel: SUPER_MODEL, priceNote: "Super VL price is a placeholder (app/api/intake/extract.ts VL_PRICE)",
+    model: VL_MODEL, matchModel: MATCH_MODEL, price: { ...VL_PRICE, source: "https://tokenfactory.nebius.com/api/public/models_info, checked 2026-12-02" },
     extraction: { fax: agg("fax"), photo: agg("photo") }, endToEnd: { fax: e2e("fax"), photo: e2e("photo"), textRepeat: e2e("text2") },
-    matchCostUsd: preds.reduce((a, p) => a + p.costUsd, 0), timestamp: new Date().toISOString(),
+    matchCostUsd: preds.reduce((a, p) => a + p.costUsd, 0), matchErrors: preds.filter((p) => p.label === null).length, matchMeanLatencyMs: mean(preds.map((p) => p.latencyMs || null)), timestamp: new Date().toISOString(),
   };
   fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(path.join(OUT, "summary.json"), JSON.stringify({ summary, rows }, null, 1));
+  fs.writeFileSync(path.join(OUT, `summary${SUFFIX}.json`), JSON.stringify({ summary, rows }, null, 1));
   const x = summary.extraction, e = summary.endToEnd;
   const line = (k: "fax" | "photo") => `| ${k === "fax" ? "Fax scan (rotated, blurred, speckled, JPEG q35)" : "Phone photo (perspective, shadow, blur)"} | ${x[k].documents} | ${pct(x[k].age)} | ${pct(x[k].sex)} | ${pct(x[k].diagnosis)} | ${pct(x[k].labs)} | ${pct(x[k].numbers)} | ${pct(x[k].words)} | $${(x[k].meanCostUsd ?? 0).toFixed(4)} | ${(x[k].p50LatencyMs / 1000).toFixed(1)} s / ${(x[k].p95LatencyMs / 1000).toFixed(1)} s | ${x[k].errors} |`;
   const md = [
@@ -136,17 +149,17 @@ async function main() {
     `## Field extraction from the image`, "",
     `| Input | Docs | Age | Sex | Diagnosis recall | Lab value recall | Numeric value recall | Word recall | Cost / doc | Latency p50 / p95 | Errors |`, `|---|---|---|---|---|---|---|---|---|---|---|`,
     line("fax"), line("photo"), "",
-    `Age and sex: exact match against the source note (regex gold). Diagnosis and lab recall: share of the diagnoses / lab values that the same model extracts from the clean source text that it also extracts from the image. Numeric value recall: share of all numbers in the source note found in the transcribed note. Word recall: bag-of-words recall of the transcription. Cost uses a placeholder Super VL price.`, "",
+    `Age and sex: exact match against the source note (regex gold). Diagnosis and lab recall: share of the diagnoses / lab values that the same model extracts from the clean source text that it also extracts from the image. Numeric value recall: share of all numbers in the source note found in the transcribed note. Word recall: bag-of-words recall of the transcription. Cost at the Token Factory catalogue price for Super VL ($${VL_PRICE.inputPer1M} in / $${VL_PRICE.outputPer1M} out per 1M tokens, region us-north1).`, "",
     `## End to end: verdicts from the image vs from the text`, "",
-    `Same match prompt (\`eval/trec/pipeline.ts\` directStage, ${SUPER_MODEL}), TREC CT 2022 pairs.`, "",
+    `Same match prompt (\`eval/trec/pipeline.ts\` directStage, \`${MATCH_MODEL}\`), TREC CT 2022 pairs.${MATCH_MODEL === VL_MODEL ? " The whole path, image to facts to verdict, runs on Nemotron 3.5 Super VL." : ""}`, "",
     `| Input | Pairs | Verdict agreement image vs text | Accuracy from text | Accuracy from image |`, `|---|---|---|---|---|`,
     `| Fax scan | ${e.fax.scored}/${e.fax.pairs} | ${pct(e.fax.agreement)} | ${pct(e.fax.accuracyText)} | ${pct(e.fax.accuracyImage)} |`,
     `| Phone photo | ${e.photo.scored}/${e.photo.pairs} | ${pct(e.photo.agreement)} | ${pct(e.photo.accuracyText)} | ${pct(e.photo.accuracyImage)} |`,
     `| Noise floor: text, second run | ${e.textRepeat.scored}/${e.textRepeat.pairs} | ${pct(e.textRepeat.agreement)} | ${pct(e.textRepeat.accuracyText)} | ${pct(e.textRepeat.accuracyImage)} (second text run) |`, "",
-    `Matching cost for all pair inputs: $${summary.matchCostUsd.toFixed(3)}. Agreement below 100% also contains run-to-run variance of the match model at temperature 0: the noise-floor row runs the same text twice.`, "",
+    `Matching: ${preds.length} calls, ${summary.matchErrors} failed, mean ${((summary.matchMeanLatencyMs ?? 0) / 1000).toFixed(1)} s, $${summary.matchCostUsd.toFixed(3)} in total.${MATCH_MODEL === VL_MODEL ? "" : " Price from engine/models.ts."} Agreement below 100% also contains run-to-run variance of the match model at temperature 0: the noise-floor row runs the same text twice.`, "",
     `Flags raised by the model: ${x.fax.unreadableFlags + x.photo.unreadableFlags} "unreadable" items, ${x.fax.lowConfidenceFacts + x.photo.lowConfidenceFacts} low-confidence facts.`, "",
   ].join("\n");
-  fs.writeFileSync(path.join(OUT, "report.md"), md);
+  fs.writeFileSync(path.join(OUT, `report${SUFFIX}.md`), md);
   console.log(md);
 }
 

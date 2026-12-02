@@ -161,7 +161,7 @@ export default function ScanIntake({ onConfirm, disabled }: { onConfirm: (note: 
                 <textarea id="scan-note" value={note} onChange={(e) => setNote(e.target.value)} rows={6} className="pane block w-full resize-y rounded-xl border border-line bg-canvas px-4 py-3 text-[0.98rem] leading-relaxed text-ink focus:outline-none focus:ring-2 focus:ring-accent/30" />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-[0.85rem] text-muted">Read in {(res.latencyMs / 1000).toFixed(1)} s for {usd(res.costUsd)} (est.) by NVIDIA Nemotron 3.5 Super VL on Nebius Token Factory.</p>
+                <p className="text-[0.85rem] text-muted">Read in {(res.latencyMs / 1000).toFixed(1)} s for {usd(res.costUsd)} by NVIDIA Nemotron 3.5 Super VL on Nebius Token Factory.</p>
                 <button disabled={disabled || note.trim().length < 20} onClick={() => onConfirm(note)} className="press rounded-xl bg-accent px-6 py-2.5 font-semibold text-white hover:bg-accent-strong disabled:cursor-not-allowed disabled:bg-ink/[0.08] disabled:text-muted">Confirm and screen patient</button>
               </div>
             </div>

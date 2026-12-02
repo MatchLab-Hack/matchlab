@@ -7,8 +7,8 @@ import { z } from "zod";
 import { chatJSON } from "@/engine/llm";
 
 export const VL_MODEL = "nvidia/Nemotron-3.5-Super-VL";
-// shortcut: placeholder USD per 1M tokens (same convention as engine/models.ts); replace with the Token Factory catalog price.
-export const VL_PRICE = { inputPer1M: 0.3, outputPer1M: 1.2 };
+// USD per 1M tokens, Token Factory catalogue (https://tokenfactory.nebius.com/api/public/models_info, checked 2026-12-02). Served from us-north1.
+export const VL_PRICE = { inputPer1M: 0.3, outputPer1M: 0.9 };
 
 const FIELDS = ["age", "sex", "diagnosis", "stage_biomarker", "medication", "lab", "ecog", "prior_treatment", "other"] as const;
 
