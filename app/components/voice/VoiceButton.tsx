@@ -40,6 +40,12 @@ export type VoiceButtonProps = {
   /** 0..1 audio level per speaker, about 30 times per second. */
   onAudioLevel?: (level: number, who: Speaker) => void;
   onStatus?: (s: VoiceStatus, detail?: string) => void;
+  /** Local mic and remote voice streams as they appear (for the voice overlay's visualiser). */
+  onStream?: (stream: MediaStream, who: Speaker) => void;
+  /** Receives a stop function while a session runs, null after it ends (the overlay's end button). */
+  onSession?: (stop: (() => void) | null) => void;
+  /** Tool call in flight (Nemotron is thinking), null when done. */
+  onBusyTool?: (name: string | null) => void;
   endpoints?: Partial<VoiceEndpoints>;
   sessionUrl?: string;
   /** Diameter in px (default 40). */
@@ -123,7 +129,7 @@ export default function VoiceButton(props: VoiceButtonProps) {
       onStatus: (s, d) => {
         setStatus(s);
         if (d) setDetail(d);
-        if (s === "idle" || s === "error") { session.current = null; setRemaining(null); setBusyTool(null); }
+        if (s === "idle" || s === "error") { session.current = null; setRemaining(null); setBusyTool(null); cb.current.onSession?.(null); cb.current.onBusyTool?.(null); }
         cb.current.onStatus?.(s, d);
       },
       onAudioLevel: (level, who) => {
@@ -135,10 +141,13 @@ export default function VoiceButton(props: VoiceButtonProps) {
         cb.current.onAudioLevel?.(level, who);
       },
       onTranscript: (t) => cb.current.onTranscript?.(t),
-      onToolStart: (n, a) => { setBusyTool(n); cb.current.onToolStart?.(n, a); },
-      onToolResult: (o) => { setBusyTool(null); cb.current.onToolResult?.(o); },
+      onToolStart: (n, a) => { setBusyTool(n); cb.current.onBusyTool?.(n); cb.current.onToolStart?.(n, a); },
+      onToolResult: (o) => { setBusyTool(null); cb.current.onBusyTool?.(null); cb.current.onToolResult?.(o); },
       onRemaining: setRemaining,
+      onStream: (s, who) => cb.current.onStream?.(s, who),
     });
+    const s = session.current;
+    cb.current.onSession?.(s ? () => void s.stop("stopped") : null);
   }, [sessionUrl]);
 
   if (!enabled) return <>{props.fallback ?? null}</>;
