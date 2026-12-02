@@ -20,10 +20,10 @@ import { ReasoningBlock } from "./ReasoningBlock";
 import type { TraceStep as AgentStep } from "@/engine/orchestrator/types";
 import { ACCEPT, prepareDocument } from "@/app/components/docImage";
 
-import { DEMO_PATIENT_IDS, demoOrder } from "@/app/components/demo";
+import { AGENT_LETTER, DEMO_PATIENT_IDS, demoOrder } from "@/app/components/demo";
 
 /** Fictional example letters, first one listed in public/demo-docs/index.json wins (the clinic letter for patient 12 once it lands there). */
-const EXAMPLE_LETTERS = ["/demo-docs/clinic-letter-patient12.png", "/demo-docs/doctor-letter.png"];
+const EXAMPLE_LETTERS = [AGENT_LETTER.file, "/demo-docs/doctor-letter.png"];
 
 const demoLabel = (id: string) => DEMO_PATIENTS.find((x) => x.id === String(id))?.label ?? `Patient ${id}`;
 
@@ -339,6 +339,11 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   }, [session, screening, trace, trials]);
   const focusTrial = trials.find((t) => t.nctId === focus);
   const lastReply = [...msgs].reverse().find((m) => m.role === "assistant" && !m.pending && !m.intro && m.text);
+  // Prepared questions stay on offer under the latest answer until each one is used.
+  const introChoice = msgs.find((m) => m.intro && m.choice)?.choice;
+  const asked = new Set(msgs.filter((m) => m.role === "user").map((m) => m.text.trim()));
+  const remaining = introChoice ? introChoice.options.filter((o) => o.value === null || !asked.has(o.value.trim())) : [];
+  const lastAnswerId = [...msgs].reverse().find((m) => m.role === "assistant" && !m.intro)?.id;
   const waiting = [...msgs].reverse().find((m) => m.role === "assistant" && !m.pending)?.cards?.find((c) => c.type === "followups");
   const running = trace.filter((s) => s.status === "running" && !trace.some((d) => d.status !== "running" && d.step === s.step && d.startedMs === s.startedMs && d.trialId === s.trialId));
   const lastBy = (id: AgentId) => [...trace].reverse().find((s) => (id === "orchestrator" ? s.agent === "orchestrator" : s.step.endsWith(`:${id}`)) && s.status !== "running");
@@ -453,7 +458,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
                   value={draft}
                   onChange={(e) => { setDraft(e.target.value); if (!e.target.value) { setDocSource(null); setReadNote(null); } }}
                   onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); screenDraft(); } }}
-                  rows={5}
+                  rows={3}
                   disabled={!!reading}
                   placeholder="e.g. 58-year-old woman with type 2 diabetes for 9 years, HbA1c 8.4% on metformin, BMI 33, no insulin, eGFR 72."
                   className="block w-full resize-y rounded-[12px] bg-[#fafbf7] px-[12px] py-[10px] text-[15.5px] leading-[1.5] text-[var(--ac-ink)] shadow-[0_0_0_1px_var(--ac-line)] placeholder:text-[var(--ac-faint)] focus:shadow-[0_0_0_2px_var(--ac-blue)] focus:outline-none disabled:opacity-60"
@@ -474,16 +479,21 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
                   )}
                   <span className="text-[13px] text-[var(--ac-faint)]">{reading ? "Nemotron 3.5 Super VL reads the page" : "Cmd/Ctrl + Enter to screen"}</span>
                 </div>
+                {patients.length > 0 && (
+                  <div className="mt-[12px] border-t border-[var(--ac-line)] pt-[10px]">
+                    <p className="pb-[6px] text-[13.5px] font-medium text-[var(--ac-sub)]">Or pick an example patient</p>
+                    <div className="grid grid-cols-2 gap-[6px]">
+                      {patients.map((p) => (
+                        <button key={p.id} type="button" disabled={!!reading} title={p.text} onClick={() => runScreening({ patientId: p.id }, `Patient ${p.id}`, p.text)} className="flex min-w-0 items-center gap-[8px] rounded-[12px] bg-[#fafbf7] px-[10px] py-[7px] text-left text-[14px] leading-snug text-[var(--ac-ink)] shadow-[0_0_0_1px_var(--ac-line)] transition-colors duration-150 hover:bg-[var(--ac-active)] disabled:opacity-60">
+                          <span className="shrink-0 text-[12.5px] font-semibold text-[var(--ac-blue)]">P{p.id}</span>
+                          <span className="truncate">{demoLabel(p.id)}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <p className="pt-[8px] text-[13px] text-[var(--ac-faint)]">Upload synthetic or de-identified documents only. Personal data is removed from patient text before every model call.</p>
               </div>
-              {patients.length > 0 && (
-                <ChoiceCard
-                  title="Or pick an example patient"
-                  disabled={!!reading}
-                  options={patients.map((p) => ({ label: demoLabel(p.id), value: String(p.id), hint: p.text.length > 120 ? `${p.text.slice(0, 120).replace(/\s\S*$/, "")}...` : p.text }))}
-                  onPick={(v) => { const p = patients.find((x) => String(x.id) === v); if (p) runScreening({ patientId: p.id }, `Patient ${p.id}`, p.text); }}
-                />
-              )}
               {err && <p role="alert" className="max-w-[680px] text-[15px] font-medium text-[var(--ac-viol)]">{err}</p>}
             </div>
           )}
@@ -515,6 +525,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
                   {m.text && <div className="ac-bubble ac-in max-w-[min(760px,80%)] whitespace-pre-wrap px-[14px] py-[9px] text-[16px] leading-[1.5]">{m.text}</div>}
                   {m.cards?.map((c, k) => <CardView key={k} c={c} onAsk={(t) => send(t)} onAnswer={(q) => pick(q ? `For "${q}": ` : null)} busy={busy} />)}
                   {m.choice && <ChoiceCard title={m.choice.title} options={m.choice.options} onPick={pick} disabled={busy} />}
+                  {m.id === lastAnswerId && !m.pending && remaining.some((o) => o.value !== null) && <ChoiceCard title="Ask next" options={remaining} onPick={pick} disabled={busy} />}
                   {m.meta && (
                     <p className="tnum px-[4px] text-[12.5px] text-[var(--ac-faint)]">
                       {m.meta.grounded ? "Grounded in the screening data" : "Not in the data"} · {(m.meta.latencyMs / 1000).toFixed(1)} s · {fmtUsd(m.meta.costUsd)}{m.meta.stub ? " · demo mode" : ""}

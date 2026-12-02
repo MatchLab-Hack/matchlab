@@ -38,6 +38,16 @@
 /* specialist orbs: neutral slate glass, the green stays reserved for Nemotron Super VL */
 .pr .orb.sm i, .pr .sorb i, .pr .motif .ob i { background: radial-gradient(circle at 34% 28%, #fff 0%, #eef1f3 18%, #b3c2cc 55%, #7790a2 100%); }
 
+/* slide 5: wider orchestrator caption so it sits in two lines, clear of the chip row */
+.pr .bosslbl { left: 395px; width: 560px; top: 728px; }
+.pr .bosslbl span { font-size: 21px; }
+
+/* roadmap: five steps in one row */
+.pr .road { gap: 24px; }
+.pr .rnode { padding: 28px 26px 32px; }
+.pr .rnode b { font-size: 29px; }
+.pr .rnode span { font-size: 21px; }
+
 /* demo slide: a real button into the live product */
 .pr .livebtn { text-decoration: none; color: #fff; background: var(--ml-ink); font-size: 40px; font-weight: 500; cursor: pointer;
   box-shadow: 0 18px 44px -12px rgba(26,22,20,.45); transition: transform .15s var(--ml-ease-out), background .15s; }

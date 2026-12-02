@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MatchLab landing loop</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Inter"; src: url("fonts/Inter-var.woff2") format("woff2"); font-weight: 100 900; }
+      html, body { margin: 0; background: #f3f2ee; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #f3f2ee; font-family: "Inter", system-ui, sans-serif; }
+      .shot { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; opacity: 0; will-change: transform, opacity; }
+      .shot img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: block; }
+      #s0 { opacity: 1; }
+      #typed { position: absolute; left: 502px; top: 992px; width: 850px; height: 26px; background: rgb(249, 250, 246); font-size: 16.4px; line-height: 26px; color: #1b1c1f; white-space: nowrap; overflow: hidden; opacity: 0; }
+      #typed .caret { display: inline-block; width: 1.5px; height: 18px; background: #1b1c1f; vertical-align: -3px; margin-left: 1px; }
+      #cursor { position: absolute; left: 0; top: 0; width: 34px; height: 34px; opacity: 0; z-index: 20; filter: drop-shadow(0 3px 6px rgba(16, 24, 40, 0.3)); }
+      #ripple { position: absolute; left: 0; top: 0; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 3px solid rgba(34, 87, 214, 0.7); opacity: 0; z-index: 19; }
+      #chip { position: absolute; left: 56px; top: 44px; z-index: 21; display: flex; align-items: center; gap: 14px; padding: 12px 24px 12px 12px; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgba(16, 24, 40, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.9); opacity: 0; }
+      #chip .n { width: 38px; height: 38px; border-radius: 50%; background: #2257d6; color: #fff; font-weight: 650; font-size: 19px; display: flex; align-items: center; justify-content: center; }
+      #chip .t { position: relative; height: 30px; min-width: 360px; }
+      #chip .t span { position: absolute; left: 0; top: 0; font-size: 22px; line-height: 30px; font-weight: 600; color: #101828; white-space: nowrap; opacity: 0; }
+      #chip .n span { position: absolute; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="25" data-width="1920" data-height="1080">
+      <div id="s0" class="shot"><img src="img/a00.jpg" alt="" /></div>
+      <div id="s1" class="shot"><img src="img/b30.jpg" alt="" /></div>
+      <div id="s2" class="shot"><img src="img/c05.jpg" alt="" /></div>
+      <div id="s3" class="shot"><img src="img/c20.jpg" alt="" /><div id="typed"><span id="tt"></span><i class="caret"></i></div></div>
+      <div id="s4" class="shot"><img src="img/f30.jpg" alt="" /></div>
+      <div id="s5" class="shot"><img src="img/a00.jpg" alt="" /></div>
+      <div id="ripple"></div>
+      <svg id="cursor" viewBox="0 0 76 76"><path d="M6 4.5 L66 30 Q71 32.5 66 35 L39.5 41.5 L33 67 Q30.5 72 28 67 Z" fill="#ffffff" stroke="#101828" stroke-width="4" stroke-linejoin="round" /></svg>
+      <div id="chip"><div class="n" style="position: relative"><span id="n1">1</span><span id="n2">2</span><span id="n3">3</span><span id="n4">4</span></div>
+        <div class="t"><span id="t1">Upload the doctor's letter</span><span id="t2">Agents screen every trial</span><span id="t3">Results with quoted evidence</span><span id="t4">Ask a follow-up</span></div></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      const E = "power2.inOut";
+      // camera: scale around a focus point (shot coordinates)
+      const cam = (id, t, s, ox, oy, d) => tl.to(id, { scale: s, transformOrigin: `${ox}px ${oy}px`, duration: d, ease: E }, t);
+      const cut = (a, b, t, d = 0.45) => { tl.to(b, { opacity: 1, duration: d, ease: "power1.inOut" }, t); tl.to(a, { opacity: 0, duration: d, ease: "power1.inOut" }, t + d * 0.6); };
+      gsap.set(".shot", { transformOrigin: "960px 540px", scale: 1 });
+
+      // cursor helpers (screen coordinates; tip at the element's top-left)
+      const move = (x, y, t, d) => tl.to("#cursor", { x, y, duration: d, ease: "power2.inOut" }, t);
+      const click = (x, y, t) => {
+        tl.to("#cursor", { scale: 0.82, duration: 0.09, ease: "power1.out", transformOrigin: "0 0" }, t);
+        tl.to("#cursor", { scale: 1, duration: 0.14, ease: "power1.out" }, t + 0.09);
+        tl.fromTo("#ripple", { x, y, scale: 0.4, opacity: 0.9 }, { scale: 1.3, opacity: 0, duration: 0.5, ease: "power2.out", immediateRender: false }, t + 0.03);
+      };
+      // chips
+      const chip = (i, t0, t1) => {
+        tl.fromTo(`#n${i}, #t${i}`, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, t0);
+        tl.to(`#n${i}, #t${i}`, { opacity: 0, y: -8, duration: 0.3, ease: "power2.in" }, t1);
+      };
+      gsap.set("#cursor", { x: 1180, y: 640 });
+
+      // 1 Upload: empty agent page, cursor to the attach button
+      tl.to("#chip", { opacity: 1, duration: 0.4, ease: "power2.out" }, 0.3);
+      chip(1, 0.35, 5.4);
+      tl.to("#cursor", { opacity: 1, duration: 0.3 }, 0.2);
+      cam("#s0", 0.2, 1.08, 477, 1005, 2.2);
+      move(470, 1000, 0.4, 1.3);
+      click(477, 1005, 1.8);
+      tl.to("#cursor", { opacity: 0, duration: 0.25 }, 2.2);
+      cut("#s0", "#s1", 2.3);
+      gsap.set("#s1", { scale: 1.08, transformOrigin: "477px 1005px" });
+      cam("#s1", 2.4, 1.42, 790, 470, 1.6);
+      // 2 Agents screen: thinking block with the agents fanning out, then the live trace
+      cut("#s1", "#s2", 5.4);
+      gsap.set("#s2", { scale: 1.5, transformOrigin: "640px 470px" });
+      chip(2, 5.6, 9.4);
+      cam("#s2", 5.6, 1.6, 640, 470, 1.6);
+      cam("#s2", 7.3, 1.5, 1614, 480, 1.7);
+      // 3 Results: worked-for line, then the verdict table
+      cut("#s2", "#s3", 9.4);
+      gsap.set("#s3", { scale: 1.75, transformOrigin: "700px 190px" });
+      chip(3, 9.6, 13.8);
+      cam("#s3", 11.3, 1.12, 827, 470, 1.8);
+      // 4 Ask: zoom to the message box, type, send
+      chip(4, 14.0, 21.4);
+      cam("#s3", 13.6, 1.5, 900, 1005, 1.1);
+      gsap.set("#cursor", { x: 1000, y: 800 });
+      tl.to("#cursor", { opacity: 1, duration: 0.25 }, 14.3);
+      move(330, 1000, 14.3, 0.6);
+      click(330, 1005, 14.95);
+      tl.to("#typed", { opacity: 1, duration: 0.12 }, 15.05);
+      const Q = "Why is NCT01492296 the best match for her?";
+      for (let k = 1; k <= Q.length; k++) tl.set("#tt", { textContent: Q.slice(0, k) }, 15.15 + k * 0.042);
+      const TEND = 15.15 + Q.length * 0.042;
+      move(1620, 1000, TEND + 0.1, 0.55);
+      click(1623, 1005, TEND + 0.7);
+      tl.to("#cursor", { opacity: 0, duration: 0.25 }, TEND + 1.0);
+      // answer with the criteria and quoted evidence
+      cut("#s3", "#s4", TEND + 0.95);
+      gsap.set("#s4", { scale: 1.35, transformOrigin: "827px 640px" });
+      cam("#s4", TEND + 1.5, 1.4, 820, 860, 2.0);
+      // back to the start for a seamless loop
+      cam("#s4", 21.2, 1.0, 960, 540, 1.6);
+      tl.to("#chip", { opacity: 0, duration: 0.4 }, 21.6);
+      cut("#s4", "#s5", 23.2, 1.0);
+      tl.set({}, {}, 25);
+    </script>
+  </body>
+</html>
