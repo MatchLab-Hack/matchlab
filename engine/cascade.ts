@@ -87,7 +87,7 @@ export function stubCriteria(patient: string, items: { type: string; text: strin
 
 export async function screenTrial(patient: string, t: Trial, model = SCREEN_MODEL) {
   const user = `PATIENT:\n${patient}\n\nTRIAL:\n${trialToPrompt(t, 2500)}`;
-  return chatJSON([{ role: "system", content: SCREEN_SYSTEM }, { role: "user", content: user }], screenSchema, { model, maxTokens: 500, timeoutMs: 45_000, stubJson: () => stubScreen(patient, t) });
+  return chatJSON([{ role: "system", content: SCREEN_SYSTEM }, { role: "user", content: user }], screenSchema, { model, maxTokens: 1500, timeoutMs: 45_000, thinking: false, stubJson: () => stubScreen(patient, t) });
 }
 
 export const MAX_CRITERIA = 24;
@@ -96,7 +96,7 @@ export async function checkCriteria(patient: string, t: Trial, model = CRITERIA_
   const items = parseCriteria(t.eligibilityCriteria).slice(0, MAX_CRITERIA);
   const list = items.map((c, i) => `${i}. [${c.type}] ${c.text.slice(0, 400)}`).join("\n");
   const user = `PATIENT:\n${patient}\n\nTRIAL ${t.nctId}: ${t.title}\nCRITERIA:\n${list}`;
-  const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM }, { role: "user", content: user }], criteriaSchema, { model, maxTokens: 4000, timeoutMs: 90_000, stubJson: () => stubCriteria(patient, items) });
+  const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM }, { role: "user", content: user }], criteriaSchema, { model, maxTokens: 12000, timeoutMs: 120_000, stubJson: () => stubCriteria(patient, items) });
   const byId = new Map(r.output.criteria.map((c) => [c.id, c]));
   const norm = (x: string) => x.toLowerCase().replace(/\s+/g, " ").trim();
   const np = norm(patient);
