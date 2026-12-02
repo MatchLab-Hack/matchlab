@@ -31,8 +31,8 @@ const join = (xs?: string[]) => (xs?.length ? xs.join("; ") : "");
 
 // Translation safety net: Nemotron Super honours /no_think, so long parts fit the route's 2048-token budget.
 const TRANSLATE_MODEL = "nvidia/nemotron-3-super-120b-a12b";
-const GERMAN = /\b(und|der|die|das|mit|seit|bei|Patientin|Patient|Diagnosen?|Befund|links|rechts)\b/g;
-const looksGerman = (s: string) => (s.match(GERMAN)?.length ?? 0) >= 4;
+const GERMAN = /[äöüß]|\b(und|der|die|das|mit|seit|bei|nach|Patientin|Diagnosen?|Befund|links|rechts|eingestellt|Stadium|Grad|Niereninsuffizienz|Hypertonie|Z\.\s?n\.)\b/gi;
+const looksGerman = (s: string) => (s.match(GERMAN)?.length ?? 0) >= 3;
 
 async function translate(text: string): Promise<{ text: string; costUsd: number; latencyMs: number }> {
   const prompt = `/no_think
@@ -66,9 +66,12 @@ function chunks(s: string, max = 400): string[] {
 
 /** Safety net: if the reader ever answers in German, parallel text-only Nemotron calls (crew route /api/run) turn it into English. Skips itself for English output. */
 async function toEnglish(r: Reading): Promise<Reading> {
-  if (!looksGerman(r.note + " " + r.facts.map(([, v]) => v).join(" "))) return r;
-  const factBlock = r.facts.map(([, v], i) => `${i + 1}. ${v}`).join("\n");
-  const [facts, ...parts] = await Promise.all([factBlock ? translate(factBlock) : Promise.resolve({ text: "", costUsd: 0, latencyMs: 0 }), ...chunks(r.note).map((c) => translate(c))]);
+  const none = { text: "", costUsd: 0, latencyMs: 0 };
+  const factsDe = looksGerman(r.facts.map(([, v]) => v).join(" "));
+  const noteDe = looksGerman(r.note);
+  if (!factsDe && !noteDe) return r;
+  const factBlock = factsDe ? r.facts.map(([, v], i) => `${i + 1}. ${v}`).join("\n") : "";
+  const [facts, ...parts] = await Promise.all([factBlock ? translate(factBlock) : Promise.resolve(none), ...(noteDe ? chunks(r.note).map((c) => translate(c)) : [Promise.resolve({ ...none, text: r.note })])]);
   const values = new Map(facts.text.split("\n").map((l) => l.match(/^\s*(\d+)\.\s*(.+)$/)).filter((m): m is RegExpMatchArray => !!m).map((m) => [Number(m[1]) - 1, m[2].trim()]));
   return {
     ...r,
