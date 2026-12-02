@@ -454,7 +454,13 @@ export async function runAgentTurn(input: AgentInput, emit: (s: TraceStep) => vo
 
 /** House style for answers: plain dashes, no markdown emphasis. */
 export function tidy(s: string): string {
-  return s.trim().replace(/\s*[—–]\s*/g, " - ").replace(/\*\*(.+?)\*\*/g, "$1");
+  let t = s.trim().replace(/\s*[—–]\s*/g, " - ").replace(/\*\*(.+?)\*\*/g, "$1");
+  // A reply cut off mid-sentence ends at its last complete sentence.
+  if (!/[.!?)"'”]$/.test(t)) {
+    const end = Math.max(t.lastIndexOf(". "), t.lastIndexOf("? "), t.lastIndexOf("! "));
+    if (end > 0) t = t.slice(0, end + 1);
+  }
+  return t;
 }
 
 function toolSummary(s: Step, out: ToolOutcome): string {

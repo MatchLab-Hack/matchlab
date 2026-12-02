@@ -142,6 +142,7 @@ describe("agent chat grounding guard", () => {
   it("feature flag defaults on and can be turned off", () => {
     expect(agentChatEnabled({})).toBe(true);
     expect(agentChatEnabled({ MATCHLAB_AGENT_CHAT: "off" })).toBe(false);
-    expect(tidy("a — b **c**")).toBe("a - b c");
+    expect(tidy("a — b **c**.")).toBe("a - b c.");
+    expect(tidy("It would change to excluded. The")).toBe("It would change to excluded.");
   });
 });

@@ -35,7 +35,13 @@ export function OrbTrace({ trials, trace, focus, thinking, level = 0 }: { trials
   const pos = positions(shown.length);
   // Latest state per trial from the trace (re-runs can flip a trial to "unclear").
   const state = new Map<string, TraceStep>();
-  for (const s of trace) if (s.trialId) state.set(s.trialId, s);
+  // Hypothetical (what-if) results never recolour the real trial; they only show as activity.
+  // Read steps carry no verdict, so the last real verdict (e.g. "unclear" after a disagreement) stays visible.
+  for (const s of trace) {
+    if (!s.trialId) continue;
+    const prev = state.get(s.trialId)?.verdict;
+    state.set(s.trialId, { ...s, verdict: s.step === "what_if" ? prev : (s.verdict ?? prev) });
+  }
   const flights = trace
     .map((s, i) => ({ s, i }))
     .filter(({ s }) => s.agent === "specialist" || s.step === "what_if" || s.step === "recheck_criteria")
