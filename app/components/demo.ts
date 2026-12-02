@@ -17,7 +17,7 @@ export const DEMO_DOCS = [
  * Stage demo patients, in button order (ids from /api/patients). Empty: the first patients in list order.
  * The Screen example buttons show these first, and demo safe mode records them.
  */
-export const DEMO_PATIENT_IDS: string[] = [];
+export const DEMO_PATIENT_IDS: string[] = ["50", "12", "30", "44"]; // memory loss, chronic cough, knee osteoarthritis, heartburn (agent-chat worker, 2026-12-02)
 
 /** How many example patients demo safe mode covers when DEMO_PATIENT_IDS is empty. */
 export const DEMO_PATIENT_COUNT = 3;
