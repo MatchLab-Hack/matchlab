@@ -87,6 +87,8 @@ export interface AgentMeta {
   triageCostUsd: number;
   judgeCostUsd: number;
   deepCheckCostUsd: number;
+  /** Advisory mode: true on the early result streamed before the specialists and the summary are in. */
+  partial?: boolean;
 }
 
 export type OrchestratedResult = Omit<MatchResult, "trials"> & { trials: AgentTrial[]; trace: TraceStep[]; agent: AgentMeta };

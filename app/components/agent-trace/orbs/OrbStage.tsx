@@ -5,7 +5,7 @@
  * to the orchestrator (fan-in). Data in, no global state: <OrbStage model={buildTraceModel(trace)} />.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import type { TraceModel, TraceStep, TrialRow } from "../model";
+import { specialistName, type TraceModel, type TraceStep, type TrialRow } from "../model";
 import styles from "./orbs.module.css";
 import { ORB_COLORS, ORB_HIGHLIGHT, ORB_LABELS, ORB_SIZES, ORB_TIMINGS, orbShadow, toneFor, type OrbTone } from "./tokens";
 
@@ -183,7 +183,7 @@ function TipCard({ tip }: { tip: Tip }) {
   const verdict = s?.verdict ? (tip.who === "triage" ? (s.verdict === "not_relevant" ? "Not relevant" : "Relevant") : VERDICT[s.verdict]) : undefined;
   return (
     <div className={styles.tip} style={{ left: tip.x, top: tip.y }} role="tooltip">
-      <p className="text-[0.8rem] font-semibold uppercase tracking-[0.04em] text-muted">{ORB_LABELS[tip.who]}</p>
+      <p className="text-[0.8rem] font-semibold uppercase tracking-[0.04em] text-muted">{tip.who === "triage" || tip.who === "judge" ? specialistName(tip.who, s?.model) : ORB_LABELS[tip.who]}</p>
       {tip.row && <p className="mt-1 text-[0.9rem] font-semibold text-ink">{tip.row.nctId} <span className="font-normal text-body">{tip.row.title.length > 70 ? tip.row.title.slice(0, 70).replace(/\s\S*$/, "") + "..." : tip.row.title}</span></p>}
       {s && (
         <dl className="tnum mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-[0.85rem]">
