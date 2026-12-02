@@ -1,7 +1,7 @@
 import "./design-tokens.css";
 import "./globals.css";
 import Link from "next/link";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { isStubMode } from "@/engine/llm";
 import { APP_NAME, DISCLAIMER, PRIVACY, TAGLINE } from "@/app/brand";
 import { mono, sans, serif } from "@/app/fonts";
@@ -10,6 +10,7 @@ import AppChrome from "@/app/components/AppChrome";
 import DemoSafe from "@/app/components/DemoSafe";
 
 export const metadata: Metadata = { title: `${APP_NAME} - ${TAGLINE}`, description: TAGLINE };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", interactiveWidget: "resizes-content" };
 export const dynamic = "force-dynamic";
 
 /** Our mark: two overlapping rings (patient and trial), drawn in ink like on the landing. */
