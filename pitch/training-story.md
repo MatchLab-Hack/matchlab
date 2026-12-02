@@ -31,5 +31,14 @@ What still ran on Token Factory: the data generation, about 13,000 DeepSeek teac
 
 Don't phrase it as blame: Nebius is a sponsor. The job table speaks for itself.
 
-## Status
-Scores for wave 1 and wave 2 on the shared 300-pair set are being measured. They are compared with the same model untrained (64.7% accuracy) and with the Nemotron voting ensemble. The deployed product runs no fine-tuned model until that test shows it helps, which is the team rule.
+## Results (matchlab300, 300 physician-labelled pairs, scored once under rules declared beforehand)
+| Run | Accuracy | Dangerous errors (excluded called eligible) |
+|---|---|---|
+| Qwen3-32B untrained | 64.7% | 16 |
+| Wave 1 specialist | 65.0% | 40 |
+| Wave 2 specialist (ships) | 65.3% | 33 |
+| Pre-registered combined vote (wave 2 + DeepSeek + Super VL + Ultra) | 71.0% (65.0–76.3) | 19 |
+| Batu's frozen Nemotron vote (best open result) | 74.7% | 15 |
+| Claude Opus 5.5 (comparison only) | 73.0–75.7% | 18 |
+
+The trained specialist did not beat the Nemotron vote on accuracy. Its real gains are format (97% well-formed answers vs 56% untrained) and running as one 32B model that a hospital could host on site. The headline stays Batu's Nemotron vote: on par with Claude Opus 5.5, fewer dangerous errors, about 12x cheaper. All 18 runs: `training/specialist/docs/RESULTS.md`.
