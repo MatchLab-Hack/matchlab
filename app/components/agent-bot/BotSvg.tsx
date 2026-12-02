@@ -3,7 +3,7 @@
  * static export script (renderToStaticMarkup) draw exactly the same bot. Coordinates live in a 100 x 100 box.
  */
 import { useId } from "react";
-import { BOT_FAMILIES, botColor, botShades, type BotFamilyId, type BotShape, type BotState, type BotTone } from "./tokens";
+import { BOT_FAMILIES, badgeColor, botColor, botShades, type BotFamilyId, type BotShape, type BotState, type BotTone } from "./tokens";
 
 export const CX = 50, CY = 52, R = 33;
 
@@ -105,7 +105,7 @@ export function BotBody({ family, state = "idle", tone, seed, detail = 1 }: BotL
 /** Two dark oval eyes (closed curves when asleep). Class names let the app animate them; static exports ignore them. */
 export function BotEyes({ family, state = "idle", tone, detail = 1 }: BotLook) {
   const fam = BOT_FAMILIES[family];
-  const eye = state === "disagree" ? "#3a2600" : fam.eye;
+  const eye = fam.eye;
   const y = CY - 1;
   // small bots get relatively larger, wider-set eyes so they still read at 28 px
   const k = 1 + (1 - detail) * 0.45;
@@ -133,17 +133,51 @@ export function BotEyes({ family, state = "idle", tone, detail = 1 }: BotLook) {
  * quiff + glasses = the orchestrator (stylised hair and half-rim glasses, a generic bot, no person's likeness);
  * hardHat = the triage specialist (worker); judgeWig = the eligibility judge.
  */
-export type BotAccessory = "quiff" | "glasses" | "hardHat" | "judgeWig";
+export type BotAccessory = "jacket" | "quiff" | "glasses" | "hardHat" | "judgeWig";
 const INK = "#23262f";
 const SW = 2.2;
+const LEATHER = "#141519";
 
-export function BotAccessories({ accessories, detail = 1 }: { accessories: BotAccessory[]; detail?: number }) {
+/**
+ * jacket = the orchestrator's black zip leather jacket over a black shirt, clipped to the body. In idle it also raises
+ * one sleeve and waves (class ab-wave; the app animates it, static exports show the raised hand).
+ */
+export function BotAccessories({ accessories, detail = 1, state = "idle", shape = "squircle", color = "#76b900" }: { accessories: BotAccessory[]; detail?: number; state?: BotState; shape?: BotShape; color?: string }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   if (!accessories.length) return null;
   const sw = (SW * (1 + (1 - detail) * 0.5)).toFixed(2); // a touch heavier when small, like the eyes
   const dx = 7.4 * (1 + (1 - detail) * 0.25); // same eye spacing as BotEyes
   const y = CY - 1;
   return (
     <g strokeLinejoin="round" strokeLinecap="round">
+      {accessories.includes("jacket") && (
+        <g>
+          <defs>
+            <clipPath id={`${uid}j`}><path d={bodyPath(shape)} /></clipPath>
+          </defs>
+          <g clipPath={`url(#${uid}j)`} stroke={INK} strokeWidth={sw}>
+            {/* jacket with rounded shoulders */}
+            <path d="M8 76 C20 68 34 66.5 50 68 C66 66.5 80 68 92 76 L92 100 L8 100 Z" fill={LEATHER} />
+            {/* black shirt in the open front */}
+            <path d="M41 67.6 L50 86 L59 67.6 C56 68.2 53 68.4 50 68.4 C47 68.4 44 68.2 41 67.6 Z" fill="#2c2e35" />
+            {/* collar lapels */}
+            <path d="M36 67.8 L42 67.2 L48.5 80 L41 75 Z" fill="#24262d" />
+            <path d="M64 67.8 L58 67.2 L51.5 80 L59 75 Z" fill="#24262d" />
+            {/* zip below the opening, leather sheen on the left shoulder */}
+            <path d="M50 86 L50 100" fill="none" stroke="#8a8f99" strokeWidth={(Number(sw) * 0.6).toFixed(2)} />
+            <path d="M22 76.5 C27 73 32 71.5 37 71" fill="none" stroke="#5d626d" strokeWidth={(Number(sw) * 0.8).toFixed(2)} />
+          </g>
+          {state === "idle" && (
+            <g className="ab-wave">
+              {/* raised sleeve (outline, then leather), cuff and a waving hand in the body colour */}
+              <path d="M76 77 Q 88 72 89.5 58" fill="none" stroke={INK} strokeWidth={(9 + Number(sw) * 2).toFixed(2)} />
+              <path d="M76 77 Q 88 72 89.5 58" fill="none" stroke={LEATHER} strokeWidth="9" />
+              <circle cx="89.5" cy="51" r="6" fill={color} stroke={INK} strokeWidth={sw} />
+              <path d="M86.4 48.6 Q 88.8 46.4 91.6 47.8" fill="none" stroke="#ffffff" strokeOpacity="0.55" strokeWidth={(Number(sw) * 0.7).toFixed(2)} />
+            </g>
+          )}
+        </g>
+      )}
       {accessories.includes("judgeWig") && (
         <g stroke={INK} strokeWidth={sw}>
           {/* side curls (three rolls each side) behind the cap */}
@@ -203,7 +237,7 @@ export function BotAccessories({ accessories, detail = 1 }: { accessories: BotAc
 export function StaticBot({ size, accessories = [], ...look }: BotLook & { size: number; accessories?: BotAccessory[] }) {
   const state = look.state ?? "idle";
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={`${BOT_FAMILIES[look.family].label} bot`}>
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={accessories.includes("jacket") ? "Nemotron orchestrator bot" : `${BOT_FAMILIES[look.family].label} bot`}>
       <defs>
         <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#141828" stopOpacity="0.3" />
@@ -213,13 +247,28 @@ export function StaticBot({ size, accessories = [], ...look }: BotLook & { size:
       <ellipse cx={CX} cy={91} rx={27} ry={5} fill="url(#shadow)" />
       <BotBody detail={detailFor(size)} {...look} />
       <BotEyes detail={detailFor(size)} {...look} />
-      <BotAccessories accessories={accessories} detail={detailFor(size)} />
-      {state === "disagree" && (
-        <g>
-          <circle cx={83} cy={22} r={11} fill="#ffffff" stroke={botShades(botColor(look.family, "disagree")).deep} strokeWidth="2" />
-          <text x={83} y={27.5} textAnchor="middle" fontSize="15" fontWeight="700" fontFamily="system-ui, sans-serif" fill="#8a5600">?</text>
-        </g>
-      )}
+      <BotAccessories accessories={accessories} detail={detailFor(size)} state={state} shape={BOT_FAMILIES[look.family].shape} color={botColor(look.family)} />
+      <BotBadge state={state} tone={look.tone} />
     </svg>
+  );
+}
+
+/** State badge, top right: "?" on amber ring when disagreeing, a verdict-coloured dot (check / cross / dash) when done. */
+export function BotBadge({ state, tone }: { state: BotState; tone?: BotTone }) {
+  const c = badgeColor(state, tone);
+  if (!c) return null;
+  if (state === "disagree")
+    return (
+      <g className="ab-badge-svg">
+        <circle cx={83} cy={22} r={11} fill="#ffffff" stroke={botShades(c).deep} strokeWidth="2.4" />
+        <text x={83} y={27.5} textAnchor="middle" fontSize="15" fontWeight="700" fontFamily="system-ui, sans-serif" fill="#8a5600">?</text>
+      </g>
+    );
+  const mark = tone === "eligible" ? "M77.5 22.5 L81.5 26.5 L88.5 18.5" : tone === "excluded" || tone === "error" ? "M78.5 17.5 L87.5 26.5 M87.5 17.5 L78.5 26.5" : "M78 22 L88 22";
+  return (
+    <g className="ab-badge-svg">
+      <circle cx={83} cy={22} r={11} fill={c} stroke="#ffffff" strokeWidth="2.4" />
+      <path d={mark} fill="none" stroke="#ffffff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+    </g>
   );
 }

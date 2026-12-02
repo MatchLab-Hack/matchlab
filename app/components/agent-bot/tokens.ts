@@ -3,10 +3,11 @@
  * Plain values only (no React), so any renderer can import them.
  *
  * A bot is a soft plush body with two dark oval eyes (a generic bot, never a person's likeness).
- * Colour = model family: Nemotron = NVIDIA green; the two Qwen specialists = Qwen violet and indigo;
- * comparison bots for the eval: Claude = clay, GPT = graphite, DeepSeek = blue.
- * State: idle (breathes, looks around, blinks), thinking (hops + pulse), done (takes the verdict colour),
- * disagree (amber with a "?").
+ * Colour: every MatchLab agent bot (orchestrator, triage, eligibility judge) shares ONE green (AGENT_GREEN); they
+ * differ only by job accessories and names. Comparison bots for the eval keep their brand colours for chart reading:
+ * Claude = clay, GPT = graphite, DeepSeek = blue.
+ * State: idle (breathes, looks around, blinks; the orchestrator waves), thinking (hops + pulse), done (a verdict
+ * badge), disagree (a "?" badge). States never change the body colour.
  */
 import { ORB_COLORS } from "../agent-trace/orbs/tokens";
 
@@ -22,16 +23,20 @@ export interface BotFamily {
   eye: string;
 }
 
+/** The one body colour of every MatchLab agent bot (NVIDIA-green family). */
+export const AGENT_GREEN = "#76b900";
+const AGENT_EYE = "#17220a";
+
 export const BOT_FAMILIES = {
-  /** MatchLab orchestrator and every Nemotron step: NVIDIA green. */
-  nemotron: { label: "NVIDIA Nemotron", base: "#76b900", shape: "squircle", eye: "#17220a" },
-  /** Specialist A, triage (Qwen3-8B): Qwen violet. */
-  qwenTriage: { label: "Qwen3-8B triage", base: "#8b5cf6", shape: "flower", eye: "#191335" },
-  /** Specialist B, eligibility judge (Qwen3-32B): Qwen indigo. */
-  qwenJudge: { label: "Qwen3-32B eligibility judge", base: "#4f46e5", shape: "trefoil", eye: "#0f0d2e" },
-  /** The same two specialists when they run on the Nemotron 3.5 Lightning stand-in (no specialist URL): Nemotron greens. */
-  lightningTriage: { label: "Triage (Nemotron 3.5 Lightning)", base: "#9bcf2e", shape: "flower", eye: "#17220a" },
-  lightningJudge: { label: "Eligibility judge (Nemotron 3.5 Lightning)", base: "#4e8a00", shape: "trefoil", eye: "#0f1a04" },
+  /** MatchLab orchestrator and every Nemotron step. */
+  nemotron: { label: "NVIDIA Nemotron", base: AGENT_GREEN, shape: "squircle", eye: AGENT_EYE },
+  /** Specialist A, triage (Qwen3-8B). */
+  qwenTriage: { label: "Qwen3-8B triage", base: AGENT_GREEN, shape: "flower", eye: AGENT_EYE },
+  /** Specialist B, eligibility judge (Qwen3-32B). */
+  qwenJudge: { label: "Qwen3-32B eligibility judge", base: AGENT_GREEN, shape: "trefoil", eye: AGENT_EYE },
+  /** The same two specialists when they run on the Nemotron 3.5 Lightning stand-in (no specialist URL). */
+  lightningTriage: { label: "Triage (Nemotron 3.5 Lightning)", base: AGENT_GREEN, shape: "flower", eye: AGENT_EYE },
+  lightningJudge: { label: "Eligibility judge (Nemotron 3.5 Lightning)", base: AGENT_GREEN, shape: "trefoil", eye: AGENT_EYE },
   /** Comparison bots for /eval. */
   claude: { label: "Claude", base: "#d97757", shape: "burst", eye: "#2a130b" },
   gpt: { label: "GPT", base: "#3b3b3f", shape: "egg", eye: "#f4f4f5" },
@@ -41,8 +46,8 @@ export const BOT_FAMILIES = {
 export type BotFamilyId = keyof typeof BOT_FAMILIES;
 
 /** Job accessories per agent role (the eval's comparison bots and the Nemotron check bots have none). */
-export function accessoriesFor(role: "orchestrator" | "triage" | "judge" | "nemotron" | "comparison"): ("quiff" | "glasses" | "hardHat" | "judgeWig")[] {
-  if (role === "orchestrator") return ["quiff", "glasses"];
+export function accessoriesFor(role: "orchestrator" | "triage" | "judge" | "nemotron" | "comparison"): ("jacket" | "quiff" | "glasses" | "hardHat" | "judgeWig")[] {
+  if (role === "orchestrator") return ["jacket", "quiff", "glasses"];
   if (role === "triage") return ["hardHat"];
   if (role === "judge") return ["judgeWig"];
   return [];
@@ -56,7 +61,7 @@ export function specialistFamily(kind: "triage" | "judge", model?: string): BotF
 
 export type BotState = "idle" | "thinking" | "done" | "disagree";
 
-/** Verdict colours a bot takes when it is done (shared with the orb trace, so the two read the same). */
+/** Verdict colours of the done badge (shared with the orb trace, so the two read the same). */
 export const BOT_TONES = {
   eligible: ORB_COLORS.eligible.core,
   excluded: ORB_COLORS.excluded.core,
@@ -94,11 +99,16 @@ export function mixHex(a: string, b: string, t: number): string {
   return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** Body colour for a family in a state (done bots take their verdict tone; disagreements are amber). */
-export function botColor(family: BotFamilyId, state: BotState, tone?: BotTone): string {
+/** Body colour: always the family colour. Verdicts and disagreements show as badges (badgeColor), never on the body. */
+export function botColor(family: BotFamilyId, _state?: BotState, _tone?: BotTone): string {
+  return BOT_FAMILIES[family].base;
+}
+
+/** Badge colour for a state, or null when the state has no badge (idle, thinking, done without a tone). */
+export function badgeColor(state: BotState, tone?: BotTone): string | null {
   if (state === "disagree") return BOT_TONES.disagree;
   if (state === "done" && tone) return BOT_TONES[tone];
-  return BOT_FAMILIES[family].base;
+  return null;
 }
 
 /** Shading stops for a body colour: lit top-left, base in the middle, shaded rim bottom-right. */
