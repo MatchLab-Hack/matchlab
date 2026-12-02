@@ -4,11 +4,10 @@ import "./landing.css";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { mono, sans, serif } from "@/app/fonts";
-import { usd, type ConfigStat, type LandingStats } from "./format";
+import { fmtScore, shortName, usd, type ConfigStat, type LandingStats } from "./format";
 import { HeroFloat, HeroStage, Mark, StepCriteria, StepEvidence, StepIntake, StepRetrieval } from "./visuals";
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
-const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 const DEMO = "/screen";
 
 function Arrow() {
@@ -69,11 +68,12 @@ function Advantage({ stats }: { stats: LandingStats }) {
   const [active, setActive] = useState(oursIdx);
   const [paused, setPaused] = useState(false);
   const c = cfgs[active];
-  const lo = Math.max(0, Math.min(1 / 3, ...cfgs.map((x) => x.accuracy.lo)) - 0.05);
-  const hi = Math.min(1, Math.max(...cfgs.map((x) => x.accuracy.hi)) + 0.05);
+  const lo = Math.max(0, Math.min(1 / 3, ...cfgs.map((x) => x.score.lo)) - 0.05);
+  const hi = Math.min(1, Math.max(...cfgs.map((x) => x.score.hi)) + 0.05);
   const x = (val: number) => `${((val - lo) / (hi - lo)) * 100}%`;
-  const kind = (k: string) => (k === "no-model" ? "No model" : k.startsWith("open") ? "Open weights" : k === "closed-model" ? "Closed model" : k === "teacher" ? "Teacher" : k);
-  const name = (k: ConfigStat) => (k.ours ? `MatchLab live: ${k.label.replace(/\s*\(.*\)$/, "").replace(/ alone$/, "")}` : k.label.replace(/^Teacher [^:]+:\s*/, ""));
+  const s = (val: number) => fmtScore(val, stats.metric);
+  const kind = (k: string) => (k === "no-model" ? "No model" : k.startsWith("open") ? "Open weights" : k === "closed-model" ? "Closed" : k === "teacher" ? "Open, large" : k);
+  const name = (k: ConfigStat) => (k.ours ? `MatchLab demo: ${shortName(k.label)}` : shortName(k.label));
   return (
     <section id="advantage" className="ml-section ml-adv" data-theme-section="light">
       <div className="ml-container">
@@ -92,25 +92,25 @@ function Advantage({ stats }: { stats: LandingStats }) {
           <div className="ml-tabs" role="tablist" aria-label="Configurations" data-paused={paused ? "" : undefined} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} style={v({ "--tab-ms": "5000ms" })}>
             {cfgs.map((k, i) => (
               <button key={k.id} role="tab" aria-selected={i === active} className="ml-tab" onClick={() => setActive(i)}>
-                <span className="ml-tab-top"><b title={k.label}>{name(k)}</b><span>{kind(k.kind)}</span><em>{pct(k.accuracy.value)}</em></span>
+                <span className="ml-tab-top"><b title={k.label}>{name(k)}</b><span>{kind(k.kind)}</span><em>{s(k.score.value)}</em></span>
                 <span className="ml-tab-prog"><i onAnimationEnd={() => setActive((a) => (a + 1) % cfgs.length)} /></span>
               </button>
             ))}
           </div>
           <div className="ml-detail" role="tabpanel" aria-label={c.label}>
-            <div className="ml-detail-head"><Mark size={16} /><b>{c.label}</b><span>{c.models.length ? c.models.map((m) => m.split("/").pop()).join(" → ") : "no model call"}</span></div>
+            <div className="ml-detail-head"><Mark size={16} /><b>{shortName(c.label)}</b><span>{c.models.length ? c.models.map((m) => m.split("/").pop()).join(" → ") : "no model call"}</span></div>
             <div className="ml-detail-body">
               <div className="ml-kpis">
-                <div className="ml-kpi"><small>Accuracy, 3 classes</small><strong>{pct(c.accuracy.value)}</strong><span>95% CI {pct(c.accuracy.lo)} to {pct(c.accuracy.hi)}</span></div>
+                <div className="ml-kpi"><small>{stats.metric === "macro-F1" ? "Macro-F1, 3 classes" : "Accuracy, 3 classes"}</small><strong>{s(c.score.value)}</strong><span>95% CI {s(c.score.lo)} to {s(c.score.hi)}</span></div>
                 <div className="ml-kpi"><small>Model cost per patient</small><strong>{usd(c.costPerPatientUsd)}</strong><span>{c.costPerPatientUsd === 0 ? "keyword baseline" : "Token Factory list prices"}</span></div>
                 <div className="ml-kpi"><small>Latency p50 per pair</small><strong>{c.latencyP50Ms ? (c.latencyP50Ms < 1000 ? `${c.latencyP50Ms.toFixed(0)} ms` : `${(c.latencyP50Ms / 1000).toFixed(1)} s`) : "-"}</strong><span>{c.latencyP50Ms ? "API time, retries included" : "not measured in this run"}</span></div>
               </div>
               <div className="ml-ci" aria-hidden>
-                <div className="ml-ci-chance" style={{ left: x(1 / 3) }}><span>chance 33%</span></div>
+                <div className="ml-ci-chance" style={{ left: x(1 / 3) }}><span>chance ≈ {s(1 / 3)}</span></div>
                 {cfgs.map((k: ConfigStat, i) => (
                   <div key={k.id} className="ml-ci-row" data-dim={i === active ? undefined : ""} data-ours={k.ours ? "" : undefined} style={{ top: 26 + i * (170 / Math.max(1, cfgs.length - 1 || 1)) }}>
-                    <span className="ml-ci-wh" style={{ left: x(k.accuracy.lo), width: `calc(${x(k.accuracy.hi)} - ${x(k.accuracy.lo)})` }} />
-                    <span className="ml-ci-pt" style={{ left: x(k.accuracy.value) }} />
+                    <span className="ml-ci-wh" style={{ left: x(k.score.lo), width: `calc(${x(k.score.hi)} - ${x(k.score.lo)})` }} />
+                    <span className="ml-ci-pt" style={{ left: x(k.score.value) }} />
                   </div>
                 ))}
               </div>

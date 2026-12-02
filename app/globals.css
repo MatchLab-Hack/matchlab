@@ -49,6 +49,8 @@ textarea, input { caret-color: var(--ml-copper); }
 /* Links styled with the accent colour keep a visible affordance now that the accent is ink. */
 a.text-accent { text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 4px; text-decoration-thickness: 1px; }
 a.text-accent:hover { text-decoration-color: currentColor; }
+/* Primary actions are ink pills, like the landing's buttons (unlayered, so it wins over radius utilities). */
+button.bg-accent, a.bg-accent { border-radius: 9999px; }
 .tnum { font-variant-numeric: tabular-nums; }
 a { text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 
