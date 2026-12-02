@@ -127,8 +127,80 @@ export function BotEyes({ family, state = "idle", tone, detail = 1 }: BotLook) {
   );
 }
 
-/** One self-contained SVG (shadow + body + eyes + optional "?"), for static exports and SSR-only places. */
-export function StaticBot({ size, ...look }: BotLook & { size: number }) {
+/**
+ * Job accessories, drawn in the same vector style as the bot: one outline weight (INK, 2.2 units), flat fills with a
+ * soft top-left highlight, never tinted by the bot's colour. Readable from 24 px.
+ * quiff + glasses = the orchestrator (stylised hair and half-rim glasses, a generic bot, no person's likeness);
+ * hardHat = the triage specialist (worker); judgeWig = the eligibility judge.
+ */
+export type BotAccessory = "quiff" | "glasses" | "hardHat" | "judgeWig";
+const INK = "#23262f";
+const SW = 2.2;
+
+export function BotAccessories({ accessories, detail = 1 }: { accessories: BotAccessory[]; detail?: number }) {
+  if (!accessories.length) return null;
+  const sw = (SW * (1 + (1 - detail) * 0.5)).toFixed(2); // a touch heavier when small, like the eyes
+  const dx = 7.4 * (1 + (1 - detail) * 0.25); // same eye spacing as BotEyes
+  const y = CY - 1;
+  return (
+    <g strokeLinejoin="round" strokeLinecap="round">
+      {accessories.includes("judgeWig") && (
+        <g stroke={INK} strokeWidth={sw}>
+          {/* side curls (three rolls each side) behind the cap */}
+          {[0, 1, 2].map((i) => (
+            <g key={i}>
+              <circle cx={20.5} cy={33 + i * 8.5} r={5.4} fill="#f3f1ea" />
+              <circle cx={79.5} cy={33 + i * 8.5} r={5.4} fill="#f3f1ea" />
+            </g>
+          ))}
+          <path d="M22 35 C20 13 80 13 78 35 C70 29 30 29 22 35 Z" fill="#f7f5ef" />
+          <path d="M33 22 C40 18 46 17 52 17" fill="none" stroke="#ffffff" strokeWidth={sw} opacity="0.9" />
+          <path d="M36 30.5 C44 28.5 56 28.5 64 30.5" fill="none" stroke="#cfcabd" strokeWidth={(Number(sw) * 0.8).toFixed(2)} />
+        </g>
+      )}
+      {accessories.includes("hardHat") && (
+        <g stroke={INK} strokeWidth={sw}>
+          <path d="M27 31 C27 9 73 9 73 31 Z" fill="#f6c21c" />
+          <rect x="17" y="29.5" width="66" height="6.5" rx="3.25" fill="#e8ac00" />
+          <path d="M50 12.5 L50 30" fill="none" />
+          <path d="M34 22 C35 17 39 14 44 13" fill="none" stroke="#fff4c2" strokeWidth={sw} />
+        </g>
+      )}
+      {accessories.includes("quiff") && (
+        <g stroke={INK} strokeWidth={sw}>
+          {/* swept-back silver-grey hair: a soft cap with a lifted front wave, combed towards the back */}
+          {/* hair mass with a wavy hairline (scalloped lower edge), swept to the back (right) */}
+          <path d="M21 38 C17 24 26 12 42 10 C58 8 74 12 80 25 C82 30 81 35 79 38 C76 33 71 30 65 30 C61 26 55 25 50 27 C45 24 39 25 35 29 C29 30 24 33 21 38 Z" fill="#b9bfc9" />
+          {/* the lifted front wave (quiff), lighter where the light hits */}
+          <path d="M25 27 C22 14 34 3 52 5 C45 8 41 13 40 20 C36 20 30 23 25 27 Z" fill="#e3e6ec" />
+          {/* combed-back strands */}
+          <g fill="none" stroke="#8b929e" strokeWidth={(Number(sw) * 0.75).toFixed(2)}>
+            <path d="M41 13 C53 9 67 12 77 22" />
+            <path d="M44 19 C55 16 66 19 75 28" />
+            <path d="M33 24 C38 21 43 20 48 21" />
+          </g>
+        </g>
+      )}
+      {accessories.includes("glasses") && (
+        <g fill="none" strokeLinecap="round">
+          {/* half-rim glasses: a dark brow bar over each eye, faint lower rim, bridge and temples */}
+          {[CX - dx, CX + dx].map((ex, i) => (
+            <g key={i}>
+              <path d={`M${(ex - 8.2).toFixed(2)} ${(y - 2.5).toFixed(2)} Q ${ex.toFixed(2)} ${(y - 5.5).toFixed(2)} ${(ex + 8.2).toFixed(2)} ${(y - 2.5).toFixed(2)}`} stroke="#15171c" strokeWidth={(Number(sw) * 1.7).toFixed(2)} />
+              <path d={`M${(ex - 8).toFixed(2)} ${(y - 1.5).toFixed(2)} Q ${(ex - 7.5).toFixed(2)} ${(y + 8).toFixed(2)} ${ex.toFixed(2)} ${(y + 8).toFixed(2)} Q ${(ex + 7.5).toFixed(2)} ${(y + 8).toFixed(2)} ${(ex + 8).toFixed(2)} ${(y - 1.5).toFixed(2)}`} stroke="#15171c" strokeOpacity="0.6" strokeWidth={(Number(sw) * 0.7).toFixed(2)} fill="rgba(255,255,255,0.14)" />
+            </g>
+          ))}
+          <path d={`M${(CX - dx + 8.2).toFixed(2)} ${(y - 2.8).toFixed(2)} Q ${CX} ${(y - 5).toFixed(2)} ${(CX + dx - 8.2).toFixed(2)} ${(y - 2.8).toFixed(2)}`} stroke="#15171c" strokeWidth={sw} />
+          <path d={`M${(CX - dx - 8.2).toFixed(2)} ${(y - 2.5).toFixed(2)} L 21${(y - 4).toFixed(2)}`} stroke="#15171c" strokeWidth={sw} />
+          <path d={`M${(CX + dx + 8.2).toFixed(2)} ${(y - 2.5).toFixed(2)} L 79${(y - 4).toFixed(2)}`} stroke="#15171c" strokeWidth={sw} />
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** One self-contained SVG (shadow + body + eyes + accessories + optional "?"), for static exports and SSR-only places. */
+export function StaticBot({ size, accessories = [], ...look }: BotLook & { size: number; accessories?: BotAccessory[] }) {
   const state = look.state ?? "idle";
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={`${BOT_FAMILIES[look.family].label} bot`}>
@@ -141,6 +213,7 @@ export function StaticBot({ size, ...look }: BotLook & { size: number }) {
       <ellipse cx={CX} cy={91} rx={27} ry={5} fill="url(#shadow)" />
       <BotBody detail={detailFor(size)} {...look} />
       <BotEyes detail={detailFor(size)} {...look} />
+      <BotAccessories accessories={accessories} detail={detailFor(size)} />
       {state === "disagree" && (
         <g>
           <circle cx={83} cy={22} r={11} fill="#ffffff" stroke={botShades(botColor(look.family, "disagree")).deep} strokeWidth="2" />
