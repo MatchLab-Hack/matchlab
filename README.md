@@ -39,3 +39,12 @@ Writes `eval/results/<timestamp>.csv|.md` (git-ignored) and `public/eval/latest.
 vercel deploy --prod
 ```
 Set secrets later with `vercel env add NEBIUS_API_KEY production`, then redeploy.
+
+## Eval (TREC CT, model advantage)
+Re-run for real numbers (needs `NEBIUS_API_KEY`; add `ANTHROPIC_API_KEY` for the Claude row, `ANTHROPIC_MODEL` to override `claude-sonnet-5-5`):
+```
+npx tsx eval/trec/run.ts --recalibrate --no-cache
+```
+Without a key it runs in stub mode (deterministic fake outputs, flagged on `/eval`). Flags: `--limit-patients N` (smoke), `--only bm25,cascade`, `--concurrency 6`, `--out public/eval`.
+Calibration runs on TREC CT 2021 only (150 pairs), its wall clock is recorded in `public/eval/calibration.json`, the frozen settings are then tested once on TREC CT 2022 (300 pairs). Stub calibration is never reused for real runs. Results are cached in `eval/results/trec-cache.jsonl` by stage, model, pair, prompt hash and stub flag.
+Outputs in `public/eval/`: `trec.json` (report), `trec-summary.csv`, `trec-pairs.csv|jsonl` (raw per-pair), `calibration.json`. Code: `eval/trec/`, page `app/eval/page.tsx`, data `eval/datasets/`.

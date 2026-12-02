@@ -1,0 +1,96 @@
+{
+  "split": "TREC CT 2021",
+  "testedOn": "TREC CT 2022",
+  "trainingUsed": false,
+  "startedAt": "2026-12-02T09:40:33.186Z",
+  "wallClockSeconds": 0.2,
+  "wallClockMinutes": 0,
+  "llmCostUsd": 0.16893304999999997,
+  "calibPairs": 150,
+  "calibPatients": 30,
+  "stub": true,
+  "cachedStageCalls": 0,
+  "searchSpace": "160 cascade settings (embedding gate x pre-filter on/off x 2 criterion prompts x met-fraction x inclusion-fail label) + BM25 threshold grid; selection = macro-F1 on 2021 only",
+  "bm25": {
+    "params": {
+      "relMin": 0.0227455056222842,
+      "excMin": 0.012627192627748533
+    },
+    "macroF1": 0.5132324808835563,
+    "accuracy": 0.5133333333333333
+  },
+  "cascade": {
+    "params": {
+      "embedTau": 0.1683958419822369,
+      "useScreen": true,
+      "variant": "base",
+      "minMetFrac": 0.5,
+      "inclViolatedLabel": 1
+    },
+    "macroF1": 0.5164186669563015,
+    "accuracy": 0.52,
+    "defaultMacroF1": 0.4198432564515168,
+    "defaultAccuracy": 0.43333333333333335,
+    "variantMacroF1": {
+      "base": 0.5164186669563015,
+      "absence": 0.5164186669563015
+    }
+  },
+  "topGrid": [
+    {
+      "params": {
+        "embedTau": 0.1683958419822369,
+        "useScreen": true,
+        "variant": "base",
+        "minMetFrac": 0.5,
+        "inclViolatedLabel": 1
+      },
+      "macroF1": 0.5164186669563015,
+      "accuracy": 0.52
+    },
+    {
+      "params": {
+        "embedTau": 0.1683958419822369,
+        "useScreen": true,
+        "variant": "absence",
+        "minMetFrac": 0.5,
+        "inclViolatedLabel": 1
+      },
+      "macroF1": 0.5164186669563015,
+      "accuracy": 0.52
+    },
+    {
+      "params": {
+        "embedTau": 0.21327646718989116,
+        "useScreen": true,
+        "variant": "base",
+        "minMetFrac": 0.5,
+        "inclViolatedLabel": 1
+      },
+      "macroF1": 0.4940653594771242,
+      "accuracy": 0.5066666666666667
+    },
+    {
+      "params": {
+        "embedTau": 0.21327646718989116,
+        "useScreen": true,
+        "variant": "absence",
+        "minMetFrac": 0.5,
+        "inclViolatedLabel": 1
+      },
+      "macroF1": 0.4940653594771242,
+      "accuracy": 0.5066666666666667
+    },
+    {
+      "params": {
+        "embedTau": 0.19598237397554633,
+        "useScreen": true,
+        "variant": "base",
+        "minMetFrac": 0.5,
+        "inclViolatedLabel": 1
+      },
+      "macroF1": 0.4934454191033138,
+      "accuracy": 0.5
+    }
+  ]
+}

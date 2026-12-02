@@ -1,0 +1,17 @@
+{
+ "nct_id": "NCT00664066",
+ "title": "DELFT (Dynepo Evaluation of Long-Term Follow-Up Treatment)",
+ "brief_summary": "This is a post-authorisation safety study to assess the incidence and severity of all pre-defined cardiovascular events in patients treated with DYNEPO, as well as to detect \\& describe less common adverse drug reactions, and to summarise DYNEPO drug utilisation.",
+ "conditions": [
+  "Anemia",
+  "Kidney Diseases",
+  "Renal Failure, Chronic",
+  "Kidney Failure, Chronic"
+ ],
+ "overall_status": "TERMINATED",
+ "eligibility_criteria": "Inclusion Criteria:\n\n* Adult patients must have established Chronic Kidney Disease (CKD) and be willing and able to provide written informed consent.\n* Patients must already be receiving DYNEPO treatment at time of study entry.\n* Patients who are likely to receive DYNEPO for at least 1 year.\n\nExclusion Criteria:\n\n* Known intolerance to EPO of any of its excipients\n* Known of suspected Pure Red Cell Aplasia (PRCA)",
+ "min_age": null,
+ "max_age": null,
+ "sex": "ALL",
+ "healthy_volunteers": false
+}

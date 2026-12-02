@@ -1,0 +1,16 @@
+{
+ "nct_id": "NCT04626544",
+ "title": "Dynamic Neck Function During Gait in Patients With Dizziness",
+ "brief_summary": "This study aims to explore the possible association between dizziness and head-on trunk-movements and thus, neck movement and if this differs to healthy controls. Additional, the study will examine the reliability and validity of using wearable accelerometers to examine how the head moves relative to the trunk and to collect normative data on head on trunk movement.",
+ "conditions": [
+  "Dizziness",
+  "Neck Pain",
+  "Gait"
+ ],
+ "overall_status": "UNKNOWN",
+ "eligibility_criteria": "Inclusion Criteria:\n\nLocally referred Patients to an ear-nose-and throat (ENT) clinic at an University Hospital for dizziness symptoms.\n\nExclusion Criteria:\n\nAny severe neurologic or orthopedic disease affecting gait.",
+ "min_age": "18 Years",
+ "max_age": "67 Years",
+ "sex": "ALL",
+ "healthy_volunteers": true
+}

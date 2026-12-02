@@ -1,0 +1,15 @@
+{
+ "nct_id": "NCT02698150",
+ "title": "Remote Monitoring of Patients With Functional Mitral Regurgitation Undergoing Mitraclip Transcatheter Repair",
+ "brief_summary": "HERMES is a pilot study which aims at exploring the impact of remote monitoring in patients with severe functional mitral regurgitation undergoing transcatheter mitral valve edge-to-edge repair with the Mitraclip system.",
+ "conditions": [
+  "Mitral Regurgitation",
+  "Heart Failure"
+ ],
+ "overall_status": "UNKNOWN",
+ "eligibility_criteria": "Inclusion Criteria:\n\n* Symptomatic while on optimal medical therapy (NYHA Class III-IV)\n* Mitral regurgitation of functional etiology\n* Suitable Mitraclip candidate\n* Life expectancy \\>12 months\n\nExclusion Criteria:\n\n* Mitral regurgitation of primary etiology\n* Refusal to sign the informed consent\n* Dementia or neurological disorders that prevent the proper use of the tablet\n* Inability to use the tablet, the sensors and/or the wearables, even with the assistance of family members\n* Expected non-compliance with follow-up visits\n* End-stage chronic kidney disease on dialysis",
+ "min_age": "18 Years",
+ "max_age": null,
+ "sex": "ALL",
+ "healthy_volunteers": false
+}
