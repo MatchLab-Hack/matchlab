@@ -2,7 +2,7 @@ import { CRITERIA_MODEL, MODELS } from "@/engine/models";
 import { Card, ModelBadge } from "@/app/components/ui";
 
 const STEPS = [
-  ["Patient note", "PII scrubber removes names, dates of birth, IDs, phone, email and addresses before any model call", null],
+  ["Patient note", "Personal data is removed from patient text before every model call. Document photos are read by Nemotron 3.5 Super VL first; the extracted summary is scrubbed before matching", null],
   ["1. Retrieval", "Qwen3-Embedding-8B ranks cached ClinicalTrials.gov trials against the note", "Qwen/Qwen3-Embedding-8B"],
   ["2. Criterion check", "Nemotron Super (configurable): met, violated or unclear per criterion, verbatim evidence, follow-up questions", CRITERIA_MODEL],
   ["3. Ranked list", "Eligible, excluded, not relevant, red flags, cost and latency of this screening", null],

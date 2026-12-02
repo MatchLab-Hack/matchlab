@@ -358,7 +358,7 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
             <Card className="flex flex-1 flex-col transition-shadow duration-200 focus-within:shadow-raised focus-within:ring-2 focus-within:ring-accent/30">
               <textarea id="note" value={text} onChange={(e) => { setText(e.target.value); setPatientId(null); }} onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && canRun) run(patientId ? { patientId } : { text }); }} rows={5} placeholder="Paste a pseudonymized patient summary in English. Names, dates of birth, IDs and contact data are removed before any model call." className="pane block w-full flex-1 resize-none rounded-t-2xl bg-transparent px-6 pb-2 pt-5 text-[1.15rem] leading-relaxed text-ink placeholder:text-muted/80 focus:outline-none" />
               <div className="flex items-center justify-between gap-6 px-6 pb-5 pt-2">
-                <p className="text-[0.9rem] text-muted">Decision support only. Nothing is stored.</p>
+                <p className="text-[0.9rem] text-muted">Decision support only. The physician decides.</p>
                 <div className="flex shrink-0 items-center gap-5">
                   {agent.available && <AgentToggle on={agent.on} onChange={agent.setOn} />}
                   <button disabled={!canRun} onClick={() => run(patientId ? { patientId } : { text })} className="press rounded-xl bg-accent px-8 py-3 text-[1.1rem] font-semibold text-white hover:bg-accent-strong disabled:cursor-not-allowed disabled:bg-ink/[0.08] disabled:text-muted">Screen patient</button>
@@ -436,7 +436,7 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
             <Card className="fade-up sticky top-[5.5rem] flex max-h-[calc(100vh-7.5rem)] flex-col">
               <div className="flex items-baseline justify-between px-7 pb-1 pt-6">
                 <h2 className="text-[1.2rem] font-semibold">Patient note</h2>
-                <span className="text-[0.85rem] text-muted">personal data removed</span>
+                <span className="text-[0.85rem] text-muted">personal data removed before every model call</span>
               </div>
               <div ref={noteBox} className="pane overflow-y-auto px-7 py-4 text-[1.15rem] leading-[1.8] text-body">
                 <p className="whitespace-pre-wrap"><Highlighted note={note} spans={spans} active={active} /></p>

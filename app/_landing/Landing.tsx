@@ -300,22 +300,22 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
               <div data-reveal>
                 <div className="ml-card-visual" data-tone="copper">
                   <div>
-                    <div className="ml-glass"><small>Before any model call</small>Patient <span className="ml-redact" style={{ width: 64 }} />, born <span className="ml-redact" style={{ width: 52 }} />, MRN <span className="ml-redact" style={{ width: 44 }} /></div>
+                    <div className="ml-glass"><small>Patient text, before the model call</small>Patient <span className="ml-redact" style={{ width: 64 }} />, born <span className="ml-redact" style={{ width: 52 }} />, MRN <span className="ml-redact" style={{ width: 44 }} /></div>
                     <div className="ml-glass"><small>What the model sees</small>A 47-year-old man with chronic cough and progressive dyspnea…</div>
                   </div>
                   <div className="ml-glass" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><span className="ml-tag">names</span><span className="ml-tag">dates of birth</span><span className="ml-tag">IDs</span><span className="ml-tag">contact data</span></div>
                 </div>
-                <div className="ml-card-text"><h3>Scrubs identifiers first.</h3><p>A PII scrubber removes names, dates of birth, IDs and contact data before every model call. Nothing is stored.</p></div>
+                <div className="ml-card-text"><h3>Scrubs identifiers first.</h3><p>Personal data is removed from patient text before every model call. Document photos are read by Nemotron 3.5 Super VL first; the extracted summary is scrubbed before matching. No database: demo patients are synthetic or public TREC cases.</p></div>
               </div>
               <div data-reveal style={v({ "--d": "80ms" })}>
                 <div className="ml-card-visual" data-tone="greige">
                   <div className="ml-glass"><small>Criterion check</small>nvidia/nemotron-3-super-120b-a12b <span className="ml-tag" style={{ marginLeft: 6 }}>open weights</span></div>
                   <div className="ml-connector" />
-                  <div className="ml-glass" style={{ alignSelf: "center" }}>Nebius Token Factory · zero data retention</div>
+                  <div className="ml-glass" style={{ alignSelf: "center" }}>Nebius Token Factory · open models</div>
                   <div className="ml-connector" />
                   <div className="ml-glass"><small>Next step</small>On-prem or EU dedicated endpoint per hospital</div>
                 </div>
-                <div className="ml-card-text"><h3>Open weights, EU-hostable.</h3><p>Open NVIDIA Nemotron models run without data retention today and can move on-prem or to a dedicated EU endpoint.</p></div>
+                <div className="ml-card-text"><h3>Open weights, EU-hostable.</h3><p>Open NVIDIA Nemotron models run on Nebius Token Factory today and can move on-prem or to a dedicated EU endpoint.</p></div>
               </div>
               <div data-reveal style={v({ "--d": "160ms" })}>
                 <div className="ml-card-visual" data-tone="graphite">
@@ -349,7 +349,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
           <div className="ml-foot-col"><h4>Team</h4><ul><li><span>Team MatchLab</span></li><li><span>Accel AI Innovate</span></li><li><span>Berlin, Dec 2026</span></li></ul></div>
           <div className="ml-foot-col">
             <div className="ml-foot-status"><span><span className="ml-dot-live" />Demo patients only</span><span>Built in Berlin</span></div>
-            <p className="ml-foot-legal" style={{ marginTop: 40 }}>Clinical trial matching on open models. Decision support for trial coordinators, the physician decides. Not medical advice. No data is stored.</p>
+            <p className="ml-foot-legal" style={{ marginTop: 40 }}>Clinical trial matching on open models. Decision support only. The physician decides. Not medical advice. No database: demo patients are synthetic or public TREC cases.</p>
             <span className="ml-foot-mark"><Mark size={96} dotted /></span>
           </div>
         </div>

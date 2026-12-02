@@ -3,7 +3,7 @@ import "./globals.css";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { isStubMode } from "@/engine/llm";
-import { APP_NAME, DISCLAIMER, TAGLINE } from "@/app/brand";
+import { APP_NAME, DISCLAIMER, PRIVACY, TAGLINE } from "@/app/brand";
 import { mono, sans, serif } from "@/app/fonts";
 import Nav from "@/app/components/Nav";
 import AppChrome from "@/app/components/AppChrome";
@@ -55,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         } footer={
         <footer className="mt-6 border-t border-dashed border-line">
           <div className="mx-auto flex max-w-[1760px] items-center justify-between gap-6 px-10 py-6 text-[0.85rem] text-muted">
-            <span>{DISCLAIMER} Running on Nebius Token Factory, zero data retention.</span>
+            <span className="max-w-[1100px]">{DISCLAIMER} {PRIVACY}</span>
             <span className="flex items-center gap-6">
               <Link href="/partners" className="hover:text-ink">How MatchLab is built</Link>
               <span className="text-ink"><Logo /></span>
