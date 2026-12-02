@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { mono, sans, serif } from "@/app/fonts";
 import { fmtScore, shortName, usd, type ConfigStat, type LandingStats } from "./format";
+import HeroBackdrop from "@/app/components/hero-stage/HeroBackdrop";
 import { HeroFloat, HeroStage, Mark, StepCriteria, StepEvidence, StepIntake, StepRetrieval } from "./visuals";
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
@@ -216,6 +217,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
       <main>
         <section className="ml-hero" data-theme-section="light">
           <div className="ml-swirl" aria-hidden><i /><i /><i /></div>
+          <HeroBackdrop />
           <div className="ml-container ml-hero-copy">
             <DotHeadline text="The right trial for every patient." start={intro === "run"} />
             <p className="ml-lead ml-intro" style={v({ "--intro-delay": "0.55s" })}>
