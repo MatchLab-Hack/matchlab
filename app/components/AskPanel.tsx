@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import type { MatchTrial } from "./types";
+import { shortAnswer } from "./answer";
 import { Spinner, modelShort, usd } from "./ui";
 
 type Citation = { criterion: number; text: string; evidence: string };
@@ -22,7 +23,7 @@ function AskIcon({ size = 20 }: { size?: number }) {
 function Answer({ x, onCite, onRetry }: { x: Exchange; onCite: (ev: string | null, pin?: boolean) => void; onRetry: () => void }) {
   const r = x.res;
   const [full, setFull] = useState(false);
-  const long = (r?.answer.length ?? 0) > 420;
+  const a = r ? shortAnswer(r.answer) : null;
   return (
     <li className="fade-up flex flex-col gap-2.5">
       <p className="font-semibold text-ink">{x.question}</p>
@@ -42,8 +43,8 @@ function Answer({ x, onCite, onRetry }: { x: Exchange; onCite: (ev: string | nul
       {x.state === "done" && r && (
         <>
           <div>
-            <p className={`leading-relaxed ${r.grounded ? "text-body" : "text-muted"} ${long && !full ? "line-clamp-4" : ""}`}>{r.answer}</p>
-            {long && <button type="button" onClick={() => setFull(!full)} className="mt-0.5 text-[0.85rem] font-medium text-accent hover:text-accent-strong">{full ? "Show less" : "Show full answer"}</button>}
+            <p className={`max-w-[75ch] text-[1.05rem] leading-relaxed ${r.grounded ? "text-ink" : "text-muted"}`}>{a && (full ? a.full : a.short)}</p>
+            {a?.truncated && <button type="button" onClick={() => setFull(!full)} className="mt-0.5 text-[0.85rem] font-medium text-accent hover:text-accent-strong">{full ? "Show less" : "Show full answer"}</button>}
           </div>
           {r.citations.length > 0 && (
             <ol className="flex flex-col gap-1.5">
