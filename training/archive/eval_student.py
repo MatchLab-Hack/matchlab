@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *  # noqa
 
-DATA = "/Users/batu/.firstmate-secondmate-hackathon/data/hh-eligo-data"
+DATA = os.environ.get("MATCHLAB_DATA", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data"))
 
 
 def verdict_of(text):

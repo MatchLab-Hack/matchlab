@@ -7,13 +7,14 @@ import path from "node:path";
 
 const outDir = process.argv[2];
 const url = process.argv[3] || "https://matchlab-app.pages.dev/agent";
-const LETTER = "/Users/batu/.firstmate-secondmate-hackathon/data/hh-video/gen/anna-letter.png";
+const LETTER = process.env.REC_LETTER || path.resolve("anna-letter.png");
 const QUESTION = "Why is NCT01492296 the best match for her?";
 fs.mkdirSync(outDir, { recursive: true });
 
 const browser = await chromium.launch({
   headless: true,
-  executablePath: process.env.REC_CHROME || "/Users/batu/Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+  // Optional: a specific Chrome build; Playwright's own browser otherwise.
+  executablePath: process.env.REC_CHROME || undefined,
 });
 const context = await browser.newContext({
   viewport: { width: 1920, height: 1080 },

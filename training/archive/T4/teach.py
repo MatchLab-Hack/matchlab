@@ -2,11 +2,12 @@
 """T4 teacher ensemble: blind rejection sampling. usage: teach.py MODEL OUTCACHE [--limit N] [--only-failed-from CACHE] [--workers W]"""
 import argparse, json, os, sys, time
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0, "/Users/batu/.firstmate-secondmate-hackathon/data/hh-train/training/common")
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.environ.get("MATCHLAB_COMMON", os.path.join(HERE, "..", "common")))
 import distill as D
 from matchlab_common import *
 from openai import OpenAI
-T3 = "/Users/batu/.firstmate-secondmate-hackathon/data/hh-train/training/T3"
+T3 = os.environ.get("MATCHLAB_T3", os.path.join(HERE, "..", "T3"))
 ap = argparse.ArgumentParser()
 ap.add_argument("model"); ap.add_argument("cache")
 ap.add_argument("--limit", type=int); ap.add_argument("--workers", type=int, default=12)

@@ -31,8 +31,7 @@ def runs_dir(run):
 
 def eligo_data():
     """Calibration split, 2022 test pairs and trial cache (repo `data/` folder). Override with MATCHLAB_DATA."""
-    for p in (os.environ.get("MATCHLAB_DATA"), os.path.join(ROOT, "..", "data"),
-              "/Users/batu/.firstmate-secondmate-hackathon/data/hh-eligo-data"):
+    for p in (os.environ.get("MATCHLAB_DATA"), os.path.join(ROOT, "..", "data")):
         if p and os.path.exists(os.path.join(p, "calib_pairs.jsonl")):
             return os.path.abspath(p)
     raise SystemExit("calib_pairs.jsonl not found: set MATCHLAB_DATA to the folder with calib_pairs.jsonl, pairs.jsonl, patients.jsonl, trials/")

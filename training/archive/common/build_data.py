@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from matchlab_common import *  # noqa
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # training/
-DATA = "/Users/batu/.firstmate-secondmate-hackathon/data/hh-eligo-data"
+DATA = os.environ.get("MATCHLAB_DATA", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data"))
 SEED = 20210001
 UA = "matchlab-hackathon-research/1.0 (clinical trial matching research; polite crawler)"
 
