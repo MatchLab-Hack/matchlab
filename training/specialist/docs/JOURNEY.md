@@ -203,3 +203,8 @@ picked rule 72.0% dev, 63.3% test), while the pre-registered equal-weight vote w
 71.3%. **Declared before the final runs (14:33):** the primary result is the pre-registered rule, all open voters
 with equal weight plus the specialist's confidence, with the eligible weight tuned on dev. The dev-selected
 subset is reported next to it, not instead of it. Procedure frozen at the commit that adds this section.
+**Voter entry rule, declared 14:30 from dev numbers only:** an open voter enters the pre-registered vote if its dev
+label accuracy is >= 65%. Dev label accuracy with our student prompt: DeepSeek self-consistency 73.2%, Super VL 71.3%,
+Nemotron Ultra (thinking off) 70.7%, Qwen3-30B 64.6% (out), Nemotron Super 120B 60.4% (out: our prompt's criterion ids
+break its format, 10% valid), Nemotron Nano 44.5% (out, same reason). DeepSeek thinking on and the blind teacher prompt
+are judged by the same rule once their dev runs finish. GPT-6.2 Sol is closed and stays out of the open vote.
