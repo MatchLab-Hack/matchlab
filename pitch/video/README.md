@@ -14,7 +14,7 @@ Her referral letter is synthetic and says so on the page.
 | 8.4 - 12.0 | Pill with ten dots, eight go dark, source line (PMC7673977) | "Eighty percent of trials miss their recruitment target." |
 | 12.0 - 17.6 | Criteria chips pile up | "Nurses still screen every patient by hand." |
 | 17.6 - 20.3 | Blue light, the two rings draw, glass app tile, cursor tap, dive | "Introducing MatchLab." |
-| 20.3 - 30.2 | Tilted glass panel: Anna's letter, shutter tap, green scan, the summary Super VL wrote on production, name and record blacked out | "Snap a photo of the doctor's letter. Nemotron 3.5 Super VL reads it. Personal data removed first." |
+| 20.3 - 30.2 | Tilted glass panel: Anna's letter, shutter tap, green scan, the summary Super VL wrote on production, name and record blacked out | "Snap a photo of the doctor's letter. Nemotron 3.5 Super VL reads it. Personal data removed from the text before matching." |
 | 30.2 - 36.5 | Green orchestrator orb fans specialist orbs out to Anna's six real trials and back; eligible, please check, not relevant | "Super VL reads and orchestrates. Super judges every trial." |
 | 36.5 - 41.5 | Anna's real result screen, evidence note, trial card and quoted criterion float out | "Every criterion checked, with quoted evidence." |
 | 41.5 - 47.2 | Ask MatchLab: typed question, cursor tap, real cited answer | "Ask MatchLab why." |
@@ -70,4 +70,5 @@ Audio takes, the mastered soundtrack and renders are kept outside git.
 
 ## Delivery
 
-Final MP4: `matchlab-demo.mp4` in this folder if it is at most 50 MB, otherwise the Google Drive link below.
+Final MP4: `matchlab-demo.mp4` in this folder (82.3 s, 1920 x 1080, 30 fps, H.264 + AAC, 46.9 MB, -14.7 LUFS, no black frames).
+A copy is in the team's Google Drive under Content/MatchLab.
