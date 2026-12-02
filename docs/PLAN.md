@@ -38,7 +38,13 @@ If the job fails on `from_checkpoint`, relaunch with `--plain-qwen` right away a
 | Time | Step | Result | Spend (running total) |
 |---|---|---|---|
 | 12:22 | 1. Teacher pilot, 60 dev pairs | valid 81.7%, agrees with physicians 60.0% (NR 14/20, E 12/20, X 10/20). 10 unparseable = 9 thinking runaways at max_tokens 6000 + 1 other; ~3,000 output tokens per call, so **~$0.0037 per pair (3.5x the earlier $0.001 estimate)** | $0.22 ($0.22) |
-| 12:23 | 2. Full teacher, train (cap $14, 8 patients in parallel) + dev (cap $1) | running | |
+| 12:23-12:54 | 2. Full teacher, train + dev | dev: 164 pairs, valid 89.6%, agrees 67.1% ($0.69). Train: 4 workers from both ends and the middle, then one non-overlapping finisher (the fronts started duplicating calls); **2,324 / 3,540 agree (65.6%)**: eligible 793/1180, excluded 603/1136, not_relevant 927/1224 | ~$21.3 ($21.5) |
+| 12:32 | 6 (early). Baselines on matchlab300, student prompt, thinking off | label accuracy (95% CI by patient): Qwen3-30B-A3B 66.7% (61.0-72.7), Super VL 64.0% (58.0-69.7), Lightning 56.3% (51.3-61.7); dangerous errors (excluded called eligible) 30 / 13 / 12 of 100; valid JSON 65 / 76 / 40%. `docs/RESULTS.md` | $0.25 ($21.8) |
+| 12:40 | Cap raised by Ansor to **$60 incl. VAT** (~$49 before 21% VAT). New: hinted retry of the hard cases (teacher sees the physicians' label, `--hint`), merge + drop longest 5% in `build_sft.py` | | |
+| 12:48 | Free recovery from cache: `parse_output` safe repairs | 1 answer recovered, 0 regressions; 826 truncated + 97 inconsistent stay rejected (docs/JOURNEY.md) | $0 |
+| 12:51 | Hinted retry, dev (DeepSeek V4.1 Flash `-fast`) | **43 / 54 recovered**: eligible 15/18, excluded 17/25, not_relevant 11/11 | $0.72 ($22.5) |
+| 12:54 | Hinted retry, train: 1,216 hard cases (cap $13) | running | |
+| 12:56 | 3. Staged SFT (blind answers only) + leak check | 2,044 train rows (~2.3M tokens), 146 val rows (40 hinted); leak check clean | $0 |
 
 Watching the job: `scripts/watch_job.py` (60 s polls, deadline, writes `data/runs/job_status.json` and `job_events.jsonl`).
 
