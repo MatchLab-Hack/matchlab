@@ -47,26 +47,40 @@ function Answer({ x, onCite, onRetry }: { x: Exchange; onCite: (ev: string | nul
           </div>
           {r.citations.length > 0 && (
             <ol className="flex flex-col gap-1.5">
-              {r.citations.map((c, i) => (
-                <li key={i}>
-                  <button
-                    type="button"
-                    onMouseEnter={() => onCite(c.evidence)}
-                    onMouseLeave={() => onCite(null)}
-                    onFocus={() => onCite(c.evidence)}
-                    onBlur={() => onCite(null)}
-                    onClick={() => onCite(c.evidence, true)}
-                    className="press group grid w-full grid-cols-[1.75rem_1fr] gap-2 rounded-lg px-2 py-2 text-left hover:bg-surface"
-                    title="Show this evidence in the patient note"
-                  >
-                    <span className="tnum mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft text-[0.75rem] font-semibold text-accent-strong">{i + 1}</span>
-                    <span className="min-w-0">
-                      <span className="line-clamp-1 text-[0.85rem] text-muted">Criterion: {c.text}</span>
-                      {c.evidence?.trim() ? <span className="mt-0.5 block text-ink">&ldquo;{c.evidence.trim()}&rdquo;</span> : <span className="mt-0.5 block text-[0.85rem] text-muted">No quoted sentence: not stated in the note.</span>}
-                    </span>
-                  </button>
-                </li>
-              ))}
+              {r.citations.map((c, i) => {
+                const ev = c.evidence?.trim() ?? "";
+                const num = <span className="tnum mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft text-[0.75rem] font-semibold text-accent-strong">{i + 1}</span>;
+                return (
+                  <li key={i}>
+                    {ev ? (
+                      <button
+                        type="button"
+                        onMouseEnter={() => onCite(ev)}
+                        onMouseLeave={() => onCite(null)}
+                        onFocus={() => onCite(ev)}
+                        onBlur={() => onCite(null)}
+                        onClick={() => onCite(ev, true)}
+                        className="press group grid w-full grid-cols-[1.75rem_1fr] gap-2 rounded-lg px-2 py-2 text-left hover:bg-surface"
+                        title="Show this evidence in the patient note"
+                      >
+                        {num}
+                        <span className="min-w-0">
+                          <span className="line-clamp-1 text-[0.85rem] text-muted">Criterion: {c.text}</span>
+                          <span className="mt-0.5 block text-ink">&ldquo;{ev}&rdquo;</span>
+                        </span>
+                      </button>
+                    ) : (
+                      <div className="grid grid-cols-[1.75rem_1fr] gap-2 px-2 py-2">
+                        {num}
+                        <span className="min-w-0">
+                          <span className="line-clamp-2 text-ink">{c.text}</span>
+                          <span className="mt-0.5 block text-[0.85rem] text-muted">No quoted sentence: not stated in the note.</span>
+                        </span>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ol>
           )}
           <p className="tnum flex flex-wrap items-center gap-x-2 text-[0.8rem] text-muted">
