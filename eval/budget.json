@@ -5,8 +5,8 @@
     "total": 60
   },
   "spent": {
-    "nebius": 5.245439939999996,
-    "anthropic": 5.474771999999997,
+    "nebius": 6.068285879999997,
+    "anthropic": 9.082007999999998,
     "openai": 1.235138
   },
   "prior": [
@@ -19,7 +19,12 @@
       "what": "earlier eval runner (fm/hh-eligo-eval aaebbfb) closed rows, as reported by that worker",
       "provider": "openai",
       "usd": 5
+    },
+    {
+      "what": "orchestrator code path rows (system-full, pipe-hybrid), Token Factory + Modal estimate from the engine cost fields",
+      "provider": "nebius",
+      "usd": 0.5245
     }
   ],
-  "updatedAt": "2026-12-02T11:27:50.265Z"
+  "updatedAt": "2026-12-02T11:43:51.963Z"
 }

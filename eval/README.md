@@ -37,6 +37,18 @@ Under the fixed protocols on the same 300 pairs, Ultra scores 64.8 (A) vs 67.6 (
 For Super 120B with thinking on the same shift appears (62.7 A vs 66.4 B), but with thinking off the verdict prompt is far better (72.9 A), and thinking off is what the demo runs.
 We fixed protocol A for the leaderboard because it is exactly what the product sends.
 
+## Configuration selection (disclosed)
+
+Showing the best of several configurations of one model on the test set inflates its score, so every configuration we ran is listed in `bench.json` `configsTried` and on `/eval`.
+
+- Nemotron Super 120B: thinking on, thinking off, thinking off + 2021 examples (plus the product code path and protocol B variants).
+  On TREC 2021 (150 calibration pairs, `npm run bench -- --split trec2021 --only <rows>`, `public/eval/calibration-selection.json`) thinking off beats thinking on (0.650 vs 0.597, not significant), so the direction of the demo choice holds on data that is not the test set.
+  The overall 2021 winner among Nemotron configurations is Super VL with thinking on (0.680; vs Super 120B thinking off p = 0.38).
+  Strict calibration selection would therefore pick Super VL (2022: 0.691); the demo runs Super 120B thinking off (2022: 0.729).
+  Both are on par with Claude Opus 5.5 on the test set (differences +0.001 and -0.038, neither significant), and both are significantly better than GPT-6.2 Sol.
+- Claude Opus 5.5: default effort (medium) and effort high; Claude Sonnet 5.5: adaptive thinking and thinking off. For closed models we compare against their best test-set configuration (Opus 0.728 default vs 0.716 high; Sonnet 0.701 vs 0.688 off), the choice most favourable to them.
+- Sample size: 300 pairs from 50 patients. 95% intervals are about 5 to 6 points wide on each side; differences smaller than that are usually not significant.
+
 ## Metrics
 
 - Macro-F1 over the three classes (headline) and accuracy.

@@ -11,7 +11,7 @@ import { createHash } from "crypto";
 import { criteriaOf, LABEL_OF, loadTest, PROTOCOLS, ROOT, type Pair, type Protocol, type ProtocolId, type TestSet } from "./protocol";
 import { BudgetGuard, callModel, costOf, PRICES, priceOf, PROTOCOL_NOTES, providerOf, type Provider } from "./providers";
 import { accuracy, B, ci, clusterDraws, confusion, macroF1, mcnemar, pairedDiff, percentile, perClass, SEED, type Item } from "./stats";
-import { ROWS, REFERENCE_ROW, COMPARISONS, ABLATIONS, type RowDef } from "./rows";
+import { ROWS, REFERENCE_ROW, COMPARISONS, ABLATIONS, CONFIGS_TRIED, type RowDef } from "./rows";
 
 export const RAW_DIR = path.join(ROOT, "public/eval/raw");
 const OUT = path.join(ROOT, "public/eval/bench.json");
@@ -57,10 +57,10 @@ export function classify(proto: Protocol, content: string | null, finish: string
   return { pred: -1, verdict: null, invalid: finish === "length" ? "truncated" : finish === "refusal" ? "refusal" : "unparseable" };
 }
 
-async function runSharedRow(row: RowDef, test: TestSet, pairs: Pair[], guard: BudgetGuard, concurrency: number) {
+async function runSharedRow(row: RowDef, test: TestSet, pairs: Pair[], guard: BudgetGuard, concurrency: number, dir = RAW_DIR) {
   const src = row.source;
   if (src.type !== "shared") return;
-  const file = path.join(RAW_DIR, `${row.id}.jsonl`);
+  const file = path.join(dir, `${row.id}.jsonl`);
   const proto = PROTOCOLS[src.protocol];
   const sha = promptSha(src.protocol);
   const have = new Map(readJsonl<Answer>(file).filter((a) => !a.error && a.promptSha === sha).map((a) => [pairKey(a), a]));
@@ -78,7 +78,7 @@ async function runSharedRow(row: RowDef, test: TestSet, pairs: Pair[], guard: Bu
       const p = todo[i++];
       try { guard.check(prov); } catch (e) { stopped = (e as Error).message; break; }
       const user = (src.prefix ? await src.prefix(p, test) : "") + proto.user(test.patients.get(p.patientId)!, test.trials.get(p.nctId)!);
-      const r = await slot(prov, () => callModel(src.model, proto.system, user, { maxTokens: MAX_TOKENS, thinking: src.thinking }));
+      const r = await slot(prov, () => callModel(src.model, proto.system, user, { maxTokens: MAX_TOKENS, thinking: src.thinking, extra: src.extra }));
       const costUsd = costOf(src.model, r.inputTokens, r.outputTokens) + (src.extraCost ?? 0);
       guard.add(prov, costUsd);
       const a: Answer = { patientId: p.patientId, nctId: p.nctId, label: p.label, ...classify(proto, r.content, r.finish, r.error), finish: r.finish, latencyMs: r.latencyMs, costUsd, inputTokens: r.inputTokens, outputTokens: r.outputTokens, attempts: r.attempts, ...(r.error ? { error: r.error } : {}), content: r.content, promptSha: sha, source: `npm run bench, ${new Date().toISOString().slice(0, 10)}` };
@@ -188,6 +188,37 @@ function leakCheck(test: TestSet) {
   };
 }
 
+/**
+ * Compatibility export: public/eval/trec.json in the earlier runner's format, which the landing page reads (bundle.evalReport).
+ * Same fair-protocol numbers as bench.json; the demo row keeps the id "super-nothink" the landing looks for.
+ * The product-code-path duplicate (pipe-super-nothink) is left out so the landing shows the shared-protocol figure.
+ */
+function writeLegacyTrecJson(rows: { id: string; label: string; group: string; models: string[]; config: string; status: string; metrics?: ReturnType<typeof metrics> }[], report: { generatedAt: string; dataset: { pairs: number; patients: number }; calibration: unknown }) {
+  const file = path.join(ROOT, "public/eval/trec.json");
+  const prev = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+  const KIND: Record<string, string> = { "no-model": "no-model", open: "open-model", closed: "closed-model", system: "open-cascade", specialist: "open-model" };
+  const configs = rows.filter((r) => r.metrics && r.status === "done" && KIND[r.group] && r.id !== "pipe-super-nothink").map((r) => {
+    const m = r.metrics!;
+    return {
+      id: r.id === REFERENCE_ROW ? "super-nothink" : r.id,
+      label: r.id === REFERENCE_ROW ? "Nemotron 3 Super 120B, thinking off (live demo verdict)" : r.group === "closed" ? `${r.label} (closed, comparison only)` : r.label,
+      kind: KIND[r.group], models: r.models, note: r.config,
+      summary: { n: m.n, patients: m.patients, accuracy: m.accuracy, macroF1: m.macroF1, eligiblePrecision: m.perClass[2].precision, eligibleRecall: m.perClass[2].recall, eligibleF1: m.perClass[2].f1, costPerPairUsd: m.costTotalUsd / m.n, costPerPatientUsd: m.costPerPatientUsd, latencyP50Ms: m.latencyP50Ms, latencyP95Ms: m.latencyP95Ms, errors: Math.round(m.invalid.rate * m.n), stub: false },
+    };
+  });
+  const out = {
+    generatedAt: report.generatedAt, stub: false,
+    source: "eval/bench (npm run bench), shared protocol A; the full report is public/eval/bench.json",
+    dataset: { test: "TREC CT 2022", pairs: report.dataset.pairs, patients: report.dataset.patients, classes: ["not_relevant", "excluded", "eligible"], bootstrap: "1000 patient-cluster resamples, seeded" },
+    settings: { temperature: 0, seed: 0, output: "free text, one label regex, no retry on bad answers, no fallback model", latencyNote: "Latency = wall time of the successful API call per pair." },
+    calibration: report.calibration ?? prev.calibration ?? null,
+    bestProduct: "super-nothink",
+    configs,
+    published: prev.published ?? null,
+  };
+  fs.writeFileSync(file, JSON.stringify(out, null, 2) + "\n");
+}
+
 function paretoFront(rows: { id: string; cost: number; f1: number }[]) {
   return rows.filter((r) => !rows.some((o) => o !== r && o.cost <= r.cost && o.f1 >= r.f1 && (o.cost < r.cost || o.f1 > r.f1))).map((r) => r.id);
 }
@@ -198,8 +229,40 @@ function parseArgs(argv: string[]) {
   return a;
 }
 
+/**
+ * Config selection on TREC 2021 only (`--split trec2021 --only a,b`): the same rows and protocol on the 150 calibration
+ * pairs, answers in public/eval/raw-calib/, summary in public/eval/calibration-selection.json. Never touches the test set.
+ */
+async function calibrationSelection(a: Record<string, string>) {
+  const cal = loadTest("trec2021");
+  const dir = path.join(ROOT, "public/eval/raw-calib");
+  fs.mkdirSync(dir, { recursive: true });
+  const only = a.only?.split(",") ?? [];
+  const guard = new BudgetGuard();
+  const rows = ROWS.filter((r) => r.source.type === "shared" && only.includes(r.id));
+  if (!a.report) await Promise.all(rows.map((r) => runSharedRow(r, cal, cal.pairs, guard, Number(a.concurrency ?? 8), dir)));
+  guard.save();
+  const draws = clusterDraws([...new Set(cal.pairs.map((p) => p.patientId))].sort());
+  const items = new Map<string, (Item & { nctId: string })[]>();
+  const summary = rows.map((r) => {
+    const m = new Map(readJsonl<Answer>(path.join(dir, `${r.id}.jsonl`)).map((x) => [pairKey(x), x]));
+    const it = cal.pairs.map((p) => ({ patientId: p.patientId, nctId: p.nctId, label: p.label, pred: m.get(pairKey(p))?.pred ?? -1 }));
+    items.set(r.id, it);
+    const cost = [...m.values()].reduce((s, x) => s + (x.costUsd || 0), 0);
+    return { id: r.id, label: r.label, n: it.length, answered: m.size, macroF1: ciR(ci(it, macroF1, draws)), accuracy: ciR(ci(it, accuracy, draws)), invalidRate: r4(it.filter((x) => x.pred < 0).length / it.length), costUsd: r4(cost) };
+  });
+  summary.sort((x, y) => y.macroF1.value - x.macroF1.value);
+  const winner = summary[0];
+  const vs = summary.slice(1).map((s) => { const d = pairedDiff(items.get(winner.id)!, items.get(s.id)!, macroF1, draws); return { a: winner.id, b: s.id, deltaMacroF1: { value: r4(d.delta), lo: r4(d.lo), hi: r4(d.hi), p: r4(d.p) }, mcnemar: mcnemar(items.get(winner.id)!, items.get(s.id)!) }; });
+  const out = { split: "TREC CT 2021 (calibration, 150 pairs, 30 patients)", purpose: "choose the configuration per model family without looking at the 2022 test set", protocol: "A", rows: summary, winner: winner.id, comparisons: vs, generatedAt: new Date().toISOString() };
+  fs.writeFileSync(path.join(ROOT, "public/eval/calibration-selection.json"), JSON.stringify(out, null, 1) + "\n");
+  for (const s of summary) console.log(`${s.id.padEnd(28)} F1 ${s.macroF1.value.toFixed(3)} [${s.macroF1.lo.toFixed(3)},${s.macroF1.hi.toFixed(3)}] acc ${(s.accuracy.value * 100).toFixed(1)} inv ${(s.invalidRate * 100).toFixed(1)}% $${s.costUsd}`);
+  for (const c of vs) console.log(`${c.a} - ${c.b}: ${JSON.stringify(c.deltaMacroF1)} McNemar p ${c.mcnemar.p.toFixed(3)}`);
+}
+
 export async function main(argv = process.argv.slice(2)) {
   const a = parseArgs(argv);
+  if (a.split === "trec2021") return calibrationSelection(a);
   const test = loadTest("trec2022");
   const pairs = a.limit ? test.pairs.slice(0, Number(a.limit)) : test.pairs;
   const only = a.only?.split(",");
@@ -269,9 +332,13 @@ export async function main(argv = process.argv.slice(2)) {
     calibration: fs.existsSync(calFile) ? JSON.parse(fs.readFileSync(calFile, "utf8")) : null,
     robustness: fs.existsSync(robustFile) ? JSON.parse(fs.readFileSync(robustFile, "utf8")) : null,
     leakCheck: leakCheck(test),
+    configsTried: CONFIGS_TRIED,
+    calibrationSelection: fs.existsSync(path.join(ROOT, "public/eval/calibration-selection.json")) ? JSON.parse(fs.readFileSync(path.join(ROOT, "public/eval/calibration-selection.json"), "utf8")) : null,
+    sampleSize: { pairs: test.pairs.length, patients: test.patients.size, typicalCiHalfWidth: "about 5 to 6 points of macro-F1 or accuracy (patient-cluster bootstrap); differences smaller than that are usually not significant" },
     budget: { ...guard.b, totalUsd: r4(guard.total()) },
   };
   fs.writeFileSync(OUT, JSON.stringify(report, null, 1) + "\n");
+  writeLegacyTrecJson(rows, report);
   const pad = (s: string, n: number) => s.slice(0, n).padEnd(n);
   for (const r of rows) {
     if (!r.metrics) { console.log(`${pad(r.id, 30)} ${r.status}`); continue; }
