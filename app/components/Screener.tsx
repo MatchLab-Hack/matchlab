@@ -149,8 +149,7 @@ function TrialCard({ t, rank, open, onToggle, activeEv, onHover, onPin, note }: 
 const STEPS = [
   { at: 0, label: "Removing personal data from the note", model: "PII scrubber" },
   { at: 0.4, label: "Retrieving candidate trials", model: "Qwen/Qwen3-Embedding-8B" },
-  { at: 1.4, label: "Pre-filtering irrelevant trials", model: "nvidia/Nemotron-3_5-Lightning" },
-  { at: 3, label: "Checking every criterion against the note", model: "nvidia/nemotron-3-super-120b-a12b" },
+  { at: 1.5, label: "Checking every criterion against the note", model: "nvidia/nemotron-3-super-120b-a12b" },
 ];
 
 function Loading({ elapsed }: { elapsed: number }) {
@@ -229,7 +228,7 @@ function Summary({ res }: { res: MatchResponse }) {
         <div className="flex flex-wrap justify-end gap-2">{res.models.map((id) => <ModelBadge key={id} id={id} />)}</div>
         {m && (
           <p className="tnum text-[0.85rem] text-muted">
-            retrieval {usd(m.stage0CostUsd)} · pre-filter {usd(m.stage1CostUsd)} · criterion check {usd(m.stage2CostUsd)}
+            retrieval {usd(m.stage0CostUsd)} · {m.preFilter ? `pre-filter ${usd(m.stage1CostUsd)} · ` : ""}criterion check {usd(m.stage2CostUsd)}
             {m.redactions > 0 && ` · ${m.redactions} personal data item(s) removed before model calls`}
             {m.stub && " · canned demo outputs"}
           </p>
@@ -357,8 +356,6 @@ export default function Screener() {
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="mr-1.5 text-[0.9rem] text-muted">How it works</span>
             <ModelBadge id="Qwen/Qwen3-Embedding-8B" />
-            <Chevron className="-rotate-90 text-muted/70" size={16} />
-            <ModelBadge id="nvidia/Nemotron-3_5-Lightning" />
             <Chevron className="-rotate-90 text-muted/70" size={16} />
             <ModelBadge id="nvidia/nemotron-3-super-120b-a12b" />
           </div>

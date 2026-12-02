@@ -4,9 +4,8 @@ import { Card, ModelBadge } from "@/app/components/ui";
 const STEPS = [
   ["Patient note", "PII scrubber removes names, dates of birth, IDs, phone, email and addresses before any model call", null],
   ["1. Retrieval", "Qwen3-Embedding-8B ranks cached ClinicalTrials.gov trials against the note", "Qwen/Qwen3-Embedding-8B"],
-  ["2. Pre-filter", "Nemotron Lightning: likely or unlikely per trial, cheap and parallel", "nvidia/Nemotron-3_5-Lightning"],
-  ["3. Criterion check", "Nemotron Super 120B: met, violated or unclear per criterion, verbatim evidence, follow-up questions", "nvidia/nemotron-3-super-120b-a12b"],
-  ["Ranked list", "Eligible, excluded, not relevant, red flags, cost and latency of this screening", null],
+  ["2. Criterion check", "Nemotron Super 120B: met, violated or unclear per criterion, verbatim evidence, follow-up questions", "nvidia/nemotron-3-super-120b-a12b"],
+  ["3. Ranked list", "Eligible, excluded, not relevant, red flags, cost and latency of this screening", null],
 ] as const;
 
 function Arrow() {
@@ -25,7 +24,7 @@ export default function ModelsPage() {
         <p className="mt-3 max-w-[62rem] text-[1.15rem] leading-relaxed text-muted">Open models run on Nebius Token Factory in the EU. The closed model is disclosed and used as an eval baseline only. Prices marked * are placeholders until verified against the catalog.</p>
       </div>
       <Card>
-        <ol className="grid grid-cols-5 divide-x divide-line">
+        <ol className="grid grid-cols-4 divide-x divide-line">
           {STEPS.map(([h, d, id], i) => (
             <li key={h} className="relative flex flex-col px-6 py-6">
               <div className="text-[1.05rem] font-semibold text-ink">{h}</div>
@@ -37,7 +36,7 @@ export default function ModelsPage() {
         </ol>
       </Card>
       <div className="max-w-[80rem] leading-relaxed text-body">
-        <span className="font-semibold text-ink">Reliability.</span> Temperature 0 and fixed seed, json_schema structured output (json_object fallback), 2 attempts per model then fallback model, response cache, per-call timeouts. Fallbacks are labelled in the result: Lightning to Nemotron 3 Nano 30B A3B, Super to Nemotron 3 Ultra 550B then gpt-oss-120b. gpt-oss-120b and Claude are eval comparisons only, not in the demo path.
+        <span className="font-semibold text-ink">Why no pre-filter.</span> The full 300-pair eval showed no cascade beating Nemotron Super alone on cost or speed, so the demo goes from retrieval straight to the criterion check. The Lightning pre-filter and few-shot stay as options and eval rows.<br /><span className="font-semibold text-ink">Reliability.</span> Temperature 0 and fixed seed, json_schema structured output (json_object fallback), 2 attempts per model then fallback model, response cache, per-call timeouts. Fallbacks are labelled in the result: Lightning to Nemotron 3 Nano 30B A3B, Super to Nemotron 3 Ultra 550B then gpt-oss-120b. gpt-oss-120b and Claude are eval comparisons only, not in the demo path.
       </div>
       <Card className="overflow-hidden">
         <table className="w-full border-collapse text-left">
