@@ -57,11 +57,12 @@ export function useAgentRun() {
         const line = buf.slice(0, i).trim();
         buf = buf.slice(i + 1);
         if (!line) continue;
-        const msg = JSON.parse(line) as { type: "step"; step: TraceStep } | { type: "partial" | "result"; result: OrchestratedResult } | { type: "error"; error: string };
+        const msg = JSON.parse(line) as { type: "step"; step: TraceStep } | { type: "partial" | "result"; result: OrchestratedResult } | { type: "error"; error: string } | { type: "event" };
         if (msg.type === "step") { pending.push(msg.step); if (!raf) raf = requestAnimationFrame(flush); }
         else if (msg.type === "error") throw new Error(msg.error);
         else if (msg.type === "partial") onPartial?.(msg.result);
-        else { if (raf) cancelAnimationFrame(raf); setTrace(msg.result.trace); setDone(true); return msg.result; }
+        else if (msg.type === "result") { if (raf) cancelAnimationFrame(raf); setTrace(msg.result.trace); setDone(true); return msg.result; }
+        // other line types (e.g. "event" for the agent chat) are not needed here
       }
       if (end) break;
     }
