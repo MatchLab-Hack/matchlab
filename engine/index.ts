@@ -59,9 +59,9 @@ const VERDICT: Verdict[] = ["not_relevant", "excluded", "eligible"];
 export async function matchPatient(note: string, opts: { maxTrials?: number; fewShot?: boolean; prefilter?: boolean } = {}): Promise<MatchResult> {
   const t0 = performance.now();
   const scrubbed = scrubPII(note);
-  const cand = await candidatesForText(scrubbed.text, opts.maxTrials ?? 8);
+  const cand = await candidatesForText(scrubbed.text, opts.maxTrials ?? 6);
   if (!cand.trials.length) throw new Error("No candidate trials found");
-  const r = await runCascade(scrubbed.text, cand.trials, { maxSurvivors: opts.maxTrials ?? 8, fewShot: opts.fewShot ?? false, prefilter: opts.prefilter ?? false });
+  const r = await runCascade(scrubbed.text, cand.trials, { maxSurvivors: opts.maxTrials ?? 6, fewShot: opts.fewShot ?? false, prefilter: opts.prefilter ?? false });
   const models = [...new Set([...(cand.embedded || r.stats.fewShotCases > 0 ? [EMBED_MODEL] : []), ...r.models.used])];
   return {
     trials: r.results.map((t) => ({

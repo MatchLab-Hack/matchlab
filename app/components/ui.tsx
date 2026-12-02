@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 export type Status = "met" | "violated" | "unclear";
 
@@ -45,6 +45,7 @@ export function modelShort(id: string): { name: string; role: string } {
   const s = id.toLowerCase();
   if (s.includes("qwen") && s.includes("embed")) return { name: "Qwen3-Embedding-8B", role: "Retrieval" };
   if (s.includes("lightning")) return { name: "Nemotron Lightning", role: "Pre-filter" };
+  if (s.includes("super-vl") || s.includes("super_vl")) return { name: "Nemotron 3.5 Super VL", role: "Criterion check" };
   if (s.includes("super")) return { name: "Nemotron Super 120B", role: "Criterion check" };
   if (s.includes("nemotron")) return { name: "Nemotron " + id.split("/").pop(), role: "Fallback" };
   if (s.includes("gpt-oss")) return { name: "gpt-oss-120b", role: "Fallback" };
@@ -63,8 +64,8 @@ export function ModelBadge({ id, withRole = true }: { id: string; withRole?: boo
   );
 }
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl bg-surface shadow-card ${className}`}>{children}</div>;
+export function Card({ children, className = "", ...rest }: { children: ReactNode; className?: string } & Omit<HTMLAttributes<HTMLDivElement>, "className" | "children">) {
+  return <div {...rest} className={`rounded-2xl bg-surface shadow-card ${className}`}>{children}</div>;
 }
 
 export function Spinner({ size = 20 }: { size?: number }) {

@@ -101,7 +101,7 @@ export async function checkCriteria(patient: string, t: Trial, model = CRITERIA_
   const list = items.map((c, i) => `${i}. [${c.type}] ${c.text.slice(0, 400)}`).join("\n");
   const shots = examples.length ? `SIMILAR LABELLED CASES (TREC CT 2021 expert judgments, use them to calibrate how strict to be; they are different patients):\n${formatExamples(examples)}\n\n` : "";
   const user = `${shots}PATIENT:\n${patient}\n\nTRIAL ${t.nctId}: ${t.title}\nCRITERIA:\n${list}`;
-  const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM }, { role: "user", content: user }], criteriaSchema, { model, maxTokens: 12000, timeoutMs: 120_000, stubJson: () => stubCriteria(patient, items) });
+  const r = await chatJSON([{ role: "system", content: CRITERIA_SYSTEM }, { role: "user", content: user }], criteriaSchema, { model, maxTokens: 12000, timeoutMs: 120_000, thinking: process.env.MATCHLAB_CRITERIA_THINKING === "on" ? undefined : false, stubJson: () => stubCriteria(patient, items) });
   const byId = new Map(r.output.criteria.map((c) => [c.id, c]));
   const norm = (x: string) => x.toLowerCase().replace(/\s+/g, " ").trim();
   const np = norm(patient);
@@ -132,7 +132,7 @@ export async function runCascade(rawPatient: string, trials: Trial[], opts: Casc
   const patient = scrubbed.text;
   const screenModel = opts.screenModel ?? SCREEN_MODEL;
   const criteriaModel = opts.criteriaModel ?? CRITERIA_MODEL;
-  const conc = opts.concurrency ?? 6;
+  const conc = opts.concurrency ?? 8;
   const t0 = performance.now();
   let errors = 0;
   let c1 = 0, c2 = 0, tin = 0, tout = 0;
