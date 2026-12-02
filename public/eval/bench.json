@@ -3841,6 +3841,179 @@
     "tokensIn": 4159196,
     "tokensOut": 146371
    }
+  },
+  {
+   "id": "ft-qwen3-8b-rs",
+   "label": "Qwen3-8B LoRA fine-tune (Nemotron Super rationales, rejection-sampled), Modal",
+   "group": "open",
+   "config": "Protocol A prompt and parser; temperature 0; thinking off; max_tokens 2048 (vLLM max-model-len 8192); vLLM 0.15.1 on one Modal L40S. Cost = L40S GPU time ($1.95/h) / pairs.",
+   "models": [
+    "Qwen/Qwen3-8B (LoRA)"
+   ],
+   "note": "LoRA r16/alpha32, lr 1e-4, 2 epochs on 1,381 TREC 2021 pairs (45 non-calib patients): Nemotron 3 Super 120B answered blind with {reason, label}, kept only when its label matched the physician label. Trained on a Modal B200 in 8 min (Token Factory jobs never left the queue). Epoch chosen on 2021 calibration (base .556, ep1 .627, ep2 .647); frozen at 009da2c before the single 2022 run.",
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": "eval/finetune/to-bench.ts ft-2022.jsonl",
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.6433,
+     "lo": 0.58,
+     "hi": 0.7
+    },
+    "macroF1": {
+     "value": 0.6432,
+     "lo": 0.5815,
+     "hi": 0.7005
+    },
+    "perClass": [
+     {
+      "precision": 0.7358,
+      "recall": 0.78,
+      "f1": 0.7573,
+      "support": 100
+     },
+     {
+      "precision": 0.5214,
+      "recall": 0.61,
+      "f1": 0.5622,
+      "support": 100
+     },
+     {
+      "precision": 0.7013,
+      "recall": 0.54,
+      "f1": 0.6102,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      78,
+      20,
+      2,
+      0
+     ],
+     [
+      18,
+      61,
+      21,
+      0
+     ],
+     [
+      10,
+      36,
+      54,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.0233,
+    "costPerPatientUsd": 0.00046583333333333166,
+    "costPer1kPairsUsd": 0.0776388888888886,
+    "latencyP50Ms": 3043,
+    "latencyP95Ms": 7740,
+    "tokensIn": 231428,
+    "tokensOut": 17543
+   }
+  },
+  {
+   "id": "ensemble-vote-4-ft",
+   "label": "Voting ensemble, 4 voters: Super 120B + fine-tuned Qwen3-8B + Nano + Super VL (thinking off)",
+   "group": "system",
+   "config": "Plurality of the members' Protocol A labels; invalid abstains; tie goes to the earliest member in order super-120b-nothink, ft-qwen3-8b-rs, nano, super-vl-nothink (2021 macro-F1 rank). Cost = sum of members; latency = max of members per pair.",
+   "models": [
+    "nvidia/nemotron-3-super-120b-a12b",
+    "Qwen/Qwen3-8B (LoRA)",
+    "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B",
+    "nvidia/Nemotron-3.5-Super-VL"
+   ],
+   "note": "Rule frozen on TREC 2021 calibration only (eval/finetune/modal/ensemble-ft-rule.json, 2021 macro-F1 .654 vs .640 for the 3-voter), committed at 009da2c, then scored once on 2022.",
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": "eval/finetune/to-bench.ts ensemble-vote-4-ft.jsonl",
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.75,
+     "lo": 0.6933,
+     "hi": 0.8033
+    },
+    "macroF1": {
+     "value": 0.7476,
+     "lo": 0.6914,
+     "hi": 0.8022
+    },
+    "perClass": [
+     {
+      "precision": 0.7946,
+      "recall": 0.89,
+      "f1": 0.8396,
+      "support": 100
+     },
+     {
+      "precision": 0.6667,
+      "recall": 0.64,
+      "f1": 0.6531,
+      "support": 100
+     },
+     {
+      "precision": 0.7826,
+      "recall": 0.72,
+      "f1": 0.75,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      89,
+      10,
+      1,
+      0
+     ],
+     [
+      17,
+      64,
+      19,
+      0
+     ],
+     [
+      6,
+      22,
+      72,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.2204,
+    "costPerPatientUsd": 0.004407608933333333,
+    "costPer1kPairsUsd": 0.7346014888888888,
+    "latencyP50Ms": 3104,
+    "latencyP95Ms": 7740,
+    "tokensIn": 916553,
+    "tokensOut": 134848
+   }
   }
  ],
  "vsReference": {
