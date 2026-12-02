@@ -139,6 +139,18 @@ describe("agent chat grounding guard", () => {
     expect(r.trace.at(-1)).toMatchObject({ step: "answer", status: "done" });
   });
 
+  it("never runs an identical tool call twice in one turn", async () => {
+    let call = 0;
+    __setTransport(async () => {
+      call++;
+      const out = call <= 3 ? { ...base, action: "get_criteria", status: "met" } : { ...base, action: "answer", answer: "Type 2 diabetes is met.", citations: [{ trial: "", criterion: 0, evidence: "A 58-year-old man with type 2 diabetes." }] };
+      return { text: JSON.stringify(out), usage: { inputTokens: 1, outputTokens: 1 }, stub: false };
+    });
+    const r = await runAgentTurn({ messages: [{ role: "user", content: "Which criteria are met?" }], result: { trials: TRIALS }, note: NOTE });
+    expect(r.trace.filter((s) => s.step === "get_criteria")).toHaveLength(1);
+    expect(r.grounded).toBe(true);
+  });
+
   it("feature flag defaults on and can be turned off", () => {
     expect(agentChatEnabled({})).toBe(true);
     expect(agentChatEnabled({ MATCHLAB_AGENT_CHAT: "off" })).toBe(false);

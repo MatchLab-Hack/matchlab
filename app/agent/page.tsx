@@ -13,7 +13,7 @@ export default function AgentPage() {
       <div className="mx-auto max-w-xl py-24 text-center">
         <h1 className="text-[1.6rem] font-semibold">Agent chat is turned off</h1>
         <p className="mt-3 text-muted">Use Ask MatchLab on the result page instead.</p>
-        <Link href="/" className="mt-6 inline-block font-medium text-accent hover:underline">Back to screening</Link>
+        <Link href="/screen" className="mt-6 inline-block font-medium text-accent hover:underline">Back to screening</Link>
       </div>
     );
   }
