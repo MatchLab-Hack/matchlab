@@ -26,6 +26,15 @@ export default function AgentChatVoice() {
   const activity = useRef<string | null>(null);
   const [step, setStep] = useState<string | null>(null);
   const demo = useVoiceDemo(setMic, setRemote, setStatus, setLines, setStep, setSpeaking);
+  // Phones: the mic is a 44 px touch target like the composer's other buttons.
+  const [micSize, setMicSize] = useState(38);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setMicSize(mq.matches ? 44 : 38);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const open = status === "connecting" || status === "live" || !!demo;
   const thinking = !!tool || !!step;
@@ -42,7 +51,7 @@ export default function AgentChatVoice() {
           return (
             <VoiceButton
               chat={api}
-              size={38}
+              size={micSize}
               color={{ base: "#2257d6", strong: "#1a46b0" }}
               onStream={(s, who) => (who === "user" ? setMic(s) : setRemote(s))}
               onSession={(s) => { stop.current = s; }}
