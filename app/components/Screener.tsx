@@ -359,7 +359,7 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
             <h1 className="text-[3rem] font-semibold leading-[1.08]">Find the right trial for this patient.</h1>
             <p className="mt-4 max-w-[46rem] text-[1.3rem] leading-relaxed text-muted">Paste a patient summary. MatchLab checks every inclusion and exclusion criterion, quotes the evidence from the note and tells you what to ask next.</p>
           </div>
-          <div className="grid grid-cols-[1fr_28rem] gap-5">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_28rem]">
            <div className="flex flex-col">
             <label htmlFor="note" className="mb-2.5 block font-medium text-ink">{docSource ? <>Patient summary <span className="font-normal text-muted">read from the document, check and edit before screening</span></> : "Patient summary"}</label>
             <Card className="flex flex-1 flex-col transition-shadow duration-200 focus-within:shadow-raised focus-within:ring-2 focus-within:ring-accent/30">
@@ -386,7 +386,7 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
             <div className="mb-2.5 flex items-baseline justify-between">
               <h2 className="text-[1rem] font-medium text-ink">Or try an example patient</h2>
               {patients.length > 6 && (
-                <select value="" onChange={(e) => { const p = patients.find((x) => x.id === e.target.value); if (p) pick(p); }} name="example-patient" aria-label="All demo patients" className={`${SELECT} w-[19rem] text-[0.95rem]`}>
+                <select value="" onChange={(e) => { const p = patients.find((x) => x.id === e.target.value); if (p) pick(p); }} name="example-patient" aria-label="All demo patients" className={`${SELECT} w-full text-[0.95rem] sm:w-[19rem]`}>
                   <option value="">All {patients.length} demo patients</option>
                   {patients.map((p) => <option key={p.id} value={p.id}>Patient {p.id}: {label(p)}</option>)}
                 </select>

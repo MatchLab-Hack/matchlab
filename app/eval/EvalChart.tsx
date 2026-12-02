@@ -86,7 +86,7 @@ function Legend() {
 }
 
 const ROW_H = 38;
-const GRID = "grid grid-cols-[2rem_minmax(16rem,22rem)_10.5rem_1fr_4.5rem] items-center gap-x-3";
+const GRID = "grid min-w-[44rem] grid-cols-[2rem_minmax(16rem,22rem)_10.5rem_1fr_4.5rem] items-center gap-x-3"; // min width: on phones the chart scrolls sideways inside its wrapper
 
 /** One HTML row per model (name, tag, plot, value), so labels and marks are aligned by construction. Plot positions are percentages. */
 function Board({ rows, metric, metricName, m, sel, setHover }: { rows: ChartRow[]; metric: Metric; metricName: string; m: (r: ChartRow) => { value: number; lo: number; hi: number }; sel: string | null; liveId?: string; setHover: (id: string | null) => void }) {
@@ -100,7 +100,7 @@ function Board({ rows, metric, metricName, m, sel, setHover }: { rows: ChartRow[
     </div>
   );
   return (
-    <div className="mt-5" role="table" aria-label={`${metricName} with 95% confidence intervals per model`}>
+    <div className="mt-5 overflow-x-auto" role="table" aria-label={`${metricName} with 95% confidence intervals per model`}>
       <div className={`${GRID} h-7 text-[0.8rem] text-muted`} role="row">
         <span /><span>Model or system</span><span /><span className="relative h-full"><span className="absolute bottom-1 -translate-x-1/2 whitespace-nowrap" style={{ left: X(1 / 3) }}>chance 33%</span></span><span className="text-right">{metric === "acc" ? "Accuracy" : "Macro-F1"}</span>
       </div>
