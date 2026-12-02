@@ -157,7 +157,7 @@ class Specialist:
         cfg_path = Path("/adapters/serving.json")
         if cfg_path.exists():
             cfg = json.loads(cfg_path.read_text())
-            if not Path(cfg["adapter_path"], "adapter_config.json").exists():
+            if cfg.get("adapter_path") and not Path(cfg["adapter_path"], "adapter_config.json").exists():
                 print("serving.json names", cfg["adapter_path"], "but it holds no adapter: serving base only", flush=True)
                 cfg["adapter_path"] = None
         else:  # no adapter uploaded yet: plain Nemotron base under the name "base"
@@ -203,8 +203,11 @@ def upload(job_id: str = ""):
     job_id = job_id or rec.get("job_id")
     if not job_id:
         sys.exit("no job id: pass --job-id or create data/runs/train_job.json")
-    if rec.get("job_id") != job_id:
-        sys.exit(f"data/runs/train_job.json is for {rec.get('job_id')}, not {job_id}: cannot tell the start weights")
+    if rec.get("job_id") != job_id:  # several jobs: find the record for this one among data/runs/train_job*.json
+        recs = [json.loads(f.read_text()) for f in sorted((ROOT / "data/runs").glob("train_job*.json"))]
+        rec = next((r for r in recs if r.get("job_id") == job_id), None)
+        if rec is None:
+            sys.exit(f"no data/runs/train_job*.json for {job_id}: cannot tell the start weights")
     folder = checkpoint_dir(ROOT, job_id)
     ok, info, problems = verify_adapter(folder)
     if not ok:
@@ -218,6 +221,19 @@ def upload(job_id: str = ""):
                 batch.put_file(f, f"/{LORA_NAME}/{f.name}")
         batch.put_file(io_bytes(json.dumps(cfg, indent=1)), "/serving.json")
     print(f"uploaded {adir} -> volume trialmatch-lora:/{LORA_NAME}")
+
+
+@app.local_entrypoint()
+def set_base(base: str = "nemotron"):
+    """Serve a base model alone (no adapter) as "base": --base nemotron | qwen. Overwrites serving.json.
+
+    Takes effect at the next container start: `modal app stop trialmatch-specialist -y` then `modal deploy` again.
+    """
+    repo, rev = {"nemotron": NEMOTRON, "qwen": QWEN}[base]
+    cfg = {"base_model": repo, "revision": rev, "lora_name": LORA_NAME, "adapter_path": None}
+    with lora_vol.batch_upload(force=True) as batch:
+        batch.put_file(io_bytes(json.dumps(cfg, indent=1)), "/serving.json")
+    print("serving.json ->", json.dumps(cfg))
 
 
 def io_bytes(s):

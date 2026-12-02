@@ -12,7 +12,8 @@ Load it into the shell without printing it: `set -a; . data/serve_secrets.env; s
 $M run serve/modal_app.py::fetch_weights --repo nvidia/Qwen3-Nemotron-32B-RLBFF --revision 9e794640bdb13ee1424f418b317fd10ac93683e4
 ```
 
-Skips files already cached, so it is safe to re-run. Without it the first GPU start downloads the weights itself.
+For a LoRA trained on plain Qwen3-32B (`from_checkpoint: null`), also cache
+`--repo Qwen/Qwen3-32B --revision 9216db5781bf21249d130ec9da846c4624c16137`. Skips files already cached, so it is safe to re-run. Without it the first GPU start downloads the weights itself.
 
 ## a. Upload the LoRA adapter
 
@@ -21,9 +22,12 @@ Skips files already cached, so it is safe to re-run. Without it the first GPU st
 $M run serve/modal_app.py::upload --job-id <job_id>            # adapter files + serving.json -> Volume trialmatch-lora
 ```
 
-`upload` needs `data/runs/train_job.json` for the same job id (it reads `from_checkpoint` to pick the base weights).
+`upload` finds the job's record among `data/runs/train_job*.json` and reads `from_checkpoint` to pick the base
+weights (Nemotron-RLBFF, or plain Qwen3-32B when it is null).
 The server reads `serving.json` only when a container starts: if one is running, stop the app (d) and deploy again.
-With no adapter on the Volume the server still starts and serves only `base`.
+With no adapter on the Volume the server still starts and serves only `base` (Nemotron by default). To serve a base
+alone: `$M run serve/modal_app.py::set_base --base qwen` (or `nemotron`); this replaces serving.json, so run
+`upload` again afterwards to serve the adapter.
 
 ## b. Deploy
 
