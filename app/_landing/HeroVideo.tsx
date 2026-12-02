@@ -31,8 +31,10 @@ export function HeroVideo({ mp4, webm, poster, aspect }: { mp4: string; webm: st
     io.observe(el);
     return () => io.disconnect();
   }, [still]);
+  // The recorded loop predates the white bots and still shows NVIDIA-green orbs: render it monochrome
+  // (pearl white / graphite) until it is re-recorded.
   return (
-    <div className="ml-ui" style={{ borderRadius: 12, overflow: "hidden", aspectRatio: aspect, background: "#1a1614" }}>
+    <div className="ml-ui" style={{ borderRadius: 12, overflow: "hidden", aspectRatio: aspect, background: "#1a1614", filter: "grayscale(1)" }}>
       {still ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={poster} alt="MatchLab screening a patient" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
