@@ -4,16 +4,19 @@
 
   // Eval rows: TREC CT 2022, 300 pairs, macro-F1, fair protocol (same prompt and schema for every model),
   // from public/eval/bench.json (benchmark lead, fm/hh-bench). Full table with 95% CIs: matchlab-app.pages.dev/eval
-  // Model colours (benchmark lead's scheme): Nemotron = NVIDIA greens, Claude = clay, GPT = dark grey,
-  // DeepSeek = blue, gpt-oss = grey-green, no model = light grey. Open weights = filled dot, closed = hollow dot.
-  const COL = { nv: "#76b900", nv2: "#9fcf3a", nv3: "#5a8f00", claude: "#d97757", gpt: "#3b3f46", deepseek: "#4d6bfe", oss: "#8aa38f", none: "#cfd4dd" };
+  // Model colours: public/eval/palette.json (benchmark lead). Open weights = filled dot, closed = hollow ring;
+  // the live MatchLab model gets a larger dot with an ink ring.
+  const COL = {
+    super: "#76B900", vl: "#4F8F1A", ultra: "#2F5E0F", nano: "#8FC43A",
+    claude: "#A9482A", gpt: "#1F2328", deepseek: "#2F62C8", oss: "#5E9C8A", none: "#B8BEC8",
+  };
   const EVAL = [
-    { name: "Nemotron Super 120B", note: "demo", f1: 0.729, cost: "$0.0017", c: COL.nv, hero: true },
+    { name: "Nemotron Super 120B", note: "demo", f1: 0.729, cost: "$0.0017", c: COL.super, hero: true },
     { name: "Claude Opus 5.5", f1: 0.728, cost: "$0.0490", c: COL.claude, closed: true },
-    { name: "Nemotron 3 Nano 30B", f1: 0.715, cost: "$0.0007", c: COL.nv2 },
-    { name: "Nemotron 3.5 Super VL", f1: 0.705, cost: "$0.0016", c: COL.nv3 },
+    { name: "Nemotron 3 Nano 30B", f1: 0.715, cost: "$0.0007", c: COL.nano },
+    { name: "Nemotron 3.5 Super VL", f1: 0.705, cost: "$0.0016", c: COL.vl },
     { name: "Claude Sonnet 5.5", f1: 0.701, cost: "$0.0206", c: COL.claude, closed: true },
-    { name: "Nemotron 3 Ultra 550B", f1: 0.648, cost: "$0.0124", c: COL.nv2 },
+    { name: "Nemotron 3 Ultra 550B", f1: 0.648, cost: "$0.0124", c: COL.ultra },
     { name: "DeepSeek V4.1 Flash", f1: 0.638, cost: "$0.0036", c: COL.deepseek },
     { name: "GPT-6.2 Sol Healthcare", f1: 0.635, cost: "$0.0114", c: COL.gpt, closed: true },
     { name: "gpt-oss-120b", f1: 0.628, cost: "$0.0015", c: COL.oss },
