@@ -91,7 +91,7 @@ export function Mark({ size = 22, dotted = false }: { size?: number; dotted?: bo
 
 /* ---------------- Hero product stage ---------------- */
 
-export function HeroStage() {
+export function HeroStage({ demo }: { demo?: { score: string; metric: string; cost: string } }) {
   const quotes = TOP.criteria.map((c) => c.evidence ?? "");
   const unclear = TOP.criteria.filter((c) => c.status === "unclear" && c.question);
   const met = TOP.criteria.filter((c) => c.status === "met").length;
@@ -100,7 +100,7 @@ export function HeroStage() {
       <div className="ml-ui-head" style={{ padding: "12px 18px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <span style={{ color: "var(--ui-ink)" }}><Mark size={20} /></span>
-          {["Screen", "Batch", "Eval", "Models"].map((t, i) => (
+          {["Agent", "Batch", "Sponsor", "Eval"].map((t, i) => (
             <span key={t} style={{ padding: "4px 10px", borderRadius: 5, background: i === 0 ? "rgb(250 251 247 / .07)" : undefined, color: i === 0 ? "var(--ui-ink)" : undefined }}>{t}</span>
           ))}
         </div>
@@ -168,10 +168,9 @@ export function HeroStage() {
         <aside style={{ borderLeft: "1px solid var(--ui-line)", padding: "20px 20px 24px", display: "flex", flexDirection: "column", gap: 10 }}>
           <b style={{ fontWeight: 500, fontSize: 14 }}>This screening</b>
           {[
-            ["Time", `${(SAMPLE.latencyMs / 1000).toFixed(1)} s`],
-            ["Model cost", `$${SAMPLE.costUsd.toFixed(4)}`],
             ["Trials ranked", String(TRIALS.length)],
             ["Likely eligible", String(TRIALS.filter((t) => t.verdict === "eligible").length)],
+            ...(demo ? [["Cost per patient", demo.cost], [`${demo.metric}, TREC 2022`, demo.score]] : []),
           ].map(([k, val], i) => (
             <div key={k} className="ml-a" style={v({ "--i": i, "--base": "1800ms", display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingBottom: 8, borderBottom: "1px solid var(--ui-line)" })}>
               <span style={{ color: "var(--ui-muted)" }}>{k}</span>

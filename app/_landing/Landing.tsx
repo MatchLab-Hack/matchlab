@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { mono, sans, serif } from "@/app/fonts";
 import { fmtScore, shortName, usd, type ConfigStat, type LandingStats } from "./format";
 import HeroBackdrop from "@/app/components/hero-stage/HeroBackdrop";
+import { HERO_VIDEO, HeroVideo } from "./HeroVideo";
 import { HeroFloat, HeroStage, Mark, StepCriteria, StepEvidence, StepIntake, StepRetrieval } from "./visuals";
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
@@ -140,6 +141,9 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
   const [intro, setIntro] = useState<"pending" | "run">("pending");
   const [scrolled, setScrolled] = useState(false);
   const fontVars = useMemo(() => `${serif.variable} ${sans.variable} ${mono.variable}`, []);
+  // The hero mock's summary shows the demo model's numbers from the eval report.
+  const ours = stats?.configs.find((c) => c.ours);
+  const demoNumbers = ours && stats ? { score: `${fmtScore(ours.score.value, stats.metric)}`, metric: stats.metric, cost: usd(ours.costPerPatientUsd) } : undefined;
 
   // Intro cue, scroll reveals, theme flip and hover dot fields.
   useEffect(() => {
@@ -226,15 +230,22 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
             <Link className="ml-btn ml-intro" href={DEMO} style={v({ "--intro-delay": "0.8s" })}>{CTA}</Link>
           </div>
           <div className="ml-wide">
-            <div className="ml-stage-wrap" style={{ maxWidth: 1312, marginInline: "auto" }}>
-              <div className="ml-stage" style={{ marginRight: 46 }}>
-                <HeroStage />
-                <div className="ml-stage-scrim" />
+            {HERO_VIDEO ? (
+              /* Product loop in the same dark frame; fixed aspect ratio, so nothing shifts while it loads. */
+              <div className="ml-stage-wrap" style={{ maxWidth: 1266, marginInline: "auto" }}>
+                <div className="ml-stage"><HeroVideo {...HERO_VIDEO} /></div>
               </div>
-              <div className="ml-stage" style={{ position: "absolute", right: 0, top: 268, zIndex: 6 }}>
-                <HeroFloat />
+            ) : (
+              <div className="ml-stage-wrap" style={{ maxWidth: 1312, marginInline: "auto" }}>
+                <div className="ml-stage" style={{ marginRight: 46 }}>
+                  <HeroStage demo={demoNumbers} />
+                  <div className="ml-stage-scrim" />
+                </div>
+                <div className="ml-stage" style={{ position: "absolute", right: 0, top: 268, zIndex: 6 }}>
+                  <HeroFloat />
+                </div>
               </div>
-            </div>
+            )}
           </div>
           <div className="ml-trust ml-wide" data-reveal>
             <span className="ml-trust-label">Built on open models and open data</span>
