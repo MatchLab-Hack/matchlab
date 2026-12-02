@@ -3,6 +3,13 @@
 Keeps only teacher answers that are valid, internally consistent AND agree with the physicians.
 The student is trained on the short STUDENT_SYSTEM prompt (not the long teacher prompt),
 so inference stays cheap; the target is the compact JSON with short reasons.
+
+Several run files can be merged (comma-separated globs): the parallel teacher workers and the hinted retry pass.
+Per pair the first unhinted answer that agrees with the physicians wins; a hinted answer is used only when no
+unhinted one agrees. The longest --drop-longest share of examples is removed before balancing.
+
+  python scripts/build_sft.py --train-run "data/runs/teacher*_train*.jsonl,data/runs/hinted_train.jsonl" \
+      --val-run "data/runs/teacher_dev.jsonl,data/runs/hinted_dev.jsonl"
 """
 import argparse
 import collections
@@ -22,9 +29,25 @@ def approx_tokens(s):
     return len(s) // 3.6
 
 
-def build(run_file, topics, trials, balance):
-    rows = [json.loads(l) for l in open(run_file)]
-    kept = [r for r in rows if r.get("valid") and r.get("match")]
+def read_runs(pattern):
+    files = [f for pat in pattern.split(",") for f in sorted(ROOT.glob(pat.strip()))]
+    if not files:
+        sys.exit(f"no run files match {pattern}")
+    rows = [json.loads(l) for f in files for l in open(f)]
+    return files, rows
+
+
+def build(pattern, topics, trials, balance, drop_longest):
+    files, rows = read_runs(pattern)
+    best = {}
+    for r in rows:  # unhinted agreement beats hinted agreement; first one wins otherwise
+        if not (r.get("valid") and r.get("match")):
+            continue
+        k = (r["year"], r["topic"], r["nct_id"])
+        if k not in best or (best[k].get("hinted") and not r.get("hinted")):
+            best[k] = r
+    kept = list(best.values())
+    pairs_seen = {(r["year"], r["topic"], r["nct_id"]) for r in rows}
     out, dropped_long = [], 0
     for r in kept:
         user = user_message(topics[r["year"]][r["topic"]], trials[r["nct_id"]])
@@ -32,22 +55,31 @@ def build(run_file, topics, trials, balance):
         if approx_tokens(STUDENT_SYSTEM + user + target) > MAX_TOKENS:
             dropped_long += 1
             continue
-        out.append((r["gold"], {"messages": [
+        out.append((r["gold"], bool(r.get("hinted")), {"messages": [
             {"role": "system", "content": STUDENT_SYSTEM},
             {"role": "user", "content": user},
             {"role": "assistant", "content": target}]}))
+    dropped_top = 0
+    if drop_longest and out:
+        size = lambda t: approx_tokens("".join(m["content"] for m in t[2]["messages"]))
+        out.sort(key=size)
+        dropped_top = int(len(out) * drop_longest)
+        out = out[: len(out) - dropped_top]
     by = collections.defaultdict(list)
-    for g, ex in out:
-        by[g].append(ex)
+    for g, hinted, ex in out:
+        by[g].append((hinted, ex))
     if balance:  # cap each label at 1.3x the smallest so no label dominates
         cap = int(min(len(v) for v in by.values()) * 1.3)
         for g in by:
             random.Random(1).shuffle(by[g])
             by[g] = by[g][:cap]
-    final = [ex for v in by.values() for ex in v]
+    final = [ex for v in by.values() for _, ex in v]
     random.Random(2).shuffle(final)
-    stats = {"teacher_rows": len(rows), "kept_agree": len(kept), "too_long": dropped_long,
-             "final": len(final), "by_label": {g: len(v) for g, v in by.items()}}
+    stats = {"files": len(files), "pairs_seen": len(pairs_seen), "kept_agree": len(kept),
+             "hinted_kept": sum(bool(r.get("hinted")) for r in kept), "too_long": dropped_long,
+             f"dropped_longest_{drop_longest:.0%}": dropped_top, "final": len(final),
+             "by_label": {g: len(v) for g, v in by.items()},
+             "hinted_by_label": {g: sum(h for h, _ in v) for g, v in by.items()}}
     return final, stats
 
 
@@ -55,12 +87,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--train-run", default="data/runs/teacher_train.jsonl")
     ap.add_argument("--val-run", default="data/runs/teacher_dev.jsonl")
+    ap.add_argument("--drop-longest", type=float, default=0.05, help="share of longest examples to drop (0.05 = 5%%)")
     a = ap.parse_args()
     topics = json.loads((ROOT / "data/topics.json").read_text())
     trials = {json.loads(l)["nct_id"]: json.loads(l) for l in open(ROOT / "data/trials.jsonl")}
     (ROOT / "data/sft").mkdir(exist_ok=True)
     for name, path, bal in (("train", a.train_run, True), ("val", a.val_run, False)):
-        rows, stats = build(ROOT / path, topics, trials, bal)
+        rows, stats = build(path, topics, trials, bal, a.drop_longest)
         with open(ROOT / f"data/sft/{name}.jsonl", "w") as f:
             for ex in rows:
                 f.write(json.dumps(ex, ensure_ascii=False) + "\n")
