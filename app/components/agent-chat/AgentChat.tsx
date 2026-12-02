@@ -16,6 +16,8 @@ import { ChoiceCard, CriteriaCard, FollowupsCard, RecheckCard, SpecialistCard, T
 import { AGENTS, DEMO_PATIENTS, ORB, STORAGE_KEY, VERDICT_LABEL, type AgentId } from "./tokens";
 import { decodeSession, encodeSession, type AgentSession } from "./open";
 import { agentModeOn, agentStepToChat, screeningBody, screenWithAgent, screenWithPipeline } from "./screening";
+import { ReasoningBlock } from "./ReasoningBlock";
+import type { TraceStep as AgentStep } from "@/engine/orchestrator/types";
 import { ACCEPT, prepareDocument } from "@/app/components/docImage";
 
 import { DEMO_PATIENT_IDS, demoOrder } from "@/app/components/demo";
@@ -114,6 +116,15 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
   const draftRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const stepsRef = useRef<Map<string, TraceStep>>(new Map());
+  // Reasoning block: the raw orchestrator steps of the last screening and its wall time.
+  const [rawSteps, setRawSteps] = useState<AgentStep[]>([]);
+  const [screenT0, setScreenT0] = useState(0);
+  const [screenMs, setScreenMs] = useState(0);
+  useEffect(() => {
+    if (!screening) return;
+    const id = setInterval(() => setScreenMs(performance.now() - screenT0), 100);
+    return () => clearInterval(id);
+  }, [screening, screenT0]);
 
   const start = useCallback((s: Session, lead: Msg[] = [], keepTrace = false) => {
     setSession(s);
@@ -155,20 +166,27 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
     const lead: Msg = { id: ++idRef.current, role: "user", text: shown, intro: true };
     setMsgs([lead]);
     const t0 = performance.now();
+    setScreenT0(t0); setScreenMs(0); setRawSteps([]);
     try {
       let d: MatchResult | null = null;
       if (await agentModeOn()) {
         d = await screenWithAgent(b.body, (st) => {
           stepsRef.current.set(st.id, agentStepToChat(st));
           setTrace([...stepsRef.current.values()].slice(-60));
+          setRawSteps((r) => [...r, st]);
         }).catch(() => null);
       }
       if (!d) {
         stepsRef.current = new Map();
+        const now = Math.round(performance.now() - t0);
+        setRawSteps([{ id: "pipeline", step: "search_trials", agent: "retrieval", model: "pipeline", startedMs: now, costUsd: 0, status: "running", summary: "Screening the open trials" }]);
         setTrace([{ step: "screen", agent: "orchestrator", model: "pipeline", startedMs: 0, endedMs: 0, costUsd: 0, status: "running", summary: "Screening candidate trials" }]);
         d = await screenWithPipeline(b.body);
-        setTrace([{ step: "screen", agent: "orchestrator", model: d.models?.join(", ") ?? "", startedMs: 0, endedMs: Math.round(performance.now() - t0), costUsd: d.costUsd, status: "done", summary: `Screened ${d.trials.length} trials` }]);
+        const end = Math.round(performance.now() - t0);
+        setRawSteps([{ id: "pipeline", step: "search_trials", agent: "retrieval", model: "pipeline", startedMs: now, endedMs: end, costUsd: d.costUsd, status: "done", summary: `Screened ${d.trials.length} trials` }]);
+        setTrace([{ step: "screen", agent: "orchestrator", model: d.models?.join(", ") ?? "", startedMs: 0, endedMs: end, costUsd: d.costUsd, status: "done", summary: `Screened ${d.trials.length} trials` }]);
       }
+      setScreenMs(performance.now() - t0);
       if (!d.trials?.length) throw new Error("No open trials matched this patient. Add more detail (diagnosis, age, key findings) and try again.");
       const s: Session = { note: d.meta?.note ?? b.body.text ?? shown, result: d, patientLabel: label };
       try { sessionStorage.setItem(STORAGE_KEY, encodeSession(s)); } catch { /* quota */ }
@@ -178,6 +196,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
       setErr(e instanceof Error ? e.message : String(e));
       setMsgs([]);
       setTrace([]);
+      setRawSteps([]);
     } finally { setScreening(false); }
   }
 
@@ -206,7 +225,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
 
   function newScreening() {
     try { sessionStorage.removeItem(STORAGE_KEY); } catch {}
-    setSession(null); setMsgs([]); setTrace([]); setAgent("orchestrator"); setErr(null); setFocus(undefined); setCost(0);
+    setSession(null); setMsgs([]); setTrace([]); setRawSteps([]); setAgent("orchestrator"); setErr(null); setFocus(undefined); setCost(0);
     requestAnimationFrame(() => draftRef.current?.focus());
   }
 
@@ -421,8 +440,11 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
               const prev = msgs[i - 1];
               const gap = prev && prev.role !== m.role ? "mt-[16px]" : "";
               if (m.role === "user") return (
-                <li key={m.id} className={`ac-in flex justify-end ${gap}`}>
-                  <p className={`ac-user max-w-[min(680px,75%)] whitespace-pre-wrap px-[16px] py-[9px] text-[16px] leading-[1.5] ${m.intro ? "line-clamp-5" : ""}`} title={m.intro ? m.text : undefined}>{m.text}</p>
+                <li key={m.id} className={`flex flex-col gap-[14px] ${gap}`}>
+                  <div className="ac-in flex justify-end">
+                    <p className={`ac-user max-w-[min(680px,75%)] whitespace-pre-wrap px-[16px] py-[9px] text-[16px] leading-[1.5] ${m.intro ? "line-clamp-5" : ""}`} title={m.intro ? m.text : undefined}>{m.text}</p>
+                  </div>
+                  {m.intro && i === 0 && (screening || rawSteps.length > 0) && <ReasoningBlock steps={rawSteps} running={screening} elapsedMs={screenMs} />}
                 </li>
               );
               return (
@@ -449,14 +471,6 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
                 </li>
               );
             })}
-            {screening && (
-              <li className="mt-[16px] flex flex-col items-start gap-[8px]">
-                <div className="ac-bubble ac-in flex items-center gap-3 px-[14px] py-[11px] text-[15px] text-[var(--ac-sub)]" aria-busy="true" aria-live="polite">
-                  <span className="ac-typing flex gap-1"><span className="h-[7px] w-[7px] rounded-full bg-[var(--ac-faint)]" /><span className="h-[7px] w-[7px] rounded-full bg-[var(--ac-faint)]" /><span className="h-[7px] w-[7px] rounded-full bg-[var(--ac-faint)]" /></span>
-                  {running.at(-1)?.summary ?? trace.at(-1)?.summary ?? "Screening the open trials"}
-                </div>
-              </li>
-            )}
           </ol>
         </div>
         <form className="px-[20px] pb-[16px] lg:px-[24px]" onSubmit={(e) => { e.preventDefault(); if (input.trim()) send(input); else inputRef.current?.focus(); }}>
