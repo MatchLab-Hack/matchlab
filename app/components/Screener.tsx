@@ -146,13 +146,15 @@ function TrialCard({ t, rank, open, onToggle, activeEv, onHover, onPin, note }: 
   );
 }
 
-const STEPS = [
+const DEFAULT_CRITERIA_MODEL = "nvidia/nemotron-3-super-120b-a12b"; // replaced by the id served by /api/patients
+const stepsFor = (criteriaModel: string) => [
   { at: 0, label: "Removing personal data from the note", model: "PII scrubber" },
   { at: 0.4, label: "Retrieving candidate trials", model: "Qwen/Qwen3-Embedding-8B" },
-  { at: 1.5, label: "Checking every criterion against the note", model: "nvidia/nemotron-3-super-120b-a12b" },
+  { at: 1.5, label: "Checking every criterion against the note", model: criteriaModel },
 ];
 
-function Loading({ elapsed }: { elapsed: number }) {
+function Loading({ elapsed, criteriaModel }: { elapsed: number; criteriaModel: string }) {
+  const STEPS = stepsFor(criteriaModel);
   const s = elapsed / 1000;
   let cur = 0;
   STEPS.forEach((st, i) => { if (s >= st.at) cur = i; });
@@ -249,6 +251,7 @@ function label(p: Patient) {
 const SELECT = "ml-select press rounded-xl bg-surface py-2.5 pl-4 pr-11 text-ink shadow-card hover:shadow-raised disabled:opacity-50";
 
 export default function Screener() {
+  const [criteriaModel, setCriteriaModel] = useState(DEFAULT_CRITERIA_MODEL);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [text, setText] = useState("");
   const [patientId, setPatientId] = useState<string | null>(null);
@@ -286,6 +289,7 @@ export default function Screener() {
 
   useEffect(() => {
     fetch("/api/patients").then((r) => r.json()).then((d) => {
+      if (d.criteriaModel) setCriteriaModel(d.criteriaModel);
       const ps: Patient[] = d.patients ?? [];
       setPatients(ps);
       const want = new URLSearchParams(window.location.search).get("patient");
@@ -357,7 +361,7 @@ export default function Screener() {
             <span className="mr-1.5 text-[0.9rem] text-muted">How it works</span>
             <ModelBadge id="Qwen/Qwen3-Embedding-8B" />
             <Chevron className="-rotate-90 text-muted/70" size={16} />
-            <ModelBadge id="nvidia/nemotron-3-super-120b-a12b" />
+            <ModelBadge id={criteriaModel} />
           </div>
         </div>
       ) : (
@@ -378,7 +382,7 @@ export default function Screener() {
       )}
 
       {err && <p role="alert" className="fade-up rounded-xl bg-viol-soft px-5 py-4 font-medium text-viol">{err}</p>}
-      {busy && <Loading elapsed={elapsed} />}
+      {busy && <Loading elapsed={elapsed} criteriaModel={criteriaModel} />}
 
       {res && !busy && (
         <>

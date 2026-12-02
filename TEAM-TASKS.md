@@ -29,7 +29,7 @@ Goal: make "someone would pay for this" undeniable, with sources.
 1. **Market and pricing** (`pitch/market.md`): cost of patient recruitment per enrolled patient, share of trials missing enrollment, size of the recruitment market, our price per qualified referral; every number with a source link.
 2. **Competitor slide** (`pitch/competitors.md`): Deep 6 AI (Tempus), Triomics, Phases (YC), Inato, myTomorrows, TrialGPT (NIH); one line each and why MatchLab is different (European, privacy-safe, open Nemotron models, cost per patient).
 3. **Voices from the event:** ask 3+ mentors, judges or people with clinical or pharma background "would a trial site or sponsor pay for this?"; write their quotes (name and role only with their OK) into `pitch/quotes.md`.
-4. **NVIDIA Nemotron bounty write-up** (`pitch/nemotron-bounty.md`): what Nemotron does in the agent (Lightning pre-filter, Super criterion check), why it matters, how we maximise it, with the numbers from `/eval`.
+4. **NVIDIA Nemotron 3.5 Super VL bounty write-up** (`pitch/nemotron-bounty.md`): how Super VL reads the document, checks every criterion and powers the Ask MatchLab agent, why it matters, how we maximise it, with the numbers from `/eval`.
 5. **Backup demo video** at 13:45: screen recording of the full flow on the production URL, 90 seconds, saved in `pitch/`.
 6. **Done when:** all files are merged to `main` by 14:15 and the captain has the numbers for the pitch.
 
