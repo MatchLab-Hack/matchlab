@@ -9,7 +9,7 @@ import { isIrrelevant, specialistName, type TraceModel, type TraceStep, type Tri
 import styles from "./orbs.module.css";
 import { AgentBot } from "../../agent-bot/AgentBot";
 import { useBots } from "../../agent-bot/flag";
-import { specialistFamily, type BotFamilyId, type BotState, type BotTone } from "../../agent-bot/tokens";
+import { BOT_FAMILIES, specialistFamily, type BotFamilyId, type BotState, type BotTone } from "../../agent-bot/tokens";
 import { ORB_COLORS, ORB_HIGHLIGHT, ORB_LABELS, ORB_SIZES, ORB_TIMINGS, orbShadow, toneFor, type OrbTone } from "./tokens";
 
 const ROW_H = 40;
@@ -97,6 +97,9 @@ export default function OrbStage({ model, bots: botsProp }: { model: TraceModel;
   const rows = showIrrelevant ? model.rows : model.rows.filter((r) => !hidden.includes(r));
   const hasJudge = model.rows.some((r) => r.judge);
   const hasDeep = model.rows.some((r) => r.deep);
+  // with bots on, legend and lines take the bots' family colours (honest: Lightning greens unless the Qwen endpoints ran)
+  const triColor = bots ? BOT_FAMILIES[specialistFamily("triage", model.rows.find((r) => r.triage)?.triage?.model)].base : undefined;
+  const judColor = bots ? BOT_FAMILIES[specialistFamily("judge", model.rows.find((r) => r.judge)?.judge?.model)].base : undefined;
   const n = Math.max(MIN_ROWS, rows.length);
   const H = TOP + n * ROW_H + 12 + (hidden.length ? 34 : 0);
   const ox = 70, oy = TOP + (n * ROW_H) / 2;
@@ -118,8 +121,8 @@ export default function OrbStage({ model, bots: botsProp }: { model: TraceModel;
           {/* column captions */}
           {rows.length > 0 && (
             <div className="pointer-events-none absolute left-0 right-0 top-1 text-[0.8rem] font-medium text-muted" aria-hidden>
-              <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: xT }}><Dot tone="triage" />Triage</span>
-              {hasJudge && <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: xJ }}><Dot tone="judge" />Judge</span>}
+              <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: xT }}><Dot tone="triage" color={triColor} />Triage</span>
+              {hasJudge && <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: xJ }}><Dot tone="judge" color={judColor} />Judge</span>}
               {hasDeep && <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: xD }}><Dot tone="nemotron" />Nemotron</span>}
             </div>
           )}
@@ -132,8 +135,8 @@ export default function OrbStage({ model, bots: botsProp }: { model: TraceModel;
               const tone = r.disagree ? "disagree" : done && (r.outcome === "dropped" || r.outcome === "unchecked" || r.outcome === "not_relevant" || r.outcome === "error") ? "notRelevant" : "triage";
               return (
                 <g key={r.nctId}>
-                  <path d={f.out} className={styles.line} stroke={ORB_COLORS[tone].core} strokeOpacity={tone === "notRelevant" ? 0.35 : 0.5} strokeWidth={1.5} style={{ "--len": `${f.len}`, "--delay": `${i * ORB_TIMINGS.staggerMs}ms` } as CSSProperties} />
-                  {r.judge && <path d={`M ${xT} ${y} L ${xJ} ${y}`} className={styles.line} stroke={ORB_COLORS.judge.core} strokeOpacity={0.45} strokeWidth={1.5} style={{ "--len": `${xJ - xT}` } as CSSProperties} />}
+                  <path d={f.out} className={styles.line} stroke={tone === "triage" && triColor ? triColor : ORB_COLORS[tone].core} strokeOpacity={tone === "notRelevant" ? 0.35 : 0.5} strokeWidth={1.5} style={{ "--len": `${f.len}`, "--delay": `${i * ORB_TIMINGS.staggerMs}ms` } as CSSProperties} />
+                  {r.judge && <path d={`M ${xT} ${y} L ${xJ} ${y}`} className={styles.line} stroke={judColor ?? ORB_COLORS.judge.core} strokeOpacity={0.45} strokeWidth={1.5} style={{ "--len": `${xJ - xT}` } as CSSProperties} />}
                   {r.deep && <path d={`M ${r.judge ? xJ : xT} ${y} L ${xD} ${y}`} className={styles.line} stroke={ORB_COLORS.nemotron.core} strokeOpacity={0.5} strokeWidth={1.5} style={{ "--len": `${xD - (r.judge ? xJ : xT)}` } as CSSProperties} />}
                 </g>
               );
@@ -210,8 +213,8 @@ export default function OrbStage({ model, bots: botsProp }: { model: TraceModel;
   );
 }
 
-function Dot({ tone }: { tone: OrbTone }) {
-  return <span className="mr-1.5 inline-block h-2 w-2 rounded-full align-[1px]" style={{ background: ORB_COLORS[tone].core }} />;
+function Dot({ tone, color }: { tone: OrbTone; color?: string }) {
+  return <span className="mr-1.5 inline-block h-2 w-2 rounded-full align-[1px]" style={{ background: color ?? ORB_COLORS[tone].core }} />;
 }
 
 function TipCard({ tip }: { tip: Tip }) {
