@@ -8,7 +8,7 @@ import { fmtScore, shortName, usd, type ConfigStat, type LandingStats } from "./
 import { HeroFloat, HeroStage, Mark, StepCriteria, StepEvidence, StepIntake, StepRetrieval } from "./visuals";
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
-const DEMO = "/screen";
+const DEMO = "/agent";
 
 function Arrow() {
   return <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 10h12M11 5l5 5-5 5" /></svg>;

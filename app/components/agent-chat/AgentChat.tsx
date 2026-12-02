@@ -403,6 +403,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
                   </button>
                   <span className="text-[13px] text-[var(--ac-faint)]">{reading ? "Nemotron 3.5 Super VL reads the page" : "Cmd/Ctrl + Enter to screen"}</span>
                 </div>
+                <p className="pt-[8px] text-[13px] text-[var(--ac-faint)]">Upload synthetic or de-identified documents only. Personal data is removed from patient text before every model call.</p>
               </div>
               {patients.length > 0 && (
                 <ChoiceCard
@@ -460,13 +461,13 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
         </div>
         <form className="px-[20px] pb-[16px] lg:px-[24px]" onSubmit={(e) => { e.preventDefault(); if (input.trim()) send(input); else inputRef.current?.focus(); }}>
           <div className="ac-composer flex h-[54px] items-center gap-[10px] pl-[9px] pr-[8px]">
-            <button type="button" className="inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[var(--ac-bubble)] text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)]" title="Ask a what-if" aria-label="Ask a what-if" onClick={() => { setInput((v) => v || "What if "); inputRef.current?.focus(); }}><Icon d={I.plus} size={18} /></button>
+            <button type="button" className="inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[var(--ac-bubble)] text-[var(--ac-sub)] transition-colors duration-150 hover:bg-[var(--ac-active)]" title={session ? "Ask a what-if" : "Attach a photo or PDF"} aria-label={session ? "Ask a what-if" : "Attach a photo or PDF"} disabled={screening || !!reading} onClick={() => { if (!session) { fileRef.current?.click(); return; } setInput((v) => v || "What if "); inputRef.current?.focus(); }}><Icon d={I.plus} size={18} /></button>
             <input
               ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              disabled={!session}
-              placeholder={session ? (focusTrial && agent === "orchestrator" ? `Message MatchLab about ${focusTrial.nctId}` : `Message ${active.name}`) : screening ? "Screening the trials..." : "Screen a patient first, then ask me anything"}
+              disabled={screening || !!reading}
+              placeholder={session ? (focusTrial && agent === "orchestrator" ? `Message MatchLab about ${focusTrial.nctId}` : `Message ${active.name}`) : screening ? "Screening the trials..." : "Describe a patient to screen, or press + to attach a document"}
               className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--ac-ink)] placeholder:text-[var(--ac-faint)]"
               id="ac-message"
               name="message"
@@ -475,7 +476,7 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
             />
             {/* Right slot: the voice accessory (only mounted when voice is on) while empty, the send button once there is text. Never a dead control. */}
             {input.trim() ? (
-              <button type="submit" disabled={busy || !session} title="Send" className="ac-in inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-[var(--ac-blue)] text-white transition-[background-color,opacity,transform] duration-150 hover:bg-[var(--ac-blue-strong)] active:scale-95 disabled:opacity-45" aria-label="Send">
+              <button type="submit" disabled={busy || screening} title={session ? "Send" : "Screen this patient"} className="ac-in inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-[var(--ac-blue)] text-white transition-[background-color,opacity,transform] duration-150 hover:bg-[var(--ac-blue-strong)] active:scale-95 disabled:opacity-45" aria-label="Send">
                 <Icon d={I.send} size={19} stroke={2.1} />
               </button>
             ) : composerAccessory ? composerAccessory(api) : null}
@@ -486,7 +487,8 @@ export default function AgentChat({ composerAccessory }: { composerAccessory?: (
       {/* Right: the agent's live view */}
       {panel && (
         <aside className="hidden min-h-0 flex-col border-l border-[var(--ac-line)] bg-[var(--ac-mid)] min-[1100px]:flex" aria-label="Live panel">
-          <div className="flex justify-end gap-[10px] px-[16px] pt-[16px]">
+          <div className="flex items-center justify-end gap-[10px] px-[16px] pt-[16px]">
+            <Link href="/screen" className="mr-auto rounded-full px-[6px] text-[13.5px] font-medium text-[var(--ac-sub)] underline-offset-4 hover:text-[var(--ac-ink)] hover:underline" title="The same screening as a form, without the chat">Classic view</Link>
             <Link href="/models" className="ac-btn-round" title="How the models work" aria-label="How the models work"><Icon d="M12 8h.01M11 12h1v5h1M12 21a9 9 0 100-18 9 9 0 000 18z" /></Link>
             <button type="button" onClick={() => setPanel(false)} className="ac-btn-round" title="Hide panel" aria-label="Hide panel"><Icon d={I.close} /></button>
           </div>

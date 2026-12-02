@@ -5,7 +5,7 @@ import AskPanel from "./AskPanel";
 import { openAgentChat } from "./agent-chat/open";
 import DocumentIntake from "./DocumentIntake";
 import { TIME_SAVED, demoOrder } from "./demo";
-import { AgentToggle, AgentTrace, useAgentRun } from "./agent-trace";
+import { AgentTrace, useAgentRun } from "./agent-trace";
 import { Card, ModelBadge, Spinner, StatusChip, StatusIcon, VerdictPill, usd, type Status } from "./ui";
 
 type Patient = { id: string; text: string };
@@ -355,11 +355,10 @@ export default function Screener({ agentChat = false }: { agentChat?: boolean })
            <div className="flex flex-col">
             <label htmlFor="note" className="mb-2.5 block font-medium text-ink">{docSource ? <>Patient summary <span className="font-normal text-muted">read from the document, check and edit before screening</span></> : "Patient summary"}</label>
             <Card className="flex flex-1 flex-col transition-shadow duration-200 focus-within:shadow-raised focus-within:ring-2 focus-within:ring-accent/30">
-              <textarea id="note" value={text} onChange={(e) => { setText(e.target.value); setPatientId(null); }} onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && canRun) run(patientId ? { patientId } : { text }); }} rows={5} placeholder="Paste a pseudonymized patient summary in English. Names, dates of birth, IDs and contact data are removed before any model call." className="pane block w-full flex-1 resize-none rounded-t-2xl bg-transparent px-6 pb-2 pt-5 text-[1.15rem] leading-relaxed text-ink placeholder:text-muted/80 focus:outline-none" />
+              <textarea id="note" value={text} onChange={(e) => { setText(e.target.value); setPatientId(null); }} onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && canRun) run(patientId ? { patientId } : { text }); }} rows={5} placeholder="Paste a pseudonymized patient summary in English. Personal data is removed from patient text before every model call." className="pane block w-full flex-1 resize-none rounded-t-2xl bg-transparent px-6 pb-2 pt-5 text-[1.15rem] leading-relaxed text-ink placeholder:text-muted/80 focus:outline-none" />
               <div className="flex items-center justify-between gap-6 px-6 pb-5 pt-2">
-                <p className="text-[0.9rem] text-muted">Decision support only. Nothing is stored.</p>
+                <p className="text-[0.9rem] text-muted">Decision support only. The physician decides.</p>
                 <div className="flex shrink-0 items-center gap-5">
-                  {agent.available && <AgentToggle on={agent.on} onChange={agent.setOn} />}
                   <button disabled={!canRun} onClick={() => run(patientId ? { patientId } : { text })} className="press rounded-xl bg-accent px-8 py-3 text-[1.1rem] font-semibold text-white hover:bg-accent-strong disabled:cursor-not-allowed disabled:bg-ink/[0.08] disabled:text-muted">Screen patient</button>
                 </div>
               </div>

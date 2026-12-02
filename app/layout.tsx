@@ -55,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         } footer={
         <footer className="mt-6 border-t border-dashed border-line">
           <div className="mx-auto flex max-w-[1760px] items-center justify-between gap-6 px-10 py-6 text-[0.85rem] text-muted">
-            <span>{DISCLAIMER} Running on Nebius Token Factory, zero data retention.</span>
+            <span>{DISCLAIMER} Personal data is removed from patient text before every model call. Running on Nebius Token Factory.</span>
             <span className="flex items-center gap-6">
               <Link href="/partners" className="hover:text-ink">How MatchLab is built</Link>
               <span className="text-ink"><Logo /></span>

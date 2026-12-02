@@ -177,7 +177,7 @@ export default function DocumentIntake({ onSummary, onClear }: { onSummary: (sum
           <button type="button" onClick={() => fileInput.current?.click()} className="press group flex flex-1 flex-col items-center justify-center gap-2 rounded-xl bg-canvas px-5 py-4 text-center hover:bg-accent-soft">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-accent shadow-card"><DocIcon /></span>
             <span className="text-balance font-semibold text-ink">Upload a doctor&rsquo;s letter, lab report or medication plan</span>
-            <span className="text-[0.85rem] leading-snug text-muted">Photo, scan or PDF page. Drop it here or click to choose.</span>
+            <span className="text-[0.85rem] leading-snug text-muted">Photo, scan or PDF page. Drop it here or click to choose. Upload synthetic or de-identified documents only.</span>
           </button>
           {st.s === "error" && <p role="alert" className="mt-3 rounded-lg bg-viol-soft px-3.5 py-2 text-[0.9rem] font-medium text-viol">{st.msg}</p>}
           {demos.length > 0 && (
