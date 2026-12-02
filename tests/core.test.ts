@@ -128,6 +128,10 @@ describe("ask citation guard", () => {
     expect(c).toHaveLength(1);
     expect(c[0].criterion).toBe(0);
   });
+  it("allows citing an evidence-less criterion by itself but not an evidenced one with empty quote", () => {
+    expect(guardCitations([{ criterion: 1, evidence: "" }], criteria, note)).toHaveLength(1);
+    expect(guardCitations([{ criterion: 0, evidence: "" }], criteria, note)).toHaveLength(0);
+  });
   it("answers from data in stub mode and says so when absent", async () => {
     const a = await askMatchLab({ nctId: "N", question: "Which criteria are met?", result: { criteria }, note });
     expect(a.grounded).toBe(true);

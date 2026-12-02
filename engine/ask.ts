@@ -43,7 +43,7 @@ You may ONLY use these tools, which read that result:
 - get_evidence(index): the evidence sentence and reason of criterion number index.
 - get_patient_sentence(index): sentence number index of the patient note.
 Reply ONLY with JSON {"action":...,"status":"","index":0,"answer":"","citations":[]}. Fill only the fields the action needs.
-Use tools first (at most 3), then action "answer" with "answer" and "citations":[{"criterion":<index>,"evidence":"<verbatim evidence sentence>"}].
+Use tools first (at most 3), then action "answer" with "answer" and "citations":[{"criterion":<index>,"evidence":"<verbatim evidence sentence, or "" if that criterion has no evidence>"}].
 Answer only from tool results. If the data does not contain the answer, answer exactly: ${NOT_IN_DATA}
 Each criterion has a "meaning" field: trust it, never invert it (for an exclusion criterion, "met" means the exclusion does NOT apply).
 Never use outside medical knowledge and never guess.`;
@@ -58,7 +58,7 @@ export function guardCitations(cites: { criterion: number; evidence: string }[],
     const crit = criteria[c.criterion];
     if (!crit) continue;
     const ev = norm(c.evidence ?? "");
-    if (!ev) continue;
+    if (!ev) { if (!crit.evidence) out.push({ criterion: c.criterion, text: crit.text, evidence: "" }); continue; } // a criterion without evidence (e.g. unclear) may be cited by itself
     const ok = (crit.evidence && norm(crit.evidence).includes(ev)) || norm(note).includes(ev);
     if (ok) out.push({ criterion: c.criterion, text: crit.text, evidence: c.evidence.trim() });
   }
