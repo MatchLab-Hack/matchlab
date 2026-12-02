@@ -1,0 +1,173 @@
+/* Orb motion. Timings mirror tokens.ts (ORB_TIMINGS); CSS only, interruptible transitions, reduced motion respected. */
+
+.stage {
+  position: relative;
+  width: 100%;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* ---- orbs ---- */
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 520ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 320ms ease,
+    background-color 320ms ease,
+    box-shadow 320ms ease;
+  transition-delay: var(--delay, 0ms);
+  outline: none;
+  cursor: default;
+}
+@starting-style {
+  .orb {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--from-x, 0px)), calc(-50% + var(--from-y, 0px))) scale(0.3);
+  }
+}
+
+.orb::before {
+  /* glass highlight */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--highlight);
+}
+
+/* thinking: a soft ring breathing outwards + gentle core breath */
+.thinking::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  border: 2px solid var(--glow-solid);
+  opacity: 0;
+  animation: ring 1600ms cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  animation-delay: var(--phase, 0ms);
+}
+.thinking {
+  animation: breathe 1600ms ease-in-out infinite;
+  animation-delay: var(--phase, 0ms);
+}
+@keyframes ring {
+  0% { opacity: 0.55; transform: scale(0.85); }
+  70%, 100% { opacity: 0; transform: scale(1.45); }
+}
+@keyframes breathe {
+  0%, 100% { filter: brightness(1) saturate(1); }
+  50% { filter: brightness(1.12) saturate(1.1); }
+}
+
+.orb:hover, .orb:focus-visible {
+  transform: translate(-50%, -50%) scale(1.14);
+  transition-delay: 0ms;
+}
+.orb:focus-visible {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--color-accent) !important;
+}
+
+.badge {
+  position: absolute;
+  right: -7px;
+  top: -7px;
+  width: 17px;
+  height: 17px;
+  border-radius: 9999px;
+  background: #fff;
+  color: #8a5600;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.22);
+  animation: pop 320ms cubic-bezier(0.34, 1.36, 0.64, 1) both;
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ---- connections ---- */
+.line {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke 320ms ease, opacity 320ms ease;
+  stroke-dasharray: var(--len) var(--len);
+  stroke-dashoffset: 0;
+  animation: draw 460ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes draw {
+  from { stroke-dashoffset: var(--len); }
+  to { stroke-dashoffset: 0; }
+}
+
+/* fan-in: a small light travelling back to the orchestrator along the fan-out path */
+.pulse {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 9999px;
+  offset-rotate: 0deg;
+  offset-anchor: center;
+  opacity: 0;
+  pointer-events: none;
+  animation: travel 700ms cubic-bezier(0.77, 0, 0.175, 1) both;
+}
+@keyframes travel {
+  0% { offset-distance: 0%; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+
+/* ---- tooltip ---- */
+.tip {
+  position: absolute;
+  z-index: 20;
+  transform: translate(-50%, calc(-100% - 18px));
+  min-width: 15rem;
+  max-width: 20rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 10px 30px rgba(16, 24, 40, 0.16), 0 0 0 1px rgba(16, 24, 40, 0.06);
+  pointer-events: none;
+  animation: tip-in 160ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes tip-in {
+  from { opacity: 0; transform: translate(-50%, calc(-100% - 12px)) scale(0.97); }
+  to { opacity: 1; transform: translate(-50%, calc(-100% - 18px)); }
+}
+
+.rowLabel {
+  position: absolute;
+  transform: translateY(-50%);
+  transition: opacity 320ms ease;
+  animation: label-in 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes label-in {
+  from { opacity: 0; transform: translate(-6px, -50%); }
+  to { opacity: 1; transform: translate(0, -50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb, .line, .rowLabel, .badge, .tip { transition: none !important; animation: none !important; }
+  .thinking, .thinking::after { animation: none !important; }
+  .thinking::after { opacity: 0.45; transform: scale(1.2); }
+  .pulse { display: none; }
+}

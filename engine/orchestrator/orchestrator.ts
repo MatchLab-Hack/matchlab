@@ -108,6 +108,7 @@ export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOpti
   let turns = 0;
   let orchCost = 0;
   let plannerError = "";
+  let lastToolEnd = -1; // the final orchestrator turn (the answer) starts after the last tool returned
 
   if (usePlanner) {
     const intro = s.images.length ? `${s.images.length} document page(s) were uploaded; no summary yet.` : `PATIENT SUMMARY (pseudonymized):\n${s.patient.slice(0, 6000)}`;
@@ -126,6 +127,7 @@ export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOpti
           const out = await runTool(s, tc.name, parseArgs(tc.arguments));
           msgs.push({ role: "tool", tool_call_id: tc.id, content: JSON.stringify(out).slice(0, 8000) });
         }
+        lastToolEnd = now(s);
         if (turns === MAX_TURNS - 1) msgs.push({ role: "user", content: "No more tool calls. Give the final answer now." });
       }
     } catch (e) {
@@ -180,7 +182,8 @@ export async function orchestrate(input: OrchestrateInput, opts: OrchestrateOpti
   const checked = [...s.deep.values()].filter((d) => !d.error).length;
   explanation = explanation.trim() || fallbackExplanation(trials, checked, s.order.length);
   const ans = startStep(s, { step: "answer", agent: "orchestrator", model: usePlanner && !plannerError ? ORCHESTRATOR_MODEL : "controller", summary: explanation });
-  endStep(s, ans, { costUsd: 0 });
+  if (usePlanner && !completed.length && lastToolEnd >= 0) ans.startedMs = lastToolEnd;
+  endStep(s, ans, { costUsd: Math.max(0, orchCost - plan.costUsd) }); // orchestrator turns after the plan
   if (usePlanner) s.used.add(ORCHESTRATOR_MODEL);
 
   const models = [...new Set([...(s.embedded ? ["Qwen/Qwen3-Embedding-8B"] : []), ...(usePlanner ? [ORCHESTRATOR_MODEL] : []), ...[...s.used].filter((m) => m !== ORCHESTRATOR_MODEL)])];
