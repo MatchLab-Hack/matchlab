@@ -198,7 +198,7 @@ class ModalHelpers(unittest.TestCase):
                                        {"r": 16, "base_model_name_or_path": "Qwen/Qwen3-32B"})
         cmd = " ".join(modal_app.vllm_command(cfg))
         for part in ("serve nvidia/Qwen3-Nemotron-32B-RLBFF", "--enable-lora", "--max-lora-rank 16",
-                     "--max-model-len 8192", "--lora-modules trialmatch=/adapters/trialmatch", "--max-logprobs 20"):
+                     "--max-model-len 16384", "--lora-modules trialmatch=/adapters/trialmatch", "--max-logprobs 20"):
             self.assertIn(part, cmd)
         with self.assertRaises(ValueError):
             modal_app.serving_config({"from_checkpoint": None}, {"r": 64})
