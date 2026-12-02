@@ -100,7 +100,7 @@ export function HeroStage({ demo }: { demo?: { score: string; metric: string; co
       <div className="ml-ui-head" style={{ padding: "12px 18px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <span style={{ color: "var(--ui-ink)" }}><Mark size={20} /></span>
-          {["Agent", "Batch", "Sponsor", "Eval"].map((t, i) => (
+          {["Agent", "Results", "How it works"].map((t, i) => (
             <span key={t} style={{ padding: "4px 10px", borderRadius: 5, background: i === 0 ? "rgb(250 251 247 / .07)" : undefined, color: i === 0 ? "var(--ui-ink)" : undefined }}>{t}</span>
           ))}
         </div>

@@ -212,8 +212,8 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
             <a className="ml-nav-link ml-nav-hide" href="#advantage">Evidence</a>
             <a className="ml-nav-link ml-nav-hide" href="#privacy">Privacy</a>
             <span className="ml-nav-sep ml-nav-hide" />
-            <Link className="ml-nav-link" href="/eval">Eval</Link>
-            <Link className="ml-nav-link ml-nav-hide" href="/partners">How it&apos;s built</Link>
+            <Link className="ml-nav-link" href="/eval">Results</Link>
+            <Link className="ml-nav-link ml-nav-hide" href="/how-it-works">How it&apos;s built</Link>
             <Link className="ml-btn ml-nav-cta" href={DEMO}>{CTA}</Link>
           </nav>
         </div>
@@ -275,7 +275,7 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
                 </li>
               ))}
             </ul>
-            <p className="ml-stack-more" data-reveal><Link className="ml-link" href="/partners">How MatchLab is built, with the numbers <Arrow /></Link></p>
+            <p className="ml-stack-more" data-reveal><Link className="ml-link" href="/how-it-works">How MatchLab is built, with the numbers <Arrow /></Link></p>
           </div>
         </section>
 
@@ -362,8 +362,8 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
 
       <footer className="ml-footer" data-theme-section="dark">
         <div className="ml-foot-grid">
-          <div className="ml-foot-col"><h4>Product</h4><ul><li><Link href={DEMO}>Agent</Link></li><li><Link href="/screen" style={{ fontSize: "0.85em", opacity: 0.75 }}>Classic view</Link></li><li><Link href="/batch">Batch</Link></li><li><Link href="/eval">Eval</Link></li><li><Link href="/partners">How it&apos;s built</Link></li></ul></div>
-          <div className="ml-foot-col"><h4>Built with</h4><ul><li><span>NVIDIA Nemotron</span></li><li><span>Nebius Token Factory</span></li><li><span>ClinicalTrials.gov</span></li><li><span>TREC CT 2022</span></li><li><Link href="/partners">How MatchLab is built</Link></li></ul></div>
+          <div className="ml-foot-col"><h4>Product</h4><ul><li><Link href={DEMO}>Agent</Link></li><li><Link href="/screen" style={{ fontSize: "0.85em", opacity: 0.75 }}>Classic view</Link></li><li><Link href="/batch">Batch</Link></li><li><Link href="/eval">Results</Link></li><li><Link href="/how-it-works">How it&apos;s built</Link></li></ul></div>
+          <div className="ml-foot-col"><h4>Built with</h4><ul><li><span>NVIDIA Nemotron</span></li><li><span>Nebius Token Factory</span></li><li><span>ClinicalTrials.gov</span></li><li><span>TREC CT 2022</span></li><li><Link href="/how-it-works">How MatchLab is built</Link></li></ul></div>
           <div className="ml-foot-col"><h4>Team</h4><ul><li><span>Team MatchLab</span></li><li><span>Accel AI Innovate</span></li><li><span>Berlin, Dec 2026</span></li></ul></div>
           <div className="ml-foot-col">
             <div className="ml-foot-status"><span><span className="ml-dot-live" />Demo patients only</span><span>Built in Berlin</span></div>
