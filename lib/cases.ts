@@ -1,13 +1,14 @@
 import { cosine, embed } from "./embed";
 import fs from "fs";
 import path from "path";
-import { DATA_DIR, getTrial, loadPairs, loadPatients, retrieveLive, retrieveLocal, type Trial } from "./trials";
+import { DATA_DIR, bundle, getTrial, loadPairs, loadPatients, retrieveLive, retrieveLocal, type Trial } from "./trials";
 
 export function candidateIds(patientId: string): string[] {
   const fromPairs = loadPairs().filter((p) => p.patientId === patientId).map((p) => p.nctId);
   if (fromPairs.length) return [...new Set(fromPairs)];
   try {
-    return fs.readFileSync(path.join(DATA_DIR, "candidates.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((r) => String(r.patientId) === patientId).map((r) => r.nctId);
+    const rows = DATA_DIR ? fs.readFileSync(path.join(DATA_DIR, "candidates.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : bundle.candidates;
+    return rows.filter((r) => String(r.patientId) === patientId).map((r) => r.nctId);
   } catch {
     return [];
   }

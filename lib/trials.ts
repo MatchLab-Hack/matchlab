@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import bundledData from "./generated/data.json";
 
 export interface Trial {
   nctId: string;
@@ -70,13 +71,17 @@ export function trialToPrompt(t: Trial, maxChars = 6000): string {
 }
 
 // ---- data access (local cache first, live API fallback) ----
-export const DATA_DIR = process.env.ELIGO_DATA_DIR || path.join(process.cwd(), "data");
+// Data comes from the build-time bundle (scripts/bundle-data.mjs) so it works on Workers; ELIGO_DATA_DIR opts into live fs reads.
+export const DATA_DIR = process.env.ELIGO_DATA_DIR || "";
+export const bundle = bundledData as unknown as { trials: Record<string, Json>; patients: Json[]; pairs: Json[]; candidates: Json[]; evalReport: unknown };
 const trialCache = new Map<string, Trial>();
 
 export function loadTrialLocal(nctId: string): Trial | null {
   if (trialCache.has(nctId)) return trialCache.get(nctId)!;
   try {
-    const t = parseStudy(JSON.parse(fs.readFileSync(path.join(DATA_DIR, "trials", `${nctId}.json`), "utf8")));
+    const raw = DATA_DIR ? JSON.parse(fs.readFileSync(path.join(DATA_DIR, "trials", `${nctId}.json`), "utf8")) : bundle.trials[nctId];
+    if (!raw) return null;
+    const t = parseStudy(raw);
     trialCache.set(nctId, t);
     return t;
   } catch {
@@ -100,7 +105,8 @@ export async function getTrial(nctId: string): Promise<Trial | null> {
 
 export function listLocalTrials(): Trial[] {
   try {
-    return fs.readdirSync(path.join(DATA_DIR, "trials")).filter((f) => f.endsWith(".json")).map((f) => loadTrialLocal(f.slice(0, -5))).filter((t): t is Trial => !!t);
+    const ids = DATA_DIR ? fs.readdirSync(path.join(DATA_DIR, "trials")).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)) : Object.keys(bundle.trials);
+    return ids.map((id) => loadTrialLocal(id)).filter((t): t is Trial => !!t);
   } catch {
     return [];
   }
@@ -151,6 +157,7 @@ export interface Pair {
 }
 
 function readJsonl(file: string): Json[] {
+  if (!DATA_DIR) return ((bundle as unknown as Record<string, Json[]>)[file.replace(".jsonl", "")] ?? []);
   try {
     return fs.readFileSync(path.join(DATA_DIR, file), "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
   } catch {

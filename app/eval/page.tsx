@@ -1,15 +1,10 @@
-import fs from "fs";
-import path from "path";
+import { bundle } from "@/lib/trials";
 import type { EvalReport } from "@/eval/types";
 
 export const dynamic = "force-dynamic";
 
 function load(): EvalReport | null {
-  try {
-    return JSON.parse(fs.readFileSync(path.join(process.cwd(), "public/eval/latest.json"), "utf8"));
-  } catch {
-    return null;
-  }
+  return bundle.evalReport as EvalReport | null;
 }
 
 export default function EvalPage() {

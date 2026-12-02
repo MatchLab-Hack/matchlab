@@ -35,6 +35,15 @@ Dataset rows: `{id, input: {text?, imagePath?}, expected}`. Model `none` runs th
 Writes `eval/results/<timestamp>.csv|.md` (git-ignored) and `public/eval/latest.json`, which `/eval` renders (stable eval-sheet link). In stub mode the report is flagged as not real. Commit `public/eval/latest.json` after a real run, then redeploy.
 
 ## Deploy
+Cloudflare Workers (OpenNext), production: https://eligo.batubln.workers.dev (worker `eligo`, account batubln@gmail.com via `wrangler login`).
+```
+npm run deploy:cf      # opennextjs-cloudflare build + deploy
+npm run preview:cf     # local workerd preview
+```
+Secrets later (do not commit): `npx wrangler secret put NEBIUS_API_KEY` (same for `OPENAI_API_KEY`), then no redeploy needed.
+Data (`data/`, `public/eval/latest.json`) is bundled at build time by `scripts/bundle-data.mjs` (runs via `predev`/`prebuild`/`pretest`, output `lib/generated/` is git-ignored), so Workers need no fs. Changing data means redeploying. `ELIGO_DATA_DIR` still opts into live fs reads on Node.
+
+Vercel (parallel):
 ```
 vercel deploy --prod
 ```
