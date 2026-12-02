@@ -1,35 +1,40 @@
-# Teaching Nemotron 3.5 Super VL to screen patients for clinical trials
+# TrialMatch specialist: a 32B open model that screens patients for clinical trials
 
-> **Today (12:15): training the specialist** (Qwen3-Nemotron-32B via `from_checkpoint`, DeepSeek V4.1 Flash as teacher). Decisions, prices and run order: top of [docs/PLAN.md](docs/PLAN.md). Serving comes later.
-> **How we got around "Nemotron can't be trained on Token Factory"**, with raw evidence: [docs/JOURNEY.md](docs/JOURNEY.md).
+A Qwen3-32B LoRA, trained today on answers from DeepSeek V4.1 Flash that agree with physicians (TREC Clinical Trials
+2021), reads a patient note and a trial and returns `eligible`, `excluded` or `not_relevant` with a per-criterion check
+and its own confidence. Every number below is on **matchlab300**: 300 pairs, 50 TREC 2022 patients the model never saw,
+the same set as the MatchLab /eval leaderboard.
 
-NVIDIA **Nemotron 3.5 Super VL** reads a patient note and a clinical trial, checks every eligibility criterion, and labels
-the pair `eligible`, `excluded` or `not_relevant`. Its weights can't be trained on Nebius Token Factory, so we keep the
-model as NVIDIA ships it and **train the three layers around it**, with **DeepSeek V4.1 Flash as teacher** and physician
-judgments (TREC Clinical Trials 2021) as ground truth:
+## What it does well
 
-1. **Example bank**: DeepSeek's answers that agree with the physicians, retrieved per case and shown to Super VL.
-2. **Learned rules**: DeepSeek reads Super VL's mistakes and writes rules; only rules that improve held-out patients are kept.
-3. **Decision head**: a small model fit on physician labels turns Super VL's per-criterion verdicts into the final label.
+| | Untrained Qwen3-32B | **TrialMatch specialist** |
+|---|---|---|
+| Answers you can use (valid, checkable JSON) | 56% | **97.7%** |
+| Right *and* usable | 33.7% | **63.7%** (nearly 2x) |
+| Knows when it's unsure: accuracy on its 70% most confident pairs | n/a | **72%** |
 
-Everything is measured on TREC 2022 patients that no layer ever saw. Design, evidence and run order: [docs/PLAN.md](docs/PLAN.md).
-This repo is the one training track for MatchLab ([MatchLab-Hack/matchlab](https://github.com/MatchLab-Hack/matchlab)); `training/` there is documentation only and links here.
+- **Combined with open models it gets safer.** The specialist's confidence plus DeepSeek, Nemotron Super VL and Nemotron
+  Ultra: **71.0%** accuracy (95% CI 65.0-76.3) and dangerous errors (a patient the physicians excluded, called eligible)
+  down from 33 to **19 in 100**. The rule was fixed on 2021 patients before the 2022 set was scored.
+- **Wave 2 was built for safety and delivered it**: 46 of 100 excluded patients caught instead of 36, dangerous errors
+  40 -> 33, at the same accuracy.
+- **End-to-end pipeline in one day**: ~13,000 teacher calls filtered against physicians -> 4,538 training rows -> LoRA
+  trained in 16 minutes on 4x H200 (Modal) -> served on vLLM with label-token confidence -> scored with patient-level
+  bootstrap CIs.
+- **Measured honestly**: patient-level splits, a leak check, every rule picked on dev only, and our own scoring bug
+  found and fixed in the open ([JOURNEY](docs/JOURNEY.md)).
 
-## Why Super VL is not fine-tuned
-Checked on 2026-12-02: Token Factory marks fine-tuning as not available for Nemotron 3 / 3.5, and the organiser confirmed it.
-The `from_checkpoint` trick that works for NVIDIA's Qwen3-Nemotron-32B (same architecture as the trainable Qwen3-32B)
-can't be repeated, because Super VL's architecture (`NemotronH_Omni_Reasoning_V3`, hybrid Mamba-Transformer MoE + vision)
-has no trainable twin there. Speculator training doesn't list it either. The weight-training route stays in the repo as
-the roadmap track (below).
+## Where it stands
+Claude Opus 5.5 scores 75.7% on the same set and MatchLab's frozen Nemotron vote 74.7%; our combined vote is 71.0%
+and the specialist alone 65.3%, level with the frontier GPT-6.2 Sol (66-68%). Full table with every run:
+[docs/RESULTS.md](docs/RESULTS.md).
 
-## Status
-| Step | State |
-|---|---|
-| Data: 3,935 + 300 trials parsed from the 2021 ClinicalTrials.gov snapshot; splits by patient | Done |
-| Shared test set `matchlab300` (300 pairs, 50 patients, 2022), leak check clean | Done |
-| Teacher runner, example bank + retrieval, rule learner, decision head, evaluator | Done, tested offline with synthetic data |
-| Teacher run, Super VL runs, rule learning, test runs | Not run (about $10–15 total) |
-| Roadmap: `from_checkpoint` probe for Qwen3-Nemotron-32B | Run once; job reached `running` but would not cancel (Known issues) |
+## Read more
+- [docs/RESULTS.md](docs/RESULTS.md): every model on matchlab300 and dev, with CIs
+- [docs/JOURNEY.md](docs/JOURNEY.md): how we got here, including why training moved from Token Factory to Modal
+- [docs/PLAN.md](docs/PLAN.md): timestamped log of every run, job id and cost
+- [serve/](serve/) and [docs/SPECIALIST_HOOKUP.md](docs/SPECIALIST_HOOKUP.md): serving on Modal and plugging into MatchLab
+- Reproduce: `scripts/modal_train.py` (train), `scripts/score_ab.sh` (score), `scripts/final_vote.py` (combine)
 
 ## Test sets
 Headline first, so our numbers sit on the same scale as every model on the MatchLab /eval leaderboard:
