@@ -31,7 +31,7 @@ NEMOTRON = ("nvidia/Qwen3-Nemotron-32B-RLBFF", "9e794640bdb13ee1424f418b317fd10a
 QWEN = ("Qwen/Qwen3-32B", "9216db5781bf21249d130ec9da846c4624c16137")
 LORA_NAME = "trialmatch"
 MAX_LORA_RANK = 16  # training rank (r16, alpha 32); vLLM accepts 8/16/32/64/...; must be >= the adapter's r
-MAX_MODEL_LEN = 8192  # training context length
+MAX_MODEL_LEN = 16384  # wave 1+2 train at context_length 16384; KV for 16K on Qwen3-32B is ~4 GB, fits beside BF16 weights on 80 GB
 GPU = "H100"  # 80 GB: bf16 weights ~66 GB + KV cache for ~30k tokens. If OOM: FP8 = True, or GPU = "H200".
 FP8 = False  # on-the-fly fp8 weights (halves memory, small quality risk); LoRA still applies in bf16
 FAST_BOOT = True  # --enforce-eager: faster cold start (no CUDA-graph capture), somewhat slower decoding

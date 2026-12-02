@@ -84,7 +84,7 @@ VLLM_API_KEY=... modal run serve/modal_app.py::smoke                   # one req
 ```
 
 - vLLM 0.21 serves `Qwen3-Nemotron-32B-RLBFF` (pinned revision) with `--enable-lora --max-lora-rank 16
-  --max-model-len 8192 --max-logprobs 20`. Model names: `trialmatch` (base + LoRA) and `base` (A/B baseline).
+  --max-model-len 16384 --max-logprobs 20`. Model names: `trialmatch` (base + LoRA) and `base` (A/B baseline).
 - 1x H100, `min_containers=0`, `max_containers=1` (spend capped at one GPU), `scaledown_window` 10 min. bf16 weights
   are about 66 GB of the 80 GB; if it runs out of memory set `FP8 = True` or `GPU = "H200"` in the file.
 - `FAST_BOOT = True` (`--enforce-eager`) trades some decode speed for a faster cold start. While the server is cold,
