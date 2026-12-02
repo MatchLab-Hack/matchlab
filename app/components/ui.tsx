@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 export type Status = "met" | "violated" | "unclear";
 
@@ -64,8 +64,8 @@ export function ModelBadge({ id, withRole = true }: { id: string; withRole?: boo
   );
 }
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl bg-surface shadow-card ${className}`}>{children}</div>;
+export function Card({ children, className = "", ...rest }: { children: ReactNode; className?: string } & Omit<HTMLAttributes<HTMLDivElement>, "className" | "children">) {
+  return <div {...rest} className={`rounded-2xl bg-surface shadow-card ${className}`}>{children}</div>;
 }
 
 export function Spinner({ size = 20 }: { size?: number }) {

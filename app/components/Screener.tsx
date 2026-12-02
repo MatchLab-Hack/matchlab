@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { VERDICT_NAME, type MatchCriterion, type MatchResponse, type MatchTrial } from "./types";
 import AskPanel from "./AskPanel";
+import DocumentIntake from "./DocumentIntake";
 import { Card, ModelBadge, Spinner, StatusChip, StatusIcon, VerdictPill, usd, type Status } from "./ui";
 
 type Patient = { id: string; text: string };
@@ -255,6 +256,7 @@ export default function Screener() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [text, setText] = useState("");
   const [patientId, setPatientId] = useState<string | null>(null);
+  const [docSource, setDocSource] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<MatchResponse | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -285,7 +287,7 @@ export default function Screener() {
     finally { if (timer.current) clearInterval(timer.current); setBusy(false); }
   }
 
-  function pick(p: Patient) { setPatientId(p.id); setText(p.text); run({ patientId: p.id }); }
+  function pick(p: Patient) { setPatientId(p.id); setDocSource(null); setText(p.text); run({ patientId: p.id }); }
 
   useEffect(() => {
     fetch("/api/patients").then((r) => r.json()).then((d) => {
@@ -327,15 +329,26 @@ export default function Screener() {
             <h1 className="text-[3rem] font-semibold leading-[1.08]">Find the right trial for this patient.</h1>
             <p className="mt-4 max-w-[46rem] text-[1.3rem] leading-relaxed text-muted">Paste a patient summary. MatchLab checks every inclusion and exclusion criterion, quotes the evidence from the note and tells you what to ask next.</p>
           </div>
-          <div>
-            <label htmlFor="note" className="mb-2.5 block font-medium text-ink">Patient summary</label>
-            <Card className="transition-shadow duration-200 focus-within:shadow-raised focus-within:ring-2 focus-within:ring-accent/30">
-              <textarea id="note" value={text} onChange={(e) => { setText(e.target.value); setPatientId(null); }} onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && canRun) run(patientId ? { patientId } : { text }); }} rows={5} placeholder="Paste a pseudonymized patient summary in English. Names, dates of birth, IDs and contact data are removed before any model call." className="pane block w-full resize-none rounded-t-2xl bg-transparent px-6 pb-2 pt-5 text-[1.15rem] leading-relaxed text-ink placeholder:text-muted/80 focus:outline-none" />
+          <div className="grid grid-cols-[1fr_28rem] gap-5">
+           <div className="flex flex-col">
+            <label htmlFor="note" className="mb-2.5 block font-medium text-ink">{docSource ? <>Patient summary <span className="font-normal text-muted">read from the document, check and edit before screening</span></> : "Patient summary"}</label>
+            <Card className="flex flex-1 flex-col transition-shadow duration-200 focus-within:shadow-raised focus-within:ring-2 focus-within:ring-accent/30">
+              <textarea id="note" value={text} onChange={(e) => { setText(e.target.value); setPatientId(null); }} onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && canRun) run(patientId ? { patientId } : { text }); }} rows={5} placeholder="Paste a pseudonymized patient summary in English. Names, dates of birth, IDs and contact data are removed before any model call." className="pane block w-full flex-1 resize-none rounded-t-2xl bg-transparent px-6 pb-2 pt-5 text-[1.15rem] leading-relaxed text-ink placeholder:text-muted/80 focus:outline-none" />
               <div className="flex items-center justify-between gap-6 px-6 pb-5 pt-2">
                 <p className="text-[0.9rem] text-muted">Decision support only. Nothing is stored.</p>
                 <button disabled={!canRun} onClick={() => run(patientId ? { patientId } : { text })} className="press rounded-xl bg-accent px-8 py-3 text-[1.1rem] font-semibold text-white hover:bg-accent-strong disabled:cursor-not-allowed disabled:bg-ink/[0.08] disabled:text-muted">Screen patient</button>
               </div>
             </Card>
+           </div>
+           <div className="flex flex-col">
+            <p className="mb-2.5 flex items-baseline justify-between font-medium text-ink">Or read a document <span className="inline-flex items-center gap-1.5 text-[0.8rem] font-normal text-muted"><span className="h-1.5 w-1.5 rounded-full bg-nv" />Nemotron 3.5 Super VL</span></p>
+            <div className="flex-1">
+              <DocumentIntake
+                onSummary={(summary, source) => { setText(summary); setPatientId(null); setDocSource(source); }}
+                onClear={() => { if (docSource) { setText(""); setDocSource(null); } }}
+              />
+            </div>
+           </div>
           </div>
           <div>
             <div className="mb-2.5 flex items-baseline justify-between">
@@ -366,12 +379,12 @@ export default function Screener() {
         </div>
       ) : (
         <div className="flex items-center gap-4">
-          <button onClick={() => { setRes(null); setErr(null); setBusy(false); setHover(null); setPinned(null); }} disabled={busy} className="press inline-flex items-center gap-1.5 rounded-xl py-2 pl-2.5 pr-4 font-medium text-muted hover:bg-ink/[0.04] hover:text-ink disabled:opacity-40">
+          <button onClick={() => { setRes(null); setErr(null); setBusy(false); setHover(null); setPinned(null); setDocSource(null); }} disabled={busy} className="press inline-flex items-center gap-1.5 rounded-xl py-2 pl-2.5 pr-4 font-medium text-muted hover:bg-ink/[0.04] hover:text-ink disabled:opacity-40">
             <Chevron className="rotate-90" size={18} />
             New patient
           </button>
           <span className="h-5 w-px bg-line-strong" aria-hidden />
-          <span className="text-[1.15rem] font-semibold text-ink">{patientId ? `Patient ${patientId}` : "Custom note"}</span>
+          <span className="text-[1.15rem] font-semibold text-ink">{patientId ? `Patient ${patientId}` : docSource ? `From document: ${docSource}` : "Custom note"}</span>
           {patients.length > 0 && (
             <select disabled={busy} value="" onChange={(e) => { const p = patients.find((x) => x.id === e.target.value); if (p) pick(p); }} name="switch-patient" aria-label="Switch demo patient" className={`${SELECT} ml-auto w-[24rem]`}>
               <option value="">Switch to another demo patient</option>
