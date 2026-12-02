@@ -4,9 +4,9 @@
   --ground: var(--ml-paper);
   --ink: var(--ml-ink);
   --ink2: var(--ml-ink-muted);
-  --b3: #dcae8c;
-  --b4: var(--ml-copper);
-  --b5: var(--ml-copper-deep);
+  --b3: #a9bdec;
+  --b4: var(--ml-blue);
+  --b5: var(--ml-nv);
   --nv: var(--ml-nv);
   --eli: var(--ml-met);
   --exc: var(--ml-viol);
@@ -25,15 +25,59 @@
 .pr .kline .kin.small { font-size: 64px; }
 .pr [data-k] .w.p { font-style: italic; }
 .pr .lockup .word { font-size: 168px; }
-.pr .lockup .word span { color: var(--ml-copper); }
+.pr .lockup .word span { color: var(--ml-blue); }
 .pr .lockup .mark { color: var(--ml-ink); }
 
-/* warm living light instead of the video's blue */
-.pr #bA i { background: radial-gradient(circle, rgba(201,103,38,.34) 0%, rgba(125,79,53,.16) 36%, rgba(125,79,53,0) 66%); }
-.pr #bB i { background: radial-gradient(circle, rgba(87,74,63,.30) 0%, rgba(87,74,63,.12) 38%, rgba(87,74,63,0) 66%); }
-.pr #bC i { background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(252,250,244,.5) 34%, rgba(252,250,244,0) 64%); }
-.pr #bD i { background: radial-gradient(circle, rgba(78,58,90,.26) 0%, rgba(78,58,90,.1) 38%, rgba(78,58,90,0) 66%); }
-.pr #wash { background: radial-gradient(ellipse 80% 75% at 50% 55%, #8a5636 0%, #6f4a35 34%, #4f3f37 68%, #2e2622 100%); }
+/* pearl living light: graphite and one blue accent, like the landing hero */
+.pr #bA i { background: radial-gradient(circle, rgba(34,87,214,.22) 0%, rgba(34,87,214,.09) 36%, rgba(34,87,214,0) 66%); }
+.pr #bB i { background: radial-gradient(circle, rgba(29,31,34,.14) 0%, rgba(29,31,34,.06) 38%, rgba(29,31,34,0) 66%); }
+.pr #bC i { background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(250,251,247,.5) 34%, rgba(250,251,247,0) 64%); }
+.pr #bD i { background: radial-gradient(circle, rgba(119,144,162,.22) 0%, rgba(119,144,162,.09) 38%, rgba(119,144,162,0) 66%); }
+.pr #wash { background: radial-gradient(ellipse 80% 75% at 50% 55%, #3a4150 0%, #2a2e36 34%, #1f2226 68%, #16181b 100%); }
+.pr { background: #16181b; }
+
+/* Landing look: paper ground with the landing's haze and grain on every slide */
+.pr #stage { background: var(--ml-paper); }
+.pr #stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(920px 650px at -150px 320px, rgb(87 74 63 / .16), transparent 70%),
+    radial-gradient(840px 610px at 2000px 390px, rgb(29 31 34 / .10), transparent 70%),
+    radial-gradient(1150px 500px at 960px 1210px, rgb(34 87 214 / .07), transparent 70%); }
+.pr #stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 19; background-image: var(--ml-grain); opacity: .08; mix-blend-mode: multiply; }
+
+/* Landing cards: small radii, hairline ring, soft card shadow, solid surface */
+.pr .gcard { border-radius: var(--ml-radius-xl); background: var(--ml-surface-solid); box-shadow: var(--ml-shadow-raised); }
+.pr .glass { border-radius: var(--ml-radius-xl); background: var(--ml-surface-solid); box-shadow: var(--ml-shadow-raised); }
+.pr .chip, .pr .rgrid .chip { border-radius: var(--ml-radius-lg); background: var(--ml-surface-solid); box-shadow: var(--ml-shadow-card); }
+.pr .gpill { border-radius: var(--ml-radius-xl); background: var(--ml-surface-solid); box-shadow: var(--ml-shadow-raised); }
+.pr .crit { border-radius: var(--ml-radius-lg); background: var(--ml-surface-solid); box-shadow: var(--ml-shadow-card); }
+.pr .crow { border-radius: var(--ml-radius-lg); }
+.pr .crow.us { background: var(--ml-ink); box-shadow: var(--ml-shadow-raised); }
+.pr .cta { border-radius: 999px; background: var(--ml-ink); color: #fff; box-shadow: var(--ml-shadow-raised); }
+.pr .pcard .ex { border-radius: var(--ml-radius-sm); color: var(--ml-ink-muted); background: var(--ml-surface-sunken); }
+
+/* Landing logo bar, top right of every slide */
+.pr .brandbar { position: absolute; right: 120px; top: 58px; z-index: 18; display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 26px;
+  border-radius: var(--ml-radius-lg); background: var(--ml-surface-solid); box-shadow: var(--ml-shadow-card); font-size: 24px; font-weight: 500; color: var(--ml-ink);
+  transition: opacity .4s var(--ml-ease-out); }
+.pr .brandbar svg { width: 30px; height: 30px; }
+.pr .brandbar i { width: 1px; height: 24px; background: var(--ml-line-strong); }
+.pr .brandbar small { font-size: 19px; color: var(--ml-ink-muted); font-weight: 500; }
+/* QR "Try it yourself" (-> /agent): demo and closing slide */
+.pr .qr { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px 18px 14px; border-radius: var(--ml-radius-xl);
+  background: #fff; box-shadow: var(--ml-shadow-raised); }
+.pr .qr img, .pr .qr .qrph { width: 220px; height: 220px; display: block; }
+.pr .qr .qrph { border: 2px dashed var(--ml-line-strong); border-radius: var(--ml-radius-md); display: grid; place-items: center; font-size: 20px; color: var(--ink2); text-align: center; }
+.pr .qr span { font-size: 22px; font-weight: 600; color: var(--ink); }
+.pr .qr small { font-size: 17px; color: var(--ink2); }
+.pr .qr.qclose { right: 110px; top: 210px; }
+.pr .qr .gh { display: flex; align-items: center; gap: 10px; margin-top: 6px; padding: 10px 18px; border-radius: 999px; background: var(--ml-ink); color: #fff;
+  font-size: 19px; font-weight: 500; text-decoration: none; transition: transform var(--ml-dur-hover) var(--ml-ease-out); }
+.pr .qr .gh:hover { transform: translateY(-1px); }
+.pr .qr .gh svg { width: 20px; height: 20px; }
+.pr .qr.qclose img, .pr .qr.qclose .qrph { width: 260px; height: 260px; }
+.pr .qr.qdemo { right: 70px; top: 760px; padding: 12px 12px 10px; gap: 6px; }
+.pr .qr.qdemo img, .pr .qr.qdemo .qrph { width: 150px; height: 150px; }
+.pr .qr.qdemo span { font-size: 18px; }
 
 /* specialist orbs: neutral slate glass, the green stays reserved for Nemotron Super VL */
 .pr .orb.sm i, .pr .sorb i, .pr .motif .ob i { background: radial-gradient(circle at 34% 28%, #fff 0%, #eef1f3 18%, #b3c2cc 55%, #7790a2 100%); }
