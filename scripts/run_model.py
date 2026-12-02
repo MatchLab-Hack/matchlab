@@ -54,10 +54,23 @@ PRICES = {
 }
 # -fast variant: price not looked up; the Meter's conservative default (1.00, 0.10, 3.00) applies.
 
-HINT = ("\n\nREVIEWER HINT: the physicians who judged this pair labelled it \"{gold}\". Find the criterion (or the "
-        "relevance question) that decides this label, re-read the patient note for it, and give your full answer. "
-        "Every verdict must still be justified by the note. Add \"deciding\": \"<criterion id, or relevance>\" "
-        "to the JSON object.")
+# Label-specific hints, written from the error analysis of the unhinted teacher (docs/JOURNEY.md): relevance in both
+# directions, "unknown" where physicians inferred a failure, over-exclusion on thin evidence, and truncation.
+HINT_BY_LABEL = {
+    "eligible": "the patient HAS the trial's target condition (relevant=true) and fails no criterion. A criterion "
+                "fails only if the note clearly shows it: inclusion not_met, or exclusion met. Anything the note "
+                "does not settle is unknown, which does not exclude.",
+    "excluded": "the patient HAS the trial's target condition (relevant=true) but fails at least one criterion: an "
+                "inclusion the note contradicts, or an exclusion the note shows applies. Physicians use reasonable "
+                "clinical inference from stated diagnoses, stage, treatments, age and sex; a criterion that such "
+                "inference settles is not unknown.",
+    "not_relevant": "the patient does NOT have the condition or population this trial targets (relevant=false); a "
+                    "related, nearby or past condition is not enough.",
+}
+HINT = ("\n\nREVIEWER HINT: the physicians who judged this pair labelled it \"{gold}\": {why} Find the criterion (or "
+        "the relevance question) that decides this, re-read the patient note for it, and give your full answer. "
+        "Every verdict must still be justified by the note. The label is known, so keep your reasoning short and "
+        "focused on the deciding point. Add \"deciding\": \"<criterion id, or relevance>\" to the JSON object.")
 
 
 def matched_pairs(pattern):
@@ -193,7 +206,7 @@ async def main():
         trial = trials[p["nct_id"]]
         note = topics[p["year"]][p["topic"]]
         if a.system == "teacher":
-            user = user_message(note, trial) + (HINT.format(gold=p["gold"]) if a.hint else "")
+            user = user_message(note, trial) + (HINT.format(gold=p["gold"], why=HINT_BY_LABEL[p["gold"]]) if a.hint else "")
             messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         else:
             exs = bank.search(note, trial, a.fewshot, exclude_topic=(p["year"], p["topic"])) if bank else []
