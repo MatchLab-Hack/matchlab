@@ -42,6 +42,12 @@
 .pr .bosslbl { left: 395px; width: 560px; top: 728px; }
 .pr .bosslbl span { font-size: 21px; }
 
+/* roadmap: five steps in one row */
+.pr .road { gap: 24px; }
+.pr .rnode { padding: 28px 26px 32px; }
+.pr .rnode b { font-size: 29px; }
+.pr .rnode span { font-size: 21px; }
+
 /* demo slide: a real button into the live product */
 .pr .livebtn { text-decoration: none; color: #fff; background: var(--ml-ink); font-size: 40px; font-weight: 500; cursor: pointer;
   box-shadow: 0 18px 44px -12px rgba(26,22,20,.45); transition: transform .15s var(--ml-ease-out), background .15s; }
