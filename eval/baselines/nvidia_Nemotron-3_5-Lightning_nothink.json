@@ -67,12 +67,12 @@
   }
  },
  "settings": {
-  "prompt": "training/common/matchlab_common.py SYSTEM_PROMPT + user_prompt",
+  "prompt": "training/archive/common/matchlab_common.py SYSTEM_PROMPT + user_prompt",
   "parse": "eval_adapter.verdict_of",
   "temperature": 0,
   "max_tokens": 16000,
   "zero_shot": true,
   "thinking": "off (chat_template_kwargs.enable_thinking=false)"
  },
- "generated_at": "2026-12-02T11:34:08+0100"
+ "generated_at": "2026-12-02T11:43:27+0100"
 }

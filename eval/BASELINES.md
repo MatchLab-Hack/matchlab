@@ -1,12 +1,14 @@
 # Zero-shot baselines on TREC CT 2022 (300 pairs)
 
-What the fine-tuned adapters (T1-T5, `gpt-oss-20b` + LoRA) have to beat. Every model below gets the **same prompt and the same parser
-as the fine-tune eval**, zero-shot, no examples, no calibration.
+What a trained model has to beat. Every model below gets the **same prompt and the same parser as the LoRA fine-tune eval**
+(`training/archive/common/`, T1-T5 on `gpt-oss-20b`), zero-shot, no examples, no calibration.
 
 - Test set: `data/pairs.jsonl` + `data/patients.jsonl` + `data/trials/`, TREC CT 2022, 50 patients x 6 trials, 100 per class
-  (eligible / excluded / not relevant). Never used for training or prompt tuning. Chance = 33.3%.
-- Prompt: `training/common/matchlab_common.py` `SYSTEM_PROMPT` + `user_prompt` (criteria list + verdict JSON), identical to the training data.
-- Parse and scoring: `training/common/eval_adapter.py` (`verdict_of` regex on the answer text; an unparseable answer or API failure counts
+  (eligible / excluded / not relevant). Never used for training or prompt tuning. Chance = 33.3%. Checked identical (pairs, labels,
+  patient text, trial text) to the shared `data/test/trec2022_300.jsonl` (`matchlab300` in the nemotron-training repo).
+- Prompt: `training/archive/common/matchlab_common.py` `SYSTEM_PROMPT` + `user_prompt` (criteria list + verdict JSON), identical to the
+  LoRA training data.
+- Parse and scoring: `training/archive/common/eval_adapter.py` (`verdict_of` regex on the answer text; an unparseable answer or API failure counts
   as wrong and belongs to no predicted class). Macro-F1 = mean of the three per-class F1.
 - Decoding: temperature 0, `max_tokens` 16000 (see note 1), one call per pair, bounded concurrency with retry and exponential backoff.
 - Latency: wall time of the successful API call, measured with 12-24 pairs in flight per model (all six models ran at once), so it
@@ -39,6 +41,20 @@ Per-class columns are precision / recall in %. Invalid = API errors + unparseabl
 - The top four (Ultra, Nano, Qwen3.8, Super) are within 1.3 points of each other and their 95% CIs overlap almost entirely
   (about +-6 points at n = 300, 50 patients). Treat them as tied. A fine-tuned model needs a clear margin, or a paired test on the same
   300 pairs, before calling it better.
+
+**Prompt matters: same models on `/eval` (direct-label prompt, `eval/trec/run.ts`, run 10:31 on main)**
+
+| Model | Criteria prompt (this file) Acc / F1 | Direct-label prompt (`/eval`) Acc / F1 |
+|---|---|---|
+| Nemotron 3 Ultra | 67.7 / 67.6 | 64.7 / 63.4 (`teacher-ultra`) |
+| Nemotron 3 Super | 66.7 / 66.4 | 63.0 / 62.1 (`nemotron-super`) |
+| Nemotron 3.5 Lightning | 60.7 / 64.7 | 63.3 / 62.3 (`nemotron-lightning`) |
+| gpt-oss-120b | 59.3 / 57.1 | 62.7 / 61.5 (`gpt-oss-120b`) |
+
+Asking for a criterion-by-criterion check before the verdict lifts the large Nemotrons by about 3-4 points of accuracy zero-shot, and
+hurts gpt-oss-120b by about 3. Differences are within the CIs per model, but consistent for both Nemotron 3 models.
+The training track in `MatchLab-Hack/nemotron-training` uses its own prompt (`trialmatch/core.py`) on the same 300 pairs, so its numbers
+sit on the same scale but are not same-prompt comparisons with this table.
 
 **Notes**
 
@@ -77,7 +93,7 @@ pip install openai
 python eval/baselines.py --max-tokens 16000                             # all six Token Factory models, sequential
 python eval/baselines.py --model nvidia/Nemotron-3_5-Lightning --workers 24 --max-tokens 16000   # one model
 python eval/baselines.py --model nvidia/Nemotron-3_5-Lightning --no-thinking --workers 16 --max-tokens 16000   # Lightning+nothink row
-python eval/baselines.py --report                                       # markdown table, eval/baselines/app-configs.json, public/eval/trec.json
+python eval/baselines.py --report                                       # markdown table + eval/external/zs-*.jsonl (app format)
 python eval/test_baselines.py                                           # scoring self-check
 ```
 
@@ -89,5 +105,10 @@ The run is resumable: rows already in `eval/baselines/pairs/<model>.jsonl` witho
   confusion, tokens_in, tokens_out`) plus `per_class`, `invalid`, `latency_ms`, `usd_per_1000_pairs`, `ci95`, prices, regions.
 - `eval/baselines/pairs/<model>.jsonl`: one row per pair (gold, prediction, finish reason, tokens, latency, attempts; first 300 characters
   of the answer when it did not parse).
-- `eval/baselines/app-configs.json`: the same results as `ConfigReport` rows for the `/eval` leaderboard. `--report` merges them into
-  `public/eval/trec.json`; `eval/trec/run.ts` re-merges them when the full TS eval regenerates that file.
+- `eval/external/zs-<model>.jsonl` + `.meta.json`: the same per-pair results in the app's external-results format (`eval/README.md`,
+  "Adding external results"). They show on `/eval` once `eval/trec/run.ts` has a row per id. Not wired here, because `run.ts` belongs
+  to its owner. A one-line addition to `defs` would load every `zs-*` file:
+  ```ts
+  ...fs.readdirSync(path.join(ROOT, "eval/external")).filter((f) => f.startsWith("zs-") && f.endsWith(".jsonl")).map((f) => ({ rep: { id: f.slice(0, -6), label: f, kind: "pending" as const, models: [] as string[], note: "" } })),
+  ```
+  then `npx tsx eval/trec/run.ts --only bm25` and `node scripts/bundle-data.mjs` (label, kind and note come from the meta files).

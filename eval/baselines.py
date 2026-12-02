@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Zero-shot baselines on the TREC CT 2022 test set (300 pairs), same prompt and scoring as training/common/eval_adapter.py.
+"""Zero-shot baselines on the TREC CT 2022 test set (300 pairs), same prompt and scoring as training/archive/common/eval_adapter.py.
 
   python eval/baselines.py --model nvidia/Nemotron-3_5-Lightning          # one model -> eval/baselines/<slug>.json
-  python eval/baselines.py --report                                         # BASELINES.md table + app leaderboard configs
+  python eval/baselines.py --report                                         # BASELINES.md table + eval/external/zs-*.jsonl
 
 Prompt = matchlab_common.SYSTEM_PROMPT + user_prompt (identical to the fine-tune runs), parse = eval_adapter.verdict_of,
 temperature 0, max_tokens 6000 (eval_adapter default). Adds what eval_adapter lacks: retry/backoff, latency, per-class
@@ -14,12 +14,13 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "training", "common"))
+sys.path.insert(0, os.path.join(ROOT, "training", "archive", "common"))
 from matchlab_common import SYSTEM_PROMPT, user_prompt, LABEL2VERDICT, VERDICTS, read_jsonl  # noqa: E402
 from eval_adapter import verdict_of  # noqa: E402
 
 DATA = os.path.join(ROOT, "data")
 OUT = os.path.join(ROOT, "eval", "baselines")
+EXT = os.path.join(ROOT, "eval", "external")
 NEBIUS = "https://api.tokenfactory.nebius.com/v1/"
 PROVIDERS = {  # model prefix -> (base_url, key env); frontier slots use OpenAI-compatible endpoints
     "claude-": ("https://api.anthropic.com/v1/", "ANTHROPIC_API_KEY"),
@@ -188,7 +189,7 @@ def summarize(model, rows, price, regions=None):
         "usd_per_1000_pairs": round(cost / n * 1000, 4) if cost is not None else None,
         "ci95": {"accuracy": bootstrap(rows, lambda rs: scores([r["gold"] for r in rs], [r["pred"] for r in rs])[0]),
                  "macro_f1": bootstrap(rows, lambda rs: scores([r["gold"] for r in rs], [r["pred"] for r in rs])[1])},
-        "settings": {"prompt": "training/common/matchlab_common.py SYSTEM_PROMPT + user_prompt", "parse": "eval_adapter.verdict_of",
+        "settings": {"prompt": "training/archive/common/matchlab_common.py SYSTEM_PROMPT + user_prompt", "parse": "eval_adapter.verdict_of",
                      "temperature": 0, "max_tokens": None, "zero_shot": True},
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }
@@ -202,33 +203,29 @@ LABELS = {
 }
 
 
-def app_config(s):
-    """eval/trec/run.ts ConfigReport + Summary shape, so app/eval/page.tsx renders it in the leaderboard."""
-    ci = s["ci95"]
-    cost = s["usd_per_1000_pairs"] or 0
-    closed = not s["model"].count("/")
-    return {"id": f"zs-{slug(s['model'])}", "label": f"{LABELS.get(s['model'], s['model'])}, zero-shot",
-            "kind": "closed-model" if closed else "open-model", "models": [s["model"]],
-            "note": "Zero-shot, same prompt and parser as the fine-tuned adapters (training/common). eval/baselines.py.",
-            "summary": {"n": s["n"], "patients": 50, "accuracy": ci["accuracy"], "macroF1": ci["macro_f1"],
-                        "eligiblePrecision": s["per_class"]["eligible"]["precision"], "eligibleRecall": s["per_class"]["eligible"]["recall"],
-                        "eligibleF1": s["per_class"]["eligible"]["f1"], "costPerPairUsd": cost / 1000, "costPerPatientUsd": cost / 1000 * s["n"] / 50,
-                        "latencyP50Ms": s["latency_ms"]["p50"] or 0, "latencyP95Ms": s["latency_ms"]["p95"] or 0,
-                        "errors": s["invalid"]["api_errors"] + s["invalid"]["unparseable"], "stub": False}}
+def write_external(s):
+    """eval/external/<id>.jsonl + <id>.meta.json, the drop-in format of eval/README.md ("Adding external results")."""
+    vid = {v: k for k, v in LABEL2VERDICT.items()}
+    pr = s["price_usd_per_1m"] or {"input": 0, "output": 0}
+    rid = f"zs-{slug(s['model'])}"
+    with open(os.path.join(EXT, f"{rid}.jsonl"), "w", encoding="utf-8") as f:
+        for r in read_jsonl(os.path.join(OUT, "pairs", f"{slug(s['model'])}.jsonl")):
+            ti, to = r.get("tokens_in", 0), r.get("tokens_out", 0)
+            row = {"patientId": r["patient_id"], "nctId": r["nct_id"], "pred": vid.get(r["pred"], -1), "latencyMs": r.get("latency_ms", 0),
+                   "costUsd": (ti * pr["input"] + to * pr["output"]) / 1e6, "inputTokens": ti, "outputTokens": to}
+            if r["pred"] is None:
+                row["error"] = r.get("error") or ("truncated" if r.get("finish") == "length" else "unparseable")
+            f.write(json.dumps(row) + "\n")
+    meta = {"label": f"{LABELS.get(s['model'], s['model'])}, zero-shot (fine-tune prompt)", "kind": "open-model" if "/" in s["model"] else "closed-model",
+            "models": [s["model"].split("+")[0]], "note": "Zero-shot, same criteria prompt and parser as the LoRA fine-tune eval (training/archive/common). See eval/BASELINES.md."}
+    json.dump(meta, open(os.path.join(EXT, f"{rid}.meta.json"), "w", encoding="utf-8"), indent=1)
 
 
 def report():
-    res = [json.load(open(os.path.join(OUT, f), encoding="utf-8")) for f in sorted(os.listdir(OUT)) if f.endswith(".json") and f != "app-configs.json"]
+    res = [json.load(open(os.path.join(OUT, f), encoding="utf-8")) for f in sorted(os.listdir(OUT)) if f.endswith(".json")]
     res.sort(key=lambda s: -s["macro_f1"])
-    configs = [app_config(s) for s in res]
-    json.dump(configs, open(os.path.join(OUT, "app-configs.json"), "w"), indent=1)
-    app = os.path.join(ROOT, "public", "eval", "trec.json")  # app leaderboard source; eval/trec/run.ts re-merges on regeneration
-    if os.path.exists(app):
-        r = json.load(open(app, encoding="utf-8"))
-        cfgs = [c for c in r["configs"] if not c["id"].startswith("zs-")]
-        i = next((k for k, c in enumerate(cfgs) if c["id"] == "trialgpt"), len(cfgs))
-        r["configs"] = cfgs[:i] + configs + cfgs[i:]
-        json.dump(r, open(app, "w", encoding="utf-8"), indent=2)
+    for s_ in res:
+        write_external(s_)
     f = lambda x: f"{x * 100:.1f}"  # noqa: E731
     lines = ["| Model | Acc % (95% CI) | Macro-F1 % (95% CI) | Eligible P / R | Excluded P / R | Not-rel. P / R | Invalid % | p50 / p95 latency (s) | $ / 1,000 pairs |",
              "|---|---|---|---|---|---|---|---|---|"]
