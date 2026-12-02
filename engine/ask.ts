@@ -8,11 +8,13 @@ import { chatJSON, isStubMode } from "./llm";
 import { ASK_MODEL } from "./models";
 import { scrubPII } from "./pii";
 import type { MatchCriterion } from "./index";
+import type { TrialAgentInfo } from "./orchestrator/types";
 
 export interface AskInput {
   nctId: string;
   question: string;
-  result: { nctId?: string; title?: string; criteria: MatchCriterion[]; note?: string };
+  /** `agent` is present on agent-mode results (specialist subagents' verdicts, Nemotron's, the follow-up question). */
+  result: { nctId?: string; title?: string; criteria: MatchCriterion[]; note?: string; agent?: TrialAgentInfo };
   note?: string;
 }
 export interface Citation { criterion: number; text: string; evidence: string }
@@ -30,7 +32,7 @@ export interface AskResult {
 export const NOT_IN_DATA = "This is not in the screening data (criteria, evidence and patient note), so I cannot answer it.";
 
 const stepSchema = z.object({
-  action: z.enum(["get_criteria", "get_evidence", "get_patient_sentence", "answer"]),
+  action: z.enum(["get_criteria", "get_evidence", "get_patient_sentence", "get_second_opinion", "answer"]),
   status: z.string(),
   index: z.number(),
   answer: z.string(),
@@ -87,7 +89,25 @@ export function meaning(c: MatchCriterion): string {
   return c.status === "met" ? "patient satisfies this inclusion criterion" : c.status === "violated" ? "patient FAILS this inclusion criterion" : "unclear whether the patient satisfies this";
 }
 
-function runTool(step: z.infer<typeof stepSchema>, criteria: MatchCriterion[], note: string): unknown {
+/** Agent-mode tool: the specialist subagents' and Nemotron's verdicts on this trial (same data the orchestrator used). */
+export const SECOND_OPINION_TOOL = `- get_second_opinion(): the fine-tuned specialist subagents' verdicts on this trial (triage: relevant or not; eligibility judge: eligible or excluded, with confidence), Nemotron's verdict, whether they agree and the follow-up question when they disagree. Use it for questions about the specialists, a second opinion or a disagreement; still cite criteria for every claim.`;
+
+export function secondOpinion(agent: TrialAgentInfo | undefined): unknown {
+  if (!agent) return { error: "no specialist opinion in this result" };
+  const t = agent.triage, j = agent.judge;
+  return {
+    triage_specialist: t ? { relevant: t.verdict !== "not_relevant", confidence: Number(t.confidence.toFixed(2)) } : null,
+    eligibility_judge: j ? { verdict: j.verdict, confidence: Number(j.confidence.toFixed(2)) } : null,
+    nemotron_criterion_check: agent.nemotron ?? null,
+    agreement: agent.agreement,
+    status: agent.status,
+    follow_up_question: agent.question ?? "",
+    note: "The specialists give a label only, no reasons. Explain any difference only from the criteria and their evidence; never guess why a specialist decided.",
+  };
+}
+
+function runTool(step: z.infer<typeof stepSchema>, criteria: MatchCriterion[], note: string, agent?: TrialAgentInfo): unknown {
+  if (step.action === "get_second_opinion") return secondOpinion(agent);
   if (step.action === "get_criteria") return criteria.map((c, i) => ({ index: i, kind: c.kind, status: c.status, meaning: meaning(c), text: c.text })).filter((c) => !step.status || c.status === step.status);
   if (step.action === "get_evidence") { const c = criteria[step.index]; return c ? { index: step.index, text: c.text, status: c.status, meaning: meaning(c), evidence: c.evidence ?? "", reason: c.reason ?? "", question: c.question ?? "" } : { error: "no such criterion" }; }
   if (step.action === "get_patient_sentence") return sentences(note)[step.index] ?? { error: "no such sentence" };
@@ -118,7 +138,7 @@ export async function askMatchLab(input: AskInput): Promise<AskResult> {
     final = stubAgent(question, criteria);
   } else {
     const msgs: { role: "system" | "user" | "assistant"; content: string }[] = [
-      { role: "system", content: SYSTEM },
+      { role: "system", content: input.result.agent ? SYSTEM.replace("Reply ONLY with JSON", `${SECOND_OPINION_TOOL}\nReply ONLY with JSON`) : SYSTEM },
       { role: "user", content: `Trial ${input.nctId}: ${input.result.title ?? ""}. The result has ${criteria.length} criteria and ${sentences(note).length} patient sentences.\nQUESTION: ${question}` },
     ];
     for (let i = 0; i < 5 && !final; i++) {
@@ -128,7 +148,7 @@ export async function askMatchLab(input: AskInput): Promise<AskResult> {
       const s = r.output;
       if (process.env.ASK_DEBUG) console.log("step", JSON.stringify(s).slice(0, 300));
       if (s.action === "answer") { final = { answer: s.answer, citations: s.citations }; break; }
-      msgs.push({ role: "assistant", content: JSON.stringify(s) }, { role: "user", content: `TOOL RESULT: ${JSON.stringify(runTool(s, criteria, note)).slice(0, 6000)}` });
+      msgs.push({ role: "assistant", content: JSON.stringify(s) }, { role: "user", content: `TOOL RESULT: ${JSON.stringify(runTool(s, criteria, note, input.result.agent)).slice(0, 6000)}` });
     }
   }
   const citations = guardCitations(final?.citations ?? [], criteria, note);

@@ -26,7 +26,9 @@ export function specialistConfig(kind: SpecialistKind) {
     kind,
     url: url.replace(/\/+$/, "").replace(/\/v1$/, ""),
     token: env(`MATCHLAB_${K}_TOKEN`) || (kind === "triage" ? env("MATCHLAB_SPECIALIST_TOKEN") : ""),
-    model: env(`MATCHLAB_${K}_MODEL`) || (kind === "triage" ? "matchlab-specialist" : "matchlab-judge"),
+    /** Sent only when set; otherwise the endpoint's default (the proxy serves its LoRA as "matchlab-specialist"). */
+    requestModel: env(`MATCHLAB_${K}_MODEL`),
+    model: env(`MATCHLAB_${K}_MODEL`) || (kind === "triage" ? "matchlab-triage-qwen3-8b" : "matchlab-judge-qwen3-32b"),
     /** Display name of the fine-tuned model. */
     label: kind === "triage" ? "MatchLab triage specialist (Qwen3-8B, fine-tuned)" : "MatchLab eligibility judge (Qwen3-32B, fine-tuned)",
     live: !!url,
@@ -35,6 +37,14 @@ export function specialistConfig(kind: SpecialistKind) {
     outputPer1M: Number(env(`MATCHLAB_${K}_OUT_PER_1M`) || (kind === "triage" ? 0.1 : 0.3)),
     timeoutMs: Number(env(`MATCHLAB_${K}_TIMEOUT_MS`) || 30_000),
   };
+}
+
+/** Wake the specialist endpoints (Modal cold start) without waiting; GET /health needs no auth. */
+export function warmSpecialists(): void {
+  for (const kind of ["triage", "judge"] as const) {
+    const c = specialistConfig(kind);
+    if (c.live) fetch(`${c.url}/health`, { signal: AbortSignal.timeout(60_000) }).catch(() => {});
+  }
 }
 
 /** Model id shown in the trace: the fine-tuned specialist when configured, else the stand-in. */
@@ -98,17 +108,19 @@ async function callLive(kind: SpecialistKind, patient: string, t: Trial): Promis
   const res = await fetch(`${c.url}/v1/chat/completions`, {
     method: "POST",
     headers: { "content-type": "application/json", ...(c.token ? { authorization: `Bearer ${c.token}` } : {}) },
-    body: JSON.stringify({ model: c.model, messages: specialistMessages(patient, t), temperature: 0, max_tokens: 16 }),
+    body: JSON.stringify({ ...(c.requestModel ? { model: c.requestModel } : {}), messages: specialistMessages(patient, t), temperature: 0, max_tokens: 16 }),
     signal: AbortSignal.timeout(c.timeoutMs),
   });
   if (!res.ok) throw new Error(`${kind} endpoint HTTP ${res.status}`);
-  const j = (await res.json()) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number }; matchlab?: { verdict?: string; confidence?: number; probs?: Probs } };
+  type ML = { verdict?: string | null; confidence?: number | null; probs?: Probs | null };
+  const j = (await res.json()) as { choices?: { message?: { content?: string }; matchlab?: ML }[]; usage?: { prompt_tokens?: number; completion_tokens?: number }; matchlab?: ML };
+  const ml = j.matchlab ?? j.choices?.[0]?.matchlab; // the proxy puts it top-level and/or on the choice
   const content = j.choices?.[0]?.message?.content ?? "";
-  const raw = parseVerdict(j.matchlab?.verdict ?? content);
+  const raw = parseVerdict(ml?.verdict ?? content);
   if (!raw) throw new Error(`${kind} returned no verdict: ${content.slice(0, 80)}`);
-  let conf = j.matchlab?.confidence;
+  let conf = ml?.confidence ?? undefined;
   if (typeof conf !== "number") { try { conf = Number(JSON.parse(content).confidence); } catch { conf = NaN; } }
-  const v = shapeVerdict(kind, raw, Number.isFinite(conf) ? (conf as number) : 0.75, j.matchlab?.probs);
+  const v = shapeVerdict(kind, raw, Number.isFinite(conf) ? (conf as number) : 0.75, ml?.probs ?? undefined);
   const usage = { inputTokens: j.usage?.prompt_tokens ?? 0, outputTokens: j.usage?.completion_tokens ?? 0 };
   return {
     kind,

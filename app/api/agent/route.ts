@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { samplePatients } from "@/engine/cases";
-import { agentMode, orchestrate, ORCHESTRATOR_MODEL, specialistConfig, specialistModelId } from "@/engine/orchestrator";
+import { agentMode, orchestrate, ORCHESTRATOR_MODEL, specialistConfig, specialistModelId, warmSpecialists } from "@/engine/orchestrator";
 import { CRITERIA_MODEL } from "@/engine/models";
 
 export const runtime = "nodejs";
@@ -9,6 +9,7 @@ export const maxDuration = 180;
 /** Agent mode availability for the UI (the "Agent mode" toggle only shows when the flag allows it). */
 export function GET() {
   const tri = specialistConfig("triage"), jud = specialistConfig("judge");
+  if (agentMode() === "orchestrator") warmSpecialists(); // the page asks on load: wake Modal before the nurse clicks
   return NextResponse.json({
     mode: agentMode(),
     enabled: agentMode() === "orchestrator",

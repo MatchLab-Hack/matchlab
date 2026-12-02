@@ -108,7 +108,7 @@ export default function AskPanel({ t, note, onHover, onPin }: { t: MatchTrial; n
       const r = await fetch("/api/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ nctId: t.nctId, question: text, note, result: { nctId: t.nctId, title: t.title, criteria: t.criteria } }),
+        body: JSON.stringify({ nctId: t.nctId, question: text, note, result: { nctId: t.nctId, title: t.title, criteria: t.criteria, ...("agent" in t ? { agent: t.agent } : {}) } }),
       });
       const d = (await r.json().catch(() => ({}))) as AskResponse;
       const next: Exchange = !r.ok || d.error ? { id, question: text, state: "error", error: d.error ?? `request failed (${r.status})` } : { id, question: text, state: "done", res: d };

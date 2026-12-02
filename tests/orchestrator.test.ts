@@ -99,6 +99,30 @@ describe("combine", () => {
   });
 });
 
+describe("Ask MatchLab adapter", () => {
+  afterEach(() => __setTransport(null));
+  it("second opinion tool reads the agent info, and the grounding guard still applies", async () => {
+    const { askMatchLab, secondOpinion, NOT_IN_DATA } = await import("@/engine/ask");
+    const agent = combine(sv("triage", "eligible", 0.9), sv("judge", "eligible", 0.8), { verdict: "excluded", score: 0.1 }, DEFAULT_COMBINE).info;
+    expect(secondOpinion(agent)).toMatchObject({ triage_specialist: { relevant: true, confidence: 0.9 }, eligibility_judge: { verdict: "eligible", confidence: 0.8 }, nemotron_criterion_check: "excluded", agreement: "disagree", status: UNCLEAR_PLEASE_CHECK });
+    expect(secondOpinion(undefined)).toEqual({ error: "no specialist opinion in this result" });
+    const saved = process.env.NEBIUS_API_KEY;
+    process.env.NEBIUS_API_KEY = "test";
+    const seen: string[] = [];
+    let i = 0;
+    __setTransport(async (_m, messages) => {
+      seen.push(String(messages[0].content), String(messages[messages.length - 1].content));
+      const steps = [{ action: "get_second_opinion", status: "", index: 0, answer: "", citations: [] }, { action: "answer", status: "", index: 0, answer: "The judge says eligible but Nemotron found a red flag.", citations: [] }];
+      return { text: JSON.stringify(steps[i++]), usage: { inputTokens: 1, outputTokens: 1 }, stub: false };
+    });
+    const r = await askMatchLab({ nctId: "NCT1", question: "Why do they disagree?", note: "A note.", result: { criteria: [{ text: "Age over 18", kind: "inclusion", status: "met" }], agent } });
+    if (saved) process.env.NEBIUS_API_KEY = saved; else delete process.env.NEBIUS_API_KEY;
+    expect(seen[0]).toContain("get_second_opinion()");
+    expect(seen.some((s) => s.includes('"agreement":"disagree"'))).toBe(true);
+    expect(r.answer).toBe(NOT_IN_DATA); // no criterion citation -> replaced, guard intact
+  });
+});
+
 describe("orchestrator", () => {
   const saved = process.env.NEBIUS_API_KEY;
   let inFlight = 0, maxInFlight = 0;
