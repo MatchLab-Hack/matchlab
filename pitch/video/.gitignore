@@ -1,0 +1,10 @@
+# Audio and renders stay out of git (see README for where they live).
+assets/vo/*.wav
+assets/vo/*.mp3
+assets/soundtrack.m4a
+sound/out/
+sound/__pycache__/
+renders/
+snaps/
+.hyperframes/
+node_modules/
