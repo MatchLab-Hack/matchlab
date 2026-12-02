@@ -140,3 +140,9 @@ tokens. Batu's earlier probe also never trained a token. We checked the obvious 
 gated, and its config is identical to Qwen3-32B (only `transformers_version` differs; the tokenizer config adds an empty
 `extra_special_tokens`). Per the plan we relaunched at once on plain Qwen3-32B with the same data, and in parallel retried
 NVIDIA's weights with the revision pinned, which costs nothing if it fails before training.
+
+The pinned-revision retry (`ftjob-ac78eba4...`) failed the same way at 13:17: datasets processed, then `500 Internal error`
+with 0 trained tokens, at the point where the plain Qwen3-32B job logs `Training started`. With Batu's earlier probe that is
+three attempts on two accounts, so we stopped retrying: `from_checkpoint` with this repo does not train on Token Factory today.
+The specialist is a LoRA on plain Qwen3-32B (the same architecture NVIDIA post-trained); the Nemotron in the system is Super VL,
+the orchestrator. The failed jobs consumed no training tokens.
