@@ -1,0 +1,1914 @@
+{
+  "direct-k0-think-T0-votes1-minViol1": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 0,
+        "thinking": true,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6733333333333333,
+      "macroF1": 0.6710977006677283,
+      "recall": {
+        "not_relevant": 0.74,
+        "excluded": 0.8,
+        "eligible": 0.48
+      },
+      "costPerPairUsd": 0.0013590160000000002,
+      "costPer1000PatientsUsd": 6.7950800000000005,
+      "latencyP50Ms": 16066,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 1248.4333333333334
+    }
+  },
+  "direct-k0-nothink-T0-votes1-minViol1": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 0,
+        "thinking": false,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.5933333333333334,
+      "macroF1": 0.5787707157812556,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.74,
+        "eligible": 0.32
+      },
+      "costPerPairUsd": 0.0002696980000000002,
+      "costPer1000PatientsUsd": 1.348490000000001,
+      "latencyP50Ms": 10361,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 38.08
+    }
+  },
+  "decomp-k0-nothink-T0-votes1-minViol1": {
+    "members": [
+      {
+        "prompt": "decomp",
+        "fewShotK": 0,
+        "thinking": false,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6133333333333333,
+      "macroF1": 0.6015471273408468,
+      "recall": {
+        "not_relevant": 0.82,
+        "excluded": 0.4,
+        "eligible": 0.62
+      },
+      "costPerPairUsd": 0.0005491620000000001,
+      "costPer1000PatientsUsd": 2.7458100000000005,
+      "latencyP50Ms": 10462,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 289.06
+    }
+  },
+  "decomp-k0-nothink-T0-votes1-minViol2": {
+    "members": [
+      {
+        "prompt": "decomp",
+        "fewShotK": 0,
+        "thinking": false,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0,
+    "minViolated": 2,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.5866666666666667,
+      "macroF1": 0.5310157431196539,
+      "recall": {
+        "not_relevant": 0.82,
+        "excluded": 0.14,
+        "eligible": 0.8
+      },
+      "costPerPairUsd": 0.0005491620000000001,
+      "costPer1000PatientsUsd": 2.7458100000000005,
+      "latencyP50Ms": 10462,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 289.06
+    }
+  },
+  "decomp-k3-nothink-T0-votes1-minViol1": {
+    "members": [
+      {
+        "prompt": "decomp",
+        "fewShotK": 3,
+        "thinking": false,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6466666666666666,
+      "macroF1": 0.6397675566032565,
+      "recall": {
+        "not_relevant": 0.76,
+        "excluded": 0.46,
+        "eligible": 0.72
+      },
+      "costPerPairUsd": 0.0008523939999999998,
+      "costPer1000PatientsUsd": 4.26197,
+      "latencyP50Ms": 10923,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 292.75333333333333
+    }
+  },
+  "decomp-k3-nothink-T0-votes1-minViol2": {
+    "members": [
+      {
+        "prompt": "decomp",
+        "fewShotK": 3,
+        "thinking": false,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0,
+    "minViolated": 2,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.5666666666666667,
+      "macroF1": 0.5150768634639603,
+      "recall": {
+        "not_relevant": 0.76,
+        "excluded": 0.14,
+        "eligible": 0.8
+      },
+      "costPerPairUsd": 0.0008523939999999998,
+      "costPer1000PatientsUsd": 4.26197,
+      "latencyP50Ms": 10923,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 292.75333333333333
+    }
+  },
+  "decomp-k6-nothink-T0-votes1-minViol1": {
+    "members": [
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.66,
+      "macroF1": 0.6532615878410271,
+      "recall": {
+        "not_relevant": 0.8,
+        "excluded": 0.48,
+        "eligible": 0.7
+      },
+      "costPerPairUsd": 0.0011429499999999996,
+      "costPer1000PatientsUsd": 5.714749999999999,
+      "latencyP50Ms": 9194,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 305.93333333333334
+    }
+  },
+  "decomp-k6-nothink-T0-votes1-minViol2": {
+    "members": [
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0,
+    "minViolated": 2,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6066666666666667,
+      "macroF1": 0.5659270661535641,
+      "recall": {
+        "not_relevant": 0.8,
+        "excluded": 0.2,
+        "eligible": 0.82
+      },
+      "costPerPairUsd": 0.0011429499999999996,
+      "costPer1000PatientsUsd": 5.714749999999999,
+      "latencyP50Ms": 9194,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 305.93333333333334
+    }
+  },
+  "direct-k6-think-T0-votes1-minViol1": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6866666666666666,
+      "macroF1": 0.6881212463109933,
+      "recall": {
+        "not_relevant": 0.76,
+        "excluded": 0.72,
+        "eligible": 0.58
+      },
+      "costPerPairUsd": 0.0023258479999999997,
+      "costPer1000PatientsUsd": 11.629239999999998,
+      "latencyP50Ms": 21577,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 1687.8
+    }
+  },
+  "decomp-k6-think-T0-votes1-minViol1": {
+    "members": [
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6666666666666666,
+      "macroF1": 0.6634800384800386,
+      "recall": {
+        "not_relevant": 0.8,
+        "excluded": 0.52,
+        "eligible": 0.68
+      },
+      "costPerPairUsd": 0.009785394000000005,
+      "costPer1000PatientsUsd": 48.92697000000002,
+      "latencyP50Ms": 58411,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 9742.726666666667
+    }
+  },
+  "decomp-k6-think-T0-votes1-minViol2": {
+    "members": [
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0,
+    "minViolated": 2,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6333333333333333,
+      "macroF1": 0.6018404332806878,
+      "recall": {
+        "not_relevant": 0.8,
+        "excluded": 0.26,
+        "eligible": 0.84
+      },
+      "costPerPairUsd": 0.009785394000000005,
+      "costPer1000PatientsUsd": 48.92697000000002,
+      "latencyP50Ms": 58411,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 9742.726666666667
+    }
+  },
+  "_meta": {
+    "split": "TREC CT 2021 calibration (data/calib_*.jsonl)",
+    "pairs": 150,
+    "patients": 30,
+    "fewShotPool": "eval/supervl/pool.json (2021, calibration patients removed)",
+    "updatedAt": "2026-12-02T11:09:48.653Z",
+    "cacheHits": 1500,
+    "cacheMisses": 0
+  },
+  "direct-k6-think-w1-T0.7-votes1-minViol1": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6466666666666666,
+      "macroF1": 0.647597772067929,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.7,
+        "eligible": 0.52
+      },
+      "costPerPairUsd": 0.002261959999999999,
+      "costPer1000PatientsUsd": 11.309799999999997,
+      "latencyP50Ms": 5839,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 1616.8133333333333
+    },
+    "bias": [
+      0,
+      0,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6466666666666666,
+      "macroF1": 0.647597772067929,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.7,
+        "eligible": 0.52
+      },
+      "costPerPairUsd": 0.002261959999999999,
+      "costPer1000PatientsUsd": 11.309799999999997,
+      "latencyP50Ms": 5839,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 1616.8133333333333
+    },
+    "biasCV2fold": {
+      "accuracy": 0.6466666666666666,
+      "macroF1": 0.647597772067929
+    }
+  },
+  "direct-k6-think-w1-T0.7-votes3-minViol1": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 3,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6466666666666666,
+      "macroF1": 0.6481512035051055,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.68,
+        "eligible": 0.54
+      },
+      "costPerPairUsd": 0.006854112000000002,
+      "costPer1000PatientsUsd": 34.27056000000001,
+      "latencyP50Ms": 7934,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 1642.0844444444444
+    },
+    "bias": [
+      -0.1,
+      -0.4,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.66,
+      "macroF1": 0.6620336592246704,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.68,
+        "eligible": 0.58
+      },
+      "costPerPairUsd": 0.006854112000000002,
+      "costPer1000PatientsUsd": 34.27056000000001,
+      "latencyP50Ms": 7934,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 1642.0844444444444
+    },
+    "biasCV2fold": {
+      "accuracy": 0.6533333333333333,
+      "macroF1": 0.6554266626176738
+    }
+  },
+  "direct-k6-think-w1-T0.7-votes5-minViol1": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 5,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6533333333333333,
+      "macroF1": 0.6551354250469293,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.68,
+        "eligible": 0.56
+      },
+      "costPerPairUsd": 0.011428948000000005,
+      "costPer1000PatientsUsd": 57.14474000000002,
+      "latencyP50Ms": 8483,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 1643.2906666666668
+    },
+    "bias": [
+      0,
+      -0.3,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6733333333333333,
+      "macroF1": 0.674949494949495,
+      "recall": {
+        "not_relevant": 0.74,
+        "excluded": 0.68,
+        "eligible": 0.6
+      },
+      "costPerPairUsd": 0.011428948000000005,
+      "costPer1000PatientsUsd": 57.14474000000002,
+      "latencyP50Ms": 8483,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 1643.2906666666668
+    },
+    "biasCV2fold": {
+      "accuracy": 0.6666666666666666,
+      "macroF1": 0.6688506688506687
+    }
+  },
+  "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes1-minViol1": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 1,
+        "weight": 1
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6733333333333333,
+      "macroF1": 0.6731536745644179,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.58,
+        "eligible": 0.72
+      },
+      "costPerPairUsd": 0.003400595999999999,
+      "costPer1000PatientsUsd": 17.002979999999994,
+      "latencyP50Ms": 5855,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 958.9766666666667
+    },
+    "bias": [
+      0,
+      0,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6733333333333333,
+      "macroF1": 0.6731536745644179,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.58,
+        "eligible": 0.72
+      },
+      "costPerPairUsd": 0.003400595999999999,
+      "costPer1000PatientsUsd": 17.002979999999994,
+      "latencyP50Ms": 5855,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 958.9766666666667
+    },
+    "biasCV2fold": {
+      "accuracy": 0.6733333333333333,
+      "macroF1": 0.6731536745644179
+    }
+  },
+  "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes1-minViol2": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 1,
+        "weight": 1
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 2,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.5866666666666667,
+      "macroF1": 0.5729646858324253,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.3,
+        "eligible": 0.74
+      },
+      "costPerPairUsd": 0.003400595999999999,
+      "costPer1000PatientsUsd": 17.002979999999994,
+      "latencyP50Ms": 5855,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 958.9766666666667
+    },
+    "bias": [
+      0,
+      0.1,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.64,
+      "macroF1": 0.6406513294549736,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.7,
+        "eligible": 0.5
+      },
+      "costPerPairUsd": 0.003400595999999999,
+      "costPer1000PatientsUsd": 17.002979999999994,
+      "latencyP50Ms": 5855,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 958.9766666666667
+    },
+    "biasCV2fold": {
+      "accuracy": 0.64,
+      "macroF1": 0.6406513294549736
+    }
+  },
+  "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes3-minViol1": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 3,
+        "weight": 1
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 3,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.68,
+      "macroF1": 0.6791952757481733,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.6,
+        "eligible": 0.72
+      },
+      "costPerPairUsd": 0.010288128000000004,
+      "costPer1000PatientsUsd": 51.44064000000002,
+      "latencyP50Ms": 7934,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 974.9655555555555
+    },
+    "bias": [
+      -0.2,
+      0,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6866666666666666,
+      "macroF1": 0.6857892966140389,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.6,
+        "eligible": 0.74
+      },
+      "costPerPairUsd": 0.010288128000000004,
+      "costPer1000PatientsUsd": 51.44064000000002,
+      "latencyP50Ms": 7934,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 974.9655555555555
+    },
+    "biasCV2fold": {
+      "accuracy": 0.68,
+      "macroF1": 0.6791952757481733
+    }
+  },
+  "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes3-minViol2": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 3,
+        "weight": 1
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 3,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 2,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6133333333333333,
+      "macroF1": 0.6035123614663256,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.38,
+        "eligible": 0.74
+      },
+      "costPerPairUsd": 0.010288128000000004,
+      "costPer1000PatientsUsd": 51.44064000000002,
+      "latencyP50Ms": 7934,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 974.9655555555555
+    },
+    "bias": [
+      -0.4,
+      0.1,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6533333333333333,
+      "macroF1": 0.6555695910245439,
+      "recall": {
+        "not_relevant": 0.7,
+        "excluded": 0.7,
+        "eligible": 0.56
+      },
+      "costPerPairUsd": 0.010288128000000004,
+      "costPer1000PatientsUsd": 51.44064000000002,
+      "latencyP50Ms": 7934,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 974.9655555555555
+    },
+    "biasCV2fold": {
+      "accuracy": 0.6466666666666666,
+      "macroF1": 0.6490468595731752
+    }
+  },
+  "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes5-minViol1": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 5,
+        "weight": 1
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 5,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.7,
+      "macroF1": 0.69998199819982,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.64,
+        "eligible": 0.74
+      },
+      "costPerPairUsd": 0.017135645999999994,
+      "costPer1000PatientsUsd": 85.67822999999999,
+      "latencyP50Ms": 8483,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 973.7173333333334
+    },
+    "bias": [
+      -0.4,
+      0,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.7,
+      "macroF1": 0.7001369633628007,
+      "recall": {
+        "not_relevant": 0.7,
+        "excluded": 0.64,
+        "eligible": 0.76
+      },
+      "costPerPairUsd": 0.017135645999999994,
+      "costPer1000PatientsUsd": 85.67822999999999,
+      "latencyP50Ms": 8483,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 973.7173333333334
+    },
+    "biasCV2fold": {
+      "accuracy": 0.68,
+      "macroF1": 0.6795779577957797
+    }
+  },
+  "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes5-minViol2": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 5,
+        "weight": 1
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 5,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 2,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6333333333333333,
+      "macroF1": 0.6255660048763496,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.42,
+        "eligible": 0.76
+      },
+      "costPerPairUsd": 0.017135645999999994,
+      "costPer1000PatientsUsd": 85.67822999999999,
+      "latencyP50Ms": 8483,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 973.7173333333334
+    },
+    "bias": [
+      -0.4,
+      0.1,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6733333333333333,
+      "macroF1": 0.6766514581780069,
+      "recall": {
+        "not_relevant": 0.7,
+        "excluded": 0.7,
+        "eligible": 0.62
+      },
+      "costPerPairUsd": 0.017135645999999994,
+      "costPer1000PatientsUsd": 85.67822999999999,
+      "latencyP50Ms": 8483,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 973.7173333333334
+    },
+    "biasCV2fold": {
+      "accuracy": 0.66,
+      "macroF1": 0.6626984126984126
+    }
+  },
+  "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes1-minViol1": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 1,
+        "weight": 2
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6466666666666666,
+      "macroF1": 0.647597772067929,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.7,
+        "eligible": 0.52
+      },
+      "costPerPairUsd": 0.003400595999999999,
+      "costPer1000PatientsUsd": 17.002979999999994,
+      "latencyP50Ms": 5855,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 958.9766666666667
+    },
+    "bias": [
+      -0.4,
+      -0.4,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6733333333333333,
+      "macroF1": 0.6731536745644179,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.58,
+        "eligible": 0.72
+      },
+      "costPerPairUsd": 0.003400595999999999,
+      "costPer1000PatientsUsd": 17.002979999999994,
+      "latencyP50Ms": 5855,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 958.9766666666667
+    },
+    "biasCV2fold": {
+      "accuracy": 0.64,
+      "macroF1": 0.6413334594960605
+    }
+  },
+  "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes1-minViol2": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 1,
+        "weight": 2
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 2,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6466666666666666,
+      "macroF1": 0.647597772067929,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.7,
+        "eligible": 0.52
+      },
+      "costPerPairUsd": 0.003400595999999999,
+      "costPer1000PatientsUsd": 17.002979999999994,
+      "latencyP50Ms": 5855,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 958.9766666666667
+    },
+    "bias": [
+      -0.4,
+      0,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6466666666666666,
+      "macroF1": 0.6478058221748233,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.7,
+        "eligible": 0.52
+      },
+      "costPerPairUsd": 0.003400595999999999,
+      "costPer1000PatientsUsd": 17.002979999999994,
+      "latencyP50Ms": 5855,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 958.9766666666667
+    },
+    "biasCV2fold": {
+      "accuracy": 0.6466666666666666,
+      "macroF1": 0.647597772067929
+    }
+  },
+  "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes3-minViol1": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 3,
+        "weight": 2
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 3,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6533333333333333,
+      "macroF1": 0.6545021645021644,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.68,
+        "eligible": 0.56
+      },
+      "costPerPairUsd": 0.010288128000000004,
+      "costPer1000PatientsUsd": 51.44064000000002,
+      "latencyP50Ms": 7934,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 974.9655555555555
+    },
+    "bias": [
+      -0.2,
+      -0.4,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6866666666666666,
+      "macroF1": 0.6857892966140389,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.6,
+        "eligible": 0.74
+      },
+      "costPerPairUsd": 0.010288128000000004,
+      "costPer1000PatientsUsd": 51.44064000000002,
+      "latencyP50Ms": 7934,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 974.9655555555555
+    },
+    "biasCV2fold": {
+      "accuracy": 0.64,
+      "macroF1": 0.6404776204948553
+    }
+  },
+  "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes3-minViol2": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 3,
+        "weight": 2
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 3,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 2,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6533333333333333,
+      "macroF1": 0.6545021645021644,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.68,
+        "eligible": 0.56
+      },
+      "costPerPairUsd": 0.010288128000000004,
+      "costPer1000PatientsUsd": 51.44064000000002,
+      "latencyP50Ms": 7934,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 974.9655555555555
+    },
+    "bias": [
+      -0.4,
+      0.1,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6666666666666666,
+      "macroF1": 0.6686160991193733,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.7,
+        "eligible": 0.58
+      },
+      "costPerPairUsd": 0.010288128000000004,
+      "costPer1000PatientsUsd": 51.44064000000002,
+      "latencyP50Ms": 7934,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 974.9655555555555
+    },
+    "biasCV2fold": {
+      "accuracy": 0.6533333333333333,
+      "macroF1": 0.6554372554372554
+    }
+  },
+  "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes5-minViol1": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 5,
+        "weight": 2
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 5,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6666666666666666,
+      "macroF1": 0.6688506688506687,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.68,
+        "eligible": 0.6
+      },
+      "costPerPairUsd": 0.017135645999999994,
+      "costPer1000PatientsUsd": 85.67822999999999,
+      "latencyP50Ms": 8483,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 973.7173333333334
+    },
+    "bias": [
+      0,
+      -0.4,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6933333333333334,
+      "macroF1": 0.691293529845936,
+      "recall": {
+        "not_relevant": 0.76,
+        "excluded": 0.58,
+        "eligible": 0.74
+      },
+      "costPerPairUsd": 0.017135645999999994,
+      "costPer1000PatientsUsd": 85.67822999999999,
+      "latencyP50Ms": 8483,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 973.7173333333334
+    },
+    "biasCV2fold": {
+      "accuracy": 0.6466666666666666,
+      "macroF1": 0.6475482499706281
+    }
+  },
+  "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes5-minViol2": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 5,
+        "weight": 2
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 5,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 2,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6666666666666666,
+      "macroF1": 0.6688506688506687,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.68,
+        "eligible": 0.6
+      },
+      "costPerPairUsd": 0.017135645999999994,
+      "costPer1000PatientsUsd": 85.67822999999999,
+      "latencyP50Ms": 8483,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 973.7173333333334
+    },
+    "bias": [
+      -0.1,
+      -0.3,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6733333333333333,
+      "macroF1": 0.6755910755910756,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.68,
+        "eligible": 0.62
+      },
+      "costPerPairUsd": 0.017135645999999994,
+      "costPer1000PatientsUsd": 85.67822999999999,
+      "latencyP50Ms": 8483,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 973.7173333333334
+    },
+    "biasCV2fold": {
+      "accuracy": 0.6533333333333333,
+      "macroF1": 0.6555646390327107
+    }
+  },
+  "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes1-minViol1": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 1,
+        "weight": 1
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 1,
+        "weight": 2
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6266666666666667,
+      "macroF1": 0.618436465495289,
+      "recall": {
+        "not_relevant": 0.78,
+        "excluded": 0.44,
+        "eligible": 0.66
+      },
+      "costPerPairUsd": 0.003400595999999999,
+      "costPer1000PatientsUsd": 17.002979999999994,
+      "latencyP50Ms": 5855,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 958.9766666666667
+    },
+    "bias": [
+      -0.4,
+      0,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.66,
+      "macroF1": 0.6605718731764249,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.58,
+        "eligible": 0.68
+      },
+      "costPerPairUsd": 0.003400595999999999,
+      "costPer1000PatientsUsd": 17.002979999999994,
+      "latencyP50Ms": 5855,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 958.9766666666667
+    },
+    "biasCV2fold": {
+      "accuracy": 0.66,
+      "macroF1": 0.6605718731764249
+    }
+  },
+  "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes1-minViol2": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 1,
+        "weight": 1
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 1,
+        "weight": 2
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 2,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.5466666666666666,
+      "macroF1": 0.5064957879187127,
+      "recall": {
+        "not_relevant": 0.78,
+        "excluded": 0.16,
+        "eligible": 0.7
+      },
+      "costPerPairUsd": 0.003400595999999999,
+      "costPer1000PatientsUsd": 17.002979999999994,
+      "latencyP50Ms": 5855,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 958.9766666666667
+    },
+    "bias": [
+      -0.3,
+      0.4,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6333333333333333,
+      "macroF1": 0.6333980875243684,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.7,
+        "eligible": 0.48
+      },
+      "costPerPairUsd": 0.003400595999999999,
+      "costPer1000PatientsUsd": 17.002979999999994,
+      "latencyP50Ms": 5855,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 958.9766666666667
+    },
+    "biasCV2fold": {
+      "accuracy": 0.6333333333333333,
+      "macroF1": 0.6325634527315199
+    }
+  },
+  "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes3-minViol1": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 3,
+        "weight": 1
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 3,
+        "weight": 2
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.64,
+      "macroF1": 0.6344079070525382,
+      "recall": {
+        "not_relevant": 0.76,
+        "excluded": 0.48,
+        "eligible": 0.68
+      },
+      "costPerPairUsd": 0.010288128000000004,
+      "costPer1000PatientsUsd": 51.44064000000002,
+      "latencyP50Ms": 7934,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 974.9655555555555
+    },
+    "bias": [
+      -0.4,
+      0.2,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6733333333333333,
+      "macroF1": 0.6739284601595393,
+      "recall": {
+        "not_relevant": 0.7,
+        "excluded": 0.62,
+        "eligible": 0.7
+      },
+      "costPerPairUsd": 0.010288128000000004,
+      "costPer1000PatientsUsd": 51.44064000000002,
+      "latencyP50Ms": 7934,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 974.9655555555555
+    },
+    "biasCV2fold": {
+      "accuracy": 0.6333333333333333,
+      "macroF1": 0.6322763871293132
+    }
+  },
+  "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes3-minViol2": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 3,
+        "weight": 1
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 3,
+        "weight": 2
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 2,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.5733333333333334,
+      "macroF1": 0.5423785616047839,
+      "recall": {
+        "not_relevant": 0.78,
+        "excluded": 0.22,
+        "eligible": 0.72
+      },
+      "costPerPairUsd": 0.010288128000000004,
+      "costPer1000PatientsUsd": 51.44064000000002,
+      "latencyP50Ms": 7934,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 974.9655555555555
+    },
+    "bias": [
+      -0.4,
+      0.4,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6466666666666666,
+      "macroF1": 0.6498837358180413,
+      "recall": {
+        "not_relevant": 0.66,
+        "excluded": 0.74,
+        "eligible": 0.54
+      },
+      "costPerPairUsd": 0.010288128000000004,
+      "costPer1000PatientsUsd": 51.44064000000002,
+      "latencyP50Ms": 7934,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 974.9655555555555
+    },
+    "biasCV2fold": {
+      "accuracy": 0.64,
+      "macroF1": 0.6432331559465583
+    }
+  },
+  "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes5-minViol1": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 5,
+        "weight": 1
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 5,
+        "weight": 2
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6533333333333333,
+      "macroF1": 0.6471249094634582,
+      "recall": {
+        "not_relevant": 0.78,
+        "excluded": 0.48,
+        "eligible": 0.7
+      },
+      "costPerPairUsd": 0.017135645999999994,
+      "costPer1000PatientsUsd": 85.67822999999999,
+      "latencyP50Ms": 8483,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 973.7173333333334
+    },
+    "bias": [
+      -0.3,
+      0.3,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6866666666666666,
+      "macroF1": 0.6886979634621143,
+      "recall": {
+        "not_relevant": 0.7,
+        "excluded": 0.66,
+        "eligible": 0.7
+      },
+      "costPerPairUsd": 0.017135645999999994,
+      "costPer1000PatientsUsd": 85.67822999999999,
+      "latencyP50Ms": 8483,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 973.7173333333334
+    },
+    "biasCV2fold": {
+      "accuracy": 0.6533333333333333,
+      "macroF1": 0.6514564209457383
+    }
+  },
+  "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes5-minViol2": {
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 5,
+        "weight": 1
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 5,
+        "weight": 2
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 2,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.5933333333333334,
+      "macroF1": 0.5636908064126089,
+      "recall": {
+        "not_relevant": 0.78,
+        "excluded": 0.24,
+        "eligible": 0.76
+      },
+      "costPerPairUsd": 0.017135645999999994,
+      "costPer1000PatientsUsd": 85.67822999999999,
+      "latencyP50Ms": 8483,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 973.7173333333334
+    },
+    "bias": [
+      -0.2,
+      0.4,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6666666666666666,
+      "macroF1": 0.6699561403508771,
+      "recall": {
+        "not_relevant": 0.7,
+        "excluded": 0.7,
+        "eligible": 0.6
+      },
+      "costPerPairUsd": 0.017135645999999994,
+      "costPer1000PatientsUsd": 85.67822999999999,
+      "latencyP50Ms": 8483,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 973.7173333333334
+    },
+    "biasCV2fold": {
+      "accuracy": 0.6466666666666666,
+      "macroF1": 0.6493472715382828
+    }
+  },
+  "decomp-k6-nothink-w1-T0.7-votes1-minViol1": {
+    "members": [
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6266666666666667,
+      "macroF1": 0.618436465495289,
+      "recall": {
+        "not_relevant": 0.78,
+        "excluded": 0.44,
+        "eligible": 0.66
+      },
+      "costPerPairUsd": 0.0011386359999999989,
+      "costPer1000PatientsUsd": 5.693179999999994,
+      "latencyP50Ms": 2065,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 301.14
+    },
+    "bias": [
+      0,
+      0,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6266666666666667,
+      "macroF1": 0.618436465495289,
+      "recall": {
+        "not_relevant": 0.78,
+        "excluded": 0.44,
+        "eligible": 0.66
+      },
+      "costPerPairUsd": 0.0011386359999999989,
+      "costPer1000PatientsUsd": 5.693179999999994,
+      "latencyP50Ms": 2065,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 301.14
+    },
+    "biasCV2fold": {
+      "accuracy": 0.6266666666666667,
+      "macroF1": 0.618436465495289
+    }
+  },
+  "decomp-k6-nothink-w1-T0.7-votes1-minViol2": {
+    "members": [
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 1,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 2,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.5466666666666666,
+      "macroF1": 0.5064957879187127,
+      "recall": {
+        "not_relevant": 0.78,
+        "excluded": 0.16,
+        "eligible": 0.7
+      },
+      "costPerPairUsd": 0.0011386359999999989,
+      "costPer1000PatientsUsd": 5.693179999999994,
+      "latencyP50Ms": 2065,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 301.14
+    },
+    "bias": [
+      0,
+      0,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.5466666666666666,
+      "macroF1": 0.5064957879187127,
+      "recall": {
+        "not_relevant": 0.78,
+        "excluded": 0.16,
+        "eligible": 0.7
+      },
+      "costPerPairUsd": 0.0011386359999999989,
+      "costPer1000PatientsUsd": 5.693179999999994,
+      "latencyP50Ms": 2065,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 301.14
+    },
+    "biasCV2fold": {
+      "accuracy": 0.5466666666666666,
+      "macroF1": 0.5064957879187127
+    }
+  },
+  "decomp-k6-nothink-w1-T0.7-votes3-minViol1": {
+    "members": [
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 3,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.64,
+      "macroF1": 0.6344079070525382,
+      "recall": {
+        "not_relevant": 0.76,
+        "excluded": 0.48,
+        "eligible": 0.68
+      },
+      "costPerPairUsd": 0.003434015999999998,
+      "costPer1000PatientsUsd": 17.17007999999999,
+      "latencyP50Ms": 2328,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 307.8466666666667
+    },
+    "bias": [
+      -0.3,
+      0.4,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6466666666666666,
+      "macroF1": 0.646984126984127,
+      "recall": {
+        "not_relevant": 0.7,
+        "excluded": 0.56,
+        "eligible": 0.68
+      },
+      "costPerPairUsd": 0.003434015999999998,
+      "costPer1000PatientsUsd": 17.17007999999999,
+      "latencyP50Ms": 2328,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 307.8466666666667
+    },
+    "biasCV2fold": {
+      "accuracy": 0.62,
+      "macroF1": 0.6170922454477833
+    }
+  },
+  "decomp-k6-nothink-w1-T0.7-votes3-minViol2": {
+    "members": [
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 3,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 2,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.5733333333333334,
+      "macroF1": 0.5324806147070537,
+      "recall": {
+        "not_relevant": 0.76,
+        "excluded": 0.18,
+        "eligible": 0.78
+      },
+      "costPerPairUsd": 0.003434015999999998,
+      "costPer1000PatientsUsd": 17.17007999999999,
+      "latencyP50Ms": 2328,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 307.8466666666667
+    },
+    "bias": [
+      -0.3,
+      0.4,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.5733333333333334,
+      "macroF1": 0.5605326876513317,
+      "recall": {
+        "not_relevant": 0.7,
+        "excluded": 0.3,
+        "eligible": 0.72
+      },
+      "costPerPairUsd": 0.003434015999999998,
+      "costPer1000PatientsUsd": 17.17007999999999,
+      "latencyP50Ms": 2328,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 307.8466666666667
+    },
+    "biasCV2fold": {
+      "accuracy": 0.5333333333333333,
+      "macroF1": 0.4947210698670248
+    }
+  },
+  "decomp-k6-nothink-w1-T0.7-votes5-minViol1": {
+    "members": [
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 5,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 1,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.6533333333333333,
+      "macroF1": 0.6470532384680961,
+      "recall": {
+        "not_relevant": 0.78,
+        "excluded": 0.48,
+        "eligible": 0.7
+      },
+      "costPerPairUsd": 0.0057066980000000005,
+      "costPer1000PatientsUsd": 28.53349,
+      "latencyP50Ms": 2455,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 304.144
+    },
+    "bias": [
+      -0.4,
+      0.4,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.6533333333333333,
+      "macroF1": 0.652712726004614,
+      "recall": {
+        "not_relevant": 0.7,
+        "excluded": 0.54,
+        "eligible": 0.72
+      },
+      "costPerPairUsd": 0.0057066980000000005,
+      "costPer1000PatientsUsd": 28.53349,
+      "latencyP50Ms": 2455,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 304.144
+    },
+    "biasCV2fold": {
+      "accuracy": 0.64,
+      "macroF1": 0.635959595959596
+    }
+  },
+  "decomp-k6-nothink-w1-T0.7-votes5-minViol2": {
+    "members": [
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 5,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "minViolated": 2,
+    "raw": {
+      "n": 150,
+      "accuracy": 0.5933333333333334,
+      "macroF1": 0.5538337198678756,
+      "recall": {
+        "not_relevant": 0.78,
+        "excluded": 0.2,
+        "eligible": 0.8
+      },
+      "costPerPairUsd": 0.0057066980000000005,
+      "costPer1000PatientsUsd": 28.53349,
+      "latencyP50Ms": 2455,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 304.144
+    },
+    "bias": [
+      -0.4,
+      0.4,
+      0
+    ],
+    "withBias": {
+      "n": 150,
+      "accuracy": 0.5866666666666667,
+      "macroF1": 0.5689920862164957,
+      "recall": {
+        "not_relevant": 0.7,
+        "excluded": 0.28,
+        "eligible": 0.78
+      },
+      "costPerPairUsd": 0.0057066980000000005,
+      "costPer1000PatientsUsd": 28.53349,
+      "latencyP50Ms": 2455,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 304.144
+    },
+    "biasCV2fold": {
+      "accuracy": 0.5666666666666667,
+      "macroF1": 0.5308424908424908
+    }
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "status": "frozen",
+  "frozenAt": "2026-12-02T11:09:57.383Z",
+  "selectedOn": {
+    "split": "TREC CT 2021 calibration (data/calib_*.jsonl)",
+    "pairs": 150,
+    "patients": 30,
+    "fewShotPool": "eval/supervl/pool.json (2021, calibration patients removed)",
+    "updatedAt": "2026-12-02T11:09:48.653Z",
+    "cacheHits": 1500,
+    "cacheMisses": 0
+  },
+  "selected": "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes5-minViol1",
+  "selectionRule": "best macro-F1 among all configs tried on the 2021 calibration split (150 pairs, 30 patients); per-class bias kept only if it raised 2021 macro-F1 under 2-fold patient CV (it did not: 0.700 raw vs 0.680 CV), so bias = 0; TREC 2022 never used to choose anything",
+  "config": {
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "members": [
+      {
+        "prompt": "direct",
+        "fewShotK": 6,
+        "thinking": true,
+        "votes": 5,
+        "weight": 1
+      },
+      {
+        "prompt": "decomp",
+        "fewShotK": 6,
+        "thinking": false,
+        "votes": 5,
+        "weight": 1
+      }
+    ],
+    "temperature": 0.7,
+    "bias": [
+      0,
+      0,
+      0
+    ],
+    "minViolated": 1
+  },
+  "dev2021": {
+    "selected": {
+      "n": 150,
+      "accuracy": 0.7,
+      "macroF1": 0.69998199819982,
+      "recall": {
+        "not_relevant": 0.72,
+        "excluded": 0.64,
+        "eligible": 0.74
+      },
+      "costPerPairUsd": 0.017135645999999994,
+      "costPer1000PatientsUsd": 85.67822999999999,
+      "latencyP50Ms": 8483,
+      "errors": 0,
+      "fallbacks": 0,
+      "outputTokensPerVote": 973.7173333333334
+    },
+    "all": {
+      "direct-k0-think-T0-votes1-minViol1": {
+        "accuracy": 0.6733333333333333,
+        "macroF1": 0.6710977006677283
+      },
+      "direct-k0-nothink-T0-votes1-minViol1": {
+        "accuracy": 0.5933333333333334,
+        "macroF1": 0.5787707157812556
+      },
+      "decomp-k0-nothink-T0-votes1-minViol1": {
+        "accuracy": 0.6133333333333333,
+        "macroF1": 0.6015471273408468
+      },
+      "decomp-k0-nothink-T0-votes1-minViol2": {
+        "accuracy": 0.5866666666666667,
+        "macroF1": 0.5310157431196539
+      },
+      "decomp-k3-nothink-T0-votes1-minViol1": {
+        "accuracy": 0.6466666666666666,
+        "macroF1": 0.6397675566032565
+      },
+      "decomp-k3-nothink-T0-votes1-minViol2": {
+        "accuracy": 0.5666666666666667,
+        "macroF1": 0.5150768634639603
+      },
+      "decomp-k6-nothink-T0-votes1-minViol1": {
+        "accuracy": 0.66,
+        "macroF1": 0.6532615878410271
+      },
+      "decomp-k6-nothink-T0-votes1-minViol2": {
+        "accuracy": 0.6066666666666667,
+        "macroF1": 0.5659270661535641
+      },
+      "direct-k6-think-T0-votes1-minViol1": {
+        "accuracy": 0.6866666666666666,
+        "macroF1": 0.6881212463109933
+      },
+      "decomp-k6-think-T0-votes1-minViol1": {
+        "accuracy": 0.6666666666666666,
+        "macroF1": 0.6634800384800386
+      },
+      "decomp-k6-think-T0-votes1-minViol2": {
+        "accuracy": 0.6333333333333333,
+        "macroF1": 0.6018404332806878
+      },
+      "direct-k6-think-w1-T0.7-votes1-minViol1": {
+        "accuracy": 0.6466666666666666,
+        "macroF1": 0.647597772067929,
+        "withBias": {
+          "accuracy": 0.6466666666666666,
+          "macroF1": 0.647597772067929
+        },
+        "biasCV2fold": {
+          "accuracy": 0.6466666666666666,
+          "macroF1": 0.647597772067929
+        }
+      },
+      "direct-k6-think-w1-T0.7-votes3-minViol1": {
+        "accuracy": 0.6466666666666666,
+        "macroF1": 0.6481512035051055,
+        "withBias": {
+          "accuracy": 0.66,
+          "macroF1": 0.6620336592246704
+        },
+        "biasCV2fold": {
+          "accuracy": 0.6533333333333333,
+          "macroF1": 0.6554266626176738
+        }
+      },
+      "direct-k6-think-w1-T0.7-votes5-minViol1": {
+        "accuracy": 0.6533333333333333,
+        "macroF1": 0.6551354250469293,
+        "withBias": {
+          "accuracy": 0.6733333333333333,
+          "macroF1": 0.674949494949495
+        },
+        "biasCV2fold": {
+          "accuracy": 0.6666666666666666,
+          "macroF1": 0.6688506688506687
+        }
+      },
+      "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes1-minViol1": {
+        "accuracy": 0.6733333333333333,
+        "macroF1": 0.6731536745644179,
+        "withBias": {
+          "accuracy": 0.6733333333333333,
+          "macroF1": 0.6731536745644179
+        },
+        "biasCV2fold": {
+          "accuracy": 0.6733333333333333,
+          "macroF1": 0.6731536745644179
+        }
+      },
+      "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes1-minViol2": {
+        "accuracy": 0.5866666666666667,
+        "macroF1": 0.5729646858324253,
+        "withBias": {
+          "accuracy": 0.64,
+          "macroF1": 0.6406513294549736
+        },
+        "biasCV2fold": {
+          "accuracy": 0.64,
+          "macroF1": 0.6406513294549736
+        }
+      },
+      "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes3-minViol1": {
+        "accuracy": 0.68,
+        "macroF1": 0.6791952757481733,
+        "withBias": {
+          "accuracy": 0.6866666666666666,
+          "macroF1": 0.6857892966140389
+        },
+        "biasCV2fold": {
+          "accuracy": 0.68,
+          "macroF1": 0.6791952757481733
+        }
+      },
+      "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes3-minViol2": {
+        "accuracy": 0.6133333333333333,
+        "macroF1": 0.6035123614663256,
+        "withBias": {
+          "accuracy": 0.6533333333333333,
+          "macroF1": 0.6555695910245439
+        },
+        "biasCV2fold": {
+          "accuracy": 0.6466666666666666,
+          "macroF1": 0.6490468595731752
+        }
+      },
+      "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes5-minViol1": {
+        "accuracy": 0.7,
+        "macroF1": 0.69998199819982,
+        "withBias": {
+          "accuracy": 0.7,
+          "macroF1": 0.7001369633628007
+        },
+        "biasCV2fold": {
+          "accuracy": 0.68,
+          "macroF1": 0.6795779577957797
+        }
+      },
+      "direct-k6-think-w1+decomp-k6-nothink-w1-T0.7-votes5-minViol2": {
+        "accuracy": 0.6333333333333333,
+        "macroF1": 0.6255660048763496,
+        "withBias": {
+          "accuracy": 0.6733333333333333,
+          "macroF1": 0.6766514581780069
+        },
+        "biasCV2fold": {
+          "accuracy": 0.66,
+          "macroF1": 0.6626984126984126
+        }
+      },
+      "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes1-minViol1": {
+        "accuracy": 0.6466666666666666,
+        "macroF1": 0.647597772067929,
+        "withBias": {
+          "accuracy": 0.6733333333333333,
+          "macroF1": 0.6731536745644179
+        },
+        "biasCV2fold": {
+          "accuracy": 0.64,
+          "macroF1": 0.6413334594960605
+        }
+      },
+      "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes1-minViol2": {
+        "accuracy": 0.6466666666666666,
+        "macroF1": 0.647597772067929,
+        "withBias": {
+          "accuracy": 0.6466666666666666,
+          "macroF1": 0.6478058221748233
+        },
+        "biasCV2fold": {
+          "accuracy": 0.6466666666666666,
+          "macroF1": 0.647597772067929
+        }
+      },
+      "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes3-minViol1": {
+        "accuracy": 0.6533333333333333,
+        "macroF1": 0.6545021645021644,
+        "withBias": {
+          "accuracy": 0.6866666666666666,
+          "macroF1": 0.6857892966140389
+        },
+        "biasCV2fold": {
+          "accuracy": 0.64,
+          "macroF1": 0.6404776204948553
+        }
+      },
+      "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes3-minViol2": {
+        "accuracy": 0.6533333333333333,
+        "macroF1": 0.6545021645021644,
+        "withBias": {
+          "accuracy": 0.6666666666666666,
+          "macroF1": 0.6686160991193733
+        },
+        "biasCV2fold": {
+          "accuracy": 0.6533333333333333,
+          "macroF1": 0.6554372554372554
+        }
+      },
+      "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes5-minViol1": {
+        "accuracy": 0.6666666666666666,
+        "macroF1": 0.6688506688506687,
+        "withBias": {
+          "accuracy": 0.6933333333333334,
+          "macroF1": 0.691293529845936
+        },
+        "biasCV2fold": {
+          "accuracy": 0.6466666666666666,
+          "macroF1": 0.6475482499706281
+        }
+      },
+      "direct-k6-think-w2+decomp-k6-nothink-w1-T0.7-votes5-minViol2": {
+        "accuracy": 0.6666666666666666,
+        "macroF1": 0.6688506688506687,
+        "withBias": {
+          "accuracy": 0.6733333333333333,
+          "macroF1": 0.6755910755910756
+        },
+        "biasCV2fold": {
+          "accuracy": 0.6533333333333333,
+          "macroF1": 0.6555646390327107
+        }
+      },
+      "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes1-minViol1": {
+        "accuracy": 0.6266666666666667,
+        "macroF1": 0.618436465495289,
+        "withBias": {
+          "accuracy": 0.66,
+          "macroF1": 0.6605718731764249
+        },
+        "biasCV2fold": {
+          "accuracy": 0.66,
+          "macroF1": 0.6605718731764249
+        }
+      },
+      "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes1-minViol2": {
+        "accuracy": 0.5466666666666666,
+        "macroF1": 0.5064957879187127,
+        "withBias": {
+          "accuracy": 0.6333333333333333,
+          "macroF1": 0.6333980875243684
+        },
+        "biasCV2fold": {
+          "accuracy": 0.6333333333333333,
+          "macroF1": 0.6325634527315199
+        }
+      },
+      "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes3-minViol1": {
+        "accuracy": 0.64,
+        "macroF1": 0.6344079070525382,
+        "withBias": {
+          "accuracy": 0.6733333333333333,
+          "macroF1": 0.6739284601595393
+        },
+        "biasCV2fold": {
+          "accuracy": 0.6333333333333333,
+          "macroF1": 0.6322763871293132
+        }
+      },
+      "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes3-minViol2": {
+        "accuracy": 0.5733333333333334,
+        "macroF1": 0.5423785616047839,
+        "withBias": {
+          "accuracy": 0.6466666666666666,
+          "macroF1": 0.6498837358180413
+        },
+        "biasCV2fold": {
+          "accuracy": 0.64,
+          "macroF1": 0.6432331559465583
+        }
+      },
+      "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes5-minViol1": {
+        "accuracy": 0.6533333333333333,
+        "macroF1": 0.6471249094634582,
+        "withBias": {
+          "accuracy": 0.6866666666666666,
+          "macroF1": 0.6886979634621143
+        },
+        "biasCV2fold": {
+          "accuracy": 0.6533333333333333,
+          "macroF1": 0.6514564209457383
+        }
+      },
+      "direct-k6-think-w1+decomp-k6-nothink-w2-T0.7-votes5-minViol2": {
+        "accuracy": 0.5933333333333334,
+        "macroF1": 0.5636908064126089,
+        "withBias": {
+          "accuracy": 0.6666666666666666,
+          "macroF1": 0.6699561403508771
+        },
+        "biasCV2fold": {
+          "accuracy": 0.6466666666666666,
+          "macroF1": 0.6493472715382828
+        }
+      },
+      "decomp-k6-nothink-w1-T0.7-votes1-minViol1": {
+        "accuracy": 0.6266666666666667,
+        "macroF1": 0.618436465495289,
+        "withBias": {
+          "accuracy": 0.6266666666666667,
+          "macroF1": 0.618436465495289
+        },
+        "biasCV2fold": {
+          "accuracy": 0.6266666666666667,
+          "macroF1": 0.618436465495289
+        }
+      },
+      "decomp-k6-nothink-w1-T0.7-votes1-minViol2": {
+        "accuracy": 0.5466666666666666,
+        "macroF1": 0.5064957879187127,
+        "withBias": {
+          "accuracy": 0.5466666666666666,
+          "macroF1": 0.5064957879187127
+        },
+        "biasCV2fold": {
+          "accuracy": 0.5466666666666666,
+          "macroF1": 0.5064957879187127
+        }
+      },
+      "decomp-k6-nothink-w1-T0.7-votes3-minViol1": {
+        "accuracy": 0.64,
+        "macroF1": 0.6344079070525382,
+        "withBias": {
+          "accuracy": 0.6466666666666666,
+          "macroF1": 0.646984126984127
+        },
+        "biasCV2fold": {
+          "accuracy": 0.62,
+          "macroF1": 0.6170922454477833
+        }
+      },
+      "decomp-k6-nothink-w1-T0.7-votes3-minViol2": {
+        "accuracy": 0.5733333333333334,
+        "macroF1": 0.5324806147070537,
+        "withBias": {
+          "accuracy": 0.5733333333333334,
+          "macroF1": 0.5605326876513317
+        },
+        "biasCV2fold": {
+          "accuracy": 0.5333333333333333,
+          "macroF1": 0.4947210698670248
+        }
+      },
+      "decomp-k6-nothink-w1-T0.7-votes5-minViol1": {
+        "accuracy": 0.6533333333333333,
+        "macroF1": 0.6470532384680961,
+        "withBias": {
+          "accuracy": 0.6533333333333333,
+          "macroF1": 0.652712726004614
+        },
+        "biasCV2fold": {
+          "accuracy": 0.64,
+          "macroF1": 0.635959595959596
+        }
+      },
+      "decomp-k6-nothink-w1-T0.7-votes5-minViol2": {
+        "accuracy": 0.5933333333333334,
+        "macroF1": 0.5538337198678756,
+        "withBias": {
+          "accuracy": 0.5866666666666667,
+          "macroF1": 0.5689920862164957
+        },
+        "biasCV2fold": {
+          "accuracy": 0.5666666666666667,
+          "macroF1": 0.5308424908424908
+        }
+      }
+    }
+  }
+}
