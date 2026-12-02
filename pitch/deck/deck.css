@@ -135,7 +135,7 @@ h2.kl.white { color: #fff; }
 .motif .o4 { --r: 165px; animation-delay: -6s !important; animation-duration: 13s !important; }
 .motif .o5 { --r: 135px; animation-delay: -7.4s !important; animation-duration: 10s !important; }
 @keyframes orbit { from { transform: rotate(0deg) translateX(var(--r)) scale(.9); } 50% { transform: rotate(180deg) translateX(calc(var(--r) * .8)) scale(1.1); } to { transform: rotate(360deg) translateX(var(--r)) scale(.9); } }
-.m1 { left: 1790px; top: 115px; transform: scale(.62); transform-origin: center; }
+.m1 { left: 1600px; top: -70px; transform: scale(.62); transform-origin: center; }
 .on .m1.a { transform: scale(.62); }
 .m12 { left: 1560px; top: 60px; opacity: .9; }
 
