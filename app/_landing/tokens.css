@@ -1,0 +1,53 @@
+/* Landing design tokens. Scoped to .ml-landing so the app pages keep their own system.
+   Values measured from the reference (see data/hh-landing/reference/spec.md), converted to px
+   because the app sets html { font-size: 18px }. */
+.ml-landing {
+  --paper-light: #f5f6f1;
+  --paper-dark: #1a1614;
+  --ink-light: #1a1614;
+  --ink-dark: #fafbf7;
+  --paper: var(--paper-light);
+  --ink: var(--ink-light);
+  --ink-muted: color-mix(in oklab, var(--ink), var(--paper) 40%);
+  --ink-subtle: color-mix(in oklab, var(--ink), var(--paper) 55%);
+  --ink-prose: color-mix(in oklab, var(--ink), var(--paper) 25%);
+  --line: color-mix(in oklab, var(--ink) 12%, transparent);
+  --line-strong: color-mix(in oklab, var(--ink) 24%, transparent);
+
+  --copper: #c96726;
+  --copper-deep: #7d4f35;
+  --mauve: #4e3a5a;
+  --greige: #574a3f;
+  --sage: #6d8352;
+  --slate: #7790a2;
+  --brand: #2257d6;
+  --met: #7f9564;
+  --viol: #c35e49;
+  --unc: #cc9c42;
+
+  --font-serif: var(--ml-serif), Georgia, serif;
+  --font-sans: var(--ml-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--ml-mono), ui-monospace, monospace;
+
+  --text-4xl: clamp(34.2px, 27.23px + 1.859vw, 54px);
+  --text-3xl: clamp(27px, 22.56px + 1.184vw, 39.6px);
+  --text-xl: clamp(20px, 18.59px + 0.376vw, 24px);
+  --text-base: clamp(16px, 15.3px + 0.188vw, 18px);
+  --text-sm: clamp(14px, 13.65px + 0.094vw, 15px);
+
+  --container-max: 1080px;
+  --container-wide: 1400px;
+  --gutter: clamp(12px, 5vw - 8px, 40px);
+  --header-height: 88px;
+
+  --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-text: cubic-bezier(0.16, 1, 0.3, 1);
+  --ml-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --theme-duration: 0.5s;
+}
+.ml-landing[data-theme="dark"] {
+  --paper: var(--paper-dark);
+  --ink: var(--ink-dark);
+}
