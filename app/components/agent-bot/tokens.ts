@@ -29,6 +29,9 @@ export const BOT_FAMILIES = {
   qwenTriage: { label: "Qwen3-8B triage", base: "#8b5cf6", shape: "flower", eye: "#191335" },
   /** Specialist B, eligibility judge (Qwen3-32B): Qwen indigo. */
   qwenJudge: { label: "Qwen3-32B eligibility judge", base: "#4f46e5", shape: "trefoil", eye: "#0f0d2e" },
+  /** The same two specialists when they run on the Nemotron 3.5 Lightning stand-in (no specialist URL): Nemotron greens. */
+  lightningTriage: { label: "Triage (Nemotron 3.5 Lightning)", base: "#9bcf2e", shape: "flower", eye: "#17220a" },
+  lightningJudge: { label: "Eligibility judge (Nemotron 3.5 Lightning)", base: "#4e8a00", shape: "trefoil", eye: "#0f1a04" },
   /** Comparison bots for /eval. */
   claude: { label: "Claude", base: "#d97757", shape: "burst", eye: "#2a130b" },
   gpt: { label: "GPT", base: "#3b3b3f", shape: "egg", eye: "#f4f4f5" },
@@ -36,6 +39,12 @@ export const BOT_FAMILIES = {
 } as const satisfies Record<string, BotFamily>;
 
 export type BotFamilyId = keyof typeof BOT_FAMILIES;
+
+/** Honest bot for a specialist: Qwen colours only when the fine-tuned endpoint ran, else the Lightning stand-in. */
+export function specialistFamily(kind: "triage" | "judge", model?: string): BotFamilyId {
+  const standin = !model || /nemotron|lightning/i.test(model);
+  return kind === "triage" ? (standin ? "lightningTriage" : "qwenTriage") : standin ? "lightningJudge" : "qwenJudge";
+}
 
 export type BotState = "idle" | "thinking" | "done" | "disagree";
 
