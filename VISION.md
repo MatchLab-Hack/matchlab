@@ -41,9 +41,11 @@ Batch view: the same pipeline over all 50 demo patients, shortlist plus total co
 ## Agents and tools (orchestrator pattern)
 
 - Orchestrator: `nvidia/Nemotron-3.5-Super-VL` with function calling. Tools: `read_document`, `search_trials`, `screen_trial` (starts a specialist subagent), `deep_check`, `ask_nurse`.
-- Specialist subagent: "MatchLab specialist", Qwen3-8B fine-tuned on Token Factory on physician-labelled TREC CT 2021 pairs (never 2022), served on Modal as an OpenAI-compatible endpoint.
+- Triage specialist: Qwen3-8B fine-tuned on Token Factory on physician-labelled TREC CT 2021 pairs (never 2022); sorts every candidate trial into relevant / not relevant, fast and cheap.
+- Eligibility judge specialist: Qwen3-32B fine-tuned on Token Factory on the relevant 2021 pairs only; decides eligible vs excluded.
+- Both are served on Modal as OpenAI-compatible endpoints; each is used only if the shared 300-pair test set shows it helps.
 - Behind a feature flag: the default stays the plain Nemotron pipeline until the 300-pair eval shows orchestrator + specialist at least as good as Nemotron alone; if the specialist is not live by 13:45, the flag stays off and it is roadmap.
-- Roadmap: more specialists (criterion parser, lab value reader, exclusion detector), all orchestrated by Nemotron.
+- Roadmap: more specialists (criterion parser, lab value reader, hard-exclusion detector), all orchestrated by Nemotron.
 
 ## Interface
 
