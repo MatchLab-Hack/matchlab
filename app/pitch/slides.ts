@@ -45,7 +45,7 @@ export const STAGE_HTML = `<div id="stage" aria-live="polite">
     <div class="blob" id="bD"><i></i></div>
     <div class="blob" id="bC"><i></i></div>
   </div>
-  <div class="logobar" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="13.5" cy="17" r="7"/><circle cx="20.5" cy="17" r="7" opacity=".55"/></svg>MatchLab<i></i><small>NVIDIA Nemotron</small></div>
+  <div class="brandbar" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="13.5" cy="17" r="7"/><circle cx="20.5" cy="17" r="7" opacity=".55"/></svg>MatchLab<i></i><small>NVIDIA Nemotron</small></div>
 
   <!-- 1 HOOK -->
   <section class="slide" data-light="hook" data-label="Hook"

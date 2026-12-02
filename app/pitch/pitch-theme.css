@@ -56,12 +56,12 @@
 .pr .pcard .ex { border-radius: var(--ml-radius-sm); color: var(--ml-ink-muted); background: var(--ml-surface-sunken); }
 
 /* Landing logo bar, top right of every slide */
-.pr .logobar { position: absolute; left: auto; right: 120px; top: 58px; width: max-content; z-index: 18; display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 26px;
-  border-radius: var(--ml-radius-lg); background: var(--ml-surface-solid); box-shadow: var(--ml-shadow-card); font-size: 24px; font-weight: 500; color: var(--ml-ink); }
-.pr .logobar svg { width: 30px; height: 30px; }
-.pr .logobar i { width: 1px; height: 24px; background: var(--ml-line-strong); }
-.pr .logobar small { font-size: 19px; color: var(--ml-ink-muted); font-weight: 500; }
-
+.pr .brandbar { position: absolute; right: 120px; top: 58px; z-index: 18; display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 26px;
+  border-radius: var(--ml-radius-lg); background: var(--ml-surface-solid); box-shadow: var(--ml-shadow-card); font-size: 24px; font-weight: 500; color: var(--ml-ink);
+  transition: opacity .4s var(--ml-ease-out); }
+.pr .brandbar svg { width: 30px; height: 30px; }
+.pr .brandbar i { width: 1px; height: 24px; background: var(--ml-line-strong); }
+.pr .brandbar small { font-size: 19px; color: var(--ml-ink-muted); font-weight: 500; }
 /* QR "Try it yourself" (-> /agent): demo and closing slide */
 .pr .qr { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px 18px 14px; border-radius: var(--ml-radius-xl);
   background: #fff; box-shadow: var(--ml-shadow-raised); }
