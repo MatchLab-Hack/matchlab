@@ -8,6 +8,9 @@ import { useEffect, useState } from "react";
 import type { MatchTrial } from "@/engine";
 import type { TraceStep } from "@/engine/agent-chat";
 import { ORB, VERDICT_LABEL } from "./tokens";
+import { AgentBot } from "../agent-bot/AgentBot";
+import { useBots } from "../agent-bot/flag";
+import { accessoriesFor } from "../agent-bot/tokens";
 
 const W = 340, H = 214, CX = W / 2, CY = H / 2 - 4;
 
@@ -31,6 +34,7 @@ function Flight({ to, tint, done }: { to: { x: number; y: number }; tint: string
 }
 
 export function OrbTrace({ trials, trace, focus, thinking, level = 0 }: { trials: MatchTrial[]; trace: TraceStep[]; focus?: string; thinking?: boolean; level?: number }) {
+  const bots = useBots();
   const shown = trials.slice(0, 8);
   const pos = positions(shown.length);
   // Latest state per trial from the trace (re-runs can flip a trial to "unclear").
@@ -65,10 +69,19 @@ export function OrbTrace({ trials, trace, focus, thinking, level = 0 }: { trials
         <line key={`l-${t.nctId}`} x1={CX} y1={CY} x2={pos[i].x} y2={pos[i].y} stroke="#ffffff" strokeOpacity={t.nctId === focus ? 0.28 : 0.08} strokeWidth={t.nctId === focus ? 1.4 : 1} strokeDasharray={t.nctId === focus ? undefined : "2 4"} />
       ))}
       <circle cx={CX} cy={CY} r={r0 * 2.1} fill="url(#ac-glow)" />
-      <g className={thinking ? "ac-orb-think" : ""} style={{ transformOrigin: `${CX}px ${CY}px` }}>
-        <circle cx={CX} cy={CY} r={r0} fill="url(#ac-core)" />
-      </g>
-      {thinking && <circle cx={CX} cy={CY} r={r0} fill="none" style={{ stroke: ORB.orchestrator }} strokeOpacity=".6" className="ac-halo" />}
+      {bots ? (
+        // MATCHLAB_BOTS=on: the orchestrator bot (with its accessories) in place of the green orb
+        <foreignObject x={CX - r0 * 1.5} y={CY - r0 * 1.5} width={r0 * 3} height={r0 * 3}>
+          <AgentBot family="nemotron" size={Math.round(r0 * 3)} state={thinking ? "thinking" : "idle"} seed="orchestrator" accessories={accessoriesFor("orchestrator")} />
+        </foreignObject>
+      ) : (
+        <>
+          <g className={thinking ? "ac-orb-think" : ""} style={{ transformOrigin: `${CX}px ${CY}px` }}>
+            <circle cx={CX} cy={CY} r={r0} fill="url(#ac-core)" />
+          </g>
+          {thinking && <circle cx={CX} cy={CY} r={r0} fill="none" style={{ stroke: ORB.orchestrator }} strokeOpacity=".6" className="ac-halo" />}
+        </>
+      )}
       {shown.map((t, i) => {
         const s = state.get(t.nctId);
         const v = s?.verdict === "unclear" ? "unclear" : (s?.verdict ?? t.verdict);
