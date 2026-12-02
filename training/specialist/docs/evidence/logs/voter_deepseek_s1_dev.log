@@ -1,0 +1,12 @@
+  35/164 |     9s | $0.011 | api calls 35 | disk-cache hits 0 | prompt-cache 63% | out tok/call 191
+  89/164 |    25s | $0.036 | api calls 89 | disk-cache hits 0 | prompt-cache 64% | out tok/call 264
+  90/164 |    25s | $0.037 | api calls 90 | disk-cache hits 0 | prompt-cache 65% | out tok/call 272
+  96/164 |    26s | $0.040 | api calls 96 | disk-cache hits 0 | prompt-cache 65% | out tok/call 273
+  151/164 |    52s | $0.069 | api calls 151 | disk-cache hits 0 | prompt-cache 66% | out tok/call 299
+  163/164 |    62s | $0.079 | api calls 163 | disk-cache hits 0 | prompt-cache 68% | out tok/call 326
+  164/164 |   192s | $0.080 | api calls 164 | disk-cache hits 0 | prompt-cache 68% | out tok/call 327
+
+DONE deepseek_s1/dev: 164 pairs | valid 82.9% | label = physicians 61.6%
+invalid reasons: {'criteria_ids_mismatch': 25, 'label_inconsistent': 3}
+agreement by gold label: {'eligible': '37/54', 'excluded': '30/54', 'not_relevant': '34/56'}
+cost: $0.080 | api calls 164 | disk-cache hits 0 | prompt-cache 68% | out tok/call 327 | wall 192s | saved data/runs/deepseek_s1_dev.jsonl

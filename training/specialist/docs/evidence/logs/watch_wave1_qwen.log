@@ -1,0 +1,56 @@
+13:11:50 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+   event [info] Job is submitted
+13:12:51 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+   event [info] Dataset 'validation' processed successfully
+13:13:52 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+   event [info] Dataset 'training' processed successfully
+13:14:53 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:15:54 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+   event [info] Training started
+13:16:55 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:17:55 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:18:56 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:19:57 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:20:58 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:21:59 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:23:00 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:24:01 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:25:02 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:26:03 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:27:04 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:28:05 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:29:06 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:30:07 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:31:08 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:32:09 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:33:10 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:34:11 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:35:12 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:36:13 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:37:14 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:38:15 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:39:16 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:40:16 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:41:17 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:42:19 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:43:19 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:44:20 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:45:21 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:46:22 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:47:23 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:48:24 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:49:25 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:50:26 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:51:27 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:52:28 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:53:29 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:54:30 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:55:31 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:56:31 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:57:32 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:58:33 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+13:59:34 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+14:00:35 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+14:01:35 ftjob-a076e73ce2f8427286deb108e53b361d running | trained_tokens 0 | loss - | err -
+DEADLINE 3000s reached; job still running
+EXIT 4

@@ -1,0 +1,12 @@
+  36/164 |     6s | $0.037 | api calls 36 | disk-cache hits 0 | prompt-cache 0% | out tok/call 112
+  74/164 |    11s | $0.084 | api calls 74 | disk-cache hits 0 | prompt-cache 0% | out tok/call 131
+  85/164 |    13s | $0.098 | api calls 85 | disk-cache hits 0 | prompt-cache 0% | out tok/call 139
+  93/164 |    15s | $0.113 | api calls 93 | disk-cache hits 0 | prompt-cache 0% | out tok/call 148
+  150/164 |    24s | $0.196 | api calls 150 | disk-cache hits 0 | prompt-cache 0% | out tok/call 150
+  160/164 |    27s | $0.213 | api calls 160 | disk-cache hits 0 | prompt-cache 0% | out tok/call 158
+  164/164 |    31s | $0.229 | api calls 164 | disk-cache hits 0 | prompt-cache 0% | out tok/call 175
+
+DONE super120/dev: 164 pairs | valid 10.4% | label = physicians 8.5%
+invalid reasons: {'criteria_ids_mismatch': 133, 'label_inconsistent': 3, 'unparseable': 11}
+agreement by gold label: {'eligible': '7/54', 'not_relevant': '1/56', 'excluded': '6/54'}
+cost: $0.229 | api calls 164 | disk-cache hits 0 | prompt-cache 0% | out tok/call 175 | wall 31s | saved data/runs/super120_dev.jsonl

@@ -1,0 +1,40 @@
+{
+ "specialist": "qwen32_w2_lp",
+ "voters_in": [
+  [
+   "deepseek_sc",
+   0.732
+  ],
+  [
+   "deepseek_think",
+   0.695
+  ],
+  [
+   "vl_plain",
+   0.713
+  ],
+  [
+   "ultra",
+   0.707
+  ]
+ ],
+ "voters_out_dev_acc": [
+  [
+   "teacherblind",
+   0.604
+  ],
+  [
+   "qwen30b",
+   0.646
+  ],
+  [
+   "super120",
+   0.604
+  ],
+  [
+   "nano",
+   0.445
+  ]
+ ],
+ "dropped_unfinished": []
+}

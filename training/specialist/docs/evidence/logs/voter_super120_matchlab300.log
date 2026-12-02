@@ -1,0 +1,55 @@
+  15/300 |     4s | $0.014 | api calls 15 | disk-cache hits 0 | prompt-cache 0% | out tok/call 67
+  17/300 |     5s | $0.016 | api calls 17 | disk-cache hits 0 | prompt-cache 0% | out tok/call 68
+  23/300 |     8s | $0.023 | api calls 23 | disk-cache hits 0 | prompt-cache 0% | out tok/call 101
+  26/300 |    10s | $0.027 | api calls 26 | disk-cache hits 0 | prompt-cache 0% | out tok/call 106
+  32/300 |    13s | $0.035 | api calls 32 | disk-cache hits 0 | prompt-cache 0% | out tok/call 120
+  41/300 |    16s | $0.043 | api calls 41 | disk-cache hits 0 | prompt-cache 0% | out tok/call 112
+  44/300 |    17s | $0.051 | api calls 44 | disk-cache hits 0 | prompt-cache 0% | out tok/call 142
+  58/300 |    22s | $0.065 | api calls 58 | disk-cache hits 0 | prompt-cache 0% | out tok/call 124
+  60/300 |    23s | $0.067 | api calls 60 | disk-cache hits 0 | prompt-cache 0% | out tok/call 123
+  62/300 |    24s | $0.069 | api calls 62 | disk-cache hits 0 | prompt-cache 0% | out tok/call 123
+  74/300 |    28s | $0.082 | api calls 74 | disk-cache hits 0 | prompt-cache 0% | out tok/call 119
+  78/300 |    28s | $0.087 | api calls 78 | disk-cache hits 0 | prompt-cache 0% | out tok/call 120
+  87/300 |    31s | $0.096 | api calls 87 | disk-cache hits 0 | prompt-cache 0% | out tok/call 118
+  90/300 |    31s | $0.101 | api calls 90 | disk-cache hits 0 | prompt-cache 0% | out tok/call 122
+  91/300 |    31s | $0.103 | api calls 91 | disk-cache hits 0 | prompt-cache 0% | out tok/call 125
+  110/300 |    33s | $0.121 | api calls 110 | disk-cache hits 0 | prompt-cache 0% | out tok/call 119
+  111/300 |    33s | $0.122 | api calls 111 | disk-cache hits 0 | prompt-cache 0% | out tok/call 119
+  114/300 |    33s | $0.126 | api calls 114 | disk-cache hits 0 | prompt-cache 0% | out tok/call 120
+  114/300 |    33s | $0.126 | api calls 114 | disk-cache hits 0 | prompt-cache 0% | out tok/call 120
+  120/300 |    35s | $0.131 | api calls 120 | disk-cache hits 0 | prompt-cache 0% | out tok/call 118
+  139/300 |    39s | $0.155 | api calls 139 | disk-cache hits 0 | prompt-cache 0% | out tok/call 119
+  143/300 |    39s | $0.161 | api calls 143 | disk-cache hits 0 | prompt-cache 0% | out tok/call 122
+  148/300 |    41s | $0.166 | api calls 148 | disk-cache hits 0 | prompt-cache 0% | out tok/call 122
+  154/300 |    42s | $0.172 | api calls 154 | disk-cache hits 0 | prompt-cache 0% | out tok/call 120
+  156/300 |    43s | $0.177 | api calls 156 | disk-cache hits 0 | prompt-cache 0% | out tok/call 125
+  167/300 |    44s | $0.189 | api calls 167 | disk-cache hits 0 | prompt-cache 0% | out tok/call 123
+  173/300 |    45s | $0.195 | api calls 173 | disk-cache hits 0 | prompt-cache 0% | out tok/call 121
+  177/300 |    46s | $0.200 | api calls 177 | disk-cache hits 0 | prompt-cache 0% | out tok/call 122
+  185/300 |    47s | $0.216 | api calls 185 | disk-cache hits 0 | prompt-cache 0% | out tok/call 129
+  190/300 |    48s | $0.221 | api calls 190 | disk-cache hits 0 | prompt-cache 0% | out tok/call 128
+  192/300 |    48s | $0.224 | api calls 192 | disk-cache hits 0 | prompt-cache 0% | out tok/call 129
+  202/300 |    50s | $0.239 | api calls 202 | disk-cache hits 0 | prompt-cache 0% | out tok/call 130
+  204/300 |    51s | $0.241 | api calls 204 | disk-cache hits 0 | prompt-cache 0% | out tok/call 131
+  205/300 |    51s | $0.245 | api calls 205 | disk-cache hits 0 | prompt-cache 0% | out tok/call 133
+  212/300 |    53s | $0.253 | api calls 212 | disk-cache hits 0 | prompt-cache 0% | out tok/call 134
+  229/300 |    56s | $0.273 | api calls 229 | disk-cache hits 0 | prompt-cache 0% | out tok/call 134
+  231/300 |    56s | $0.277 | api calls 231 | disk-cache hits 0 | prompt-cache 0% | out tok/call 136
+  233/300 |    56s | $0.280 | api calls 233 | disk-cache hits 0 | prompt-cache 0% | out tok/call 137
+  243/300 |    59s | $0.293 | api calls 243 | disk-cache hits 0 | prompt-cache 0% | out tok/call 139
+  244/300 |    60s | $0.295 | api calls 244 | disk-cache hits 0 | prompt-cache 0% | out tok/call 139
+  260/300 |    63s | $0.316 | api calls 260 | disk-cache hits 0 | prompt-cache 0% | out tok/call 139
+  262/300 |    63s | $0.320 | api calls 262 | disk-cache hits 0 | prompt-cache 0% | out tok/call 140
+  263/300 |    63s | $0.324 | api calls 263 | disk-cache hits 0 | prompt-cache 0% | out tok/call 143
+  264/300 |    64s | $0.326 | api calls 264 | disk-cache hits 0 | prompt-cache 0% | out tok/call 145
+  277/300 |    67s | $0.338 | api calls 277 | disk-cache hits 0 | prompt-cache 0% | out tok/call 142
+  283/300 |    68s | $0.347 | api calls 283 | disk-cache hits 0 | prompt-cache 0% | out tok/call 143
+  288/300 |    69s | $0.357 | api calls 288 | disk-cache hits 0 | prompt-cache 0% | out tok/call 146
+  293/300 |    70s | $0.365 | api calls 293 | disk-cache hits 0 | prompt-cache 0% | out tok/call 147
+  299/300 |    71s | $0.375 | api calls 299 | disk-cache hits 0 | prompt-cache 0% | out tok/call 149
+  300/300 |    71s | $0.376 | api calls 300 | disk-cache hits 0 | prompt-cache 0% | out tok/call 150
+
+DONE super120/matchlab300: 300 pairs | valid 6.3% | label = physicians 3.7%
+invalid reasons: {'criteria_ids_mismatch': 266, 'label_inconsistent': 9, 'unparseable': 6}
+agreement by gold label: {'eligible': '2/100', 'excluded': '7/100', 'not_relevant': '2/100'}
+cost: $0.376 | api calls 300 | disk-cache hits 0 | prompt-cache 0% | out tok/call 150 | wall 71s | saved data/runs/super120_matchlab300.jsonl

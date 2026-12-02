@@ -1,0 +1,111 @@
+14:15:45 scoring /adapters/modal-wave2 as qwen32_w2
+App is already stopped. (Stopped at 2026-12-02 13:30:42+01:00 by 'thewingthewong').
+✓ Initialized. View run at 
+https://modal.com/apps/thewingthewong/main/ap-hYspex2fhXvNs2vNHDrDEH
+✓ Created objects.
+├── ✓ Uploaded 
+│   /Users/ansorjonjuraev/matchlab-training/training/specialist/serve/modal_app.
+│   py
+├── ✓ Created Server Specialist
+│   └── https://thewingthewong--trialmatch-specialist-specialist-dev.us-east.mod
+│       al.direct (unauthenticated)
+└── ✓ Created Function fetch_weights.
+serving.json -> {"base_model": "Qwen/Qwen3-32B", "revision": "9216db5781bf21249d130ec9da846c4624c16137", "lora_name": "trialmatch", "adapter_path": "/adapters/modal-wave2", "job_id": "qwen32_w2", "trained_on": "Qwen/Qwen3-32B"}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/thewingthewong/main/ap-hYspex2fhXvNs2vNHDrDEH
+✓ Created objects.
+├── ✓ Uploaded 
+│   /Users/ansorjonjuraev/matchlab-training/training/specialist/serve/modal_app.
+│   py
+├── ✓ Created Server Specialist
+│   └── https://thewingthewong--trialmatch-specialist-specialist.us-east.modal.d
+│       irect (unauthenticated)
+└── ✓ Created Function fetch_weights.
+✓ App deployed in 2.500s! 🎉
+
+View Deployment: 
+https://modal.com/apps/thewingthewong/main/deployed/trialmatch-specialist
+14:18:58 server ready
+served models: ['base', 'trialmatch']
+  24/300 |     0s | $0.000 | api calls 0 | disk-cache hits 24 | prompt-cache 0% | out tok/call 0
+  24/300 |     0s | $0.000 | api calls 0 | disk-cache hits 24 | prompt-cache 0% | out tok/call 0
+  24/300 |     0s | $0.000 | api calls 0 | disk-cache hits 24 | prompt-cache 0% | out tok/call 0
+  24/300 |     0s | $0.000 | api calls 0 | disk-cache hits 24 | prompt-cache 0% | out tok/call 0
+  48/300 |     0s | $0.000 | api calls 0 | disk-cache hits 48 | prompt-cache 0% | out tok/call 0
+  48/300 |     0s | $0.000 | api calls 0 | disk-cache hits 48 | prompt-cache 0% | out tok/call 0
+  48/300 |     0s | $0.000 | api calls 0 | disk-cache hits 48 | prompt-cache 0% | out tok/call 0
+  48/300 |     0s | $0.000 | api calls 0 | disk-cache hits 48 | prompt-cache 0% | out tok/call 0
+  72/300 |     0s | $0.000 | api calls 0 | disk-cache hits 72 | prompt-cache 0% | out tok/call 0
+  72/300 |     0s | $0.000 | api calls 0 | disk-cache hits 72 | prompt-cache 0% | out tok/call 0
+  72/300 |     0s | $0.000 | api calls 0 | disk-cache hits 72 | prompt-cache 0% | out tok/call 0
+  72/300 |     0s | $0.000 | api calls 0 | disk-cache hits 72 | prompt-cache 0% | out tok/call 0
+  96/300 |     0s | $0.000 | api calls 0 | disk-cache hits 96 | prompt-cache 0% | out tok/call 0
+  96/300 |     0s | $0.000 | api calls 0 | disk-cache hits 96 | prompt-cache 0% | out tok/call 0
+  96/300 |     0s | $0.000 | api calls 0 | disk-cache hits 96 | prompt-cache 0% | out tok/call 0
+  96/300 |     0s | $0.000 | api calls 0 | disk-cache hits 96 | prompt-cache 0% | out tok/call 0
+  120/300 |     0s | $0.000 | api calls 0 | disk-cache hits 120 | prompt-cache 0% | out tok/call 0
+  120/300 |     0s | $0.000 | api calls 0 | disk-cache hits 120 | prompt-cache 0% | out tok/call 0
+  120/300 |     0s | $0.000 | api calls 0 | disk-cache hits 120 | prompt-cache 0% | out tok/call 0
+  120/300 |     0s | $0.000 | api calls 0 | disk-cache hits 120 | prompt-cache 0% | out tok/call 0
+  144/300 |     0s | $0.000 | api calls 0 | disk-cache hits 144 | prompt-cache 0% | out tok/call 0
+  144/300 |     0s | $0.000 | api calls 0 | disk-cache hits 144 | prompt-cache 0% | out tok/call 0
+  144/300 |     0s | $0.000 | api calls 0 | disk-cache hits 144 | prompt-cache 0% | out tok/call 0
+  144/300 |     0s | $0.000 | api calls 0 | disk-cache hits 144 | prompt-cache 0% | out tok/call 0
+  168/300 |     0s | $0.000 | api calls 0 | disk-cache hits 168 | prompt-cache 0% | out tok/call 0
+  168/300 |     0s | $0.000 | api calls 0 | disk-cache hits 168 | prompt-cache 0% | out tok/call 0
+  168/300 |     0s | $0.000 | api calls 0 | disk-cache hits 168 | prompt-cache 0% | out tok/call 0
+  168/300 |     0s | $0.000 | api calls 0 | disk-cache hits 168 | prompt-cache 0% | out tok/call 0
+  192/300 |     0s | $0.000 | api calls 0 | disk-cache hits 192 | prompt-cache 0% | out tok/call 0
+  192/300 |     0s | $0.000 | api calls 0 | disk-cache hits 192 | prompt-cache 0% | out tok/call 0
+  192/300 |     0s | $0.000 | api calls 0 | disk-cache hits 192 | prompt-cache 0% | out tok/call 0
+  192/300 |     0s | $0.000 | api calls 0 | disk-cache hits 192 | prompt-cache 0% | out tok/call 0
+  216/300 |     0s | $0.000 | api calls 0 | disk-cache hits 216 | prompt-cache 0% | out tok/call 0
+  216/300 |     0s | $0.000 | api calls 0 | disk-cache hits 216 | prompt-cache 0% | out tok/call 0
+  216/300 |     0s | $0.000 | api calls 0 | disk-cache hits 216 | prompt-cache 0% | out tok/call 0
+  216/300 |     0s | $0.000 | api calls 0 | disk-cache hits 216 | prompt-cache 0% | out tok/call 0
+  240/300 |     0s | $0.000 | api calls 0 | disk-cache hits 240 | prompt-cache 0% | out tok/call 0
+  240/300 |     0s | $0.000 | api calls 0 | disk-cache hits 240 | prompt-cache 0% | out tok/call 0
+  240/300 |     0s | $0.000 | api calls 0 | disk-cache hits 240 | prompt-cache 0% | out tok/call 0
+  240/300 |     0s | $0.000 | api calls 0 | disk-cache hits 240 | prompt-cache 0% | out tok/call 0
+  264/300 |     0s | $0.000 | api calls 0 | disk-cache hits 264 | prompt-cache 0% | out tok/call 0
+  264/300 |     0s | $0.000 | api calls 0 | disk-cache hits 264 | prompt-cache 0% | out tok/call 0
+  264/300 |     0s | $0.000 | api calls 0 | disk-cache hits 264 | prompt-cache 0% | out tok/call 0
+  264/300 |     0s | $0.000 | api calls 0 | disk-cache hits 264 | prompt-cache 0% | out tok/call 0
+  288/300 |     0s | $0.000 | api calls 0 | disk-cache hits 288 | prompt-cache 0% | out tok/call 0
+  288/300 |     0s | $0.000 | api calls 0 | disk-cache hits 288 | prompt-cache 0% | out tok/call 0
+  288/300 |     0s | $0.000 | api calls 0 | disk-cache hits 288 | prompt-cache 0% | out tok/call 0
+  288/300 |     0s | $0.000 | api calls 0 | disk-cache hits 288 | prompt-cache 0% | out tok/call 0
+  300/300 |     0s | $0.000 | api calls 0 | disk-cache hits 300 | prompt-cache 0% | out tok/call 0
+  300/300 |     0s | $0.000 | api calls 0 | disk-cache hits 300 | prompt-cache 0% | out tok/call 0
+
+DONE qwen32_w2/matchlab300: 300 pairs | valid 96.0% | label = physicians 64.3%
+invalid reasons: {'label_inconsistent': 12}
+agreement by gold label: {'eligible': '78/100', 'excluded': '35/100', 'not_relevant': '80/100'}
+cost: $0.000 | api calls 0 | disk-cache hits 300 | prompt-cache 0% | out tok/call 0 | wall 0s | saved data/runs/qwen32_w2_matchlab300.jsonl
+  92/164 |     0s | $0.000 | api calls 0 | disk-cache hits 92 | prompt-cache 0% | out tok/call 0
+  92/164 |     0s | $0.000 | api calls 0 | disk-cache hits 92 | prompt-cache 0% | out tok/call 0
+  92/164 |     0s | $0.000 | api calls 0 | disk-cache hits 92 | prompt-cache 0% | out tok/call 0
+  92/164 |     0s | $0.000 | api calls 0 | disk-cache hits 92 | prompt-cache 0% | out tok/call 0
+  164/164 |     0s | $0.000 | api calls 0 | disk-cache hits 164 | prompt-cache 0% | out tok/call 0
+  164/164 |     0s | $0.000 | api calls 0 | disk-cache hits 164 | prompt-cache 0% | out tok/call 0
+  164/164 |     0s | $0.000 | api calls 0 | disk-cache hits 164 | prompt-cache 0% | out tok/call 0
+
+DONE qwen32_w2/dev: 164 pairs | valid 96.3% | label = physicians 67.1%
+invalid reasons: {'label_inconsistent': 6}
+agreement by gold label: {'eligible': '39/54', 'excluded': '25/54', 'not_relevant': '46/56'}
+cost: $0.000 | api calls 0 | disk-cache hits 164 | prompt-cache 0% | out tok/call 0 | wall 0s | saved data/runs/qwen32_w2_dev.jsonl
+14:19:00 app stopped
+
+HEADLINE - matchlab300: shared 300-pair TREC 2022 set, 50 unseen patients (comparable to /eval)
+run                               n    acc      95% CI     F1  NDCG10 strict  valid       X->E   acc@90/80/70% cov  lat s   $/pair $/patient
+qwen32_w2_matchlab300           300  66.0%   61.0-70.7  0.641   0.925  64.3%  96.0%  39% 39/100                 n/a   30.6        -         -
+  acc = label agrees with the physicians (rows without a label count as wrong); 95% CI = bootstrap over patients; strict = valid JSON and right; X->E = physicians 'excluded', model 'eligible' (share, count)
+
+Second table - test: 450-pair TREC 2022 set, 15 unseen patients
+  (no run files for this set given)
+
+Other - dev
+run                               n    acc      95% CI     F1  NDCG10 strict  valid       X->E   acc@90/80/70% cov  lat s   $/pair $/patient
+qwen32_w2_dev                   164  70.1%   64.6-76.2  0.694   0.855  67.1%  96.3%  37% 20/54                 n/a   32.1        -         -
+  acc = label agrees with the physicians (rows without a label count as wrong); 95% CI = bootstrap over patients; strict = valid JSON and right; X->E = physicians 'excluded', model 'eligible' (share, count)

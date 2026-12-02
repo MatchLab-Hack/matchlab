@@ -168,3 +168,24 @@ for, more excluded cases right and fewer dangerous errors, so wave 2 is the one 
 (66.0%) and this rerun (65.0%) differ by sampling at temperature 0.3, which shows the size of run-to-run noise.
 Both adapters still trail the untrained base on dangerous errors (16/100): training taught the format and recall
 of eligible patients, and the safety weight in the combined vote is what brings dangerous errors back down.
+## 8. The combined vote, scored once (14:50)
+Rules as declared in section 7 (`scripts/final_vote.py`, then `scripts/ensemble.py`; output `docs/ensemble.json`,
+members `docs/final_vote_members.json`). Specialist: wave 2 (dev tie with wave 1 at 70.7%; wave 2 is listed first).
+Voters in (dev accuracy >= 65%): DeepSeek self-consistency (5 samples, 73.2%), Super VL (71.3%), Nemotron Ultra
+(70.7%), DeepSeek thinking on (69.5%). Out: DeepSeek blind teacher prompt (60.4%), Qwen3-30B (64.6%), Nemotron
+Super 120B (60.4%), Nano (44.5%). None dropped for being unfinished.
+
+| matchlab300 (300 pairs, 50 unseen 2022 patients) | Accuracy (95% CI) | Macro-F1 | Dangerous errors |
+|---|---|---|---|
+| **Combined vote, pre-registered (primary)**: specialist confidence + 4 open voters, equal weights | **71.0%** (65.0-76.3) | 0.707 | **19/100** |
+| Same + dev-tuned eligible weight (0.95, no change on test) | 71.0% (65.0-76.3) | 0.707 | 19/100 |
+| Dev-selected subset under the 15% dev safety limit (secondary) | 68.3% (63.3-73.0) | 0.682 | 14/100 |
+| Specialist alone (wave 2, argmax of its probabilities) | 65.7% (60.0-71.0) | 0.652 | 33/100 |
+| Claude Opus 5.5 (comparison only) | 75.7% (70.0-81.0) | 0.754 | 18/100 |
+| Batu's frozen Nemotron vote (main app) | 74.7% (69.7-80.0) | 0.746 | 15/100 |
+
+Said plainly: **the combined vote does not beat Claude Opus 5.5**, nor Batu's Nemotron vote; the confidence intervals
+overlap, but the point estimates are 4.7 and 3.7 points lower. What combining did do: +5.3 points over the specialist
+alone and dangerous errors from 33 to 19. It ties DeepSeek self-consistency on its own (71.0%), which says the open
+voters mostly agree with each other on the pairs they get wrong. The dev-selected subset again did worse on test than
+the pre-registered rule (dev has 7 patients), as the smoke run had warned.
