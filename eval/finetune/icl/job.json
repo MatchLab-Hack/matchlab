@@ -1,0 +1,23 @@
+{
+ "job_id": "ftjob-56611488802742f6810818b109ccc553",
+ "model": "Qwen/Qwen3-8B",
+ "files": [
+  "file-01a236bc-329c-7c2b-95f6-21d323507f03",
+  "file-01a236bc-33cd-7083-8106-ce4833f2eb09"
+ ],
+ "hyperparameters": {
+  "n_epochs": 2,
+  "learning_rate": 0.0001,
+  "batch_size": 16,
+  "warmup_ratio": 0.05,
+  "weight_decay": 0.0,
+  "packing": true,
+  "max_grad_norm": 1.0,
+  "context_length": 8192,
+  "lora": true,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05
+ },
+ "created": "2026-12-02 13:30:34"
+}

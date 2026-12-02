@@ -2,9 +2,12 @@
 import type { Card, ChangeItem, CriterionCardItem } from "@/engine/agent-chat";
 import type { Verdict } from "@/engine";
 import { ORB, VERDICT_LABEL } from "./tokens";
+import { criterionLabel } from "@/app/components/criterion-label";
+
+/** Change rows carry no criterion type, so they speak in outcomes (never a bare "Met" that could be an exclusion). */
+const STATUS_WORD = { met: "OK", violated: "Blocking", unclear: "Unclear" } as const;
 
 const STATUS_TINT = { met: ORB.eligible, violated: ORB.excluded, unclear: ORB.unclear } as const;
-const STATUS_WORD = { met: "Met", violated: "Violated", unclear: "Unclear" } as const;
 
 export function VerdictDot({ v, size = 8 }: { v: Verdict | "unclear"; size?: number }) {
   return <span aria-hidden className="inline-block shrink-0 rounded-full" style={{ width: size, height: size, background: ORB[v] }} />;
@@ -41,25 +44,26 @@ function Shell({ title, sub, children }: { title?: string; sub?: string; childre
 export function TrialsCard({ rows, onAsk }: { rows: Extract<Card, { type: "trials" }>["rows"]; onAsk: (text: string) => void }) {
   return (
     <Shell>
-      <table className="w-full border-collapse text-left text-[15px]">
+      <table className="w-full table-fixed border-collapse text-left text-[15px]">
+        <colgroup><col className="w-[44px]" /><col /><col className="w-[150px]" /><col className="w-[96px]" /></colgroup>
         <thead>
           <tr className="bg-[#fafbf7] text-[15px] font-semibold text-[var(--ac-ink)]">
             <th className="py-[11px] pl-[18px] pr-3 font-semibold">#</th>
             <th className="py-[11px] pr-4 font-semibold">Trial</th>
             <th className="py-[11px] pr-4 font-semibold">Verdict</th>
-            <th className="py-[11px] pr-[18px] text-right font-semibold">Met / violated / unclear</th>
+            <th className="whitespace-nowrap py-[11px] pr-[18px] text-right font-semibold" title="Criteria that count for the patient / block the patient / need a check">OK/block/?</th>
           </tr>
         </thead>
         <tbody className="tnum">
           {rows.map((r, i) => (
             <tr key={r.nctId} className="cursor-pointer transition-colors duration-150 hover:bg-black/[0.03]" onClick={() => onAsk(`Why is ${r.nctId} ${r.verdict === "eligible" ? "a match" : r.verdict === "excluded" ? "excluded" : "not relevant"}?`)} title={`Ask about ${r.nctId}`}>
               <td className="py-[10px] pl-[18px] pr-3 align-top text-[var(--ac-sub)]">{i + 1}</td>
-              <td className="max-w-[340px] py-[10px] pr-4 align-top">
+              <td className="min-w-0 py-[10px] pr-4 align-top">
                 <span className="font-medium text-[var(--ac-ink)]">{short(r.nctId)}</span>
-                <span className="block truncate text-[14px] text-[var(--ac-sub)]">{r.title}</span>
+                <span className="block truncate text-[14px] text-[var(--ac-sub)]" title={r.title}>{r.title}</span>
               </td>
               <td className="py-[10px] pr-4 align-top text-[var(--ac-ink)]"><VerdictText v={r.verdict} /></td>
-              <td className="py-[10px] pr-[18px] text-right align-top text-[var(--ac-ink)]">
+              <td className="whitespace-nowrap py-[10px] pr-[18px] text-right align-top text-[var(--ac-ink)]">
                 {r.met} <span className="text-[var(--ac-faint)]">/</span> {r.violated} <span className="text-[var(--ac-faint)]">/</span> {r.unclear}
               </td>
             </tr>
@@ -74,7 +78,7 @@ export function TrialsCard({ rows, onAsk }: { rows: Extract<Card, { type: "trial
 function CriterionRow({ c }: { c: CriterionCardItem }) {
   return (
     <li className="flex gap-3 border-t border-black/[0.05] px-[18px] py-[11px] first:border-t-0">
-      <span className="mt-[3px] inline-flex h-[20px] shrink-0 items-center rounded-full px-2 text-[12px] font-semibold text-white" style={{ background: STATUS_TINT[c.status] }}>{STATUS_WORD[c.status]}</span>
+      <span className="mt-[3px] inline-flex h-[20px] shrink-0 items-center rounded-full px-2 text-[12px] font-semibold text-white" style={{ background: STATUS_TINT[c.status] }}>{criterionLabel(c.kind, c.status)}</span>
       <div className="min-w-0 text-[15px] leading-[1.5]">
         <p className="text-[var(--ac-ink)]"><span className="text-[13px] font-medium uppercase tracking-[0.04em] text-[var(--ac-faint)]">{c.kind} </span>{c.text}</p>
         {c.evidence && <p className="mt-1 border-l-2 border-black/15 pl-2.5 text-[14px] italic text-[#3b3531]">&ldquo;{c.evidence}&rdquo;</p>}

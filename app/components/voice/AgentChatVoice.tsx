@@ -1,30 +1,132 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
 import AgentChat from "@/app/components/agent-chat/AgentChat";
-import { STORAGE_KEY } from "@/app/components/agent-chat/tokens";
+import VoiceOverlay, { type VoiceMode } from "@/app/components/voice-overlay/VoiceOverlay";
 import VoiceButton, { useVoiceEnabled } from "./VoiceButton";
-import type { VoiceContext } from "./tools";
+import type { Speaker, VoiceStatus } from "./realtime";
 
-/** The screening the agent chat has open (it keeps it in sessionStorage). */
-function chatSession(): VoiceContext | null {
-  try {
-    const raw = sessionStorage.getItem(STORAGE_KEY);
-    const s = raw ? (JSON.parse(raw) as VoiceContext) : null;
-    return s?.result?.trials?.length ? { note: s.note, result: s.result } : null;
-  } catch {
-    return null;
-  }
-}
+type Line = { role: Speaker; text: string };
 
 /**
  * The agent chat with the optional voice button in the composer's mic slot.
  * Voice off (default): exactly the plain AgentChat. Voice on: the blue mic starts an OpenAI Realtime session whose
- * every answer comes from the Nemotron orchestrator (/api/agent-chat) about the screening on screen.
+ * every answer comes from the Nemotron orchestrator: a described patient runs the live screening in the chat (with its
+ * reasoning block), questions become chat turns, so answers and evidence also show as text.
+ * While a session runs, the voice overlay shows listening / thinking / speaking over the dimmed chat.
  */
 export default function AgentChatVoice() {
   const voice = useVoiceEnabled();
+  const [status, setStatus] = useState<VoiceStatus>("idle");
+  const [mic, setMic] = useState<MediaStream | null>(null);
+  const [remote, setRemote] = useState<MediaStream | null>(null);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [tool, setTool] = useState<string | null>(null);
+  const [speaking, setSpeaking] = useState(false);
+  const stop = useRef<(() => void) | null>(null);
+  const activity = useRef<string | null>(null);
+  const [step, setStep] = useState<string | null>(null);
+  const demo = useVoiceDemo(setMic, setRemote, setStatus, setLines, setStep, setSpeaking);
+
+  const open = status === "connecting" || status === "live" || !!demo;
+  const thinking = !!tool || !!step;
+  const mode: VoiceMode = demo ?? (speaking ? "speaking" : thinking ? "thinking" : "listening");
+
   return (
-    <AgentChat
-      composerAccessory={voice ? (api) => <VoiceButton chat={api} getContext={chatSession} size={38} color={{ base: "#3972d1", strong: "#2f63bd" }} /> : undefined}
-    />
+    <>
+      <AgentChat
+        composerAccessory={voice ? (api) => {
+          if (api.activity !== activity.current) {
+            activity.current = api.activity;
+            queueMicrotask(() => setStep(api.activity));
+          }
+          return (
+            <VoiceButton
+              chat={api}
+              size={38}
+              color={{ base: "#2257d6", strong: "#1a46b0" }}
+              onStream={(s, who) => (who === "user" ? setMic(s) : setRemote(s))}
+              onSession={(s) => { stop.current = s; }}
+              onBusyTool={setTool}
+              onTranscript={(t) => setLines((l) => [...l, t].slice(-6))}
+              onAudioLevel={(level, who) => { if (who === "assistant") setSpeaking((was) => (was ? level > 0.03 : level > 0.08)); }}
+              onStatus={(s, d) => {
+                setStatus(s);
+                if (s === "idle" || s === "error") { setMic(null); setRemote(null); setLines([]); setSpeaking(false); }
+                if (s === "live") api.notify("Listening. Voice by OpenAI Realtime - reasoning and decisions by NVIDIA Nemotron. Use synthetic patients only.");
+                else if (s === "error") api.notify(d ? `Voice: ${d}` : "Voice could not start. You can keep typing.");
+                else if (s === "idle") api.notify(d && d !== "stopped" ? `Voice ended: ${d}.` : null);
+              }}
+            />
+          );
+        } : undefined}
+      />
+      {(voice || demo) && (
+        <VoiceOverlay
+          open={open}
+          connecting={status === "connecting"}
+          mode={mode}
+          step={tool && !step ? `Nemotron: ${tool.replace(/_/g, " ")}` : step}
+          transcript={lines}
+          mic={mic}
+          voice={remote}
+          onEnd={() => (demo ? location.assign(location.pathname) : stop.current?.())}
+        />
+      )}
+    </>
   );
+}
+
+/**
+ * Local preview of the overlay without a Realtime session: /agent#voice-demo=listening|thinking|speaking.
+ * Listening uses the real mic (or Chrome's fake device), speaking a test tone, thinking mocked Nemotron steps.
+ */
+function useVoiceDemo(
+  setMic: (s: MediaStream | null) => void,
+  setRemote: (s: MediaStream | null) => void,
+  setStatus: (s: VoiceStatus) => void,
+  setLines: (l: Line[]) => void,
+  setStep: (s: string | null) => void,
+  setSpeaking: (b: boolean) => void,
+): VoiceMode | null {
+  const [demo, setDemo] = useState<VoiceMode | null>(null);
+  useEffect(() => {
+    const m = /^#voice-demo(?:=(listening|thinking|speaking))?$/.exec(location.hash);
+    if (!m) return;
+    const mode = (m[1] ?? "listening") as VoiceMode;
+    setDemo(mode);
+    let ac: AudioContext | null = null;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    let micStream: MediaStream | null = null;
+    if (mode === "listening") {
+      navigator.mediaDevices?.getUserMedia({ audio: true }).then((s) => { micStream = s; setMic(s); }).catch(() => setStatus("error"));
+      setLines([{ role: "user", text: "62-year-old woman, metastatic HER2-positive breast cancer, ECOG 1..." }]);
+    } else if (mode === "speaking") {
+      ac = new AudioContext();
+      const dest = ac.createMediaStreamDestination();
+      const osc = ac.createOscillator();
+      const mod = ac.createOscillator();
+      const gain = ac.createGain();
+      const modGain = ac.createGain();
+      osc.type = "sawtooth"; osc.frequency.value = 180;
+      mod.frequency.value = 3.2; modGain.gain.value = 0.5; gain.gain.value = 0.5;
+      mod.connect(modGain).connect(gain.gain);
+      osc.connect(gain).connect(dest);
+      osc.start(); mod.start();
+      setRemote(dest.stream);
+      setSpeaking(true);
+      setLines([{ role: "user", text: "Which trials fit patient 12?" }, { role: "assistant", text: "Three trials fit. The strongest is a HER2-targeted phase 2 study in Berlin." }]);
+    } else {
+      const steps = ["Reading the note", "Retrieving candidate trials", "Nemotron checks inclusion criteria", "Nemotron checks exclusion criteria", "Ranking the matches"];
+      let i = 0;
+      setStep(steps[0]);
+      timer = setInterval(() => setStep(steps[++i % steps.length]), 1400);
+      setLines([{ role: "user", text: "Screen patient 12 for open trials." }]);
+    }
+    return () => {
+      clearInterval(timer);
+      micStream?.getTracks().forEach((t) => t.stop());
+      void ac?.close().catch(() => {});
+    };
+  }, [setMic, setRemote, setStatus, setLines, setStep, setSpeaking]);
+  return demo;
 }

@@ -1,0 +1,99 @@
+{
+ "frozenAt": "2026-12-02T12:47:00.610Z",
+ "selectedOn": "TREC CT 2021 calibration only; no 2022 answer read",
+ "rule": "plurality; invalid abstains; tie -> earliest member in this order voting for a tied class; all abstain = invalid",
+ "members": [
+  {
+   "name": "icl-super-vl-rationale12",
+   "calib2021": "eval/finetune/icl/results-2021/v4-2021.jsonl",
+   "test2022": "eval/finetune/icl/results-2022/icl-2022.jsonl"
+  },
+  {
+   "name": "super-120b-nothink",
+   "calib2021": "public/eval/raw-calib/super-120b-nothink.jsonl",
+   "test2022": "public/eval/raw/super-120b-nothink.jsonl"
+  },
+  {
+   "name": "nano",
+   "calib2021": "eval/ensemble/calib/nano.jsonl",
+   "test2022": "public/eval/raw/nano.jsonl"
+  },
+  {
+   "name": "super-vl-nothink",
+   "calib2021": "public/eval/raw-calib/super-vl-nothink.jsonl",
+   "test2022": "public/eval/raw/super-vl-nothink.jsonl"
+  }
+ ],
+ "calibration2021": {
+  "split": "TREC CT 2021 calibration (150 pairs, 30 patients)",
+  "pairs": 150,
+  "coverage": {
+   "icl-super-vl-rationale12": 150,
+   "super-120b-nothink": 150,
+   "nano": 150,
+   "super-vl-nothink": 150
+  },
+  "vote": {
+   "accuracy": {
+    "value": 0.6933,
+    "lo": 0.62,
+    "hi": 0.7667
+   },
+   "macroF1": {
+    "value": 0.6946,
+    "lo": 0.6165,
+    "hi": 0.7669
+   }
+  },
+  "members": {
+   "icl-super-vl-rationale12": {
+    "accuracy": {
+     "value": 0.72,
+     "lo": 0.6467,
+     "hi": 0.7867
+    },
+    "macroF1": {
+     "value": 0.7277,
+     "lo": 0.6524,
+     "hi": 0.7956
+    }
+   },
+   "super-120b-nothink": {
+    "accuracy": {
+     "value": 0.6533,
+     "lo": 0.5667,
+     "hi": 0.74
+    },
+    "macroF1": {
+     "value": 0.6503,
+     "lo": 0.559,
+     "hi": 0.7391
+    }
+   },
+   "nano": {
+    "accuracy": {
+     "value": 0.6133,
+     "lo": 0.5333,
+     "hi": 0.6933
+    },
+    "macroF1": {
+     "value": 0.6155,
+     "lo": 0.532,
+     "hi": 0.6962
+    }
+   },
+   "super-vl-nothink": {
+    "accuracy": {
+     "value": 0.5933,
+     "lo": 0.52,
+     "hi": 0.66
+    },
+    "macroF1": {
+     "value": 0.5804,
+     "lo": 0.5015,
+     "hi": 0.6498
+    }
+   }
+  }
+ }
+}

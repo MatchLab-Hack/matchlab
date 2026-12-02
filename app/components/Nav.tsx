@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const ITEMS = [["/screen", "Screen"], ["/batch", "Batch"], ["/sponsor", "Sponsor"], ["/eval", "Eval"], ["/models", "Models"], ["/partners", "How it's built"]] as const;
+// One main path: the agent is the app. /screen (classic view) and /models stay reachable by URL, not in the nav.
+const ITEMS = [["/agent", "Agent"], ["/batch", "Batch"], ["/sponsor", "Sponsor"], ["/eval", "Eval"], ["/partners", "How it's built"]] as const;
 
 export default function Nav() {
   const path = usePathname();

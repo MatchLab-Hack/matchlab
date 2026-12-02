@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T11:43:59.211Z",
+ "generatedAt": "2026-12-02T12:14:43.938Z",
  "dataset": {
   "name": "TREC Clinical Trials 2022 (test)",
   "pairs": 300,
@@ -2142,8 +2142,178 @@
    }
   },
   {
+   "id": "ensemble-vote-3",
+   "label": "Voting ensemble: Super 120B no-think + Nano 30B + Super VL no-think (selected on 2021)",
+   "group": "system",
+   "config": "Plurality vote of three protocol-A leaderboard rows run in parallel (their stored answers, no new calls); invalid answer abstains; ties go to the member ranked higher on 2021. Members and rule frozen on TREC 2021 calibration (eval/ensemble/rule.json, commit c37a5c6) before 2022 was scored (7d9f063). Caveat: the candidate pool was fixed by speed and cost, which were known from the test-set runs. Cost = sum of members, latency = max of members.",
+   "models": [
+    "nvidia/nemotron-3-super-120b-a12b",
+    "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B",
+    "nvidia/Nemotron-3.5-Super-VL"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.7467,
+     "lo": 0.6967,
+     "hi": 0.8
+    },
+    "macroF1": {
+     "value": 0.7461,
+     "lo": 0.6943,
+     "hi": 0.7996
+    },
+    "perClass": [
+     {
+      "precision": 0.7909,
+      "recall": 0.87,
+      "f1": 0.8286,
+      "support": 100
+     },
+     {
+      "precision": 0.6408,
+      "recall": 0.66,
+      "f1": 0.6502,
+      "support": 100
+     },
+     {
+      "precision": 0.8161,
+      "recall": 0.71,
+      "f1": 0.7594,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      87,
+      12,
+      1,
+      0
+     ],
+     [
+      19,
+      66,
+      15,
+      0
+     ],
+     [
+      4,
+      25,
+      71,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.1971,
+    "costPerPatientUsd": 0.003941920000000001,
+    "costPer1kPairsUsd": 0.6569866666666668,
+    "latencyP50Ms": 1401,
+    "latencyP95Ms": 3451,
+    "tokensIn": 0,
+    "tokensOut": 0
+   }
+  },
+  {
+   "id": "triage-8b-v2",
+   "label": "Triage specialist v2 alone (Qwen3-8B, fine-tuned on Token Factory, selected on 2021)",
+   "group": "specialist",
+   "config": "Specialist A v2 alone: same prompt and serving as v1 (one call per pair, temperature 0, verdict from label-token log-probabilities, vLLM on one Modal L40S); LoRA on Token Factory with lr 2e-5, 1 epoch on 3,540 TREC 2021 judgments, chosen over v1 on held-out 2021 data, not on the test set. Cost = GPU time / pairs, training excluded.",
+   "models": [
+    "Qwen/Qwen3-8B + MatchLab LoRA v2"
+   ],
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": null,
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.68,
+     "lo": 0.6233,
+     "hi": 0.7333
+    },
+    "macroF1": {
+     "value": 0.6741,
+     "lo": 0.6182,
+     "hi": 0.7309
+    },
+    "perClass": [
+     {
+      "precision": 0.719,
+      "recall": 0.87,
+      "f1": 0.7873,
+      "support": 100
+     },
+     {
+      "precision": 0.6,
+      "recall": 0.54,
+      "f1": 0.5684,
+      "support": 100
+     },
+     {
+      "precision": 0.7079,
+      "recall": 0.63,
+      "f1": 0.6667,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      87,
+      10,
+      3,
+      0
+     ],
+     [
+      23,
+      54,
+      23,
+      0
+     ],
+     [
+      11,
+      26,
+      63,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 0.0126,
+    "costPerPatientUsd": 0.00025216575428469264,
+    "costPer1kPairsUsd": 0.04202762571411544,
+    "latencyP50Ms": 1095,
+    "latencyP95Ms": 3507,
+    "tokensIn": 225826,
+    "tokensOut": 2732
+   }
+  },
+  {
    "id": "triage-8b",
-   "label": "Triage specialist alone (Qwen3-8B, fine-tuned on Token Factory)",
+   "label": "Triage specialist v1 alone (Qwen3-8B, fine-tuned on Token Factory)",
    "group": "specialist",
    "config": "Specialist A alone: its own specialist prompt (specialist_format.py), one call per pair, temperature 0, verdict from label-token log-probabilities; LoRA job ftjob-078be26b (1 epoch on 3,540 TREC 2021 judgments), served with vLLM on one Modal L40S. Cost = GPU time / pairs.",
    "models": [
@@ -3500,18 +3670,18 @@
    }
   },
   {
-   "id": "ensemble-vote-3",
-   "label": "Nemotron voting ensemble: Super 120B + Nano + Super VL, thinking off, in parallel",
+   "id": "icl-super-vl-rationale12",
+   "label": "Super VL + 12 retrieved TREC 2021 rationale demos (in-context distillation)",
    "group": "system",
-   "config": "Members run protocol A in parallel (their leaderboard answers); plurality vote of the members' protocol-A labels; an invalid answer abstains; a tie goes to the earliest member in `members` order (2021 single-model macro-F1 rank) that voted for a tied class; all members abstain = invalid. Members and rule chosen on TREC 2021 only (rule commit c37a5c6). Cost = sum of members; latency = max of members per pair. Rule frozen on TREC 2021 calibration (eval/ensemble/rule.json, 7 voting groups tried, all listed there); 2022 scored once from the members' stored Protocol A answers.",
+   "config": "Protocol A prompt and parser; Nemotron 3.5 Super VL, thinking off, temperature 0, max_tokens 16000; 12 demos (4 per class, TF-IDF most similar) prepended as user/assistant turns, answer {reason, label}.",
    "models": [
-    "nvidia/nemotron-3-super-120b-a12b",
-    "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B",
-    "nvidia/Nemotron-3.5-Super-VL"
+    "nvidia/Nemotron-3.5-Super-VL",
+    "nvidia/nemotron-3-super-120b-a12b"
    ],
+   "note": "Demos: 2,013 TREC 2021 pairs (45 non-calib patients, 2022 test trials dropped); reasons written by Nemotron 3 Super 120B shown the physician label, kept only when a blind re-read of the reason gives the same label. k chosen on 2021 calibration only (macro-F1 .728 vs .580 zero-shot); frozen at commit 2ebed0e before the single 2022 run. The 2021 gain did not transfer to 2022. Cost includes the demo tokens; retrieval runs locally (free).",
    "comparisonOnly": false,
    "headline": false,
-   "provenance": "eval/ensemble (PR #12)",
+   "provenance": "eval/finetune/to-bench.ts icl-2022.jsonl",
    "pendingNote": null,
    "status": "done",
    "coverage": 1,
@@ -3519,52 +3689,52 @@
     "n": 300,
     "patients": 50,
     "accuracy": {
-     "value": 0.7467,
-     "lo": 0.6967,
-     "hi": 0.8
+     "value": 0.7033,
+     "lo": 0.64,
+     "hi": 0.76
     },
     "macroF1": {
-     "value": 0.7461,
-     "lo": 0.6943,
-     "hi": 0.7996
+     "value": 0.7032,
+     "lo": 0.6429,
+     "hi": 0.7592
     },
     "perClass": [
      {
-      "precision": 0.7909,
-      "recall": 0.87,
-      "f1": 0.8286,
+      "precision": 0.7813,
+      "recall": 0.75,
+      "f1": 0.7653,
       "support": 100
      },
      {
-      "precision": 0.6408,
-      "recall": 0.66,
-      "f1": 0.6502,
+      "precision": 0.596,
+      "recall": 0.59,
+      "f1": 0.593,
       "support": 100
      },
      {
-      "precision": 0.8161,
-      "recall": 0.71,
-      "f1": 0.7594,
+      "precision": 0.7333,
+      "recall": 0.77,
+      "f1": 0.7512,
       "support": 100
      }
     ],
     "confusion": [
      [
-      87,
-      12,
-      1,
+      75,
+      21,
+      4,
       0
      ],
      [
-      19,
-      66,
-      15,
+      17,
+      59,
+      24,
       0
      ],
      [
       4,
-      25,
-      71,
+      19,
+      77,
       0
      ]
     ],
@@ -3576,13 +3746,100 @@
      "refusals": 0,
      "missing": 0
     },
-    "costTotalUsd": 0.1971,
-    "costPerPatientUsd": 0.003941920000000001,
-    "costPer1kPairsUsd": 0.6569866666666668,
-    "latencyP50Ms": 1401,
-    "latencyP95Ms": 3451,
-    "tokensIn": 0,
-    "tokensOut": 0
+    "costTotalUsd": 1.0684,
+    "costPerPatientUsd": 0.021367614000000007,
+    "costPer1kPairsUsd": 3.561269000000001,
+    "latencyP50Ms": 2163,
+    "latencyP95Ms": 7710,
+    "tokensIn": 3474071,
+    "tokensOut": 29066
+   }
+  },
+  {
+   "id": "ensemble-vote-4",
+   "label": "Voting ensemble, 4 voters: rationale-demo Super VL + Super 120B + Nano + Super VL (thinking off)",
+   "group": "system",
+   "config": "Plurality of the members' Protocol A labels; invalid abstains; tie goes to the earliest member in order icl-super-vl-rationale12, super-120b-nothink, nano, super-vl-nothink (2021 macro-F1 rank). Cost = sum of members; latency = max of members per pair.",
+   "models": [
+    "nvidia/Nemotron-3.5-Super-VL",
+    "nvidia/nemotron-3-super-120b-a12b",
+    "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B"
+   ],
+   "note": "Rule frozen on TREC 2021 calibration only (eval/finetune/ensemble4-rule.json, 2021 macro-F1 .695 vs .640 for the 3-voter), then scored once on 2022. Tied with the 3-voter on 2022.",
+   "comparisonOnly": false,
+   "headline": false,
+   "provenance": "eval/finetune/to-bench.ts ensemble-vote-4.jsonl",
+   "pendingNote": null,
+   "status": "done",
+   "coverage": 1,
+   "metrics": {
+    "n": 300,
+    "patients": 50,
+    "accuracy": {
+     "value": 0.7433,
+     "lo": 0.68,
+     "hi": 0.8033
+    },
+    "macroF1": {
+     "value": 0.7422,
+     "lo": 0.6795,
+     "hi": 0.8031
+    },
+    "perClass": [
+     {
+      "precision": 0.7905,
+      "recall": 0.83,
+      "f1": 0.8098,
+      "support": 100
+     },
+     {
+      "precision": 0.6667,
+      "recall": 0.64,
+      "f1": 0.6531,
+      "support": 100
+     },
+     {
+      "precision": 0.7677,
+      "recall": 0.76,
+      "f1": 0.7638,
+      "support": 100
+     }
+    ],
+    "confusion": [
+     [
+      83,
+      13,
+      4,
+      0
+     ],
+     [
+      17,
+      64,
+      19,
+      0
+     ],
+     [
+      5,
+      19,
+      76,
+      0
+     ]
+    ],
+    "invalid": {
+     "rate": 0,
+     "apiErrors": 0,
+     "truncated": 0,
+     "unparseable": 0,
+     "refusals": 0,
+     "missing": 0
+    },
+    "costTotalUsd": 1.2655,
+    "costPerPatientUsd": 0.02530938959999999,
+    "costPer1kPairsUsd": 4.2182315999999975,
+    "latencyP50Ms": 2428,
+    "latencyP95Ms": 7710,
+    "tokensIn": 4159196,
+    "tokensOut": 146371
    }
   }
  ],
@@ -4115,6 +4372,52 @@
    },
    "significant": false,
    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  "ensemble-vote-3": {
+   "a": "super-120b-nothink",
+   "b": "ensemble-vote-3",
+   "deltaMacroF1": {
+    "value": -0.0169,
+    "lo": -0.0495,
+    "hi": 0.0161,
+    "p": 0.356
+   },
+   "deltaAccuracy": {
+    "value": -0.0133,
+    "lo": -0.0433,
+    "hi": 0.02,
+    "p": 0.528
+   },
+   "mcnemar": {
+    "onlyA": 11,
+    "onlyB": 15,
+    "p": 0.5572
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  "triage-8b-v2": {
+   "a": "super-120b-nothink",
+   "b": "triage-8b-v2",
+   "deltaMacroF1": {
+    "value": 0.055,
+    "lo": 0.0119,
+    "hi": 0.1031,
+    "p": 0.012
+   },
+   "deltaAccuracy": {
+    "value": 0.0533,
+    "lo": 0.01,
+    "hi": 0.1,
+    "p": 0.018
+   },
+   "mcnemar": {
+    "onlyA": 35,
+    "onlyB": 19,
+    "p": 0.0402
+   },
+   "significant": true,
+   "reading": "super-120b-nothink better than triage-8b-v2 (macro-F1, 95% paired CI excludes 0)"
   },
   "triage-8b": {
    "a": "super-120b-nothink",
@@ -4823,28 +5126,100 @@
    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
   },
   {
-   "why": "demo model vs the fine-tuned 8B specialist",
+   "why": "demo model vs the fine-tuned 8B specialist (v2)",
    "a": "super-120b-nothink",
-   "b": "triage-8b",
+   "b": "triage-8b-v2",
    "deltaMacroF1": {
-    "value": 0.1415,
-    "lo": 0.0747,
-    "hi": 0.215,
-    "p": 0
+    "value": 0.055,
+    "lo": 0.0119,
+    "hi": 0.1031,
+    "p": 0.012
    },
    "deltaAccuracy": {
-    "value": 0.1333,
-    "lo": 0.07,
-    "hi": 0.2067,
-    "p": 0
+    "value": 0.0533,
+    "lo": 0.01,
+    "hi": 0.1,
+    "p": 0.018
    },
    "mcnemar": {
-    "onlyA": 63,
-    "onlyB": 23,
-    "p": 0
+    "onlyA": 35,
+    "onlyB": 19,
+    "p": 0.0402
    },
    "significant": true,
-   "reading": "super-120b-nothink better than triage-8b (macro-F1, 95% paired CI excludes 0)"
+   "reading": "super-120b-nothink better than triage-8b-v2 (macro-F1, 95% paired CI excludes 0)"
+  },
+  {
+   "why": "2021-selected voting ensemble vs demo config",
+   "a": "ensemble-vote-3",
+   "b": "super-120b-nothink",
+   "deltaMacroF1": {
+    "value": 0.0169,
+    "lo": -0.0161,
+    "hi": 0.0495,
+    "p": 0.356
+   },
+   "deltaAccuracy": {
+    "value": 0.0133,
+    "lo": -0.02,
+    "hi": 0.0433,
+    "p": 0.528
+   },
+   "mcnemar": {
+    "onlyA": 15,
+    "onlyB": 11,
+    "p": 0.5572
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  {
+   "why": "2021-selected voting ensemble vs Claude Opus 5.5",
+   "a": "ensemble-vote-3",
+   "b": "claude-opus-5-5",
+   "deltaMacroF1": {
+    "value": 0.0176,
+    "lo": -0.0356,
+    "hi": 0.0686,
+    "p": 0.544
+   },
+   "deltaAccuracy": {
+    "value": 0.0167,
+    "lo": -0.0333,
+    "hi": 0.0667,
+    "p": 0.596
+   },
+   "mcnemar": {
+    "onlyA": 34,
+    "onlyB": 29,
+    "p": 0.6147
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+  },
+  {
+   "why": "fine-tuned 8B specialist v2 vs untuned Qwen3-8B",
+   "a": "triage-8b-v2",
+   "b": "triage-8b-base",
+   "deltaMacroF1": {
+    "value": 0.0389,
+    "lo": -0.0127,
+    "hi": 0.0889,
+    "p": 0.164
+   },
+   "deltaAccuracy": {
+    "value": 0.05,
+    "lo": -0.0033,
+    "hi": 0.1,
+    "p": 0.076
+   },
+   "mcnemar": {
+    "onlyA": 50,
+    "onlyB": 35,
+    "p": 0.1284
+   },
+   "significant": false,
+   "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
   }
  ],
  "ablation": [
@@ -5052,10 +5427,39 @@
    }
   },
   {
-   "piece": "Fine-tuning the 8B triage specialist",
+   "piece": "Fine-tuning the 8B triage specialist (v2)",
+   "with": "triage-8b-v2",
+   "without": "triage-8b-base",
+   "note": "Same prompt and serving; LoRA v2 weights (chosen on 2021) vs base Qwen3-8B.",
+   "result": {
+    "a": "triage-8b-v2",
+    "b": "triage-8b-base",
+    "deltaMacroF1": {
+     "value": 0.0389,
+     "lo": -0.0127,
+     "hi": 0.0889,
+     "p": 0.164
+    },
+    "deltaAccuracy": {
+     "value": 0.05,
+     "lo": -0.0033,
+     "hi": 0.1,
+     "p": 0.076
+    },
+    "mcnemar": {
+     "onlyA": 50,
+     "onlyB": 35,
+     "p": 0.1284
+    },
+    "significant": false,
+    "reading": "no significant difference in macro-F1 (95% paired CI includes 0)"
+   }
+  },
+  {
+   "piece": "Fine-tuning the 8B triage specialist (v1, superseded)",
    "with": "triage-8b",
    "without": "triage-8b-base",
-   "note": "Same prompt and serving; LoRA weights vs base Qwen3-8B.",
+   "note": "First LoRA run; v2 replaced it after a 2021 held-out check.",
    "result": {
     "a": "triage-8b",
     "b": "triage-8b-base",
@@ -5148,7 +5552,8 @@
    "bm25",
    "nano",
    "pipe-super-nothink",
-   "pipe-hybrid",
+   "ensemble-vote-3",
+   "triage-8b-v2",
    "triage-8b-base"
   ]
  },
@@ -6808,6 +7213,31 @@
    "how": "One configuration each (provider default reasoning)."
   },
   {
+   "model": "Voting ensemble (open Nemotron rows)",
+   "test": [
+    "ensemble-vote-3 (scored once)"
+   ],
+   "calibration": [
+    "9 plurality ensembles of 3 or 5 from a 5-model pool; winner .640 on 2021"
+   ],
+   "used": "ensemble-vote-3",
+   "how": "Members and rule frozen on 2021 (commit c37a5c6) before one 2022 scoring (7d9f063). On 2021 the winning ensemble (.640) did not beat its best single member, and the pool was limited by speed and cost known from test runs; on 2022 it is +.017 over the demo config, not significant."
+  },
+  {
+   "model": "Triage specialist (Qwen3-8B LoRA)",
+   "test": [
+    "triage-8b (v1)",
+    "triage-8b-v2",
+    "triage-8b-base (untuned)"
+   ],
+   "calibration": [
+    "v2 .704",
+    "v1 .599 (held-out TREC 2021, measured by the specialist lane)"
+   ],
+   "used": "triage-8b-v2",
+   "how": "Selected on 2021, not on the test set. v1 (.588) stays listed as superseded."
+  },
+  {
    "model": "Nemotron 3.5 Lightning",
    "test": [
     "lightning",
@@ -6992,7 +7422,7 @@
     "usd": 0.5245
    }
   ],
-  "updatedAt": "2026-12-02T11:43:51.963Z",
+  "updatedAt": "2026-12-02T12:14:40.108Z",
   "totalUsd": 26.9099
  }
 }

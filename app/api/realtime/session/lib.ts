@@ -42,7 +42,7 @@ export const VOICE_INSTRUCTIONS = `You are the voice of MatchLab, a clinical tri
 You are only the ear and the voice. You never make a clinical judgement yourself.
 Speak English only. Keep every reply to one to three short sentences.
 Every question about a patient, a trial, eligibility, a criterion, evidence or a hypothetical change goes to a tool first:
-- screen_patient screens a synthetic demo patient against the cached clinical trials,
+- screen_patient screens a patient the nurse describes (pass the description as patient_summary) or a synthetic demo patient against the cached clinical trials,
 - ask_matchlab answers a question about one trial result of the current screening,
 - what_if re-runs the screening with a hypothetical change to the patient.
 These tools run on NVIDIA Nemotron. While a tool runs, say only a short filler such as "Checking with Nemotron."
@@ -58,8 +58,14 @@ export const VOICE_TOOLS = [
     type: "function",
     name: "screen_patient",
     description:
-      "Screen a patient against the cached open clinical trials with NVIDIA Nemotron. Use the patient currently on screen unless the nurse names a synthetic demo patient number (1 to 50). Returns ranked trials with verdicts, quoted evidence and open follow-up questions.",
-    parameters: obj({ patient_id: { type: "string", description: "Synthetic demo patient number, e.g. \"7\". Empty string means the patient currently on screen." } }, ["patient_id"]),
+      "Screen a patient against the cached open clinical trials with NVIDIA Nemotron. When the nurse describes a patient (age, sex, diagnosis, labs, medication), pass that description as patient_summary. Otherwise use the patient currently on screen, or a synthetic demo patient number (1 to 50) the nurse names. Returns ranked trials with verdicts, quoted evidence and open follow-up questions.",
+    parameters: obj(
+      {
+        patient_id: { type: "string", description: "Synthetic demo patient number, e.g. \"7\". Empty string when the nurse describes a patient or means the patient on screen." },
+        patient_summary: { type: "string", description: "The patient the nurse described, as a short English clinical summary in full sentences (age, sex, diagnoses, key labs, medication). Empty string when no patient was described." },
+      },
+      ["patient_id", "patient_summary"],
+    ),
   },
   {
     type: "function",
