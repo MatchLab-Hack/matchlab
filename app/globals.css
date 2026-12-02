@@ -1,38 +1,54 @@
 @import "tailwindcss";
 
+/* Theme values come from app/design-tokens.css (shared with the landing and the agent chat). */
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --color-canvas: #f5f6f8;
-  --color-surface: #ffffff;
-  --color-ink: #101828;
-  --color-body: #2b3648;
-  --color-muted: #5a6577;
-  --color-line: #e7eaef;
-  --color-line-strong: #d3d8e0;
-  --color-accent: #2257d6;
-  --color-accent-strong: #1a46b0;
-  --color-accent-soft: #eef3fe;
-  --color-met: #137a4b;
-  --color-met-soft: #e8f5ee;
-  --color-viol: #b42a22;
-  --color-viol-soft: #fcefee;
-  --color-unc: #8a5600;
-  --color-unc-soft: #fdf3dc;
-  --color-nv: #76b900;
-  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 2px 12px rgb(16 24 40 / 0.04);
-  --shadow-raised: 0 1px 2px rgb(16 24 40 / 0.05), 0 8px 28px rgb(16 24 40 / 0.07);
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --font-sans: var(--ml-font-sans);
+  --font-serif: var(--ml-font-serif);
+  --font-mono: var(--ml-font-mono);
+  --color-canvas: var(--ml-paper);
+  --color-surface: var(--ml-surface);
+  --color-ink: var(--ml-ink);
+  --color-body: var(--ml-ink-prose);
+  --color-muted: var(--ml-ink-muted);
+  --color-line: var(--ml-line);
+  --color-line-strong: var(--ml-line-strong);
+  --color-accent: var(--ml-ink);
+  --color-accent-strong: #3b3633;
+  --color-accent-soft: #ecebe5;
+  --color-copper: var(--ml-copper);
+  --color-met: var(--ml-met);
+  --color-met-soft: var(--ml-met-soft);
+  --color-viol: var(--ml-viol);
+  --color-viol-soft: var(--ml-viol-soft);
+  --color-unc: var(--ml-unc);
+  --color-unc-soft: var(--ml-unc-soft);
+  --color-nv: var(--ml-nv);
+  --radius-md: var(--ml-radius-md);
+  --radius-lg: var(--ml-radius-md);
+  --radius-xl: var(--ml-radius-lg);
+  --radius-2xl: var(--ml-radius-lg);
+  --radius-3xl: var(--ml-radius-xl);
+  --shadow-card: var(--ml-shadow-card);
+  --shadow-raised: var(--ml-shadow-raised);
+  --ease-out: var(--ml-ease-reveal);
+  --ease-in-out: var(--ml-ease-in-out);
 }
 
 html { font-size: 18px; }
-body { background: var(--color-canvas); color: var(--color-body); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss03"; text-rendering: optimizeLegibility; }
+body { position: relative; background: var(--color-canvas); color: var(--color-body); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+/* Background light: the landing's warm haze and grain, fixed and static (no animation, no cost while scrolling). */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--ml-haze); }
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: var(--ml-grain); opacity: 0.08; mix-blend-mode: multiply; }
 h1, h2, h3 { color: var(--color-ink); text-wrap: balance; }
-h1 { letter-spacing: -0.03em; }
-h2, h3 { letter-spacing: -0.015em; }
-::selection { background: #d6e2fd; color: var(--color-ink); }
-textarea, input { caret-color: var(--color-accent); }
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 8px; }
+h2, h3 { letter-spacing: -0.01em; }
+/* Page titles use the landing's serif display face (unlayered, so it wins over weight utilities). */
+h1 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; }
+::selection { background: rgb(201 103 38 / 0.22); color: var(--color-ink); }
+textarea, input { caret-color: var(--ml-copper); }
+:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: 6px; }
+/* Links styled with the accent colour keep a visible affordance now that the accent is ink. */
+a.text-accent { text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a.text-accent:hover { text-decoration-color: currentColor; }
 .tnum { font-variant-numeric: tabular-nums; }
 a { text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 
@@ -40,15 +56,15 @@ a { text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 .pane { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
 
 /* Native select with a drawn chevron */
-.ml-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235a6577' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.85rem center; background-size: 20px; cursor: pointer; }
+.ml-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23726f6c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.85rem center; background-size: 20px; cursor: pointer; }
 
 /* Pressable: instant feedback on press, short ease-out back */
 .press { transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease, box-shadow 200ms ease; }
 .press:active:not(:disabled) { transform: scale(0.97); }
 
 /* Mount entrance: short, small travel, from an already-visible default */
-@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.fade-up { animation: fade-up 280ms var(--ease-out) both; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fade-up 500ms var(--ml-ease-reveal) both; }
 
 /* Collapsible: interruptible height via grid rows (CSS transition retargets mid-flight) */
 .reveal { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 260ms var(--ease-out), opacity 200ms ease; }
@@ -62,7 +78,7 @@ a { text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin .7s linear infinite; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-.shimmer { background: linear-gradient(90deg, #eef0f4 25%, #f7f8fa 50%, #eef0f4 75%); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; }
+.shimmer { background: linear-gradient(90deg, #ebebe5 25%, #f6f6f2 50%, #ebebe5 75%); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; }
 @keyframes pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
 .pulse-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
 
