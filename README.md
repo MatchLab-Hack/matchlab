@@ -57,12 +57,13 @@ TREC Clinical Trials 2022, 300 balanced patient-trial pairs from 50 patients, ma
 | System | Macro-F1 | Cost per patient |
 |---|---:|---:|
 | **MatchLab live (Nemotron Super 120B, demo configuration)** | **0.729** | **$0.0017** |
+| MatchLab best on /eval: Nemotron Super 120B + Nano + Super VL + our fine-tuned Qwen3-8B, voting (rule chosen on TREC 2021) | 0.748 | $0.0044 |
 | Claude Opus 5.5 (closed, comparison only) | 0.728 | $0.049 |
 | Claude Sonnet 5.5 (closed, comparison only) | 0.701 | $0.021 |
 | GPT-6.2 Sol (closed, comparison only) | 0.622 | $0.011 |
 | No model (BM25 keyword match) | 0.403 | $0 |
 
-On par with Claude Opus 5.5 at about 1/30 of the cost, and significantly better than GPT-6.2 Sol. 0.729 is the demo configuration, not calibration-selected; every configuration we tried is on [/eval](https://matchlab-app.pages.dev/eval) and described in [`eval/README.md`](eval/README.md).
+On par with Claude Opus 5.5 at about 1/30 of the cost, and significantly better than GPT-6.2 Sol. 0.729 is the demo configuration, not calibration-selected. The best open system (0.748 macro-F1, 75.0% accuracy) adds a Qwen3-8B LoRA, fine-tuned on Modal on Nemotron-written TREC 2021 rationales, as a fourth voter; its voting rule was frozen on TREC 2021 before the single 2022 run, and the gap to Opus is inside the confidence interval. Every configuration we tried is on [/eval](https://matchlab-app.pages.dev/eval) and described in [`eval/README.md`](eval/README.md).
 
 ## Partners
 
