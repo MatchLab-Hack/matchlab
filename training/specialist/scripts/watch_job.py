@@ -76,11 +76,11 @@ def main():
                 for e in new:
                     f.write(json.dumps(e) + "\n")
             snap = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "job_id": job_id, "status": job.get("status"),
-                    "trained_tokens": job.get("trained_tokens"), "error": job.get("error"),
+                    "trained_tokens": job.get("trained_tokens"), "trained_steps": job.get("trained_steps"), "error": job.get("error"),
                     "fine_tuned_model": job.get("fine_tuned_model"), "estimated_finish": job.get("estimated_finish"),
                     "last_loss": losses[-3:], "n_events": len(seen), "checkpoints": ckpts[-3:]}
             (ROOT / "data/runs/job_status.json").write_text(json.dumps(snap, indent=1, default=str))
-            print(f"{time.strftime('%H:%M:%S')} {job_id} {snap['status']} | trained_tokens {snap['trained_tokens']}"
+            print(f"{time.strftime('%H:%M:%S')} {job_id} {snap['status']} | steps {snap["trained_steps"]} | trained_tokens {snap["trained_tokens"]}"
                   f" | loss {losses[-1][1:] if losses else '-'} | err {snap['error'] or '-'}", flush=True)
             for e in new:
                 print(f"   event [{e.get('level')}] {e.get('message')}", flush=True)
