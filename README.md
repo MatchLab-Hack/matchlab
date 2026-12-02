@@ -1,6 +1,7 @@
 # MatchLab
 
 Agents: start with AGENTS.md.
+Teammates: open TEAM-TASKS.md and paste your Run this prompt into your agent.
 
 Matches patient summaries to clinical trials with criterion-by-criterion reasoning on open NVIDIA Nemotron models (Nebius Token Factory).
 See `VISION.md` for the product, scoring criteria and ownership.

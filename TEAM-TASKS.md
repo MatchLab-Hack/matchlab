@@ -23,6 +23,24 @@ Goal: show that MatchLab is a real tool for a hospital trial site, not a single 
 
 Do not touch `engine/` or the existing Screen page; use the `MatchResult` contract from `VISION.md`.
 
+**Run this (paste into your coding agent, e.g. Claude Code, inside a fresh clone of the repo):**
+
+```text
+You work on MatchLab (https://github.com/MatchLab-Hack/matchlab) for the Accel AI Innovate Berlin hackathon.
+First read AGENTS.md, VISION.md and TEAM-TASKS.md completely; follow every rule there.
+You are Youssef's agent. Your scope is only app/batch/, app/de/ and app/components/patient-dots/.
+Do not touch engine/, eval/, data/, the Screen page or the agent chat; use the MatchResult contract from VISION.md.
+Tasks, in this order:
+1. app/batch/: start from the existing draft; screen all 50 demo patients with matchPatient, live progress, a shortlist table (patient, best trial, verdict, open questions), total cost and time at the end.
+2. app/de/: upload a photo of a German Arztbrief, call the crew's Super VL document intake in engine/ (do not write a second reader), show the letter and the English summary side by side, then run the normal flow.
+3. app/components/patient-dots/: the patient visualization in the reference "dots" style the captain shares.
+Everything user-facing is English except the German letter itself. Use synthetic data only, never real patients.
+Put NEBIUS_API_KEY in .env.local only; never commit keys; run gitleaks before every push.
+Work on branch youssef/clinic-view, small commits, open a PR to main, never force-push, never merge yourself.
+Done when all three work on the production URL in an incognito window at 1920x1080 with no console errors, by 13:45 (code freeze 14:15).
+If blocked for more than 15 minutes, stop and tell Youssef what blocks you.
+```
+
 ## Ansor - Business proof and Nemotron bounty (company potential 20% + bounty)
 
 Goal: make "someone would pay for this" undeniable, with sources.
@@ -33,6 +51,25 @@ Goal: make "someone would pay for this" undeniable, with sources.
 4. **NVIDIA Nemotron bounty write-up** (`pitch/nemotron-bounty.md`, start from `pitch/bounty-draft.md`): how Nemotron 3.5 Super VL powers MatchLab as the orchestrator agent (reads patient documents from photos and scans, plans, calls tools, sends specialist subagents out in parallel, checks every criterion with quoted evidence, talks to the nurse in the agent chat), why that is the right use of the model, how we maximise it, with the numbers from `/eval`.
 5. **Backup screen recording** at 13:45: plain recording of the full flow on the production URL, 90 seconds, saved in `pitch/` (the crew makes the polished motion-graphics video separately).
 6. **Done when:** all files are merged to `main` by 14:15 and the captain has the numbers for the pitch.
+
+**Run this (paste into your coding or research agent, inside a fresh clone of the repo):**
+
+```text
+You work on MatchLab (https://github.com/MatchLab-Hack/matchlab) for the Accel AI Innovate Berlin hackathon.
+First read AGENTS.md, VISION.md and TEAM-TASKS.md completely; follow every rule there.
+You are Ansor's agent. Your scope is only pitch/market.md, pitch/competitors.md, pitch/quotes.md and pitch/nemotron-bounty.md.
+Do not touch app/, engine/, eval/, data/, pitch/video/ or pitch/deck/.
+Tasks, in this order:
+1. pitch/market.md: cost of patient recruitment per enrolled patient, share of trials missing enrollment targets, size of the trial recruitment market, our price per qualified referral (paid by sponsors and CROs); every number with a source link, no unsourced numbers.
+2. pitch/competitors.md: Deep 6 AI (Tempus), Triomics, Phases (YC), Inato, myTomorrows, TrialGPT (NIH); one line each on what they do and why MatchLab is different (European, privacy-safe, open NVIDIA Nemotron models, orchestrator with fine-tuned specialists, cost per patient).
+3. pitch/nemotron-bounty.md: start from pitch/bounty-draft.md; explain how Nemotron 3.5 Super VL powers MatchLab as the orchestrator agent (reads document photos, plans, calls tools, sends specialist subagents in parallel, checks every criterion with quoted evidence, talks to the nurse in the agent chat), why this is the right use of the model, and the numbers from /eval on https://matchlab-app.pages.dev.
+4. pitch/quotes.md: a template with 3+ slots (quote, name, role, OK to name yes/no); Ansor fills it with real people at the event - never invent quotes.
+English only, short and concrete, no marketing filler.
+Work on branch ansor/business-proof, open a PR to main, never force-push, never merge yourself, never commit keys.
+Done by 14:00. If blocked for more than 15 minutes, stop and tell Ansor.
+```
+
+Ansor himself (not the agent): collect the quotes at the event and record the 90-second backup screen recording at 13:45.
 
 ## Captain - pitch and submission
 
