@@ -3,13 +3,14 @@
  * static export script (renderToStaticMarkup) draw exactly the same bot. Coordinates live in a 100 x 100 box.
  */
 import { useId } from "react";
-import { BOT_FAMILIES, badgeColor, botColor, botShades, type BotFamilyId, type BotShape, type BotState, type BotTone } from "./tokens";
+import { AGENT_GLOW, BOT_FAMILIES, badgeColor, botColor, botShades, type BotFamilyId, type BotShape, type BotState, type BotTone } from "./tokens";
 
 export const CX = 50, CY = 52, R = 33;
 
 /** Polar radius of each silhouette (theta = 0 points right, -pi/2 up; SVG y grows down). */
 function radius(shape: BotShape, t: number): number {
   switch (shape) {
+    case "orb": return R;
     case "squircle": { const n = 3.4; return R * 0.97 / Math.pow(Math.pow(Math.abs(Math.cos(t)), n) + Math.pow(Math.abs(Math.sin(t)), n), 1 / n); }
     case "flower": return R * (1 + 0.085 * Math.cos(5 * (t + Math.PI / 2)));
     case "trefoil": return R * (1 + 0.1 * Math.cos(3 * (t + Math.PI / 2)));
@@ -69,6 +70,7 @@ export function BotBody({ family, state = "idle", tone, seed, detail = 1 }: BotL
   const fam = BOT_FAMILIES[family];
   const c = botShades(botColor(family, state, tone));
   const s = hashSeed(seed ?? family);
+  if (fam.shape === "orb") return <OrbBody uid={uid} c={c} />;
   const d = bodyPath(fam.shape);
   return (
     <>
@@ -98,6 +100,42 @@ export function BotBody({ family, state = "idle", tone, seed, detail = 1 }: BotL
         <path d={d} fill={`url(#${uid}l)`} />
         <path d={d} fill={`url(#${uid}s)`} />
       </g>
+    </>
+  );
+}
+
+/**
+ * The MatchLab agent body: the glass sphere of the thinking orbs (agent-trace/orbs: orbBackground + ORB_HIGHLIGHT),
+ * drawn in SVG. Pearl white core, cool blue-grey rim, specular spot top-left, soft shade bottom-right, a faint cool
+ * glow behind it and a hairline rim so it stays visible on paper.
+ */
+function OrbBody({ uid, c }: { uid: string; c: { light: string; base: string; deep: string } }) {
+  return (
+    <>
+      <defs>
+        <radialGradient id={`${uid}o`} cx="0.32" cy="0.28" r="0.82">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" />
+          <stop offset="0.22" stopColor={c.light} />
+          <stop offset="0.62" stopColor={c.base} />
+          <stop offset="1" stopColor={c.deep} />
+        </radialGradient>
+        <radialGradient id={`${uid}h`} cx="0.32" cy="0.28" r="0.6">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.92" />
+          <stop offset="0.4" stopColor="#ffffff" stopOpacity="0.4" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`${uid}d`} cx="0.7" cy="0.78" r="0.6">
+          <stop offset="0" stopColor="#1b2a4a" stopOpacity="0.16" />
+          <stop offset="1" stopColor="#1b2a4a" stopOpacity="0" />
+        </radialGradient>
+        <filter id={`${uid}g`} x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2" /></filter>
+      </defs>
+      <circle cx={CX} cy={CY} r={R + 3} fill={AGENT_GLOW} filter={`url(#${uid}g)`} />
+      <circle cx={CX} cy={CY} r={R} fill={`url(#${uid}o)`} />
+      <circle cx={CX} cy={CY} r={R} fill={`url(#${uid}d)`} />
+      <circle cx={CX} cy={CY} r={R} fill={`url(#${uid}h)`} />
+      <circle cx={CX} cy={CY} r={R - 0.5} fill="none" stroke="#24345a" strokeOpacity="0.16" strokeWidth="1" />
+      <path d={`M${CX - 20} ${CY + 22} A ${R - 3} ${R - 3} 0 0 0 ${CX + 22} ${CY + 20}`} fill="none" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="1.2" strokeLinecap="round" />
     </>
   );
 }
