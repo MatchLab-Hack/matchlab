@@ -44,7 +44,7 @@
   "rate": 0.0533
  },
  "latency_ms": {
-  "p50": 34955.0,
+  "p50": 3900.0,
   "p95": 81366.5,
   "mean": 39591.5
  },
@@ -75,7 +75,7 @@
   "temperature": 0,
   "max_tokens": 16000,
   "zero_shot": true,
-  "thinking": "model default"
+  "thinking": "no"
  },
  "generated_at": "2026-12-02T12:00:15+0100"
 }
